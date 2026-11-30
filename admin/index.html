@@ -414,7 +414,7 @@ function onoteList(s, box) {
       var r = rounds[id]; r.secs.push(c); r.done += done; r.total += keys.length;
       keys.forEach(function (k) { var p = prog[k]; if (p) { if (p[1]) r.ok++; if (String(p[2] || "") > r.last) r.last = String(p[2] || ""); } });
     });
-    [{ id: "ot-0920", title: "OT · 2026.09.20 정기토익 RC (Season 1)" }, { id: "ot-1011", title: "OT · 2026.10.11 정기토익 RC" }].forEach(function (o) {
+    [{ id: "ot-0920", title: "OT · 정기토익 RC 1 (Season 1)" }, { id: "ot-1011", title: "OT · 2026.10.11 정기토익 RC" }].forEach(function (o) {
       var ks = Object.keys(prog).filter(function (k) { return k.indexOf(o.id + "-p") === 0; }); if (!ks.length) return;
       var r = { ot: true, title: o.title, n: "OT", ser: 0, secs: [5, 6, 7].map(function (p) { return { id: o.id + "-p" + p, part: p }; }), done: ks.length, total: 100, ok: 0, last: "" };
       ks.forEach(function (k) { var p = prog[k]; if (p[1]) r.ok++; if (String(p[2] || "") > r.last) r.last = String(p[2] || ""); });
@@ -444,7 +444,7 @@ function onoteList(s, box) {
 
 
 /* ---------- OT 기초 진단: OT(정기토익 RC) PART 5가 15개 미만이면 '기초 부족' → 4주 매일 공부 가이드 ---------- */
-var OT_TESTS = [{ id: "ot-0920", title: "2026. 09. 20 정기토익 RC (Season 1)" }, { id: "ot-1011", title: "2026. 10. 11 정기토익 RC" }], OT_CUT = 15, OT_SEC = {}, OT_CUR = 0;
+var OT_TESTS = [{ id: "ot-0920", title: "정기토익 RC 1 (Season 1)" }, { id: "ot-1011", title: "2026. 10. 11 정기토익 RC" }], OT_CUT = 15, OT_SEC = {}, OT_CUR = 0;
 function otLoadSecs(o) {
   if (OT_SEC[o.id]) return Promise.resolve(OT_SEC[o.id]);
   return Promise.all([5, 6, 7].map(function (p) { return rpc("admin_get_content", { p_key: "sec:" + o.id + "-p" + p }); })).then(function (a) { OT_SEC[o.id] = a; return a; });
