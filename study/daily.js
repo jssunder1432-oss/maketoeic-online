@@ -5,7 +5,8 @@
    - OT를 봤으면 OT에서 틀린 유형 위주로 고른다. 문제은행: tp5/tp6/tp7(유형 연습) + v5/v6/v7(A급 과제 변형) */
 window.MKST_PATCHES = (window.MKST_PATCHES || []).concat([
 ["function viewARound(n) {\n", String.raw`
-var DG_OT = "ot-1011", DG_CUT = 15;
+var DG_CUT = 15;
+function dgOt() { var P = S.prog || {}; for (var k in P) if (k.indexOf("ot-0920-p") === 0) return "ot-0920"; for (var k2 in P) if (k2.indexOf("ot-1011-p") === 0) return "ot-1011"; var s = 0; try { s = curSer(); } catch (e) { } return s === 1 ? "ot-0920" : "ot-1011"; }
 // PART 2 교재 진도 (교재 1~24쪽): WHO·WHERE → WHEN·HOW → WHAT/WHICH·WHY → BE동사·조동사 → DO동사·부정/부가 → 평서문
 var DG_P2 = [
   { ids: ["lc-p2-who", "lc-p2-where"], pg: "2~5", nm: "WHO · WHERE" },
@@ -49,7 +50,7 @@ var DG_WEAK = null;
 // OT 결과: 파트별 틀린 유형 + 과정(basic = PART 5가 낮음)
 function dgWeak() {
   if (DG_WEAK) return Promise.resolve(DG_WEAK);
-  return Promise.all([5, 6, 7].map(function (p) { return load("sec:" + DG_OT + "-p" + p).catch(function () { return null; }); })).then(function (secs) {
+  return Promise.all([5, 6, 7].map(function (p) { return load("sec:" + dgOt() + "-p" + p).catch(function () { return null; }); })).then(function (secs) {
     var w = { 5: {}, 6: {}, 7: {}, ot: false, ok5: 0, n5: 0 };
     secs.forEach(function (sec, i) { if (!sec) return; var part = 5 + i; itemsOf(sec).forEach(function (x) {
       var p = S.prog[x.key]; if (!p) return; w.ot = true; if (part === 5) { w.n5++; if (p[1]) w.ok5++; }
