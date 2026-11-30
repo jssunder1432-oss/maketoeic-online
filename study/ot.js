@@ -2,7 +2,7 @@
    문제·해설: content 'sec:ot-<id>-p5' / '-p6' / '-p7' (A급 과제와 같은 형식, 문항마다 qtype) */
 window.MKST_PATCHES = (window.MKST_PATCHES || []).concat([
 ["function viewARound(n) {\n", String.raw`
-var OT_LIST = [{ id: "ot-0920", title: "정기토익 RC 1", short: "정기토익 RC 1", ser: 1 }, { id: "ot-1011", title: "2026. 10. 11 정기토익 RC", short: "10.11 정기토익 RC" }];
+var OT_LIST = [{ id: "ot-0920", title: "정기토익 RC 1", short: "정기토익 RC 1", ser: 1 }, { id: "ot-1011", title: "정기토익 RC 2", short: "정기토익 RC 2" }];
 function otFor() { var s = 0; try { s = curSer(); } catch (e) { } return OT_LIST.filter(function (x) { return x.ser === s; })[0] || OT_LIST.filter(function (x) { return !x.ser; })[0]; }
 function otSecs(o) { return [5, 6, 7].map(function (p) { return { id: o.id + "-p" + p, part: p }; }); }
 function otGet(o) { return Promise.all(otSecs(o).map(function (m) { return load("sec:" + m.id).catch(function () { return null; }); })); }
