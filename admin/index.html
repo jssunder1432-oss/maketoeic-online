@@ -84,7 +84,7 @@ th{background:var(--bg);font-size:13px;color:var(--navy)}
 <script src="/study/onote-core.js?v=6"></script>
 <script>
 /* 새 버전(ver.txt)이 올라가면 앱·브라우저에 열려 있던 관리자 화면도 자동으로 새로 받기 */
-(function () { var B = "a1201s"; function chk() { fetch("ver.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) { v = (v || "").trim(); if (!v || v === B) return; try { if (sessionStorage.getItem("mkad:rl") === v) return; sessionStorage.setItem("mkad:rl", v); } catch (e) { } location.replace(location.pathname + "?v=" + v + location.hash); }).catch(function () { }); }
+(function () { var B = "a1201t"; function chk() { fetch("ver.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) { v = (v || "").trim(); if (!v || v === B) return; try { if (sessionStorage.getItem("mkad:rl") === v) return; sessionStorage.setItem("mkad:rl", v); } catch (e) { } location.replace(location.pathname + "?v=" + v + location.hash); }).catch(function () { }); }
   chk(); document.addEventListener("visibilitychange", function () { if (!document.hidden) chk(); }); window.addEventListener("pageshow", function (e) { if (e.persisted) location.reload(); }); })();
 (function () {
 "use strict";
@@ -283,6 +283,8 @@ function renewCopy(s) {
   var c = Object.assign({}, s), t = today(), p = t.split("-"), prevFirst = ymd(new Date(+p[0], +p[1] - 2, 1));
   if (!(s.end_date >= prevFirst)) c.start_date = t;
   c.end_date = monthEnd(t); c.member = true;
+  /* Season을 직접 지정해 둔 학생은 지난달 Season만 열려 있으므로 이번 달 Season도 같이 열어 준다 */
+  if (s.seasons && s.seasons.length) { var cur = serForMonth(+p[0], +p[1]); c.seasons = s.seasons.indexOf(cur) >= 0 ? s.seasons.slice() : s.seasons.concat([cur]).sort(); }
   return c;
 }
 function editForm(s, renew, tpl) {
@@ -350,6 +352,7 @@ function editForm(s, renew, tpl) {
         if (!confirm(dup.name + " 님은 이미 등록된 학생이에요 (" + dup.start_date + " ~ " + dup.end_date + ").\n새로 만들지 않고 이 학생 정보를 지금 입력한 내용으로 바꿔 저장할게요.\n(학습 기록은 그대로 남아요)")) return;
         var rc = renewCopy(dup), keepStart = rc.start_date === dup.start_date && v.p_start >= dup.start_date;
         v.p_id = dup.id; if (keepStart) v.p_start = dup.start_date; s = dup;
+        if (dup.seasons && dup.seasons.length && !m.querySelectorAll("#f-seas input:checked").length) { var cur = serForMonth(+today().slice(0, 4), +today().slice(5, 7)); (rc.seasons || []).forEach(function (n) { var c = m.querySelector('#f-seas input[value="' + n + '"]'); if (c) c.checked = true; }); }
       } else { msg.innerHTML = '<div class="msg err">같은 휴대폰 번호(또는 이름+뒤 4자리) 학생이 이미 있어요: ' + esc(dup.name) + " (" + esc(dup.start_date) + " ~ " + esc(dup.end_date) + ")</div>"; return; }
     }
     var seas = [].map.call(m.querySelectorAll("#f-seas input:checked"), function (c) { return +c.value; });
