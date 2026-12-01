@@ -42,6 +42,8 @@
     }
     var tries = 0; (function loop() { if (!go() && tries++ < 40) setTimeout(loop, 250); })();
   })();
+  // 2026-12-01: 수강신청 페이지 하단 '온라인 수업' 섹션 삭제 요청 — 더 이상 붙이지 않음
+  return;
   if (!/\/shop\/list\.php$/.test(location.pathname)) return;
   if (!/(^|[?&])ca_id=10(&|$)/.test(location.search)) return;
   function run() {
