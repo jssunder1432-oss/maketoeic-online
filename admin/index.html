@@ -84,7 +84,7 @@ th{background:var(--bg);font-size:13px;color:var(--navy)}
 <script src="/study/onote-core.js?v=6"></script>
 <script>
 /* 새 버전(ver.txt)이 올라가면 앱·브라우저에 열려 있던 관리자 화면도 자동으로 새로 받기 */
-(function () { var B = "a1106n"; function chk() { fetch("ver.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) { v = (v || "").trim(); if (!v || v === B) return; try { if (sessionStorage.getItem("mkad:rl") === v) return; sessionStorage.setItem("mkad:rl", v); } catch (e) { } location.replace(location.pathname + "?v=" + v + location.hash); }).catch(function () { }); }
+(function () { var B = "a1201s"; function chk() { fetch("ver.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) { v = (v || "").trim(); if (!v || v === B) return; try { if (sessionStorage.getItem("mkad:rl") === v) return; sessionStorage.setItem("mkad:rl", v); } catch (e) { } location.replace(location.pathname + "?v=" + v + location.hash); }).catch(function () { }); }
   chk(); document.addEventListener("visibilitychange", function () { if (!document.hidden) chk(); }); window.addEventListener("pageshow", function (e) { if (e.persisted) location.reload(); }); })();
 (function () {
 "use strict";
@@ -207,30 +207,33 @@ function loadSubm() {
     SUBM = out; SUBM_ING = false; draw();
   }).catch(function () { SUBM = {}; SUBM_ING = false; });
 }
-function draw() {
+/* 검색어 비교: 한글 정규화(NFC) + 공백 무시 + 전화번호는 숫자만으로도 찾기 */
+function nrm(x) { return String(x || "").normalize("NFC").replace(/\s+/g, "").toLowerCase(); }
+function draw(onlyRows) {
   if (view !== "list") return;
   if (!SUBM) loadSubm();
   var on = students.filter(function (s) { return s.days_left >= 0; });
   var soon = on.filter(function (s) { return s.days_left <= 7; }).length;
   var idle = on.filter(function (s) { return !s.week; }).length;
-  var k = q.toLowerCase();
+  var k = nrm(q), kd = k.replace(/-/g, "");
+  function hit(s) { return nrm(s.name + s.phone + (s.memo || "")).indexOf(k) >= 0 || (/^\d{3,}$/.test(kd) && String(s.phone || "").replace(/\D/g, "").indexOf(kd) >= 0); }
   var rows = students.filter(function (s) {
-    if (k) return (s.name + s.phone + (s.memo || "")).toLowerCase().indexOf(k) >= 0;
+    if (k) return hit(s);
     if (fil === "on" && s.days_left < 0) return false;
     if (fil === "end" && s.days_left >= 0) return false;
     if (fil === "idle" && (s.days_left < 0 || s.week)) return false;
     if (fil === "lc" && !PLAN_NM[s.plan]) return false;
     if (fil === "onl" && !ONL(s)) return false;
     if (fil === "sub" && !(SUBM && SUBM[s.id] && (SUBM[s.id].hwN || SUBM[s.id].aN))) return false;
-    return !k || (s.name + s.phone + (s.memo || "")).toLowerCase().indexOf(k) >= 0;
+    return !k || hit(s);
   });
   if (SUBM) rows.sort(function (a, b) { var x = SUBM[a.id] || {}, y = SUBM[b.id] || {}; return String(y.last || "").localeCompare(String(x.last || "")) || ((y.aN ? 1 : 0) - (x.aN ? 1 : 0)); });
   var nSub = SUBM ? Object.keys(SUBM).filter(function (k) { return SUBM[k].hwN || SUBM[k].aN; }).length : 0;
-  render(head() + `<div class="card"><div class="stat"><div><b>${on.length}</b>이용 중</div><div><b>${soon}</b>7일 내 만료</div><div><b>${idle}</b>이번 주 미학습</div><div><b>${students.length - on.length}</b>만료</div></div></div>
+  var html = head() + `<div class="card"><div class="stat"><div><b>${on.length}</b>이용 중</div><div><b>${soon}</b>7일 내 만료</div><div><b>${idle}</b>이번 주 미학습</div><div><b>${students.length - on.length}</b>만료</div></div></div>
   <div class="card">
     <button class="btn" id="ad-add" style="width:100%;padding:14px;font-size:17px">+ 수강생 등록</button>
     <input class="in" id="ad-q" placeholder="이름 · 번호 · 메모 검색" value="${esc(q)}" style="margin-top:10px">
-    <div class="chips">${[["on", "이용 중"], ["sub", "📮 제출·오답노트 " + (SUBM ? nSub + "명" : "확인 중…")], ["idle", "이번 주 미학습"], ["onl", "온라인 수강생"], ["lc", "비회원 30일권"], ["end", "만료"], ["all", "전체"]].map(function (c) { return `<button data-f="${c[0]}" class="${fil === c[0] ? "on" : ""}">${c[1]}</button>`; }).join("")}</div>
+    <div id="ad-rows"><div class="chips">${[["on", "이용 중"], ["sub", "📮 제출·오답노트 " + (SUBM ? nSub + "명" : "확인 중…")], ["idle", "이번 주 미학습"], ["onl", "온라인 수강생"], ["lc", "비회원 30일권"], ["end", "만료"], ["all", "전체"]].map(function (c) { return `<button data-f="${c[0]}" class="${fil === c[0] ? "on" : ""}">${c[1]}</button>`; }).join("")}</div>
     ${rows.map(function (s) {
       var rate = s.solved ? Math.round(s.correct / s.solved * 100) : 0;
       var sb = SUBM && SUBM[s.id], sbH = sb && (sb.hwN || sb.aN) ? `<div class="info" style="margin-top:4px">${sb.hwD ? `<span class="tag full" style="background:#FFE6D6;color:#B33F0B">📮 ${md(sb.hwD)} 과제 제출 (${sb.hwR}회 S${sb.hwSer}) · 총 ${sb.hwN}번</span> ` : ""}${sb.aD ? `<span class="tag full">✏️ ${md(sb.aD)} ${esc(sb.aLab)} 풀이</span> ` : ""}${sb.aN ? `<span class="tag full">📄 오답노트 ${sb.aN}문제</span> ` : ""}<button class="btn navy sm" data-subn="${s.id}" style="padding:4px 10px">📄 오답노트 열기</button></div>` : "";
@@ -239,12 +242,20 @@ function draw() {
         <div class="info">📞 ${esc(s.phone)}</div><div class="info">📅 ${esc(s.start_date)} ~ ${esc(s.end_date)}</div>${memoTxt(s) ? `<div class="info">📝 ${esc(memoTxt(s))}</div>` : ""}
         <div class="prog1"><div><span>푼 문제</span><b>${s.solved}</b></div><div><span>정답률</span><b>${rate}%</b></div><div><span>최근 7일</span><b>${s.week}문제</b></div><div><span>마지막 학습</span><b>${ago(s.last_at)}</b></div><div><span>마지막 접속</span><b>${ago(s.last_login)}</b></div></div>
         <div class="acts acts3"><button class="btn navy sm" data-rep="${s.id}">진도 보기</button>${s.days_left < 0 ? `<button class="btn sm" data-renew="${s.id}">재등록</button>` : `<button class="btn sm" data-ext="${s.id}">+1개월</button>`}<button class="btn ghost sm" data-edit="${s.id}">수정</button></div></div>`;
-    }).join("") || '<p class="note">해당하는 수강생이 없어요.</p>'}
-  </div>`);
-  bindHead();
-  document.getElementById("ad-add").onclick = function () { editForm(null); };
-  var qi = document.getElementById("ad-q");
-  qi.oninput = function () { q = qi.value; var pos = qi.selectionStart; draw(); var n = document.getElementById("ad-q"); n.focus(); n.setSelectionRange(pos, pos); };
+    }).join("") || '<p class="note">해당하는 수강생이 없어요.</p>'}</div>
+  </div>`;
+  /* 검색 중에는 검색창은 그대로 두고 목록만 바꾼다 — 검색창을 다시 그리면 한글 조합이 끊겨 'ㄱㅣㅁ'처럼 깨짐 */
+  if (onlyRows && document.getElementById("ad-rows")) {
+    var tmp = document.createElement("div"); tmp.innerHTML = html;
+    document.getElementById("ad-rows").innerHTML = tmp.querySelector("#ad-rows").innerHTML;
+  } else {
+    render(html);
+    bindHead();
+    document.getElementById("ad-add").onclick = function () { editForm(null); };
+    var qi = document.getElementById("ad-q");
+    qi.addEventListener("input", function () { q = qi.value; draw(true); });
+    qi.addEventListener("compositionend", function () { q = qi.value; draw(true); });
+  }
   app.querySelectorAll("[data-f]").forEach(function (b) { b.onclick = function () { fil = b.dataset.f; draw(); }; });
   function find(id) { return students.find(function (x) { return x.id === id; }); }
   app.querySelectorAll("[data-ext]").forEach(function (b) {
@@ -265,7 +276,7 @@ function digits(x) { return String(x || "").replace(/\D/g, ""); }
 function findDup(name, phone, exceptId) {
   var ph = digits(phone);
   return students.find(function (x) { return x.id !== exceptId && digits(x.phone) === ph; }) ||
-    students.find(function (x) { return x.id !== exceptId && x.name === name && digits(x.phone).slice(-4) === ph.slice(-4); });
+    students.find(function (x) { return x.id !== exceptId && nrm(x.name) === nrm(name) && digits(x.phone).slice(-4) === ph.slice(-4); });
 }
 /* 재등록: 기존 학생 기록은 그대로 두고 기간만 이번 달로 바꾼다 (연속 등록이면 시작일 유지 → Season 누적) */
 function renewCopy(s) {
@@ -327,7 +338,7 @@ function editForm(s, renew, tpl) {
     rpc("admin_delete_student", { p_id: s.id }).then(function () { m.remove(); refresh(); }).catch(function (e) { alert(e.message); });
   };
   m.querySelector("#f-save").onclick = function () {
-    var v = { p_id: s.id || null, p_name: m.querySelector("#f-name").value.trim(), p_phone: m.querySelector("#f-phone").value.replace(/\D/g, ""),
+    var v = { p_id: s.id || null, p_name: m.querySelector("#f-name").value.normalize("NFC").trim(), p_phone: m.querySelector("#f-phone").value.replace(/\D/g, ""),
       p_level: m.querySelector("#f-level").value, p_start: m.querySelector("#f-start").value, p_end: m.querySelector("#f-end").value,
       p_memo: ((m.querySelector("#f-onl").checked ? ONL_MK + " " : "") + m.querySelector("#f-memo").value.replace(ONL_MK, "").trim()).trim(), p_plan: m.querySelector("#f-plan").value || null };
     var msg = m.querySelector("#f-msg");
