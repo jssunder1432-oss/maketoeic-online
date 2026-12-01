@@ -47,11 +47,53 @@ function viewEbVid(ser) {
   var last = +(ls("ebv:" + ser) || -1), first = L[last] && L[last].d ? last : L.findIndex(function (l) { return l.d; });
   if (first >= 0) pick(first, false);
 }
+// 전자책 쪽 안: 해당 문제(세트 마지막 문항) 아래 · 지문 해석 줄에 '▶ 해설영상' 버튼 → 그 자리에서 영상 창
+function ebvHere() { var m = /^#\/eb\/(b\d+)\/(\d+)/.exec(location.hash); return m ? { id: m[1], n: +m[2] } : null; }
+function ebvBook(id) { var o = null; Object.keys(EB_BOOKS).forEach(function (k) { EB_BOOKS[k].forEach(function (b) { if (b.id === id) o = +k; }); }); return o; }
+function ebvOnPage() { var h = ebvHere(); if (!h) return []; var ser = ebvBook(h.id); if (!ser || allowedSeries().indexOf(ser) < 0) return []; return ebvAll(ser).filter(function (l) { return l.p === h.n; }).map(function (l) { return Object.assign({ ser: ser }, l); }); }
+function ebvBtn(l, big) {
+  if (!l.d) return `<div class="ebv-qb off">🎬 ${l.r}번 해설영상 — 곧 열려요</div>`;
+  return `<button class="ebv-qb${big ? " big" : ""}" data-ebvq="${l.ser}:${l.n}">▶ ${l.r}번 해설영상 <small>${Math.floor(l.d / 60)}분 ${Math.round(l.d % 60)}초</small></button>`;
+}
+function ebvAfterQ(q, i) {
+  var l = ebvOnPage().filter(function (x) { return x.qs && x.qs[x.qs.length - 1] === String(q.n); })[0], o = l ? ebvBtn(l, true) : "";
+  var h = ebvHere(); if (!h) return o;
+  ((window.MKST_EBAL || {})[h.id] || {})[h.n] && ((window.MKST_EBAL || {})[h.id] || {})[h.n].forEach(function (a) {
+    if (a[0] !== i || allowedSeries().indexOf(a[1]) < 0) return;
+    var L = (((window.MKST_ALEC || {})[a[1]] || {})[a[2]] || {})[a[3]] || [];
+    L.forEach(function (d, k) {
+      o += d ? `<button class="ebv-qb big" data-ebal="${a[1]}:${a[2]}:${a[3]}:${k + 1}">▶ A급 과제 ${a[2]}회 PART ${a[3]} 해설강의${L.length > 1 ? " " + (k + 1) + "부" : ""} <small>${Math.floor(d / 60)}분 ${Math.round(d % 60)}초</small></button>`
+        : `<div class="ebv-qb off">🎬 ${a[2]}회 PART ${a[3]} 해설강의${L.length > 1 ? " " + (k + 1) + "부" : ""} — 곧 열려요</div>`;
+    });
+  });
+  return o;
+}
+function ebvAlSrc(ser, r, part, k) { return (window.MKST_ALEC_BASE || "") + "set" + ({ 3: 1, 2: 2, 1: 3 })[ser] + "/r" + (r < 10 ? "0" : "") + r + "_p" + part + "_" + k + ".mp4"; }
+function ebvAfterPs(p) { var m = /(\d{3})/.exec(String(p.h || "")); if (!m) return ""; var l = ebvOnPage().filter(function (x) { return x.qs && x.qs[0] === m[1]; })[0]; return l ? ebvBtn(l) : ""; }
+function ebvOpen(ser, num) {
+  var l = ebvAll(ser).filter(function (x) { return x.n === num; })[0]; if (!l) return;
+  ebvModal(`▶ ${l.r}번 · ${esc(l.t)}`, ebvSrc(ser, l));
+}
+function ebvModal(title, src) {
+  var old = document.querySelector(".ebv-md"); if (old) old.remove();
+  var md = document.createElement("div"); md.className = "ebv-md";
+  md.innerHTML = `<div class="bx"><div class="hd"><b>${title}</b><button data-ebvx="1" aria-label="닫기">✕</button></div><div class="vw"><video controls playsinline autoplay preload="auto" src="${src}" style="display:block;width:100%;aspect-ratio:16/9;background:#000"></video></div></div>`;
+  (document.querySelector(".mkst") || document.body).appendChild(md);
+  function close() { var v = md.querySelector("video"); if (v) { v.pause(); v.removeAttribute("src"); v.load(); } md.remove(); window.removeEventListener("hashchange", close); }
+  md.querySelector("[data-ebvx]").onclick = close;
+  md.addEventListener("click", function (e) { if (e.target === md) close(); });
+  window.addEventListener("hashchange", close);
+  var v = md.querySelector("video"), pr = v.play(); if (pr && pr.catch) pr.catch(function () { });
+}
+if (!window.__ebvClick) { window.__ebvClick = 1; document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-ebvq]"); if (!b) return; e.preventDefault(); e.stopPropagation(); var a = b.dataset.ebvq.split(":"); ebvOpen(+a[0], +a[1]); }, true); document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-ebal]"); if (!b) return; e.preventDefault(); e.stopPropagation(); var a = b.dataset.ebal.split(":").map(Number); ebvModal(`▶ A급 과제 ${a[1]}회 PART ${a[2]} 해설강의 ${a[3]}부`, ebvAlSrc(a[0], a[1], a[2], a[3])); }, true); }
+if (!document.getElementById("ebv-css")) { var ebvS = document.createElement("style"); ebvS.id = "ebv-css"; ebvS.textContent = ".ebv-qb{display:flex;align-items:center;gap:8px;width:100%;margin:8px 0 4px;padding:11px 14px;border:2px solid #E95721;border-radius:12px;background:#FFF4EC;color:#C2410C;font-weight:800;font-size:15px;cursor:pointer;text-align:left}.ebv-qb small{margin-left:auto;color:#33404F;font-weight:700;font-size:12px}.ebv-qb.off{border-style:dashed;color:#5B6573;background:#fff;cursor:default}.eb-pr .ebv-qb{width:auto;margin:0 0 0 6px;padding:6px 10px;font-size:13px}.eb-pr .ebv-qb small{display:none}.ebv-md{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:10px}.ebv-md .bx{width:min(960px,100%);background:#000;border-radius:14px;overflow:hidden}.ebv-md .hd{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#172844;color:#fff}.ebv-md .hd b{flex:1;font-size:15px}.ebv-md .hd button{border:0;background:#fff;color:#172844;border-radius:8px;width:34px;height:34px;font-size:17px;font-weight:800;cursor:pointer}"; document.head.appendChild(ebvS); }
 function lecturesOf(sec) {
 */});
 window.MKST_PATCHES = (window.MKST_PATCHES || []).concat([
 ["function lecturesOf(sec) {\n", FN + "\n"],
 ["${ebPdfFolder(ser)}", "${ebPdfFolder(ser)}${ebVidFolder(ser)}"],
-["  if (h[0] === \"pick\") return viewPick();\n", "  if (h[0] === \"pick\") return viewPick();\n  if (h[0] === \"ebv\" && h[1]) return viewEbVid(+h[1]);\n"]
+["  if (h[0] === \"pick\") return viewPick();\n", "  if (h[0] === \"pick\") return viewPick();\n  if (h[0] === \"ebv\" && h[1]) return viewEbVid(+h[1]);\n"],
+["esc(q.tr) : \"\"}</div></div>`;", "esc(q.tr) : \"\"}</div>${ebvAfterQ(q, i)}</div>`;"],
+["<div class=\"eb-pr\"><span class=\"no\">${esc(p.h)}</span>", "<div class=\"eb-pr\"><span class=\"no\">${esc(p.h)}</span>${ebvAfterPs(p)}"]
 ]);
 })();
