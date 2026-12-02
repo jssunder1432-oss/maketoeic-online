@@ -69,6 +69,21 @@ function ebvAfterQ(q, i) {
   });
   return o;
 }
+// 쪽 그림 위: 각 문제 정답 칸(A B C D) 오른쪽에 작은 '▶ 해설' 버튼 → 팝업 영상 (2026-12-02)
+function ebvPg(d) {
+  var ov = app.querySelector("#eb-ov"); if (!ov) return;
+  ov.querySelectorAll(".ebv-pb").forEach(function (x) { x.remove(); });
+  var L = ebvOnPage(), Q = d.q || [], QP = d.qp || []; if (!L.length) return;
+  Q.forEach(function (q, i) {
+    var P = QP[i]; if (!P || P.c || P.length < 3) return;
+    var V = L.filter(function (x) { return x.qs && x.qs[x.qs.length - 1] === String(q.n); }); if (!V.length) return;
+    var k = q.k || 4, x0 = P[0] + Math.min(k * 0.031 + (P[3] ? 0.07 : 0), P[2] - P[0] - 0.006) + 0.008;
+    var el = document.createElement("div"); el.className = "ebv-pb";
+    el.style.left = x0 * 100 + "%"; el.style.top = P[1] * 100 + "%"; el.style.maxWidth = Math.max(0.05, P[2] - x0) * 100 + "%";
+    el.innerHTML = V.map(function (l) { var ad = /추가/.test(l.lb || "") || /x\.mp4$/.test(l.f || ""); return l.d ? `<button data-ebvq="${l.ser}:${l.n}" title="${esc(l.lb || "")}">▶ ${ad ? "추가설명" : "해설"}</button>` : ""; }).join("");
+    if (el.innerHTML) ov.appendChild(el);
+  });
+}
 function ebvAlSrc(ser, r, part, k) { return (window.MKST_ALEC_BASE || "") + "set" + ({ 3: 1, 2: 2, 1: 3 })[ser] + "/r" + (r < 10 ? "0" : "") + r + "_p" + part + "_" + k + ".mp4"; }
 function ebvAfterPs(p) { var m = /(\d{3})/.exec(String(p.h || "")); if (!m) return ""; var l = ebvOnPage().filter(function (x) { return x.qs && x.qs[0] === m[1]; })[0]; return l ? ebvBtn(l) : ""; }
 function ebvOpen(ser, num) {
@@ -87,11 +102,12 @@ function ebvModal(title, src) {
   var v = md.querySelector("video"), pr = v.play(); if (pr && pr.catch) pr.catch(function () { });
 }
 if (!window.__ebvClick) { window.__ebvClick = 1; document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-ebvq]"); if (!b) return; e.preventDefault(); e.stopPropagation(); var a = b.dataset.ebvq.split(":"); ebvOpen(+a[0], +a[1]); }, true); document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-ebal]"); if (!b) return; e.preventDefault(); e.stopPropagation(); var a = b.dataset.ebal.split(":").map(Number); ebvModal(`▶ A급 과제 ${a[1]}회 PART ${a[2]} 해설강의 ${a[3]}부`, ebvAlSrc(a[0], a[1], a[2], a[3])); }, true); }
-if (!document.getElementById("ebv-css")) { var ebvS = document.createElement("style"); ebvS.id = "ebv-css"; ebvS.textContent = ".ebv-qb{display:flex;align-items:center;gap:8px;width:100%;margin:8px 0 4px;padding:11px 14px;border:2px solid #E95721;border-radius:12px;background:#FFF4EC;color:#C2410C;font-weight:800;font-size:15px;cursor:pointer;text-align:left}.ebv-qb small{margin-left:auto;color:#33404F;font-weight:700;font-size:12px}.ebv-qb.off{border-style:dashed;color:#5B6573;background:#fff;cursor:default}.eb-pr .ebv-qb{width:auto;margin:0 0 0 6px;padding:6px 10px;font-size:13px}.eb-pr .ebv-qb small{display:none}.ebv-md{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:10px}.ebv-md .bx{width:min(960px,100%);background:#000;border-radius:14px;overflow:hidden}.ebv-md .hd{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#172844;color:#fff}.ebv-md .hd b{flex:1;font-size:15px}.ebv-md .hd button{border:0;background:#fff;color:#172844;border-radius:8px;width:34px;height:34px;font-size:17px;font-weight:800;cursor:pointer}"; document.head.appendChild(ebvS); }
+if (!document.getElementById("ebv-css")) { var ebvS = document.createElement("style"); ebvS.id = "ebv-css"; ebvS.textContent = ".mkst .ebv-pb{position:absolute;z-index:5;display:flex;gap:.6cqw;flex-wrap:wrap;transform:translateY(-4%)}.mkst .ebv-pb button{border:0;border-radius:99px;background:#E95721;color:#fff;font-weight:900;font-size:max(9px,1.15cqw);line-height:1;padding:.75cqw 1.2cqw;white-space:nowrap;box-shadow:0 1px 4px rgba(233,87,33,.4);cursor:pointer;margin:0;min-height:0;width:auto}.ebv-qb{display:flex;align-items:center;gap:8px;width:100%;margin:8px 0 4px;padding:11px 14px;border:2px solid #E95721;border-radius:12px;background:#FFF4EC;color:#C2410C;font-weight:800;font-size:15px;cursor:pointer;text-align:left}.ebv-qb small{margin-left:auto;color:#33404F;font-weight:700;font-size:12px}.ebv-qb.off{border-style:dashed;color:#5B6573;background:#fff;cursor:default}.eb-pr .ebv-qb{width:auto;margin:0 0 0 6px;padding:6px 10px;font-size:13px}.eb-pr .ebv-qb small{display:none}.ebv-md{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:10px}.ebv-md .bx{width:min(960px,100%);background:#000;border-radius:14px;overflow:hidden}.ebv-md .hd{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#172844;color:#fff}.ebv-md .hd b{flex:1;font-size:15px}.ebv-md .hd button{border:0;background:#fff;color:#172844;border-radius:8px;width:34px;height:34px;font-size:17px;font-weight:800;cursor:pointer}"; document.head.appendChild(ebvS); }
 function lecturesOf(sec) {
 */});
 window.MKST_PATCHES = (window.MKST_PATCHES || []).concat([
 ["function lecturesOf(sec) {\n", FN + "\n"],
+["ebQuiz(id, n, d); ebAudFloat(); });", "ebQuiz(id, n, d); ebAudFloat(); ebvPg(d); });"],
 ["${ebPdfFolder(ser)}", "${ebPdfFolder(ser)}${ebVidFolder(ser)}"],
 ["  if (h[0] === \"pick\") return viewPick();\n", "  if (h[0] === \"pick\") return viewPick();\n  if (h[0] === \"ebv\" && h[1]) return viewEbVid(+h[1]);\n"],
 ["esc(q.tr) : \"\"}</div></div>`;", "esc(q.tr) : \"\"}</div>${ebvAfterQ(q, i)}</div>`;"],
