@@ -8,7 +8,8 @@ function T(f) { var s = f.toString(); return s.slice(s.indexOf("/*") + 2, s.last
 var FN = T(function () {/*// 교재 수업 영상 — study/ebvid.js
 function ebvCats(ser) { return (window.MKST_EBV || {})[ser] || []; }
 function ebvAll(ser) { var o = []; ebvCats(ser).forEach(function (c, ci) { (c.l || []).forEach(function (l) { o.push(Object.assign({ ci: ci }, l)); }); }); return o; }
-function ebvSrc(ser, l) { if (l.f) return (window.MKST_EBV_BASE || "") + "s" + ser + "/" + l.f; return (window.MKST_EBV_BASE || "") + "s" + ser + "/p7_" + (l.n < 10 ? "0" : "") + l.n + ".mp4"; }
+function ebvNm(l) { return l.h ? esc(l.h) : l.r + "번 · " + esc(l.t); }
+function ebvSrc(ser, l) { if (l.u) return (window.MKST_EBV_BASE || "") + l.u; if (l.f) return (window.MKST_EBV_BASE || "") + "s" + ser + "/" + l.f; return (window.MKST_EBV_BASE || "") + "s" + ser + "/p7_" + (l.n < 10 ? "0" : "") + l.n + ".mp4"; }
 function ebVidFolder(ser) {
   var L = ebvAll(ser); if (!L.length) return "";
   var on = L.filter(function (l) { return l.d; }).length;
@@ -25,7 +26,7 @@ function viewEbVid(ser) {
     C.map(function (c, ci) {
       return `<div class="grp">${esc(c.c)}</div>` + L.map(function (l, i) {
         if (l.ci !== ci) return "";
-        var t = `<b>${l.r}번 · ${esc(l.t)}</b>`;
+        var t = `<b>${ebvNm(l)}</b>`;
         if (!l.d) return `<div class="row" style="cursor:default"><span class="pill n">${l.pn || l.n}</span><span class="t">${t}<small>영상 올리는 중 — 곧 열려요</small></span></div>`;
         return `<button class="row" data-ebv="${i}"><span class="pill n">${l.pn || l.n}</span><span class="t">${t}<small>${esc(l.k)} · ${Math.floor(l.d / 60)}분 ${Math.round(l.d % 60)}초</small></span>›</button>`;
       }).join("");
@@ -36,12 +37,12 @@ function viewEbVid(ser) {
   function mark() { app.querySelectorAll("[data-ebv]").forEach(function (b) { var on = +b.dataset.ebv === cur; b.style.borderColor = on ? "#F26B1D" : ""; b.style.background = on ? "#FFF4EC" : ""; b.querySelector(".pill").className = "pill " + (on ? "o" : "n"); }); }
   function pick(i, play) {
     cur = i; mark(); var l = L[i]; ls("ebv:" + ser, String(i));
-    now.innerHTML = `${play ? "▶" : "◻"} <b>${l.r}번 · ${esc(l.t)}</b> ${play ? "재생 중" : "— ▶를 누르면 재생돼요"}`;
+    now.innerHTML = `${play ? "▶" : "◻"} <b>${ebvNm(l)}</b> ${play ? "재생 중" : "— ▶를 누르면 재생돼요"}`;
     v.src = ebvSrc(ser, l);
     if (play) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () { }); }
   }
   v.addEventListener("ended", function () { var nx = cur + 1; while (nx < L.length && !L[nx].d) nx++; if (cur >= 0 && nx < L.length) pick(nx, true); else if (cur >= 0) now.innerHTML = "✓ 영상을 다 봤어요."; });
-  v.addEventListener("play", function () { if (cur >= 0) now.innerHTML = `▶ <b>${L[cur].r}번 · ${esc(L[cur].t)}</b> 재생 중`; });
+  v.addEventListener("play", function () { if (cur >= 0) now.innerHTML = `▶ <b>${ebvNm(L[cur])}</b> 재생 중`; });
   v.addEventListener("error", function () { if (cur >= 0) now.innerHTML = "영상을 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요."; });
   app.querySelectorAll("[data-ebv]").forEach(function (b) { b.onclick = function () { pick(+b.dataset.ebv, true); window.scrollTo({ top: 0, behavior: "smooth" }); }; });
   var last = +(ls("ebv:" + ser) || -1), first = L[last] && L[last].d ? last : L.findIndex(function (l) { return l.d; });
@@ -88,7 +89,7 @@ function ebvAlSrc(ser, r, part, k) { return (window.MKST_ALEC_BASE || "") + "set
 function ebvAfterPs(p) { var m = /(\d{3})/.exec(String(p.h || "")); if (!m) return ""; var l = ebvOnPage().filter(function (x) { return x.qs && x.qs[0] === m[1]; })[0]; return l ? ebvBtn(l) : ""; }
 function ebvOpen(ser, num) {
   var l = ebvAll(ser).filter(function (x) { return x.n === num; })[0]; if (!l) return;
-  ebvModal(`▶ ${l.r}번 · ${esc(l.t)}`, ebvSrc(ser, l));
+  ebvModal(`▶ ${ebvNm(l)}`, ebvSrc(ser, l));
 }
 function ebvModal(title, src) {
   var old = document.querySelector(".ebv-md"); if (old) old.remove();
