@@ -218,7 +218,7 @@ function start() {
 // 결제 키·가격은 서버(Supabase shop_cfg)에서 받아 온다 — 키를 바꿀 때 이 파일은 그대로
 rpc("pay_cfg", {}).then(function (c) {
   if (!c || !c.mid) return; CFG = c; MID = c.mid;
-  ["lc", "rc", "lcrc"].forEach(function (k) { PRODS[k].price = c[k + "_price"] || (k === "lc" ? PRODS.lc.price : 0); PRODS[k].priceM = c[k + "_price_m"] || 0; });
+  ["lc", "rc", "lcrc"].forEach(function (k) { PRODS[k].price = c[k + "_price"] || 0; PRODS[k].priceM = c[k + "_price_m"] || 0; });
   ["lc", "rc", "lcrc"].forEach(function (k) { if (!MM) PRODS[k].priceM = 0; else if (PRODS[k].price > 0 && !(PRODS[k].priceM > 0)) PRODS[k].price = 0; });   // 비회원 화면엔 수강생가 없음 · 수강생 화면엔 수강생가 있는 상품만
   if (!LC) { PRICE = c.price || PRICE; }
 }).catch(function () { }).then(function () {
