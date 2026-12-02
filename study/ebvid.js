@@ -85,6 +85,26 @@ function ebvPg(d) {
     if (el.innerHTML) ov.appendChild(el);
   });
 }
+// 떠 있는 캡처·음원·필기 버튼이 쪽 위 '▶ 해설' 버튼을 가리면 자동으로 위로 비켜 감 (2026-12-02)
+function ebvDodge() {
+  if (window.__ebvDodge) return; window.__ebvDodge = 1;
+  function hit(a, b) { return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top; }
+  setInterval(function () {
+    var F = [].slice.call(document.querySelectorAll(".mkst .eb-camf,.mkst .eb-audf,.mkst .eb-inkf"));
+    if (!F.length) return;
+    var P = [].slice.call(document.querySelectorAll(".mkst .ebv-pb button")).map(function (b) { return b.getBoundingClientRect(); }).filter(function (r) { return r.width && r.bottom > 0 && r.top < innerHeight; });
+    var R = F.map(function (f) { var r = f.getBoundingClientRect(), t = parseFloat(f.dataset.lift || 0); return { left: r.left - 4, right: r.right + 4, top: r.top + t - 4, bottom: r.bottom + t + 4 }; });
+    var lift = 0;
+    for (var k = 0; k < 8; k++) {
+      var need = 0;
+      R.forEach(function (r) { var s = { left: r.left, right: r.right, top: r.top - lift, bottom: r.bottom - lift }; P.forEach(function (p) { if (hit(s, p)) need = Math.max(need, s.bottom - p.top); }); });
+      if (!need) break; lift += need;
+      if (lift > innerHeight * 0.6) { lift = 0; break; }
+    }
+    F.forEach(function (f) { if (+(f.dataset.lift || 0) !== lift) { f.dataset.lift = lift; f.style.translate = lift ? "0 " + (-lift) + "px" : ""; } });
+  }, 250);
+}
+ebvDodge();
 function ebvAlSrc(ser, r, part, k) { return (window.MKST_ALEC_BASE || "") + "set" + ({ 3: 1, 2: 2, 1: 3 })[ser] + "/r" + (r < 10 ? "0" : "") + r + "_p" + part + "_" + k + ".mp4"; }
 function ebvAfterPs(p) { var m = /(\d{3})/.exec(String(p.h || "")); if (!m) return ""; var l = ebvOnPage().filter(function (x) { return x.qs && x.qs[0] === m[1]; })[0]; return l ? ebvBtn(l) : ""; }
 function ebvOpen(ser, num) {
