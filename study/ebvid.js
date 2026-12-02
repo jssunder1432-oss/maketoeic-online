@@ -8,7 +8,7 @@ function T(f) { var s = f.toString(); return s.slice(s.indexOf("/*") + 2, s.last
 var FN = T(function () {/*// 교재 수업 영상 — study/ebvid.js
 function ebvCats(ser) { return (window.MKST_EBV || {})[ser] || []; }
 function ebvAll(ser) { var o = []; ebvCats(ser).forEach(function (c, ci) { (c.l || []).forEach(function (l) { o.push(Object.assign({ ci: ci }, l)); }); }); return o; }
-function ebvSrc(ser, l) { return (window.MKST_EBV_BASE || "") + "s" + ser + "/p7_" + (l.n < 10 ? "0" : "") + l.n + ".mp4"; }
+function ebvSrc(ser, l) { if (l.f) return (window.MKST_EBV_BASE || "") + "s" + ser + "/" + l.f; return (window.MKST_EBV_BASE || "") + "s" + ser + "/p7_" + (l.n < 10 ? "0" : "") + l.n + ".mp4"; }
 function ebVidFolder(ser) {
   var L = ebvAll(ser); if (!L.length) return "";
   var on = L.filter(function (l) { return l.d; }).length;
@@ -26,8 +26,8 @@ function viewEbVid(ser) {
       return `<div class="grp">${esc(c.c)}</div>` + L.map(function (l, i) {
         if (l.ci !== ci) return "";
         var t = `<b>${l.r}번 · ${esc(l.t)}</b>`;
-        if (!l.d) return `<div class="row" style="cursor:default"><span class="pill n">${l.n}</span><span class="t">${t}<small>영상 올리는 중 — 곧 열려요</small></span></div>`;
-        return `<button class="row" data-ebv="${i}"><span class="pill n">${l.n}</span><span class="t">${t}<small>${esc(l.k)} · ${Math.floor(l.d / 60)}분 ${Math.round(l.d % 60)}초</small></span>›</button>`;
+        if (!l.d) return `<div class="row" style="cursor:default"><span class="pill n">${l.pn || l.n}</span><span class="t">${t}<small>영상 올리는 중 — 곧 열려요</small></span></div>`;
+        return `<button class="row" data-ebv="${i}"><span class="pill n">${l.pn || l.n}</span><span class="t">${t}<small>${esc(l.k)} · ${Math.floor(l.d / 60)}분 ${Math.round(l.d % 60)}초</small></span>›</button>`;
       }).join("");
     }).join("") +
     `<div style="display:grid;gap:8px;margin-top:12px"><button class="btn ghost" data-go="#/eb">교재 전자책으로</button></div>`);
@@ -52,11 +52,12 @@ function ebvHere() { var m = /^#\/eb\/(b\d+)\/(\d+)/.exec(location.hash); return
 function ebvBook(id) { var o = null; Object.keys(EB_BOOKS).forEach(function (k) { EB_BOOKS[k].forEach(function (b) { if (b.id === id) o = +k; }); }); return o; }
 function ebvOnPage() { var h = ebvHere(); if (!h) return []; var ser = ebvBook(h.id); if (!ser || allowedSeries().indexOf(ser) < 0) return []; return ebvAll(ser).filter(function (l) { return l.p === h.n; }).map(function (l) { return Object.assign({ ser: ser }, l); }); }
 function ebvBtn(l, big) {
-  if (!l.d) return `<div class="ebv-qb off">🎬 ${l.r}번 해설영상 — 곧 열려요</div>`;
-  return `<button class="ebv-qb${big ? " big" : ""}" data-ebvq="${l.ser}:${l.n}">▶ ${l.r}번 해설영상 <small>${Math.floor(l.d / 60)}분 ${Math.round(l.d % 60)}초</small></button>`;
+  var lb = l.lb || (l.r + "번 해설영상");
+  if (!l.d) return `<div class="ebv-qb off">🎬 ${lb} — 곧 열려요</div>`;
+  return `<button class="ebv-qb${big ? " big" : ""}" data-ebvq="${l.ser}:${l.n}">▶ ${lb} <small>${Math.floor(l.d / 60)}분 ${Math.round(l.d % 60)}초</small></button>`;
 }
 function ebvAfterQ(q, i) {
-  var l = ebvOnPage().filter(function (x) { return x.qs && x.qs[x.qs.length - 1] === String(q.n); })[0], o = l ? ebvBtn(l, true) : "";
+  var o = ebvOnPage().filter(function (x) { return x.qs && x.qs[x.qs.length - 1] === String(q.n); }).map(function (l) { return ebvBtn(l, true); }).join("");
   var h = ebvHere(); if (!h) return o;
   ((window.MKST_EBAL || {})[h.id] || {})[h.n] && ((window.MKST_EBAL || {})[h.id] || {})[h.n].forEach(function (a) {
     if (a[0] !== i || allowedSeries().indexOf(a[1]) < 0) return;
