@@ -84,7 +84,7 @@ th{background:var(--bg);font-size:13px;color:var(--navy)}
 <script src="/study/onote-core.js?v=6"></script>
 <script>
 /* 새 버전(ver.txt)이 올라가면 앱·브라우저에 열려 있던 관리자 화면도 자동으로 새로 받기 */
-(function () { var B = "a1201t"; function chk() { fetch("ver.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) { v = (v || "").trim(); if (!v || v === B) return; try { if (sessionStorage.getItem("mkad:rl") === v) return; sessionStorage.setItem("mkad:rl", v); } catch (e) { } location.replace(location.pathname + "?v=" + v + location.hash); }).catch(function () { }); }
+(function () { var B = "a1203r"; function chk() { fetch("ver.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) { v = (v || "").trim(); if (!v || v === B) return; try { if (sessionStorage.getItem("mkad:rl") === v) return; sessionStorage.setItem("mkad:rl", v); } catch (e) { } location.replace(location.pathname + "?v=" + v + location.hash); }).catch(function () { }); }
   chk(); document.addEventListener("visibilitychange", function () { if (!document.hidden) chk(); }); window.addEventListener("pageshow", function (e) { if (e.persisted) location.reload(); }); })();
 (function () {
 "use strict";
@@ -1041,7 +1041,7 @@ function viewLog() {
           ${x.paid_at ? "" : `<div class="acts"><a class="btn ghost sm" href="sms:${esc(x.phone)}?body=${encodeURIComponent(x.name + "님, 메이크토익입니다. 학습실 30일 수강권 결제가 아직 완료되지 않았어요. 이어서 결제하려면: https://maketoeic.kr/pay/?p=" + (x.kind || "lc"))}" style="text-decoration:none">문자 보내기</a></div>`}</div>`;
         }).join("") : '<p class="note">아직 등록한 비회원이 없어요.</p>')
       : (O.length ? `<div style="overflow-x:auto"><table><tr><th>일시</th><th>이름</th><th>상품</th><th>금액</th><th>상태</th></tr>${O.map(function (o) {
-          return `<tr><td style="white-space:nowrap">${dt(o.approved_at || o.created_at)}</td><td>${esc(o.name)}<div style="font-size:12.5px">${esc(phoneFmt(o.phone))}</div></td><td>${esc(o.product || "")}</td><td style="white-space:nowrap">${(o.amount || 0).toLocaleString()}원</td><td>${ST[o.status] || esc(o.status)}${o.method ? '<div style="font-size:12.5px">' + esc(o.method) + '</div>' : ''}${o.status === "done" && (o.kind === "pass" || /정규반|이용권/.test(o.product || "")) ? `<button class="btn sm" style="margin-top:6px" data-onl="${esc(o.name)}|${esc(o.phone)}">온라인 수강생 등록</button>` : ""}</td></tr>`;
+          return `<tr><td style="white-space:nowrap">${dt(o.approved_at || o.created_at)}</td><td>${esc(o.name)}<div style="font-size:12.5px">${esc(phoneFmt(o.phone))}</div></td><td>${esc(o.product || "")}</td><td style="white-space:nowrap">${(o.amount || 0).toLocaleString()}원</td><td>${ST[o.status] || esc(o.status)}${o.method ? '<div style="font-size:12.5px">' + esc(o.method) + '</div>' : ''}${o.status === "done" && (o.kind === "pass" || /정규반|이용권/.test(o.product || "")) ? `<button class="btn sm" style="margin-top:6px" data-onl="${esc(o.name)}|${esc(o.phone)}">온라인 수강생 등록</button>` : ""}${o.status === "done" && (+o.amount === 100000 || /녹화 연장|다시보기/.test(o.product || "")) ? `<button class="btn sm" style="margin-top:6px" data-rec10="${esc(o.name)}|${esc(o.phone)}">학습실 열기 (시즌 전체)</button>` : ""}</td></tr>`;
         }).join("")}</table></div>` : '<p class="note">아직 결제 기록이 없어요.</p>');
     render(head() + `<div class="card"><div class="stat"><div><b>${L.length}</b>등록한 비회원</div><div><b>${paid}</b>결제한 사람</div><div><b>${L.length - paid}</b>미결제</div><div><b>${sum.toLocaleString()}</b>결제 금액(원)</div></div></div>
       <div class="card"><div class="chips"><button data-lt="leads" class="${logTab === "leads" ? "on" : ""}">비회원 등록 (${L.length})</button><button data-lt="orders" class="${logTab === "orders" ? "on" : ""}">결제 내역 (${O.length})</button></div>
@@ -1052,6 +1052,17 @@ function viewLog() {
       var a = b.dataset.onl.split("|"), st = today(), p = st.split("-"), d = new Date(+p[0], +p[1] - 1, +p[2]); d.setMonth(d.getMonth() + 1); d.setDate(d.getDate() - 1);
       function go() { editForm(null, false, { name: a[0], phone: String(a[1] || "").replace(/\D/g, ""), level: "기초", start_date: st, end_date: ymd(d), memo: ONL_MK + " 온라인 only 정규반 결제", plan: null, member: false }); }
       students.length ? go() : rpc("admin_list_students").then(function (x) { students = x || []; go(); }).catch(go);
+    }; });
+    /* 10만 원 결제(녹화 연장) → 수업 다시보기 · A급 과제 · 그 달 Season 학습실 전체를 1개월 열기 (2026-12-03) */
+    app.querySelectorAll("[data-rec10]").forEach(function (b) { b.onclick = function () {
+      var a = b.dataset.rec10.split("|"), ph = String(a[1] || "").replace(/\D/g, ""), st = today(), p = st.split("-"), d = new Date(+p[0], +p[1] - 1, +p[2]); d.setMonth(d.getMonth() + 1); d.setDate(d.getDate() - 1);
+      var cur = serForMonth(+p[0], +p[1]), memo = "10만 원 결제 · 수업 다시보기+A급+Season " + cur + " 전체 (" + st + ")";
+      function go() {
+        var x = findDup(a[0], ph, null);
+        var v = Object.assign({}, x || { name: a[0], phone: ph, level: "기초" }, { start_date: st, end_date: ymd(d), plan: null, cats: [], seasons: [cur], member: true, memo: (x && x.memo ? x.memo + " / " : "") + memo });
+        editForm(x ? v : null, false, x ? null : v);
+      }
+      rpc("admin_list_students").then(function (y) { students = y || []; go(); }).catch(go);
     }; });
   }).catch(function (e) { render(head() + '<div class="msg err">' + esc(e.message) + "</div>"); bindHead(); });
 }
