@@ -75,7 +75,7 @@ function viewHome() {
       (typeof viewLcvRounds === "function" && window.MKST_LCVID ? roomRow("#/lcv", "강의", "🎬 실전 모의고사 해설강의", "회차 → 문제를 골라 그 문제 강의만 보기", "") : "") +
       ("lcrow", ""))
     : box("📚 교재 · A급 과제 문제", "Season " + ser, "#FF581F",
-      roomRow("#/learn", "교재", "📝 교재 문제 풀기", ({ 1: "교재1 기출문법 · 기출어휘 · PART 7 · 해설", 2: "교재2 기출문법 · 기출어휘 · PART 7 · 해설", 3: "유형별 기본 문제 · PART 5~7 · 해설" })[ser] || "PART 5~7", "linear-gradient(125deg,#E95721,#FF8A3D)") +
+      roomRow("#/eb", "교재", "📖 교재 전자책 · RC 문제 풀기", "쪽마다 문제 풀고 제출 → 채점 · 해설 · 오답 분석 · 유형별 추가문제", "linear-gradient(125deg,#E95721,#FF8A3D)") +
       roomRow("#/a", "A급", "A급 과제", "1~15회 · PART 5·6·7 과제 · 해설 · 해설강의", ""));
   var bottom = lc ? "" : box("🔤 VOCA · 단어 게임", "Season " + ser, "#172844",
       `<a class="row" href="https://maketoeic.kr/ls/69ec23199641/voca/?s=${ser}" style="background:linear-gradient(125deg,#14233E,#233C5C);color:#fff;border:0;text-decoration:none"><span class="pill" style="background:#fff;color:#172844">VOCA</span><span class="t"><b style="color:#fff">VOCA 단어 암기장</b><small style="color:#fff">DAY 01~30 · 815단어 · 단어·파생어·예문 누르면 성우 발음</small></span>›</a>` +
