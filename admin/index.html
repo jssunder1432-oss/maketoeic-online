@@ -84,7 +84,7 @@ th{background:var(--bg);font-size:13px;color:var(--navy)}
 <script src="/study/onote-core.js?v=6"></script>
 <script>
 /* 새 버전(ver.txt)이 올라가면 앱·브라우저에 열려 있던 관리자 화면도 자동으로 새로 받기 */
-(function () { var B = "a1203r"; function chk() { fetch("ver.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) { v = (v || "").trim(); if (!v || v === B) return; try { if (sessionStorage.getItem("mkad:rl") === v) return; sessionStorage.setItem("mkad:rl", v); } catch (e) { } location.replace(location.pathname + "?v=" + v + location.hash); }).catch(function () { }); }
+(function () { var B = "a1208r"; function chk() { fetch("ver.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) { v = (v || "").trim(); if (!v || v === B) return; try { if (sessionStorage.getItem("mkad:rl") === v) return; sessionStorage.setItem("mkad:rl", v); } catch (e) { } location.replace(location.pathname + "?v=" + v + location.hash); }).catch(function () { }); }
   chk(); document.addEventListener("visibilitychange", function () { if (!document.hidden) chk(); }); window.addEventListener("pageshow", function (e) { if (e.persisted) location.reload(); }); })();
 (function () {
 "use strict";
@@ -125,6 +125,16 @@ function seaPlan(start, end) {
   var a = seasonsOf(start, end, false);
   if (!a.length) return "";
   return "열리는 Season: " + a.map(function (x) { return x[1] + "월 → <b>Season " + x[2] + "</b>"; }).join(", ");
+}
+// 파일은 Supabase 저장소 대신 Cloudflare R2(maketoeic-audio)에 올린다 (2026-12-08, Supabase 무료 용량 초과로 이전)
+// 업로드는 maketoeic-upload Worker가 관리자 로그인 토큰을 확인한 뒤 R2에 저장
+var R2_PUT = "https://maketoeic-upload.jssunder1432.workers.dev/", R2_PUB = "https://pub-461f2400791f4f4ea5c7a14ea96c96cf.r2.dev/";
+function r2Put(path, body, type) {
+  return sb.auth.getSession().then(function (s) {
+    var tok = s && s.data && s.data.session && s.data.session.access_token;
+    if (!tok) throw new Error("관리자 로그인이 필요해요");
+    return fetch(R2_PUT + path, { method: "PUT", headers: { Authorization: "Bearer " + tok, "Content-Type": type }, body: body });
+  }).then(function (r) { if (!r.ok) return r.text().then(function (t) { throw new Error("업로드 실패 (" + r.status + " " + t + ")"); }); return R2_PUB + path; });
 }
 function rpc(fn, args) { return sb.rpc(fn, args || {}).then(function (r) { if (r.error) throw r.error; return r.data; }); }
 function modal(html) { var m = document.createElement("div"); m.className = "modal"; m.innerHTML = '<div class="card">' + html + "</div>"; document.body.appendChild(m); m.addEventListener("click", function (e) { if (e.target === m) m.remove(); }); return m; }
@@ -474,7 +484,7 @@ function otScore(o, secs, prog) {
   r.basic = r.p[5] && r.p[5].k < OT_CUT; return r;
 }
 /* ---------- 📰 블로그 이미지: 날마다 학생들이 많이 틀린 문제 10개를 이미지로 (자동 저장 → 내려받기) ----------
-   - 관리자 화면을 열면 지난 7일 중 아직 안 만든 날을 자동으로 만들어 저장소(study-audio/blog/날짜/NN.png)에 올린다
+   - 관리자 화면을 열면 지난 7일 중 아직 안 만든 날을 자동으로 만들어 저장소(R2 maketoeic-audio/blog/날짜/NN.png)에 올린다
    - 목록 = content "blog" = { days: { "2026-11-05": [{ u, k, w, n }] } }
    - 문제: PART 5 · PART 6(빈칸 문장) · LC PART 2 — 오답 수 많은 순, 그날 10개가 안 되면 최근 7일에서 채움 */
 var BLOG = { sec: {}, busy: false };
@@ -572,7 +582,7 @@ function blogMake(day, force) {
     var up = items.map(function (it, i) {
       var cv = blogDraw(it, i + 1, day), path = "blog/" + day + "/" + String(i + 1).padStart(2, "0") + ".png";
       return new Promise(function (res) { cv.toBlob(res, "image/png"); }).then(function (b) {
-        return sb.storage.from("study-audio").upload(path, b, { contentType: "image/png", upsert: true }).then(function (r) { if (r.error) throw r.error; return { u: sb.storage.from("study-audio").getPublicUrl(path).data.publicUrl + "?t=" + Date.now(), k: it.k, w: it.w, n: it.n }; });
+        return r2Put(path, b, "image/png").then(function (url) { return { u: url + "?t=" + Date.now(), k: it.k, w: it.w, n: it.n }; });
       });
     });
     return Promise.all(up);
@@ -860,7 +870,7 @@ function viewRecs() {
         <div class="lr" style="grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center"><b style="font-size:14px">🎧 LC 시작</b><input class="in" data-k="lc" style="max-width:90px" placeholder="0:00" value="${r.lc != null ? secTxt(r.lc) : ""}"><b style="font-size:14px">📖 RC 시작</b><input class="in" data-k="rc" style="max-width:90px" placeholder="없음" value="${r.rc != null ? secTxt(r.rc) : ""}"><button class="btn ghost sm" data-auto>🤖 자막으로 자동 찾기</button></div>
         <div class="ap" style="grid-column:1/-1;display:none"></div></div>`;
     }
-    // 수업 자료 PDF: 고르면 바로 저장소(study-audio/rec-pdf/)에 올리고, 저장 누르면 영상과 함께 학생에게 보임
+    // 수업 자료 PDF: 고르면 바로 저장소(R2 maketoeic-audio/rec-pdf/)에 올리고, 저장 누르면 영상과 함께 학생에게 보임
     function drawF(rf) {
       var F = JSON.parse(rf.dataset.f || "[]");
       rf.innerHTML = F.map(function (f, i) { return '<span class="pf">📄 <a href="' + esc(f.u) + '" target="_blank" rel="noopener">' + esc(f.n) + '</a><button data-fx="' + i + '" title="빼기">✕</button></span>'; }).join("") +
@@ -874,9 +884,7 @@ function viewRecs() {
           return pr.then(function () {
             if (!/\.pdf$/i.test(file.name) && file.type !== "application/pdf") { n++; return; }
             var path = "rec-pdf/" + Date.now() + "_" + Math.random().toString(36).slice(2, 8) + ".pdf";
-            return sb.storage.from("study-audio").upload(path, file, { contentType: "application/pdf", upsert: false }).then(function (r) {
-              if (r.error) throw r.error;
-              var u = sb.storage.from("study-audio").getPublicUrl(path).data.publicUrl;
+            return r2Put(path, file, "application/pdf").then(function (u) {
               F.push({ n: file.name.replace(/\.pdf$/i, ""), u: u, p: path }); n++; up.textContent = "올리는 중… " + n + " / " + files.length;
             });
           });
