@@ -84,7 +84,7 @@ th{background:var(--bg);font-size:13px;color:var(--navy)}
 <script src="/study/onote-core.js?v=6"></script>
 <script>
 /* 새 버전(ver.txt)이 올라가면 앱·브라우저에 열려 있던 관리자 화면도 자동으로 새로 받기 */
-(function () { var B = "a1208r"; function chk() { fetch("ver.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) { v = (v || "").trim(); if (!v || v === B) return; try { if (sessionStorage.getItem("mkad:rl") === v) return; sessionStorage.setItem("mkad:rl", v); } catch (e) { } location.replace(location.pathname + "?v=" + v + location.hash); }).catch(function () { }); }
+(function () { var B = "a1208s"; function chk() { fetch("ver.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) { v = (v || "").trim(); if (!v || v === B) return; try { if (sessionStorage.getItem("mkad:rl") === v) return; sessionStorage.setItem("mkad:rl", v); } catch (e) { } location.replace(location.pathname + "?v=" + v + location.hash); }).catch(function () { }); }
   chk(); document.addEventListener("visibilitychange", function () { if (!document.hidden) chk(); }); window.addEventListener("pageshow", function (e) { if (e.persisted) location.reload(); }); })();
 (function () {
 "use strict";
@@ -894,6 +894,8 @@ function viewRecs() {
     }
     render(head() + `<div class="card"><p class="sec">당일 수업 녹화 링크</p>
       <p class="note" style="margin-top:0"><b>🤖 자막으로 자동 찾기</b>를 누르면 LC가 끝나고 RC가 시작되는 시간을 찾아 줘요 → 학생 화면에 [LC 처음부터] [RC 처음부터] 버튼이 생겨요.<br>유튜브에 <b>일부 공개</b>로 올린 수업 영상 주소를 붙여 넣고(수업 자료는 <b>📎 PDF 첨부</b>로 같이 올리고) 저장하면, 학생 학습실의 빨간 <b>🎥 당일 수업 녹화</b> 버튼에 최신순으로 나와요. 학생 화면에서 배속·재생바 끌기·전체화면을 쓸 수 있어요. Season을 고르면 그 Season 학생에게만 보여요.</p>
+      <div style="display:flex;gap:8px;margin-bottom:8px"><button class="btn ghost" id="r-add-top" style="flex:1">+ 녹화 영상 추가</button><button class="btn" id="r-save-top" style="flex:1;padding:14px">저장</button></div>
+      <div id="r-msg-top"></div>
       <div id="r-list">${list.map(row).join("")}</div>
       <button class="btn ghost" id="r-add" style="width:100%">+ 녹화 영상 추가</button>
       <div id="r-msg"></div><button class="btn" id="r-save" style="width:100%;padding:14px;margin-top:8px">저장</button></div>`);
@@ -901,6 +903,8 @@ function viewRecs() {
     var box = document.getElementById("r-list");
     function bindRm() { box.querySelectorAll("[data-rm]").forEach(function (b) { b.onclick = function () { b.closest(".rec").remove(); }; }); box.querySelectorAll("[data-auto]").forEach(function (b) { b.onclick = function () { recAuto(b.closest(".rec")); }; }); box.querySelectorAll(".rf:not([data-ok])").forEach(function (rf) { rf.dataset.ok = 1; drawF(rf); }); }
     bindRm();
+    document.getElementById("r-add-top").onclick = function () { document.getElementById("r-add").onclick(); };
+    document.getElementById("r-save-top").onclick = function () { document.getElementById("r-save").onclick(); };
     document.getElementById("r-add").onclick = function () { box.insertAdjacentHTML("afterbegin", row({ d: today(), t: "", u: "", s: "" })); bindRm(); box.querySelector("[data-k=t]").focus(); };
     document.getElementById("r-save").onclick = function () {
       var out = [], bad = 0;
@@ -912,7 +916,8 @@ function viewRecs() {
         var lc = txtSec(r.lc), rc = txtSec(r.rc);
         out.push({ t: r.t || (r.d + " 수업"), d: r.d, u: r.u, s: r.s ? +r.s : null, f: f.length ? f : undefined, lc: lc != null ? lc : undefined, rc: rc != null ? rc : undefined });
       });
-      var msg = document.getElementById("r-msg");
+      var m1 = document.getElementById("r-msg"), m2 = document.getElementById("r-msg-top");
+      var msg = { set innerHTML(h) { m1.innerHTML = h; m2.innerHTML = h; } };
       if (bad) { msg.innerHTML = '<div class="msg err">유튜브 주소가 아닌 칸이 ' + bad + "개 있어요.</div>"; return; }
       var o;
       rpc("admin_get_content", { p_key: "videos" }).then(function (cur) { o = Object.assign({}, cur || v, { rec: out }); return rpc("admin_put_content", { p_key: "videos", p_data: o, p_text: null }); }).then(function () { v = o; msg.innerHTML = '<div class="msg ok">저장했어요. (' + out.length + "개)</div>"; })
