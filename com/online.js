@@ -81,14 +81,14 @@
       "<p>수업 듣는 달에는 LC 실전 모의고사 · RC 문제 · A급 과제 해설강의 · VOCA를 휴대폰으로 무료 이용해요.</p>" +
       '<div class="pr">수업 달 <b>무료</b><br><span data-mkp="m">수업 끝난 뒤 수강생가로 계속</span></div>' +
       '<a class="bt nv" href="https://maketoeic.kr/study/">학습실 입장</a></div></div>' +
-      '<div class="c"><div class="mkonl-hd"><small>학원생이 아니어도</small><strong>비회원 30일 수강권</strong></div><div class="bd">' +
-      "<p>원하는 Season의 LC 실전 모의고사 10회 · 해설강의로 30일 훈련해요. 결제하면 바로 열려요.</p>" +
-      '<div class="pr"><b data-mkp="lc">30,000원</b> / 30일 · 교재 PDF 10,000원 추가</div>' +
-      '<a class="bt" href="https://maketoeic.kr/lc/">30일권 보기</a></div></div>' +
-      '<div class="c"><div class="mkonl-hd"><small>강의로 듣기</small><strong>A급RC 기본 Season 강의</strong></div><div class="bd">' +
-      "<p>해당 월 수업 당일 녹화 영상 + 과제 해설 · 30일 수강 · 교재 별매</p>" +
-      '<div class="pr"><b>150,000원</b><br>지난달 현장 수강생 100,000원</div>' +
-      '<a class="bt" href="https://maketoeic.liveklass.com/classes/323558" target="_blank" rel="noopener">수강신청</a></div></div>' +
+      '<div class="c"><div class="mkonl-hd"><small>현장에 오기 어려운 분</small><strong>온라인 only 정규반</strong></div><div class="bd">' +
+      "<p>정규강의(기초이론 설명 + 문제풀이) 수업 녹화 강의와 학습 앱으로 1개월 수강해요.</p>" +
+      '<div class="pr"><b>200,000원</b> / 1개월</div>' +
+      '<a class="bt" href="https://maketoeic.kr/class/">자세히 보기</a></div></div>' +
+      '<div class="c"><div class="mkonl-hd"><small>RC 모의고사 강의까지</small><strong>온라인 풀패키지</strong></div><div class="bd">' +
+      "<p>온라인 only 정규반 + 기출 RC 모의고사 10회 해설강의(수강기간 50일)</p>" +
+      '<div class="pr"><b>260,000원</b> / 1개월</div>' +
+      '<a class="bt" href="https://maketoeic.kr/class/#full">자세히 보기</a></div></div>' +
       "</div>" +
       '<p class="bk">※ 온라인 수강 교재비는 별도 · 택배 배송 시 착불 · 문의 요망 (010-4845-1432)</p>' +
       '<a class="more" href="https://maketoeic.kr/online/">온라인 수업 자세히 보기 →</a>';
