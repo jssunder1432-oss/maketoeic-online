@@ -99,9 +99,9 @@ function form(msg) {
     '<label for="nm">이름 (실명)</label><input id="nm" autocomplete="name" placeholder="실명을 적어 주세요 (예: 김민지)" value="' + esc(q.get("name") || "") + '">' +
     '<label for="ph">휴대폰 번호</label><input id="ph" inputmode="numeric" autocomplete="tel" placeholder="010-1234-5678">' +
     '' + (LC && avail().some(function (k) { return PRODS[k].priceM > 0 && PRODS[k].priceM !== PRODS[k].price; }) ? '<div class="msg ' + (MEM ? 'ok' : '') + '" id="memmsg" style="' + (MEM ? '' : 'background:#F3F5F9;color:#101828') + '">' + (MEM ? '✓ 메이크토익 수강생 확인 — 수강생 가격이 적용됐어요.' : '메이크토익에서 수업을 들은 학생은 등록된 이름 · 휴대폰 번호를 적으면 수강생 가격이 적용돼요.') + '</div>' : '') + '<p class="note">결제 후 학습실 입장 = <b>이름 + 휴대폰 번호 뒤 4자리</b>. 이미 학습실을 쓰고 있다면 등록된 번호를 그대로 적어 주세요.</p>' + (LC ? '<label class="ck"><input type="checkbox" id="agree"> 개인정보 수집 · 이용에 동의해요 (필수)</label>' + CONSENT : '') + (msg || "") + '</div>') +
-    (LC && !REG ? '<button class="btn" id="reg">등록하고 결제로 넘어가기</button>' : FULL ? '<div class="msg" style="background:#F3F5F9;color:#101828;font-weight:800;margin-top:12px">온라인 풀패키지는 지금 무통장 입금으로 받아요. 카드 결제는 곧 열려요.</div>' :
-    ('<div class="card">' + (LC ? '<b style="color:var(--ink)">② 결제 (신용카드)</b>' : '<b style="color:var(--ink)">결제 (신용카드)</b>') + '<div id="pm"></div><div id="ag"></div></div>' +
-    '<button class="btn" id="go">' + PRICE.toLocaleString() + '원 결제하기</button>') +
+    (LC && !REG ? '<button class="btn" id="reg">등록하고 결제로 넘어가기</button>' : 
+    ((FULL ? '<div class="msg" style="background:#F3F5F9;color:#101828;font-weight:800;margin-top:12px">온라인 풀패키지는 지금 무통장 입금으로 받아요. 카드 결제는 곧 열려요.</div>' : '<div class="card">' + (LC ? '<b style="color:var(--ink)">② 결제 (신용카드)</b>' : '<b style="color:var(--ink)">결제 (신용카드)</b>') + '<div id="pm"></div><div id="ag"></div></div>' +
+    '<button class="btn" id="go">' + PRICE.toLocaleString() + '원 결제하기</button>')) +
     (BANK ? '<div class="card" style="border:2px solid #E95721;margin-top:12px"><b style="color:var(--ink)">또는 무통장 입금</b>' +
       '<div class="msg" style="background:#FFF4EC;color:#101828;font-weight:800;margin-top:8px">🏦 은행 계좌로 직접 입금해도 돼요.</div>' +
       (FREEPDF() ? '<div class="msg" style="background:#E8F7EF;color:#0E7A4F;font-weight:800;margin-top:10px">📘 교재 PDF는 10,000원 추가 비용 — 원하면 카카오톡 고객 문의로 신청해 주세요</div>' : '') +
