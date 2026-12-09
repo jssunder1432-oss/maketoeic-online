@@ -57,9 +57,17 @@ function ebvBtn(l, big) {
   if (!l.d) return `<div class="ebv-qb off">🎬 ${lb} — 곧 열려요</div>`;
   return `<button class="ebv-qb${big ? " big" : ""}" data-ebvq="${l.ser}:${l.n}">▶ ${lb} <small>${Math.floor(l.d / 60)}분 ${Math.round(l.d % 60)}초</small></button>`;
 }
+// A급과제 문항별 새 해설영상(agvid-data.js: MKST_AG, MKST_AGQ[책][쪽][문항순번] = [영상키]) — 2026-12-10
+function agIdx() { if (window.__agIdx) return window.__agIdx; var o = {}; Object.keys(window.MKST_AG || {}).forEach(function (s) { Object.keys(MKST_AG[s]).forEach(function (r) { MKST_AG[s][r].forEach(function (l) { o[l.u] = Object.assign({ s: +s, r: +r }, l); }); }); }); return (window.__agIdx = o); }
+function agOnQ(h, i) { var Q = ((window.MKST_AGQ || {})[h.id] || {})[h.n]; if (!Q || !Q[i]) return []; var X = agIdx(); return Q[i].map(function (k) { return X[k]; }).filter(function (l) { return l && allowedSeries().indexOf(l.s) >= 0; }); }
+function agPageHas(h) { return !!(((window.MKST_AGQ || {})[h.id] || {})[h.n]); }
+function agNm(l) { return "A급 과제 " + l.r + "회 " + (l.p === 5 ? (l.g.replace("PART 5", "").trim() ? l.g.replace("PART 5", "").trim() + " " : "") : "") + l.t + " 해설영상"; }
+function agBtn(l) { return `<button class="ebv-qb big" data-agv="${esc((window.MKST_AG_BASE || "") + l.u)}" data-agt="${esc(agNm(l))}">▶ ${esc(agNm(l))} <small>${Math.floor(l.d / 60)}분 ${Math.round(l.d % 60)}초</small></button>`; }
 function ebvAfterQ(q, i) {
   var o = ebvOnPage().filter(function (x) { return x.qs && x.qs[x.qs.length - 1] === String(q.n); }).map(function (l) { return ebvBtn(l, true); }).join("");
   var h = ebvHere(); if (!h) return o;
+  var ag = agOnQ(h, i); if (ag.length) return o + ag.map(agBtn).join("");
+  if (agPageHas(h) && Object.keys(agIdx()).some(function (k) { var l = agIdx()[k]; return l.s === ebvBook(h.id); })) return o;
   ((window.MKST_EBAL || {})[h.id] || {})[h.n] && ((window.MKST_EBAL || {})[h.id] || {})[h.n].forEach(function (a) {
     if (a[0] !== i || allowedSeries().indexOf(a[1]) < 0) return;
     var L = (((window.MKST_ALEC || {})[a[1]] || {})[a[2]] || {})[a[3]] || [];
@@ -74,10 +82,19 @@ function ebvAfterQ(q, i) {
 function ebvPg(d) {
   var ov = app.querySelector("#eb-ov"); if (!ov) return;
   ov.querySelectorAll(".ebv-pb").forEach(function (x) { x.remove(); });
-  var L = ebvOnPage(), Q = d.q || [], QP = d.qp || []; if (!L.length) return;
+  var L = ebvOnPage(), Q = d.q || [], QP = d.qp || [], h = ebvHere(); if (!L.length && !(h && agPageHas(h))) return;
   Q.forEach(function (q, i) {
     var P = QP[i]; if (!P || P.c || P.length < 3) return;
-    var V = L.filter(function (x) { return x.qs && x.qs[x.qs.length - 1] === String(q.n); }); if (!V.length) return;
+    var V = L.filter(function (x) { return x.qs && x.qs[x.qs.length - 1] === String(q.n); });
+    var A = h ? agOnQ(h, i) : [];
+    if (A.length) {
+      var k0 = q.k || 4, xa = P[0] + Math.min(k0 * 0.031 + (P[3] ? 0.07 : 0), P[2] - P[0] - 0.006) + 0.008;
+      var ea = document.createElement("div"); ea.className = "ebv-pb";
+      ea.style.left = xa * 100 + "%"; ea.style.top = P[1] * 100 + "%"; ea.style.maxWidth = Math.max(0.05, P[2] - xa) * 100 + "%";
+      ea.innerHTML = A.map(function (l) { return `<button data-agv="${esc((window.MKST_AG_BASE || "") + l.u)}" data-agt="${esc(agNm(l))}">▶ ${/추가/.test(l.t) ? "추가설명" : "해설"}</button>`; }).join("");
+      ov.appendChild(ea); return;
+    }
+    if (!V.length) return;
     var k = q.k || 4, x0 = P[0] + Math.min(k * 0.031 + (P[3] ? 0.07 : 0), P[2] - P[0] - 0.006) + 0.008;
     var el = document.createElement("div"); el.className = "ebv-pb";
     el.style.left = x0 * 100 + "%"; el.style.top = P[1] * 100 + "%"; el.style.maxWidth = Math.max(0.05, P[2] - x0) * 100 + "%";
@@ -122,6 +139,7 @@ function ebvModal(title, src) {
   window.addEventListener("hashchange", close);
   var v = md.querySelector("video"), pr = v.play(); if (pr && pr.catch) pr.catch(function () { });
 }
+if (!window.__agvClick) { window.__agvClick = 1; document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-agv]"); if (!b) return; e.preventDefault(); e.stopPropagation(); ebvModal("▶ " + esc(b.dataset.agt || "해설영상"), b.dataset.agv); }, true); }
 if (!window.__ebvClick) { window.__ebvClick = 1; document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-ebvq]"); if (!b) return; e.preventDefault(); e.stopPropagation(); var a = b.dataset.ebvq.split(":"); ebvOpen(+a[0], +a[1]); }, true); document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-ebal]"); if (!b) return; e.preventDefault(); e.stopPropagation(); var a = b.dataset.ebal.split(":").map(Number); ebvModal(`▶ A급 과제 ${a[1]}회 PART ${a[2]} 해설강의 ${a[3]}부`, ebvAlSrc(a[0], a[1], a[2], a[3])); }, true); }
 if (!document.getElementById("ebv-css")) { var ebvS = document.createElement("style"); ebvS.id = "ebv-css"; ebvS.textContent = ".mkst .ebv-pb{position:absolute;z-index:5;display:flex;gap:.4cqw;flex-wrap:wrap;transform:translateY(-4%)}.mkst .ebv-pb button{border:0;border-radius:99px;background:rgba(233,87,33,.62);color:#fff;font-weight:900;font-size:max(7px,.82cqw);line-height:1;padding:.42cqw .75cqw;white-space:nowrap;box-shadow:none;cursor:pointer;margin:0;min-height:0;width:auto}.ebv-qb{display:flex;align-items:center;gap:8px;width:100%;margin:8px 0 4px;padding:11px 14px;border:2px solid #E95721;border-radius:12px;background:#FFF4EC;color:#C2410C;font-weight:800;font-size:15px;cursor:pointer;text-align:left}.ebv-qb small{margin-left:auto;color:#33404F;font-weight:700;font-size:12px}.ebv-qb.off{border-style:dashed;color:#5B6573;background:#fff;cursor:default}.eb-pr .ebv-qb{width:auto;margin:0 0 0 6px;padding:6px 10px;font-size:13px}.eb-pr .ebv-qb small{display:none}.ebv-md{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:10px}.ebv-md .bx{width:min(960px,100%);background:#000;border-radius:14px;overflow:hidden}.ebv-md .hd{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#172844;color:#fff}.ebv-md .hd b{flex:1;font-size:15px}.ebv-md .hd button{border:0;background:#fff;color:#172844;border-radius:8px;width:34px;height:34px;font-size:17px;font-weight:800;cursor:pointer}"; document.head.appendChild(ebvS); }
 function lecturesOf(sec) {

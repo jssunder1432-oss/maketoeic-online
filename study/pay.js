@@ -59,12 +59,14 @@ function viewExpired() {
 }
 // ---------- 열람 범위 제한 : 비회원 30일권(lc/rc/lcrc) 또는 관리자가 고른 카테고리(cats) ----------
 //   카테고리: lcmock(LC 실전 모의고사·해설강의) lcp2(LC Part 2 유형별) rcbook(RC 교재·추가 문제·실전 테스트) agrade(A급 과제·해설강의) voca(VOCA·단어 게임)
-function myCats() { var c = (S.profile || {}).cats; return c && c.length ? c : null; }
+function myCats() { var c = ((S.profile || {}).cats || []).filter(function (k) { return k !== "rcmock"; }); return c.length ? c : null; }
+// RC 모의고사 해설강의: 풀패키지(rcmock = 다른 메뉴는 그대로 + RC 모의고사) · RC 모의고사 강의만(rcmockonly = RC 모의고사만) — 2026-12-10
+function hasRcm() { var c = (S.profile || {}).cats || []; return c.indexOf("rcmock") >= 0 || c.indexOf("rcmockonly") >= 0; }
 function hasCat(k) { var c = myCats(); return !c || c.indexOf(k) >= 0; }
 function payPart() { var p = S.profile || {}; return p.full === false && (p.plan === "lc" || p.plan === "rc" || p.plan === "lcrc"); }
 function payLc() { return !!myCats(); }
 function planLC() { return hasCat("lcmock") || hasCat("lcp2"); }
-function planRC() { return hasCat("rcbook") || hasCat("agrade") || hasCat("voca"); }
+function planRC() { return hasCat("rcbook") || hasCat("agrade") || hasCat("voca") || hasCat("rcmockonly"); }
 function planName() { var p = (S.profile || {}).plan; if (!payPart()) return "학습실"; return p === "lcrc" ? "LC+RC 30일 수강권" : p === "rc" ? "RC 30일 수강권" : "LC 30일 수강권"; }
 function secCat(s) { return s.area === "LC" ? (/LC 실전 모의고사/.test(s.group || "") ? "lcmock" : "lcp2") : s.group === "A급 과제" ? "agrade" : "rcbook"; }
 function planSec(s) {
@@ -77,6 +79,7 @@ function catOpen(h) {
   var r = h[0] || "";
   if (LC_OPEN.indexOf(r) >= 0) return true;
   if (r === "mock") return hasCat("rcbook");
+  if (r === "rcm") return hasRcm();
   if (r === "a" || r === "alec") return hasCat("agrade");
   if (["v", "w", "game", "race", "rank", "rrank"].indexOf(r) >= 0) return hasCat("voca");
   if (r === "rec") return !payPart();

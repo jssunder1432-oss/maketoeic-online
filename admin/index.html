@@ -114,7 +114,7 @@ function seasonsOf(start, end, upToNow) {
   return out;
 }
 function seaTag(s) {
-  var ct = s.cats && s.cats.length ? ' <span class="tag soon">' + s.cats.map(function (k) { return { lcmock: "LC모의", lcp2: "LC유형", rcbook: "RC교재", agrade: "A급", voca: "VOCA" }[k]; }).join("·") + '</span>' : "";
+  var ct = s.cats && s.cats.length ? ' <span class="tag soon">' + s.cats.map(function (k) { return { lcmock: "LC모의", lcp2: "LC유형", rcbook: "RC교재", agrade: "A급", voca: "VOCA", rcmock: "풀패키지·RC모의", rcmockonly: "RC모의만" }[k]; }).join("·") + '</span>' : "";
   if (PLAN_NM[s.plan] && !(s.seasons && s.seasons.length)) return ct;
   if (s.seasons && s.seasons.length) return ct + " " + s.seasons.map(function (n) { return `<span class="tag" style="background:#FF581F;color:#fff">Season ${n}</span>`; }).join(" ") + ' <span class="tag soon">직접 지정</span>';
   var a = seasonsOf(s.start_date, s.end_date, true), u = [];
@@ -194,7 +194,7 @@ function bindHead() {
 /* ---------- 수강생 목록 ---------- */
 function refresh() { return rpc("admin_list_students").then(function (d) { students = d || []; SUBM = null; draw(); setTimeout(function () { try { blogAuto(); } catch (e) { } }, 4000); }).catch(function (e) { render('<div class="msg err">' + esc(e.message) + "</div>"); }); }
 function stTag(s) { return s.days_left < 0 ? '<span class="tag end">만료</span>' : s.days_left <= 7 ? `<span class="tag soon">D-${s.days_left}</span>` : `<span class="tag ok">D-${s.days_left}</span>`; }
-var CATS = [["lcmock", "LC 실전 모의고사 · 해설강의"], ["lcp2", "LC Part 2 유형별"], ["rcbook", "RC 교재 문제 · 실전 테스트"], ["agrade", "A급 과제 · 해설강의"], ["voca", "VOCA · 단어 게임"]];
+var CATS = [["lcmock", "LC 실전 모의고사 · 해설강의"], ["lcp2", "LC Part 2 유형별"], ["rcbook", "RC 교재 문제 · 실전 테스트"], ["agrade", "A급 과제 · 해설강의"], ["voca", "VOCA · 단어 게임"], ["rcmock", "＋ RC 모의고사 해설강의 (풀패키지 · 다른 메뉴는 그대로)"], ["rcmockonly", "RC 모의고사 해설강의만 (RC 모의고사 강의만 등록 · 나머지 잠금)"]];
 var PLAN_CATS = { lc: ["lcmock"], rc: ["rcbook"], lcrc: ["lcmock", "rcbook"] };
 var PLAN_NM = { lc: "LC 30일권", rc: "RC 30일권", lcrc: "LC+RC 30일권" };
 var ONL_MK = "[온라인]";
@@ -332,8 +332,10 @@ function editForm(s, renew, tpl) {
   function sea() { var st = m.querySelector("#f-start").value, en = m.querySelector("#f-end").value, el = m.querySelector("#f-sea"), pl = m.querySelector("#f-plan").value;
     var pick = [].map.call(m.querySelectorAll("#f-seas input:checked"), function (c) { return "Season " + c.value; });
     var cats = [].map.call(m.querySelectorAll("#f-cats input:checked"), function (c) { return c.value; });
+    var rcmF = cats.indexOf("rcmock") >= 0; cats = cats.filter(function (k) { return k !== "rcmock"; });
     var catTxt = (cats.length ? cats : PLAN_CATS[pl] || null);
     catTxt = catTxt ? catTxt.map(function (k) { return CATS.filter(function (c) { return c[0] === k; })[0][1]; }).join(", ") : "전체 (LC · RC · A급 과제 · VOCA)";
+    if (rcmF) catTxt += " + RC 모의고사 해설강의(풀패키지)";
     var seaTxt = pick.length ? pick.join(", ") + " (직접 고름)" : pl ? "이번 달 Season (체크하면 그 Season으로)" : (seaPlan(st, en).replace("열리는 Season: ", "") || "기간을 넣으면 보여요") + " (기간 기준 자동)";
     el.innerHTML = "열리는 Season: <b>" + seaTxt + "</b><br>열리는 카테고리: <b>" + catTxt + "</b>" + (cats.length ? " (직접 고름)" : pl ? " (상품 기본)" : " (기본)");
   }
