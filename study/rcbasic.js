@@ -112,6 +112,19 @@ document.addEventListener("click", function (e) { var b = e.target.closest && e.
     var c = document.querySelector(".mkst .card"); if (!c) return;
     var d = document.createElement("div"); d.id = "rcb-p5pdf"; d.innerHTML = p5bPdfBtn(); c.insertAdjacentElement("afterend", d);
   }
+  // 교재 전자책 목차: PART 5 어휘 · PART 7 바로 위 이론 강의 (2026-12-10, 기초 RC 입문 제외)
+  function thvBox(key, re, id, ttl, sub) {
+    if (document.getElementById(id)) return;
+    var L = ((window.MKST_THV || {})[key]) || []; if (!L.length) return;
+    var chs = [].slice.call(document.querySelectorAll(".mkst .eb-ch"));
+    var t = chs.filter(function (c) { var b = c.querySelector("b"); return b && re.test(b.textContent); })[0]; if (!t) return;
+    var base = (window.MKST_EBV_BASE || "");
+    var d = document.createElement("div"); d.className = "eb-ch"; d.id = id; d.style.borderColor = "#1F3864";
+    d.innerHTML = '<b style="background:#EEF3FB">' + ttl + ' <small style="color:#5B6573;font-weight:700">' + L.length + '강 · ' + sub + '</small></b><div class="eb-sub">' +
+      L.map(function (l, i) { return '<button data-thv="' + i + '">' + esc2(l.h) + '<small>▶ ' + Math.max(1, Math.round(l.d / 60)) + "분</small></button>"; }).join("") + "</div>";
+    t.parentNode.insertBefore(d, t);
+    d.querySelectorAll("[data-thv]").forEach(function (b) { b.onclick = function () { var l = L[+b.dataset.thv]; playU(base + l.u, l.h); }; });
+  }
   function p5bBox() {
     if (document.getElementById("rcb-p5b")) return;
     var chs = [].slice.call(document.querySelectorAll(".mkst .eb-ch")); if (!chs.length) return;
@@ -125,7 +138,7 @@ document.addEventListener("click", function (e) { var b = e.target.closest && e.
     d.querySelectorAll("[data-p5b]").forEach(function (b) { b.onclick = function () { var l = L[+b.dataset.p5b]; playU(base + l.u, l.h || l.t); }; });
   }
   function tick() {
-    if (/^#\/eb/.test(location.hash)) { listBtn(); p5bBox(); }
+    if (/^#\/eb/.test(location.hash)) { listBtn(); p5bBox(); thvBox("vt", /PART 5 (기출어휘|어휘)/, "rcb-thv5", "📗 파트5 어휘 이론 강의", "PART 5 어휘 들어가기 전에"); thvBox("pt", /PART 7 (기출독해|독해)/, "rcb-thv7", "📙 파트7 독해 이론 강의", "PART 7 독해 들어가기 전에"); }
     p5bRoom();
     var m = /^#\/eb\/bb\/(\d+)/.exec(location.hash), qb = document.getElementById("eb-qbox") || document.getElementById("eb-psbox");
     var old = document.getElementById("rcb-ebv");
