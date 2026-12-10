@@ -29,7 +29,7 @@ function rcbView(p) {
     var grp = function (k, nm) { var L = D.units.filter(function (x) { return x.k === k; }); if (!L.length) return ""; return '<div class="grp">' + nm + '</div>' + L.map(function (x) { return '<button class="row" data-rcbgo="' + k + "/" + x.u + '"><span class="pill ' + (k === "g" ? "o" : "n") + '">Unit ' + (x.u < 10 ? "0" : "") + x.u + '</span><span class="t"><b>' + esc(x.nm || (k === "g" ? "문법" : "독해") + " Unit " + x.u) + '</b><small>' + (k === "g" ? "문법" : "독해") + " · 강의 " + x.v.length + "개</small></span>›</button>"; }).join(""); };
     render(rcbTop("📘 RC 기초강의", "__ex") +
       '<div class="card hero"><span class="kicker">MAKE TOEIC · RC 기초강의</span><h1>📘 RC 기초강의</h1><p>메이크토익 기초RC 입문 교재 해설강의예요. 문법 Unit부터 독해 Unit까지 차례대로 들으면 돼요. <b>강의는 평생 무료</b>로 볼 수 있어요.</p></div>' +
-      rcbPdfBox() + grp("g", "📝 문법") + grp("r", "📖 독해"));
+      (S.rcbEx ? "" : '<button class="row" data-rcbeb="1" style="border:2px solid #5B2A86;background:#F6F0FC"><span class="pill" style="background:#5B2A86;color:#fff">전자책</span><span class="t"><b>📖 기초 RC 입문 교재 전자책</b><small>단어를 누르면 품사·뜻 · 문제 풀고 채점하면 정답·해설</small></span>›</button>') + rcbPdfBox() + grp("g", "📝 문법") + grp("r", "📖 독해"));
   } else if (a.length === 2) {
     var x = rcbUnit(a[0], a[1]);
     if (!x) { render(rcbTop("RC 기초강의", "") + '<div class="empty">강의를 찾지 못했어요.</div>'); }
@@ -52,6 +52,7 @@ function rcbView(p) {
   }
   if (!S.rcbEx) bindCommon();
   app.querySelectorAll("[data-rcbgo]").forEach(function (b) { b.onclick = function () { var g = b.dataset.rcbgo; if (g === "__ex") { if (S.rcbEx) { S.rcbEx = 0; viewExpired(); } else go("#/"); return; } rcbNav(g); window.scrollTo(0, 0); }; });
+  app.querySelectorAll("[data-rcbeb]").forEach(function (b) { b.onclick = function () { ls("ebtab", "1"); go("#/eb/all/" + curSer()); }; });
   window.scrollTo(0, 0);
 }
 function rcbExBind() {

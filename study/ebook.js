@@ -13,7 +13,7 @@ function ebPdfFolder(ser) {
   var F = EB_PDF[ser] || []; if (!F.length) return "";
   return `<div class="eb-fd"><b>📁 원본 PDF 받기 <small>Season ${ser}</small></b>${F.map(function (f) { return `<a class="row" href="${EB_BASE}files/${f[0]}.pdf?v=1125" download="${esc(f[2])}" target="_blank" rel="noopener"><span class="pill" style="background:${/ans/.test(f[0]) ? "#1E8E5A" : "#172844"};color:#fff">${/ans/.test(f[0]) ? "해설" : "교재"}</span><span class="t"><b>${esc(f[1])}</b><small>${f[3]} · 누르면 내려받아요</small></span>⬇</a>`; }).join("")}</div>`;
 }
-var EB_BOOKS = { 1: [{ id: "b1", nm: "교재1", sub: "문제 교재" }], 2: [{ id: "b2", nm: "교재2", sub: "문제 교재" }], 3: [{ id: "b3", nm: "통합 교재", sub: "문제 교재" }] };
+var EB_BOOKS = { 1: [{ id: "b1", nm: "교재1", sub: "문제 교재" }, { id: "bb", nm: "기초 RC 입문", sub: "기초 교재 · 평생 무료" }], 2: [{ id: "b2", nm: "교재2", sub: "문제 교재" }, { id: "bb", nm: "기초 RC 입문", sub: "기초 교재 · 평생 무료" }], 3: [{ id: "b3", nm: "통합 교재", sub: "문제 교재" }, { id: "bb", nm: "기초 RC 입문", sub: "기초 교재 · 평생 무료" }] };
 var EB = { meta: {}, page: {} };
 function ebBooks(ser) { return EB_BOOKS[ser] || []; }
 function ebMeta(id) {
@@ -151,7 +151,7 @@ function ebFreePdf() {
 function ebRoomBox() {
   var al = allowedSeries().slice().sort(), cur = curSer(), rows = [];
   [cur].forEach(function (n) {
-    ebBooks(n).forEach(function (b) {
+    ebBooks(n).filter(function (b) { return b.id !== "bb"; }).forEach(function (b) {
       rows.push(`<button class="row" data-go="#/eb/all/${n}" style="${n === cur ? "background:linear-gradient(125deg,#5B2A86,#8E4FD1);color:#fff;border:0" : ""}"><span class="pill" style="background:${n === cur ? "#fff" : "#5B2A86"};color:${n === cur ? "#5B2A86" : "#fff"}">S${n}</span><span class="t"><b style="${n === cur ? "color:#fff" : ""}">📖 ${esc(b.nm)}</b><small style="${n === cur ? "color:#fff" : ""}">Season ${n} 교재 · LC · RC 전체${n === cur ? " · 지금 Season" : ""}</small></span>›</button>`);
     });
     if ((EB_PDF[n] || []).length) rows.push(`<button class="row" data-go="#/eb/all/${n}" style="border:1.5px dashed #172844"><span class="pill" style="background:#172844;color:#fff">PDF</span><span class="t"><b>📁 원본 PDF 받기</b><small>교재 PDF · 해설지 PDF 내려받기 (목차 맨 아래)</small></span>›</button>`);
