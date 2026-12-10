@@ -1,5 +1,5 @@
 /* 학습실 첫 화면(학습실 고르기) 순서 바꾸기 (2026-12-10)
-   - 📚 교재 전자책 상자를 맨 위(큰 카드 바로 아래)로
+   - Season 바꾸기 → 📚 교재 전자책 순서로 맨 위(큰 카드 바로 아래)에
    - LC · RC 학습실 위에 '📘 기초 RC 토익 학습실' → #/basicrc = 파트5 기초 해설강의(1~21강)만 모아 보는 영상 목록
    - ebook.js · ebvid.js · nmeb.js 다음에 불러와야 한다(그 파일들이 넣은 코드를 앵커로 쓴다). */
 (function () {
@@ -17,7 +17,7 @@ window.MKST_PATCHES = (window.MKST_PATCHES || []).concat([
 // 교재 전자책을 맨 위로, 기초 RC 학습실을 LC · RC 위로
 ["    ${ebFreePdf()}${ebRoomBox()}${recBox()}", "    ${recBox()}"],
 ["<p>들어간 학습실의 학습만 보여요. 안에서 언제든 학습실을 바꿀 수 있어요.</p></div>\n    ${allowedSeries().length ? serBar() : \"\"}\n    <button class=\"row\" data-room=\"LC\"",
- "<p>들어간 학습실의 학습만 보여요. 안에서 언제든 학습실을 바꿀 수 있어요.</p></div>\n    ${ebFreePdf()}${ebRoomBox()}${allowedSeries().length ? serBar() : \"\"}\n    ${basicRcBox()}<button class=\"row\" data-room=\"LC\""],
+ "<p>들어간 학습실의 학습만 보여요. 안에서 언제든 학습실을 바꿀 수 있어요.</p></div>\n    ${allowedSeries().length ? serBar() : \"\"}${ebFreePdf()}${ebRoomBox()}\n    ${basicRcBox()}<button class=\"row\" data-room=\"LC\""],
 // 영상 목록 화면을 기초 강의만 보이게도 쓸 수 있게
 ["function viewEbVid(ser) {\n", FN + "\nfunction viewEbVid(ser, bc) {\n  var TT = bc ? \"기초 RC 토익 학습실\" : \"수업 영상\";\n"],
 ["  var C = ebvCats(ser), L = ebvAll(ser), cur = -1;\n", "  var C = ebvCats(ser), L = ebvAll(ser), cur = -1;\n  if (bc) L = L.filter(function (l) { return C[l.ci] && /기초/.test(C[l.ci].c); });\n"],
