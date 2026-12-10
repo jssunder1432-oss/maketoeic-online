@@ -53,7 +53,7 @@ function viewALec(ser, n, part) {
   var L2 = []; [5, 6, 7].forEach(function (p) { (R[p] || []).forEach(function (d, i) { L2.push({ p: p, k: i + 1, d: d, n: (R[p] || []).length }); }); });
   var cur = -1;
   render(topbar("A급 과제 " + n + "회 해설강의") +
-    `<div style="position:sticky;top:0;z-index:5;border-radius:14px;overflow:hidden;background:#000;margin-bottom:8px"><video id="al-v" controls playsinline preload="none" style="display:block;width:100%;aspect-ratio:16/9;background:#000"></video></div>` +
+    `<div style="position:sticky;top:0;z-index:5;border-radius:14px;overflow:hidden;background:#000;margin-bottom:8px"><video id="al-v" controls playsinline preload="none" style="display:block;width:100%;aspect-ratio:16/9;background:#000" data-ag="1"></video></div>` +
     `<p id="al-now" style="margin:0 2px 10px;color:#33404F;font-size:14px">아래에서 강의를 고르면 바로 재생돼요.</p>` +
     [5, 6, 7].filter(function (p) { return R[p] && R[p].length; }).map(function (p) {
       return `<div class="grp">PART ${p}</div>` + L2.map(function (l, i) {
