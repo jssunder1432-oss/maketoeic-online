@@ -105,6 +105,13 @@ document.addEventListener("click", function (e) { var b = e.target.closest && e.
     Object.keys(E).some(function (k) { return (E[k] || []).some(function (c) { if (c.c === "파트5 기초 해설강의") { L = c.l || []; return true; } }); });
     return L || [];
   }
+  function p5bPdf() { try { return ((window.MKST_CONFIG || {}).audioBase || "").replace(/\/$/, "") + "/" + atob("ZmRwLmtvb2ItYjVwLzQwMjFkYzgyNzQ1ZGE0NjM5ODg4NzdiYS1mZHAvY2lzYWJjcg==").split("").reverse().join(""); } catch (e) { return ""; } }
+  function p5bPdfBtn() { return '<a class="btn" href="' + esc2(p5bPdf()) + '" target="_blank" rel="noopener" download style="background:#E95721;display:block;text-align:center;margin:8px 0">📥 파트5 기초 해설강의 교재 PDF 다운로드</a>'; }
+  function p5bRoom() {
+    if (location.hash !== "#/basicrc" || document.getElementById("rcb-p5pdf")) return;
+    var c = document.querySelector(".mkst .card"); if (!c) return;
+    var d = document.createElement("div"); d.id = "rcb-p5pdf"; d.innerHTML = p5bPdfBtn(); c.insertAdjacentElement("afterend", d);
+  }
   function p5bBox() {
     if (document.getElementById("rcb-p5b")) return;
     var chs = [].slice.call(document.querySelectorAll(".mkst .eb-ch")); if (!chs.length) return;
@@ -113,12 +120,13 @@ document.addEventListener("click", function (e) { var b = e.target.closest && e.
     var base = (window.MKST_EBV_BASE || "");
     var d = document.createElement("div"); d.className = "eb-ch"; d.id = "rcb-p5b"; d.style.borderColor = "#E95721";
     d.innerHTML = '<b style="background:#FFF4EC">📘 파트5 기초 해설강의 <small style="color:#5B6573;font-weight:700">' + L.length + '강 · PART 5 문법 들어가기 전에</small></b><div class="eb-sub">' +
-      L.map(function (l, i) { return '<button data-p5b="' + i + '"' + (l.d ? "" : " disabled") + '>' + esc2(l.h || l.t || (i + 1) + "강") + (l.d ? '<small>▶ ' + Math.floor(l.d / 60) + "분</small>" : "<small>곧 열려요</small>") + "</button>"; }).join("") + "</div>";
+      L.map(function (l, i) { return '<button data-p5b="' + i + '"' + (l.d ? "" : " disabled") + '>' + esc2(l.h || l.t || (i + 1) + "강") + (l.d ? '<small>▶ ' + Math.floor(l.d / 60) + "분</small>" : "<small>곧 열려요</small>") + "</button>"; }).join("") + "</div>" + '<div style="padding:0 10px 10px">' + p5bPdfBtn() + "</div>";
     t.parentNode.insertBefore(d, t);
     d.querySelectorAll("[data-p5b]").forEach(function (b) { b.onclick = function () { var l = L[+b.dataset.p5b]; playU(base + l.u, l.h || l.t); }; });
   }
   function tick() {
     if (/^#\/eb/.test(location.hash)) { listBtn(); p5bBox(); }
+    p5bRoom();
     var m = /^#\/eb\/bb\/(\d+)/.exec(location.hash), qb = document.getElementById("eb-qbox") || document.getElementById("eb-psbox");
     var old = document.getElementById("rcb-ebv");
     if (!m || !qb) { if (old && !m) old.remove(); return; }
