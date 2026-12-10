@@ -125,6 +125,33 @@ document.addEventListener("click", function (e) { var b = e.target.closest && e.
     t.parentNode.insertBefore(d, t);
     d.querySelectorAll("[data-thv]").forEach(function (b) { b.onclick = function () { var l = L[+b.dataset.thv]; playU(base + l.u, l.h); }; });
   }
+  // 교재1·2·3 전자책: PART 5 어휘 · PART 7 시작 쪽 위 이론 강의 / RC 모의고사 상단 이론 강의 모음 (2026-12-11)
+  var THV_PG = { b1: { 85: "vt", 108: "pt" }, b2: { 91: "vt", 112: "pt" }, b3: { 77: "vt", 98: "pt" } };
+  var THV_NM = { p5b: ["📘 파트5 문법 이론 강의", "#E95721", "#FFF4EC"], vt: ["📗 파트5 어휘 이론 강의", "#1F7A4D", "#EEF8F1"], pt: ["📙 파트7 독해 이론 강의", "#1F3864", "#EEF3FB"] };
+  function thvList(k) { if (k === "p5b") return p5bList().map(function (l) { return { h: l.h || l.t, u: l.u, d: l.d }; }); return ((window.MKST_THV || {})[k]) || []; }
+  function thvHtml(k, open) {
+    var L = thvList(k), c = THV_NM[k]; if (!L.length) return "";
+    return '<details class="card" style="border:2px solid ' + c[1] + ';padding:10px 12px;margin:0 0 10px"' + (open ? " open" : "") + '><summary style="font-weight:800;font-size:16px;color:#172844;cursor:pointer">' + c[0] + ' <small style="color:#33404F;font-weight:700">' + L.length + '강</small></summary><div style="display:grid;gap:6px;margin-top:8px">' +
+      L.map(function (l, i) { return '<button class="row" data-thvk="' + k + '" data-thvi="' + i + '" style="background:' + c[2] + '"><span class="pill" style="background:' + c[1] + ';color:#fff">▶</span><span class="t"><b>' + esc2(l.h) + '</b><small>' + (l.d ? Math.max(1, Math.round(l.d / 60)) + "분" : "") + '</small></span>›</button>'; }).join("") + "</div></details>";
+  }
+  function thvBind(el) { el.querySelectorAll("[data-thvk]").forEach(function (b) { b.onclick = function () { var l = thvList(b.dataset.thvk)[+b.dataset.thvi]; playU((window.MKST_EBV_BASE || "") + l.u, l.h); }; }); }
+  function thvPage() {
+    var m = /^#\/eb\/(b1|b2|b3)\/(\d+)/.exec(location.hash), old = document.getElementById("rcb-thvp");
+    var k = m && (THV_PG[m[1]] || {})[+m[2]], sc = document.getElementById("eb-sc");
+    if (!k || !sc) { if (old) old.remove(); return; }
+    if (old && old.dataset.k === m[1] + m[2]) return; if (old) old.remove();
+    var d = document.createElement("div"); d.id = "rcb-thvp"; d.dataset.k = m[1] + m[2]; d.innerHTML = thvHtml(k, true);
+    sc.parentNode.insertBefore(d, sc); thvBind(d);
+  }
+  function thvMock() {
+    if (!/^#\/rcm(\/|$)/.test(location.hash) || document.getElementById("rcb-thvm")) return;
+    var v = document.getElementById("rcm-v"), at = v ? v.parentNode : document.querySelector(".mkst .card.hero");
+    if (!at) return;
+    var d = document.createElement("div"); d.id = "rcb-thvm";
+    d.innerHTML = '<div style="font-weight:800;color:#172844;margin:2px 2px 8px">📚 이론 강의 모음 <small style="color:#33404F;font-weight:700">문법 · 어휘 · 파트7</small></div>' + thvHtml("p5b") + thvHtml("vt") + thvHtml("pt");
+    if (v) at.parentNode.insertBefore(d, at); else at.insertAdjacentElement("afterend", d);
+    thvBind(d);
+  }
   function p5bBox() {
     if (document.getElementById("rcb-p5b")) return;
     var chs = [].slice.call(document.querySelectorAll(".mkst .eb-ch")); if (!chs.length) return;
@@ -138,8 +165,8 @@ document.addEventListener("click", function (e) { var b = e.target.closest && e.
     d.querySelectorAll("[data-p5b]").forEach(function (b) { b.onclick = function () { var l = L[+b.dataset.p5b]; playU(base + l.u, l.h || l.t); }; });
   }
   function tick() {
-    if (/^#\/eb/.test(location.hash)) { listBtn(); p5bBox(); thvBox("vt", /PART 5 (기출어휘|어휘)/, "rcb-thv5", "📗 파트5 어휘 이론 강의", "PART 5 어휘 들어가기 전에"); thvBox("pt", /PART 7 (기출독해|독해)/, "rcb-thv7", "📙 파트7 독해 이론 강의", "PART 7 독해 들어가기 전에"); }
-    p5bRoom();
+    if (/^#\/eb/.test(location.hash)) { listBtn(); p5bBox(); }
+    p5bRoom(); thvPage(); thvMock();
     var m = /^#\/eb\/bb\/(\d+)/.exec(location.hash), qb = document.getElementById("eb-qbox") || document.getElementById("eb-psbox");
     var old = document.getElementById("rcb-ebv");
     if (!m || !qb) { if (old && !m) old.remove(); return; }
