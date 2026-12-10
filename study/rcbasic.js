@@ -89,7 +89,17 @@ document.addEventListener("click", function (e) { var b = e.target.closest && e.
     d.querySelector("#rcb-pop-x").onclick = function () { var v = d.querySelector("video"); if (v) v.pause(); d.remove(); };
     d.onclick = function (e) { if (e.target === d) { var v = d.querySelector("video"); if (v) v.pause(); d.remove(); } };
   }
+  function listBtn() {
+    var h1 = document.querySelector(".mkst .card.hero h1");
+    if (!h1 || !/기초 RC 입문 전자책/.test(h1.textContent) || document.getElementById("rcb-ebl")) return;
+    var b = document.createElement("button"); b.id = "rcb-ebl"; b.className = "row";
+    b.style.cssText = "padding:20px 18px;background:linear-gradient(125deg,#E95721,#FF8A3D);color:#fff;border:0";
+    b.innerHTML = '<span class="pill" style="background:#fff;color:#E95721">영상</span><span class="t"><b style="color:#fff;font-size:18px">🎬 기초 RC 해설강의 955개</b><small style="color:#fff">문법 Unit 02~18 · 독해 Unit 01~18 · 쪽을 열면 그 쪽 강의가 문제 옆 ▶ 해설로 나와요</small></span><span style="font-size:22px;color:#fff">›</span>';
+    b.onclick = function () { location.hash = "#/rcb"; };
+    h1.closest(".card").insertAdjacentElement("afterend", b);
+  }
   function tick() {
+    if (/^#\/eb/.test(location.hash)) listBtn();
     var m = /^#\/eb\/bb\/(\d+)/.exec(location.hash), qb = document.getElementById("eb-qbox") || document.getElementById("eb-psbox");
     var old = document.getElementById("rcb-ebv");
     if (!m || !qb) { if (old && !m) old.remove(); return; }
@@ -101,7 +111,7 @@ document.addEventListener("click", function (e) { var b = e.target.closest && e.
     pj(n).then(function (d) {
       var Q = d.q || [], QP = d.qp || [];
       box.innerHTML = '<div class="card" style="border:2px solid #0E7A5F"><b style="font-size:17px;color:#172844">🎬 이 쪽 해설강의</b>' +
-        (L.length ? L.map(function (v, i) { return '<button class="row" data-rcbp="' + i + '" style="margin-top:8px"><span class="pill" style="background:' + (v[0] >= 0 ? "#172844" : "#E95721") + ';color:#fff">▶</span><span class="t"><b>' + esc2(v[0] >= 0 && Q[v[0]] ? Q[v[0]].n + "번 · " : "") + esc2(v[2]) + '</b></span>›</button>'; }).join("") : '<p style="margin:6px 0 0;font-size:14px;color:#33404F;font-weight:600">이 쪽에는 해설강의가 없어요.</p>') +
+        (L.length ? L.map(function (v, i) { return '<button class="row" data-rcbp="' + i + '" style="margin-top:8px"><span class="pill" style="background:' + (v[0] >= 0 ? "#172844" : "#E95721") + ';color:#fff">▶</span><span class="t"><b>' + esc2(v[0] >= 0 && Q[v[0]] ? Q[v[0]].n + "번 · " : "") + esc2(v[2]) + '</b></span>›</button>'; }).join("") : '<p style="margin:6px 0 0;font-size:14px;color:#33404F;font-weight:600">' + (n < 32 ? '기초편 · 문법 Unit 01 명사는 해설강의가 아직 없어요. 문법 Unit 02부터 쪽마다 해설강의가 있어요.' : '이 쪽에는 해설강의가 없어요. 앞뒤 쪽에서 확인해 보세요.') + '</p>') +
         '<button class="btn ghost" data-rcball="1" style="width:100%;margin-top:10px">📘 RC 기초강의 전체 목록</button></div>';
       box.querySelectorAll("[data-rcbp]").forEach(function (b) { b.onclick = function () { var v = L[+b.dataset.rcbp]; play(v[1], v[2]); }; });
       box.querySelector("[data-rcball]").onclick = function () { location.hash = "#/rcb"; };
