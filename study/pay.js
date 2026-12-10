@@ -80,6 +80,7 @@ function catOpen(h) {
   if (LC_OPEN.indexOf(r) >= 0) return true;
   if (r === "mock") return hasCat("rcbook");
   if (r === "rcm") return hasRcm();
+  if (r === "rcb") return true;   // RC 기초강의는 평생 무료
   if (r === "a" || r === "alec") return hasCat("agrade");
   if (["v", "w", "game", "race", "rank", "rrank"].indexOf(r) >= 0) return hasCat("voca");
   if (r === "rec") return !payPart();
