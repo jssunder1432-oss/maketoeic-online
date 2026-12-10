@@ -80,7 +80,8 @@ document.addEventListener("click", function (e) { var b = e.target.closest && e.
   var J = {};
   function pj(n) { return J[n] || (J[n] = fetch("/study/eb/bb/p/" + n + ".json").then(function (r) { return r.json(); }).catch(function () { return {}; })); }
   function esc2(t) { return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-  function play(f, t) {
+  function play(f, t) { return playU(B() + f, t); }
+  function playU(src, t) {
     var root = document.querySelector(".mkst") || document.body, old = document.getElementById("rcb-pop"); if (old) old.remove();
     var d = document.createElement("div"); d.id = "rcb-pop";
     d.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(10,18,35,.72);display:flex;align-items:center;justify-content:center;padding:12px";
@@ -98,8 +99,26 @@ document.addEventListener("click", function (e) { var b = e.target.closest && e.
     b.onclick = function () { location.hash = "#/rcb"; };
     h1.closest(".card").insertAdjacentElement("afterend", b);
   }
+  // 각 교재 전자책 목차: PART 5 문법 카테고리 바로 위에 '파트5 기초 해설강의' (2026-12-10)
+  function p5bList() {
+    var E = window.MKST_EBV || {}, L = null;
+    Object.keys(E).some(function (k) { return (E[k] || []).some(function (c) { if (c.c === "파트5 기초 해설강의") { L = c.l || []; return true; } }); });
+    return L || [];
+  }
+  function p5bBox() {
+    if (document.getElementById("rcb-p5b")) return;
+    var chs = [].slice.call(document.querySelectorAll(".mkst .eb-ch")); if (!chs.length) return;
+    var t = chs.filter(function (c) { var b = c.querySelector("b"); return b && /PART 5 (기출문법|문법)|문법 Unit 01/.test(b.textContent); })[0];
+    var L = p5bList(); if (!t || !L.length) return;
+    var base = (window.MKST_EBV_BASE || "");
+    var d = document.createElement("div"); d.className = "eb-ch"; d.id = "rcb-p5b"; d.style.borderColor = "#E95721";
+    d.innerHTML = '<b style="background:#FFF4EC">📘 파트5 기초 해설강의 <small style="color:#5B6573;font-weight:700">' + L.length + '강 · PART 5 문법 들어가기 전에</small></b><div class="eb-sub">' +
+      L.map(function (l, i) { return '<button data-p5b="' + i + '"' + (l.d ? "" : " disabled") + '>' + esc2(l.h || l.t || (i + 1) + "강") + (l.d ? '<small>▶ ' + Math.floor(l.d / 60) + "분</small>" : "<small>곧 열려요</small>") + "</button>"; }).join("") + "</div>";
+    t.parentNode.insertBefore(d, t);
+    d.querySelectorAll("[data-p5b]").forEach(function (b) { b.onclick = function () { var l = L[+b.dataset.p5b]; playU(base + l.u, l.h || l.t); }; });
+  }
   function tick() {
-    if (/^#\/eb/.test(location.hash)) listBtn();
+    if (/^#\/eb/.test(location.hash)) { listBtn(); p5bBox(); }
     var m = /^#\/eb\/bb\/(\d+)/.exec(location.hash), qb = document.getElementById("eb-qbox") || document.getElementById("eb-psbox");
     var old = document.getElementById("rcb-ebv");
     if (!m || !qb) { if (old && !m) old.remove(); return; }
