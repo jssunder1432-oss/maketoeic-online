@@ -14,6 +14,9 @@ function rcbBox() {
   var n = 0; rcbD().units.forEach(function (x) { n += x.v.length; });
   return '<button class="row" data-rcbgo="" style="padding:26px 20px;background:linear-gradient(125deg,#0E7A5F,#19A77E);color:#fff;border:0"><span class="pill" style="background:#fff;color:#0E7A5F;font-size:15px;padding:6px 14px">기초</span><span class="t"><b style="color:#fff;font-size:21px">📘 RC 기초강의</b><small style="color:#fff">문법 · 독해 Unit별 해설강의 ' + n + '개 · 평생 무료</small></span><span style="font-size:22px;color:#fff">›</span></button>';
 }
+function rcbEbBox() {
+  return '<button class="row" data-rcbeb="1" style="padding:24px 20px;background:linear-gradient(125deg,#0E7A5F,#19A77E);color:#fff;border:0"><span class="pill" style="background:#fff;color:#0E7A5F;font-size:15px;padding:6px 14px">기초</span><span class="t"><b style="color:#fff;font-size:20px">📖 기초 RC 입문 교재 전자책</b><small style="color:#fff">쪽마다 해설강의 · 단어 품사·뜻 · 채점·해설 · 평생 무료</small></span><span style="font-size:22px;color:#fff">›</span></button>';
+}
 function rcbNav(p) { if (S.rcbEx) rcbView(p); else go("#/rcb" + (p ? "/" + p : "")); }
 function rcbTop(t, back) {
   if (!S.rcbEx) return topbar(t);
@@ -64,9 +67,59 @@ var EXB = '<button class="row" data-rcbex="1" style="padding:20px 18px;backgroun
 window.MKST_PATCHES = (window.MKST_PATCHES || []).concat([
 ["function viewLectures(id) {\n", FN + "\n"],
 ['  if (h[0] === "spay") return viewSpay(h[1] || "");', '  if (h[0] === "rcb") return rcbView(h.slice(1).join("/"));\n  if (h[0] === "spay") return viewSpay(h[1] || "");'],
-["\n    ${recBox()}\n    <div class=\"foot\">", "\n    ${rcbBox()}${recBox()}\n    <div class=\"foot\">"],
+['    ${allowedSeries().length ? serBar() : ""}${ebFreePdf()}${ebRoomBox()}', '    ${rcbEbBox()}${allowedSeries().length ? serBar() : ""}${ebFreePdf()}${ebRoomBox()}'],
 ["    '<button class=\"btn ghost\" id=\"mkst-out\">다른 이름으로 로그인</button>');\n  spBind();", "    '" + EXB.replace(/'/g, "\\'") + "<button class=\"btn ghost\" id=\"mkst-out\">다른 이름으로 로그인</button>');\n  S.rcbEx = 0; rcbExBind();\n  spBind();"]
 ]);
 // 첫 화면 버튼 (data-rcbgo="")은 bindCommon이 모르니 여기서 연결
 document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest('.mkst [data-rcbgo=""]'); if (!b) return; e.preventDefault(); if (typeof go === "function") go("#/rcb"); else location.hash = "#/rcb"; }, true);
+// 첫 화면 '기초 RC 입문 교재 전자책' 버튼 → 교재 전자책의 기초 RC 입문 탭
+document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest('.mkst [data-rcbeb]'); if (!b) return; e.preventDefault(); e.stopPropagation(); try { localStorage.setItem("mkst:ebtab", "1"); } catch (x) { } if (typeof ls === "function") ls("ebtab", "1"); var s = typeof curSer === "function" ? curSer() : 1; location.hash = "#/eb/all/" + s; }, true);
+// 기초 RC 입문 전자책 쪽 안: 이 쪽 해설강의 (쪽 아래 목록 + 문제 옆 ▶ 해설) → 팝업 재생
+(function () {
+  var B = function () { return ((window.MKST_CONFIG || {}).audioBase || "").replace(/\/$/, "") + "/rcbasic/"; };
+  var J = {};
+  function pj(n) { return J[n] || (J[n] = fetch("/study/eb/bb/p/" + n + ".json").then(function (r) { return r.json(); }).catch(function () { return {}; })); }
+  function esc2(t) { return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function play(f, t) {
+    var root = document.querySelector(".mkst") || document.body, old = document.getElementById("rcb-pop"); if (old) old.remove();
+    var d = document.createElement("div"); d.id = "rcb-pop";
+    d.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(10,18,35,.72);display:flex;align-items:center;justify-content:center;padding:12px";
+    d.innerHTML = '<div style="width:100%;max-width:820px;background:#fff;border-radius:16px;overflow:hidden"><div style="display:flex;align-items:center;gap:8px;padding:10px 12px;background:#172844;color:#fff;font-weight:800;font-size:15px"><span style="flex:1;min-width:0">🎬 ' + esc2(t) + '</span><button id="rcb-pop-x" style="border:0;background:#fff;color:#172844;border-radius:10px;padding:7px 12px;font-weight:900">✕ 닫기</button></div><div style="background:#000"><video src="' + esc2(B() + f) + '" controls playsinline autoplay preload="metadata" style="display:block;width:100%;aspect-ratio:16/9;background:#000"></video></div></div>';
+    root.appendChild(d);
+    d.querySelector("#rcb-pop-x").onclick = function () { var v = d.querySelector("video"); if (v) v.pause(); d.remove(); };
+    d.onclick = function (e) { if (e.target === d) { var v = d.querySelector("video"); if (v) v.pause(); d.remove(); } };
+  }
+  function tick() {
+    var m = /^#\/eb\/bb\/(\d+)/.exec(location.hash), qb = document.getElementById("eb-qbox") || document.getElementById("eb-psbox");
+    var old = document.getElementById("rcb-ebv");
+    if (!m || !qb) { if (old && !m) old.remove(); return; }
+    var n = +m[1], L = (window.MKST_RCBP || {})[n] || [];
+    if (old && old.dataset.n === String(n)) { var ov0 = document.getElementById("eb-ov"); if (ov0 && !ov0.querySelector(".rcb-qv") && L.some(function (v) { return v[0] >= 0; }) && !old.dataset.busy) { old.remove(); } else return; }
+    if (old) old.remove();
+    var box = document.createElement("div"); box.id = "rcb-ebv"; box.dataset.n = n;
+    qb.parentNode.insertBefore(box, qb);
+    pj(n).then(function (d) {
+      var Q = d.q || [], QP = d.qp || [];
+      box.innerHTML = '<div class="card" style="border:2px solid #0E7A5F"><b style="font-size:17px;color:#172844">🎬 이 쪽 해설강의</b>' +
+        (L.length ? L.map(function (v, i) { return '<button class="row" data-rcbp="' + i + '" style="margin-top:8px"><span class="pill" style="background:' + (v[0] >= 0 ? "#172844" : "#E95721") + ';color:#fff">▶</span><span class="t"><b>' + esc2(v[0] >= 0 && Q[v[0]] ? Q[v[0]].n + "번 · " : "") + esc2(v[2]) + '</b></span>›</button>'; }).join("") : '<p style="margin:6px 0 0;font-size:14px;color:#33404F;font-weight:600">이 쪽에는 해설강의가 없어요.</p>') +
+        '<button class="btn ghost" data-rcball="1" style="width:100%;margin-top:10px">📘 RC 기초강의 전체 목록</button></div>';
+      box.querySelectorAll("[data-rcbp]").forEach(function (b) { b.onclick = function () { var v = L[+b.dataset.rcbp]; play(v[1], v[2]); }; });
+      box.querySelector("[data-rcball]").onclick = function () { location.hash = "#/rcb"; };
+      var ov = document.getElementById("eb-ov");
+      if (ov) {
+        ov.querySelectorAll(".rcb-qv").forEach(function (x) { x.remove(); });
+        L.forEach(function (v) {
+          var P = QP[v[0]]; if (v[0] < 0 || !P || !P.c || !P.c[0]) return;
+          var b = document.createElement("button"); b.className = "rcb-qv"; b.textContent = "▶ 해설";
+          b.style.cssText = "position:absolute;z-index:6;left:" + Math.max(0, P.c[0][0] - 0.085) * 100 + "%;top:" + (P.c[0][1] - 0.002) * 100 + "%;border:0;border-radius:99px;background:#E95721;color:#fff;font-weight:800;font-size:clamp(9px,1.6vw,13px);padding:2px 7px;line-height:1.4;box-shadow:0 1px 3px rgba(0,0,0,.25)";
+          b.onclick = function (e) { e.stopPropagation(); play(v[1], (Q[v[0]] ? Q[v[0]].n + "번 · " : "") + v[2]); };
+          ov.appendChild(b);
+        });
+      }
+    });
+  }
+  var tm = 0; function later() { clearTimeout(tm); tm = setTimeout(tick, 120); }
+  window.addEventListener("hashchange", later);
+  (function st() { if (!document.body) return setTimeout(st, 300); new MutationObserver(later).observe(document.body, { childList: true, subtree: true }); later(); })();
+})();
 })();
