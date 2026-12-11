@@ -14,10 +14,10 @@ function basicRcBox() {
 }
 */});
 window.MKST_PATCHES = (window.MKST_PATCHES || []).concat([
-// 교재 전자책을 맨 위로, 기초 RC 학습실을 LC · RC 위로
+// 교재 전자책을 맨 위로 (기초 RC 학습실은 rcbasic.js가 기초 전자책 바로 아래 맨 위에 붙임, 2026-12-11)
 ["    ${ebFreePdf()}${ebRoomBox()}${recBox()}", "    ${recBox()}"],
 ["<p>들어간 학습실의 학습만 보여요. 안에서 언제든 학습실을 바꿀 수 있어요.</p></div>\n    ${allowedSeries().length ? serBar() : \"\"}\n    <button class=\"row\" data-room=\"LC\"",
- "<p>들어간 학습실의 학습만 보여요. 안에서 언제든 학습실을 바꿀 수 있어요.</p></div>\n    ${allowedSeries().length ? serBar() : \"\"}${ebFreePdf()}${ebRoomBox()}\n    ${basicRcBox()}<button class=\"row\" data-room=\"LC\""],
+ "<p>들어간 학습실의 학습만 보여요. 안에서 언제든 학습실을 바꿀 수 있어요.</p></div>\n    ${allowedSeries().length ? serBar() : \"\"}${ebFreePdf()}${ebRoomBox()}\n    <button class=\"row\" data-room=\"LC\""],
 // 영상 목록 화면을 기초 강의만 보이게도 쓸 수 있게
 ["function viewEbVid(ser) {\n", FN + "\nfunction viewEbVid(ser, bc) {\n  var TT = bc ? \"기초 RC 토익 학습실\" : \"수업 영상\";\n"],
 ["  var C = ebvCats(ser), L = ebvAll(ser), cur = -1;\n", "  var C = ebvCats(ser), L = ebvAll(ser), cur = -1;\n  if (bc) L = L.filter(function (l) { return C[l.ci] && /기초/.test(C[l.ci].c); });\n"],

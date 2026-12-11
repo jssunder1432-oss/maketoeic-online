@@ -67,7 +67,7 @@ var EXB = '<button class="row" data-rcbex="1" style="padding:20px 18px;backgroun
 window.MKST_PATCHES = (window.MKST_PATCHES || []).concat([
 ["function viewLectures(id) {\n", FN + "\n"],
 ['  if (h[0] === "spay") return viewSpay(h[1] || "");', '  if (h[0] === "rcb") return rcbView(h.slice(1).join("/"));\n  if (h[0] === "spay") return viewSpay(h[1] || "");'],
-['    ${allowedSeries().length ? serBar() : ""}${ebFreePdf()}${ebRoomBox()}', '    ${rcbEbBox()}${allowedSeries().length ? serBar() : ""}${ebFreePdf()}${ebRoomBox()}'],
+['    ${allowedSeries().length ? serBar() : ""}${ebFreePdf()}${ebRoomBox()}', '    ${rcbEbBox()}${typeof basicRcBox === "function" ? basicRcBox() : ""}${allowedSeries().length ? serBar() : ""}${ebFreePdf()}${ebRoomBox()}'],
 ["    '<button class=\"btn ghost\" id=\"mkst-out\">다른 이름으로 로그인</button>');\n  spBind();", "    '" + EXB.replace(/'/g, "\\'") + "<button class=\"btn ghost\" id=\"mkst-out\">다른 이름으로 로그인</button>');\n  S.rcbEx = 0; rcbExBind();\n  spBind();"]
 ]);
 // 첫 화면 버튼 (data-rcbgo="")은 bindCommon이 모르니 여기서 연결
