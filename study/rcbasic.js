@@ -24,7 +24,8 @@ function rcbTop(t, back) {
 }
 function rcbPdfBox() {
   if (!window.MKST_RCB_PDF) return "";
-  return '<div class="card" style="border:2px solid #0E7A5F"><b style="font-size:17px;color:#172844">📄 교재 · 해설지 PDF</b><div style="display:grid;gap:8px;margin-top:10px"><a class="btn" href="' + esc(rcbPdfUrl("book")) + '" target="_blank" rel="noopener" style="background:#0E7A5F">📘 메이크토익 기초RC 입문 교재 PDF</a><a class="btn navy" href="' + esc(rcbPdfUrl("ans")) + '" target="_blank" rel="noopener">📗 메이크토익 기초RC 입문 해설지 PDF</a></div></div>';
+  var R = [["book", "메이크토익 기초RC 입문 교재 PDF", "교재", "#172844", "6MB", "메이크토익 기초RC 입문 교재.pdf"], ["ans", "메이크토익 기초RC 입문 해설지 PDF", "해설", "#1E8E5A", "8MB", "메이크토익 기초RC 입문 해설지.pdf"]];
+  return '<div class="card" style="border:2px solid #0E7A5F"><b style="font-size:17px;color:#172844">📁 교재 · 해설지 PDF 받기</b><div style="display:grid;gap:8px;margin-top:10px">' + R.map(function (r) { return '<a class="row" href="' + esc(rcbPdfUrl(r[0])) + '" data-rcbdl="' + esc(r[5]) + '" target="_blank" rel="noopener" style="margin:0"><span class="pill" style="background:' + r[3] + ';color:#fff">' + r[2] + '</span><span class="t"><b>' + r[1] + '</b><small>' + r[4] + ' · 누르면 내려받아요</small></span>⬇</a>'; }).join("") + '</div></div>';
 }
 function rcbView(p) {
   var a = String(p || "").split("/").filter(Boolean), D = rcbD();
@@ -72,6 +73,19 @@ window.MKST_PATCHES = (window.MKST_PATCHES || []).concat([
 ]);
 // 첫 화면 버튼 (data-rcbgo="")은 bindCommon이 모르니 여기서 연결
 document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest('.mkst [data-rcbgo=""]'); if (!b) return; e.preventDefault(); if (typeof go === "function") go("#/rcb"); else location.hash = "#/rcb"; }, true);
+// 기초 RC 입문 교재 · 해설지 PDF → 파일로 내려받기 (2026-12-11)
+document.addEventListener("click", function (e) {
+  var a = e.target.closest && e.target.closest(".mkst [data-rcbdl]"); if (!a) return;
+  e.preventDefault(); e.stopPropagation(); if (a.dataset.busy) return; a.dataset.busy = "1";
+  var sm = a.querySelector("small"), old = sm ? sm.textContent : "", url = a.href, nm = a.dataset.rcbdl;
+  if (sm) sm.textContent = "내려받는 중…";
+  fetch(url).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) {
+    var u = URL.createObjectURL(new Blob([b], { type: "application/pdf" })), l = document.createElement("a");
+    l.href = u; l.download = nm; document.body.appendChild(l); l.click(); l.remove();
+    setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
+    if (sm) sm.textContent = "다 받았어요 · 다운로드 폴더를 확인하세요";
+  }).catch(function () { if (sm) sm.textContent = old; window.open(url, "_blank"); }).then(function () { delete a.dataset.busy; });
+}, true);
 // 첫 화면 보라색 교재 버튼 · 원본 PDF 받기 → 시즌 교재 쪽 (기초 RC 입문 탭은 없앰, 2026-12-11)
 document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest('.mkst [data-ebt0]'); if (!b) return; try { localStorage.setItem("mkst:ebtab", "0"); } catch (x) { } if (typeof ls === "function") ls("ebtab", "0"); }, true);
 // 첫 화면 '기초 RC 입문 교재 전자책' 버튼 → 교재 전자책의 기초 RC 입문 탭
