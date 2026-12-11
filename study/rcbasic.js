@@ -170,8 +170,9 @@ document.addEventListener("click", function (e) { var b = e.target.closest && e.
   }
   function p5bBox() {
     if (document.getElementById("rcb-p5b")) return;
+    var bbOn = false; try { bbOn = localStorage.getItem("mkst:ebtab") === "1"; } catch (x) { } if (typeof ls === "function") bbOn = ls("ebtab") === "1"; var h1b = document.querySelector(".mkst .card.hero h1"); if (bbOn || (h1b && /기초 RC 입문/.test(h1b.textContent)) || /^#\/eb\/bb\//.test(location.hash)) return; // 기초 RC 입문에는 안 넣음 (2026-12-11)
     var chs = [].slice.call(document.querySelectorAll(".mkst .eb-ch")); if (!chs.length) return;
-    var t = chs.filter(function (c) { var b = c.querySelector("b"); return b && /PART 5 (기출문법|문법)|문법 Unit 01/.test(b.textContent); })[0];
+    var t = chs.filter(function (c) { var b = c.querySelector("b"); return b && /PART 5 (기출문법|문법)/.test(b.textContent); })[0];
     var L = p5bList(); if (!t || !L.length) return;
     var base = (window.MKST_EBV_BASE || "");
     var d = document.createElement("div"); d.className = "eb-ch"; d.id = "rcb-p5b"; d.style.borderColor = "#E95721";
