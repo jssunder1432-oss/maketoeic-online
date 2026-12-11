@@ -11,6 +11,7 @@ function ebvAll(ser) { var o = []; ebvCats(ser).forEach(function (c, ci) { (c.l 
 function ebvNm(l) { return l.h ? esc(l.h) : l.r + "번 · " + esc(l.t); }
 function ebvSrc(ser, l) { if (l.u) return (window.MKST_EBV_BASE || "") + l.u; if (l.f) return (window.MKST_EBV_BASE || "") + "s" + ser + "/" + l.f; return (window.MKST_EBV_BASE || "") + "s" + ser + "/p7_" + (l.n < 10 ? "0" : "") + l.n + ".mp4"; }
 function ebVidFolder(ser) {
+  if (ls("ebtab") === "1") return ""; // 기초 RC 입문 전자책에는 시즌 수업 영상 안 보임 (2026-12-11)
   var L = ebvAll(ser); if (!L.length) return "";
   var on = L.filter(function (l) { return l.d; }).length;
   return `<div class="eb-fd"><b>📁 수업 영상 <small>Season ${ser}</small></b><button class="row" data-go="#/ebv/${ser}"><span class="pill" style="background:#E95721;color:#fff">영상</span><span class="t"><b>${ebvCats(ser).map(function (c) { return esc(c.c); }).join(" · ")}</b><small>${on ? on + "개 영상 · 누르면 목록이 열려요" : "영상 올리는 중 — 곧 열려요"}</small></span>›</button></div>`;
