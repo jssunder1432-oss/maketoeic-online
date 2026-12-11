@@ -72,6 +72,8 @@ window.MKST_PATCHES = (window.MKST_PATCHES || []).concat([
 ]);
 // 첫 화면 버튼 (data-rcbgo="")은 bindCommon이 모르니 여기서 연결
 document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest('.mkst [data-rcbgo=""]'); if (!b) return; e.preventDefault(); if (typeof go === "function") go("#/rcb"); else location.hash = "#/rcb"; }, true);
+// 첫 화면 보라색 교재 버튼 · 원본 PDF 받기 → 시즌 교재 쪽 (기초 RC 입문 탭은 없앰, 2026-12-11)
+document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest('.mkst [data-ebt0]'); if (!b) return; try { localStorage.setItem("mkst:ebtab", "0"); } catch (x) { } if (typeof ls === "function") ls("ebtab", "0"); }, true);
 // 첫 화면 '기초 RC 입문 교재 전자책' 버튼 → 교재 전자책의 기초 RC 입문 탭
 document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest('.mkst [data-rcbeb]'); if (!b) return; e.preventDefault(); e.stopPropagation(); try { localStorage.setItem("mkst:ebtab", "1"); } catch (x) { } if (typeof ls === "function") ls("ebtab", "1"); var s = typeof curSer === "function" ? curSer() : 1; location.hash = "#/eb/all/" + s; }, true);
 // 기초 RC 입문 전자책 쪽 안: 이 쪽 해설강의 (쪽 아래 목록 + 문제 옆 ▶ 해설) → 팝업 재생
