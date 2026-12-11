@@ -71,7 +71,7 @@ function planName() { var p = (S.profile || {}).plan; if (!payPart()) return "�
 function secCat(s) { return s.area === "LC" ? (/LC 실전 모의고사/.test(s.group || "") ? "lcmock" : "lcp2") : s.group === "A급 과제" ? "agrade" : "rcbook"; }
 function planSec(s) {
   var k = secCat(s); if (!hasCat(k)) return false;
-  if (payPart() && (k === "lcmock" || k === "rcbook")) { var sea = s.season ? +s.season : 3; return allowedSeries().indexOf(sea) >= 0; }
+  if (payPart() && (k === "lcmock" || k === "rcbook")) { var sea = typeof seasonOf === "function" && s.area === "LC" ? (seasonOf([s]) || 3) : (s.season ? +s.season : 3); return allowedSeries().indexOf(sea) >= 0; }
   return true;
 }
 var LC_OPEN = ["", "learn", "full", "s", "lcv", "lec", "ex", "wrong", "bm", "stats", "weak", "lock", "pick", "room"];

@@ -261,8 +261,9 @@ window.MKST_PATCHES = (window.MKST_PATCHES || []).concat([
 ["  var metas = S.catalog.sections.filter(function (s) { return bySec[s.id]; });", "  var metas = S.catalog.sections.filter(function (s) { return bySec[s.id] && s.area === S.area && inSea(s); });"],
 ["  var ks = bmList().filter(function (k) { return S.catalog.sections.some(function (s) { return s.keys && s.keys.indexOf(k) >= 0; }); });", "  var ks = bmSea();"],
 ["공개된 전체 문제에서 무작위로 출제돼요.", "지금 보는 Season ${curSer()} 문제(교재 · A급 과제)에서 무작위로 출제돼요."],
+// LC 실전 모의고사는 Season 1↔3 맞바꿈(2026-12-11: Season 1=1세트, Season 3=2세트, Season 2=3세트)
 // RC 유형별 기본 문제(시즌 표시 없는 RC)는 Series 3 — Series 1·2 는 교재1·교재2 문제
-["  if (s.season) return +s.season;\n  if (s.area === \"LC\" && /^LC 실전 모의고사/.test(s.group || \"\")) return 3;", "  if (s.season) return +s.season;\n  if (s.area === \"LC\" && /^LC 실전 모의고사/.test(s.group || \"\")) return 3;\n  if (s.area === \"RC\" && s.group !== \"A급 과제\") return 3;"],
+["  if (s.season) return +s.season;\n  if (s.area === \"LC\" && /^LC 실전 모의고사/.test(s.group || \"\")) return 3;", "  if (s.area === \"LC\" && /^LC 실전 모의고사/.test(s.group || \"\")) { var _mz = +(s.season || 3); return _mz === 1 ? 3 : _mz === 3 ? 1 : _mz; }\n  if (s.season) return +s.season;\n  if (s.area === \"LC\" && /^LC 실전 모의고사/.test(s.group || \"\")) return 3;\n  if (s.area === \"RC\" && s.group !== \"A급 과제\") return 3;"],
 // 2) 문제 풀기 화면: 위쪽 큰 카드·오늘의 학습은 숨기고 뒤로 버튼
 ["  render(`\n  <div class=\"card hero\"><img class=\"logo\" src=\"${LOGO}\" alt=\"MAKE TOEIC\" onerror=\"this.style.display='none'\">\n    <span class=\"kicker\">MAKE TOEIC · 학습실</span><h1>${esc(p.name)}님, 오늘도", "  render(`${topbar((S.area === \"LC\" ? \"🎧 LC\" : \"📖 RC\") + \" 문제 풀기\")}<div style=\"display:none\">\n  <div class=\"card hero\"><img class=\"logo\" src=\"${LOGO}\" alt=\"MAKE TOEIC\" onerror=\"this.style.display='none'\">\n    <span class=\"kicker\">MAKE TOEIC · 학습실</span><h1>${esc(p.name)}님, 오늘도"],
 ["  ${todayCard()}\n  <div class=\"seg lv\">", "  </div>\n  <div class=\"seg lv\">"],

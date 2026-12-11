@@ -406,7 +406,7 @@ function report(s) {
       ${secs.length ? order.map(function (g) {
         return `<p class="grp">${esc(g)}</p><table><tr><th>단원</th><th style="width:30%">진행</th><th>정답률</th><th>최근</th></tr>${groups[g].map(function (x) {
           var pct = x.total ? Math.min(100, Math.round(x.n / x.total * 100)) : 0;
-          return `<tr><td>${esc(x.title)}${x.season ? ` <span class="tag full">S${esc(x.season)}</span>` : ""}</td><td><div class="bar"><i style="width:${pct}%"></i></div><span style="font-size:12.5px;font-weight:700">${x.n}${x.total ? " / " + x.total : ""}</span></td><td><b>${x.n ? Math.round(x.ok / x.n * 100) : 0}%</b></td><td>${md(x.last)}</td></tr>`;
+          return `<tr><td>${esc(x.title)}${(function () { var z = x.season; if (x.area === "LC" && /LC 실전 모의고사/.test(x.group || "")) { z = +(z || 3); z = z === 1 ? 3 : z === 3 ? 1 : z; } return z ? ` <span class="tag full">S${esc(z)}</span>` : ""; })()}</td><td><div class="bar"><i style="width:${pct}%"></i></div><span style="font-size:12.5px;font-weight:700">${x.n}${x.total ? " / " + x.total : ""}</span></td><td><b>${x.n ? Math.round(x.ok / x.n * 100) : 0}%</b></td><td>${md(x.last)}</td></tr>`;
         }).join("")}</table>`;
       }).join("") : '<p class="note" style="margin-top:14px">아직 푼 문제가 없어요.</p>'}
       ${games.length ? `<p class="grp">VOCA 단어 게임</p><p class="note">${games.map(function (g) { return "DAY " + g.day + " " + "★".repeat(g.stars || 0) + " (" + g.plays + "회)"; }).join(" · ")}</p>` : ""}

@@ -1,7 +1,7 @@
 /* 학습실 LC 실전 모의고사 해설강의 (2026-10-30)
    - 문제를 풀지 않아도 강의만 볼 수 있게: LC 홈의 "🎬 해설강의" → 회차 선택 → 문제 하나 선택 → 그 문제 강의만 재생.
    - 영상 = R2 문제별 영상(MKST_LCVID_BASE + d + "/P1_001.mp4"). 목록 = lcvid-data.js(window.MKST_LCVID).
-     키 = "Series-회차" (Series 3=1세트, Series 1=2세트, Series 2=3세트), d = "s1r1", c = [["P1_001", 길이초], ...]
+     키 = "Series-회차" (Series 1=1세트, Series 3=2세트, Series 2=3세트 — 2026-12-11 1↔3 맞바꿈), d = "s1r1", c = [["P1_001", 길이초], ...]
    - get_app 코드에 문자열 패치로 덧붙임 — 앵커가 하나라도 안 맞으면 원본 그대로 사용(index.html 로더 규칙). */
 window.MKST_PATCHES = (window.MKST_PATCHES || []).concat([
 // 1) 기능 함수 추가 (lecturesOf 앞)
