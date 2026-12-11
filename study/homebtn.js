@@ -4,6 +4,8 @@ var A = '<button class="back" data-back>‹ 뒤로</button><div class="tt">${esc
 var B = '<button class="back" data-back>‹ 뒤로</button><div class="tt">${esc(t)}</div><button class="back mk-home" data-home>🏠 홈</button></div>';
 var FN = '// 홈 버튼 — study/homebtn.js\nwindow.MK_HOME_PATCHED = 1;\n' +
   'document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-home]"); if (!b) return; e.preventDefault(); S.picked = true; if (location.hash === "#/" || location.hash === "") viewHome(); else location.hash = "#/"; window.scrollTo(0, 0); });\n' +
+  '// 상단 🏠 메인 버튼 → 학습실 첫 화면(어느 학습실로 들어갈까요?) (2026-12-11)\n' +
+  'document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest(".mk-top .mk-main"); if (!b) return; e.preventDefault(); e.stopPropagation(); if (!S.profile || !S.catalog) { location.hash = \"#/\"; return; } S.picked = true; S.roomPicked = false; if (location.hash === "#/" || location.hash === "") viewHome(); else location.hash = "#/"; window.scrollTo(0, 0); }, true);\n' +
   'function topbar(t) {';
 var st = document.createElement("style");
 st.textContent = ".mkst .top .mk-home{margin-left:auto;flex:0 0 auto;white-space:nowrap}.mkst .top .tt{flex:1;min-width:0}.mkst .mk-hometop{justify-content:flex-end}";
