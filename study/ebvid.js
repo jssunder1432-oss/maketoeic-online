@@ -12,14 +12,16 @@ function ebvNm(l) { return l.h ? esc(l.h) : l.r + "번 · " + esc(l.t); }
 function ebvSrc(ser, l) { if (l.u) return (window.MKST_EBV_BASE || "") + l.u; if (l.f) return (window.MKST_EBV_BASE || "") + "s" + ser + "/" + l.f; return (window.MKST_EBV_BASE || "") + "s" + ser + "/p7_" + (l.n < 10 ? "0" : "") + l.n + ".mp4"; }
 function ebVidFolder(ser) {
   if (ls("ebtab") === "1") return ""; // 기초 RC 입문 전자책에는 시즌 수업 영상 안 보임 (2026-12-11)
-  var L = ebvAll(ser); if (!L.length) return "";
+  var BX = "파트5 기초 해설강의"; // 목차 위 주황 칸에 이미 있어서 수업 영상 폴더에선 뺌 (중복 제거, 2026-12-12)
+  var L = ebvAll(ser).filter(function (l) { return (ebvCats(ser)[l.ci] || {}).c !== BX; }); if (!L.length) return "";
   var on = L.filter(function (l) { return l.d; }).length;
-  return `<div class="eb-fd"><b>📁 수업 영상 <small>Season ${ser}</small></b><button class="row" data-go="#/ebv/${ser}"><span class="pill" style="background:#E95721;color:#fff">영상</span><span class="t"><b>${ebvCats(ser).map(function (c) { return esc(c.c); }).join(" · ")}</b><small>${on ? on + "개 영상 · 누르면 목록이 열려요" : "영상 올리는 중 — 곧 열려요"}</small></span>›</button></div>`;
+  return `<div class="eb-fd"><b>📁 수업 영상 <small>Season ${ser}</small></b><button class="row" data-go="#/ebv/${ser}"><span class="pill" style="background:#E95721;color:#fff">영상</span><span class="t"><b>${ebvCats(ser).filter(function (c) { return c.c !== BX; }).map(function (c) { return esc(c.c); }).join(" · ")}</b><small>${on ? on + "개 영상 · 누르면 목록이 열려요" : "영상 올리는 중 — 곧 열려요"}</small></span>›</button></div>`;
 }
 function viewEbVid(ser) {
   ebStyle();
   if (allowedSeries().indexOf(ser) < 0) { render(topbar("수업 영상") + '<div class="empty">이 Season은 수강 기간에 포함되지 않았어요.</div>'); bindCommon(); return; }
   var C = ebvCats(ser), L = ebvAll(ser), cur = -1;
+  if (typeof bc === "undefined" || !bc) L = L.filter(function (l) { return (C[l.ci] || {}).c !== "파트5 기초 해설강의"; });
   if (!L.length) { render(topbar("수업 영상") + '<div class="empty">Season ' + ser + ' 수업 영상은 곧 열려요.</div>'); bindCommon(); return; }
   render(topbar("수업 영상") +
     `<div style="position:sticky;top:0;z-index:5;border-radius:14px;overflow:hidden;background:#000;margin-bottom:8px"><video id="ebv-v" controls playsinline preload="none" style="display:block;width:100%;aspect-ratio:16/9;background:#000"></video></div>` +
