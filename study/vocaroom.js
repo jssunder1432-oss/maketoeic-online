@@ -32,12 +32,22 @@ function vocView(p) {
   stopPlay && stopPlay();
   var L = vocL(), a = String(p || "").split("/").filter(Boolean);
   if (a[0] === "t" && a[1]) { vtypView(+a[1]); return; }
+  if (a[0] === "eb") {
+    render(vocTop("📖 VOCA 교재 전자책", "__ex") +
+      '<div class="card hero"><span class="kicker">MAKE TOEIC · VOCA 교재</span><h1>📖 VOCA 교재 전자책</h1><p>해설강의에서 설명한 내용을 회차별로 정리한 교재예요. 영어 버튼이나 노란 표시를 누르면 <b>토익 성우 목소리</b>로 들을 수 있어요. <b>가입한 학생은 평생 무료</b>예요.</p></div>' +
+      '<a class="row" href="' + esc(vocBase() + "MAKE_TOEIC_VOCA_교재.pdf") + '" target="_blank" rel="noopener" style="border:1.5px dashed #172844;text-decoration:none;color:inherit"><span class="pill" style="background:#172844;color:#fff">PDF</span><span class="t"><b>📁 VOCA 교재 PDF 받기</b><small>1~30회 전체 · 인쇄용 2단</small></span>›</a>' +
+      L.map(function (x) { return '<button class="row" data-voceb="' + x.n + '"><span class="pill" style="background:#1D4E89;color:#fff">' + x.n + '회</span><span class="t"><b>📖 ' + esc(x.t) + '</b><small>단어 ' + x.w + '개 · 누르면 성우 음성</small></span>›</button>'; }).join(""));
+    if (!S.vocEx) bindCommon();
+    app.querySelectorAll("[data-vocgo]").forEach(function (b) { b.onclick = function () { var g = b.dataset.vocgo; if (g === "__ex") { if (S.vocEx) { S.vocEx = 0; viewExpired(); } else go("#/"); return; } vocNav(g); }; });
+    app.querySelectorAll("[data-voceb]").forEach(function (b) { b.onclick = function () { var y = vocL().filter(function (z) { return z.n === +b.dataset.voceb; })[0]; if (y) vocEb(y.n, "VOCA " + y.n + "회 · " + y.t + " 교재 전자책"); }; });
+    window.scrollTo(0, 0); return;
+  }
   if (!a.length) {
     var MON = !!window.MKST_VOCA30_ON;
     render(vocTop("🔤 VOCA 단어 해설강의", "__ex") +
       '<div class="card hero"><span class="kicker">MAKE TOEIC · VOCA</span><h1>🔤 VOCA 단어 해설강의</h1><p>토익 기출 단어를 주제별 ' + L.length + '회로 정리했어요. ' + (MON ? '회차를 눌러 해설강의를 보고, <b>전자책</b>에서 단어·예문을 누르면 토익 성우 목소리로 다시 들을 수 있어요. ' : '') + '<b>⌨️ 단어 타자 숙제</b>는 떨어지는 단어를 바닥에 닿기 전에 쳐서 없애는 게임이에요. 회차 단어를 다 없애면 숙제 완료! <b>가입한 학생은 평생 무료</b>예요.</p></div>' +
-      (MON ? "" : '<div class="card" style="border:2px dashed #1D4E89;font-weight:700;color:#1D4E89">🎬 해설강의 영상 · 전자책은 곧 열려요. 지금은 단어 타자 숙제를 먼저 할 수 있어요.</div>') +
-      L.map(function (x) { var d = vtypDone(x.n); return '<div class="row" style="cursor:default;gap:8px"><span class="pill" style="background:#1D4E89;color:#fff">' + x.n + '회</span><span class="t"><b>' + esc(x.t) + '</b><small>단어 ' + x.w + '개' + (MON ? ' · 해설강의 ' + vocMin(x.d) : '') + (d ? ' · <b style="color:#1F7A4D">✔ 숙제 완료' + (d > 1 ? ' ★실력' : '') + '</b>' : '') + '</small></span>' + (MON ? '<button class="btn sm ghost" data-vocgo="' + x.n + '" style="flex:none">▶ 강의</button>' : '') + '<button class="btn sm" data-vocgo="t/' + x.n + '" style="flex:none;background:' + (d ? '#1F7A4D' : '#F26B1D') + '">⌨️ 타자</button></div>'; }).join(""));
+      (MON ? '<button class="row" data-vocgo="eb" style="background:#EEF4FB;border:2px solid #1D4E89"><span class="pill" style="background:#1D4E89;color:#fff">교재</span><span class="t"><b>📖 VOCA 교재 전자책 · PDF</b><small>강의 설명 그대로 정리 · 영어 누르면 성우 음성</small></span>›</button>' : '<div class="card" style="border:2px dashed #1D4E89;font-weight:700;color:#1D4E89">🎬 해설강의 영상 · 전자책은 곧 열려요. 지금은 단어 타자 숙제를 먼저 할 수 있어요.</div>') +
+      L.map(function (x) { var d = vtypDone(x.n); return '<div class="row" style="cursor:default;gap:8px"><span class="pill" style="background:#1D4E89;color:#fff">' + x.n + '회</span><span class="t"><b>' + esc(x.t) + '</b><small>단어 ' + x.w + '개' + (MON ? ' · 해설강의 ' + vocMin(x.d) : '') + (d ? ' · <b style="color:#1F7A4D">✔ 숙제 완료' + (d > 1 ? ' ★실력' : '') + '</b>' : '') + '</small></span>' + (MON ? '<button class="btn sm ghost" data-vocgo="' + x.n + '" style="flex:none;padding:6px 8px;font-size:13px">▶ 강의</button><button class="btn sm ghost" data-voceb="' + x.n + '" style="flex:none;padding:6px 8px;font-size:13px">📖 책</button>' : '') + '<button class="btn sm" data-vocgo="t/' + x.n + '" style="flex:none;padding:6px 8px;font-size:13px;background:' + (d ? '#1F7A4D' : '#F26B1D') + '">⌨️ 타자</button></div>'; }).join(""));
   } else {
     var i = -1; L.forEach(function (x, j) { if (x.n === +a[0]) i = j; });
     var x = L[i];
@@ -150,6 +160,7 @@ function vtypPlay(n, mode) {
   }
   upd(); flash("준비… 시작!"); setTimeout(function () { IN.focus(); }, 50); requestAnimationFrame(frame);
 }
+function vocEbRow() { if (!window.MKST_VOCA30_ON || !vocL().length) return ""; return '<button class="row" data-vocebk="1"><span class="pill" style="background:#1D4E89;color:#fff">VOCA</span><span class="t"><b>📖 VOCA 교재</b><small>VOCA 1~30회 · 영어 누르면 성우 음성 · 평생 무료</small></span>›</button>'; }
 function vocExBind() {
   app.querySelectorAll("[data-vocex]").forEach(function (b) { b.onclick = function () { S.vocEx = 1; vocView(""); }; });
 }
@@ -157,6 +168,7 @@ function viewLectures(id) {
 */});
 var EXB = '<button class="row" data-vocex="1" style="padding:20px 18px;background:linear-gradient(125deg,#1D4E89,#3B82C4);color:#fff;border:0;margin-bottom:12px"><span class="pill" style="background:#fff;color:#1D4E89">VOCA</span><span class="t"><b style="color:#fff;font-size:19px">🔤 VOCA 단어 해설강의 · 평생 무료</b><small style="color:#fff">이용 기간과 상관없이 계속 볼 수 있어요</small></span><span style="font-size:22px;color:#fff">›</span></button>';
 window.MKST_PATCHES = (window.MKST_PATCHES || []).concat([
+['  if (!rows.length) return "";\n', '  var _vr = vocEbRow(); if (_vr) rows.push(_vr);\n  if (!rows.length) return "";\n'],
 ["function viewLectures(id) {\n", FN + "\n"],
 ['  if (h[0] === "rcb") return rcbView(', '  if (h[0] === "voca") return vocView(h.slice(1).join("/"));\n  if (h[0] === "rcb") return rcbView('],
 // 첫 화면 순서: Season 바꾸기 → 기초 RC 입문 교재 전자책 → VOCA → 교재 전자책
@@ -166,5 +178,6 @@ window.MKST_PATCHES = (window.MKST_PATCHES || []).concat([
 ["    '<button class=\"row\" data-rcbex=\"1\"", "    '" + EXB.replace(/'/g, "\\'") + "' +\n    '<button class=\"row\" data-rcbex=\"1\""]
 ]);
 // 첫 화면 버튼 (data-vocgo="")은 bindCommon이 모르니 여기서 연결
+document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest('.mkst [data-vocebk]'); if (!b) return; e.preventDefault(); e.stopPropagation(); if (typeof go === "function") go("#/voca/eb"); else location.hash = "#/voca/eb"; }, true);
 document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest('.mkst [data-vocgo=""]'); if (!b) return; e.preventDefault(); if (typeof go === "function") go("#/voca"); else location.hash = "#/voca"; }, true);
 })();
