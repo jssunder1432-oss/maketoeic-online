@@ -59,11 +59,13 @@ function viewExpired() {
 }
 // ---------- 열람 범위 제한 : 비회원 30일권(lc/rc/lcrc) 또는 관리자가 고른 카테고리(cats) ----------
 //   카테고리: lcmock(LC 실전 모의고사·해설강의) lcp2(LC Part 2 유형별) rcbook(RC 교재·추가 문제·실전 테스트) agrade(A급 과제·해설강의) voca(VOCA·단어 게임)
-function myCats() { var c = ((S.profile || {}).cats || []).filter(function (k) { return k !== "rcmock"; }); return c.length ? c : null; }
+// 원장(김정수) 계정은 모든 메뉴·풀패키지·전 Season 열림 (2026-12-12)
+function isOwner() { return ((S.profile || {}).name || "").replace(/\s/g, "") === "김정수"; }
+function myCats() { if (isOwner()) return null; var c = ((S.profile || {}).cats || []).filter(function (k) { return k !== "rcmock"; }); return c.length ? c : null; }
 // RC 모의고사 해설강의: 풀패키지(rcmock = 다른 메뉴는 그대로 + RC 모의고사) · RC 모의고사 강의만(rcmockonly = RC 모의고사만) — 2026-12-10
-function hasRcm() { var c = (S.profile || {}).cats || []; return c.indexOf("rcmock") >= 0 || c.indexOf("rcmockonly") >= 0; }
+function hasRcm() { if (isOwner()) return true; var c = (S.profile || {}).cats || []; return c.indexOf("rcmock") >= 0 || c.indexOf("rcmockonly") >= 0; }
 function hasCat(k) { var c = myCats(); return !c || c.indexOf(k) >= 0; }
-function payPart() { var p = S.profile || {}; return p.full === false && (p.plan === "lc" || p.plan === "rc" || p.plan === "lcrc"); }
+function payPart() { if (isOwner()) return false; var p = S.profile || {}; return p.full === false && (p.plan === "lc" || p.plan === "rc" || p.plan === "lcrc"); }
 function payLc() { return !!myCats(); }
 function planLC() { return hasCat("lcmock") || hasCat("lcp2"); }
 function planRC() { return hasCat("rcbook") || hasCat("agrade") || hasCat("voca") || hasCat("rcmockonly"); }
@@ -151,7 +153,7 @@ window.MKST_PATCHES = (window.MKST_PATCHES || []).concat([
 // 입장할 때마다 시즌 선택 (LC 수강권 제외)
 ["if (!S.picked && allowedSeries().length > 1 && (!h[0] || h[0] === \"\")) { S.picked = true; return viewPick(); }", "if (!S.picked && (!payPart() || allowedSeries().length > 1) && (!h[0] || h[0] === \"\")) { S.picked = true; return viewPick(); }"],
 // LC 수강권: 이번 달 Series 만
-["function allowedSeries() {\n  var p = S.profile || {}, out = [];", "function allowedSeries() {\n  var p = S.profile || {}, out = [];\n  if ((p.plan === \"lc\" || p.plan === \"rc\" || p.plan === \"lcrc\") && p.full === false && p.cur_series && !(p.seasons && p.seasons.length)) return [p.cur_series];\n  if (p.seasons && p.seasons.length) return p.seasons.map(Number).filter(function (n) { return n >= 1 && n <= 3; }).sort();"],
+["function allowedSeries() {\n  var p = S.profile || {}, out = [];", "function allowedSeries() {\n  var p = S.profile || {}, out = [];\n  if (typeof isOwner === \"function\" && isOwner()) return [1, 2, 3];\n  if ((p.plan === \"lc\" || p.plan === \"rc\" || p.plan === \"lcrc\") && p.full === false && p.cur_series && !(p.seasons && p.seasons.length)) return [p.cur_series];\n  if (p.seasons && p.seasons.length) return p.seasons.map(Number).filter(function (n) { return n >= 1 && n <= 3; }).sort();"],
 // LC 수강권: 목록에는 이번 달 LC 실전 모의고사만
 ["S.catalog = x[0] || { sections: [] }; S.videos", "S.catalog = x[0] || { sections: [] }; if (payLc()) S.catalog = { sections: S.catalog.sections.filter(planSec) }; S.videos"],
 // 로그인 화면: 처음 온 사람도 이용권 결제
