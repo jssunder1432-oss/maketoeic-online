@@ -84,7 +84,7 @@ th{background:var(--bg);font-size:13px;color:var(--navy)}
 <script src="/study/onote-core.js?v=6"></script>
 <script>
 /* 새 버전(ver.txt)이 올라가면 앱·브라우저에 열려 있던 관리자 화면도 자동으로 새로 받기 */
-(function () { var B = "a1208s"; function chk() { fetch("ver.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) { v = (v || "").trim(); if (!v || v === B) return; try { if (sessionStorage.getItem("mkad:rl") === v) return; sessionStorage.setItem("mkad:rl", v); } catch (e) { } location.replace(location.pathname + "?v=" + v + location.hash); }).catch(function () { }); }
+(function () { var B = "a1212v"; function chk() { fetch("ver.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) { v = (v || "").trim(); if (!v || v === B) return; try { if (sessionStorage.getItem("mkad:rl") === v) return; sessionStorage.setItem("mkad:rl", v); } catch (e) { } location.replace(location.pathname + "?v=" + v + location.hash); }).catch(function () { }); }
   chk(); document.addEventListener("visibilitychange", function () { if (!document.hidden) chk(); }); window.addEventListener("pageshow", function (e) { if (e.persisted) location.reload(); }); })();
 (function () {
 "use strict";
@@ -181,12 +181,12 @@ function pwForm() {
 
 /* ---------- 상단 ---------- */
 function head() {
-  return `<div class="card hero"><span class="kicker">MAKE TOEIC · 학습실 관리자</span><h1>${view === "use" ? "이용 통계" : view === "att" ? "당일 출석 현황" : view === "notice" ? "수업 공지 게시판" : view === "blog" ? "블로그 이미지" : view === "rec" ? "당일 수업 녹화" : view === "price" ? "상품 가격" : view === "log" ? "등록 · 결제 기록" : view === "hw" ? "A급 과제 제출 현황" : view === "ot" ? "OT 기초 진단 · 매일 공부 가이드" : "수강생 관리"}</h1></div>
-  <div class="tabs"><button class="t ${view === "list" ? "on" : ""}" data-v="list">👥 수강생 · 진도</button><button class="t ${view === "att" ? "on" : ""}" data-v="att">📅 오늘 출석</button><button class="t ${view === "notice" ? "on" : ""}" data-v="notice">📢 수업 공지</button><button class="t ${view === "hw" ? "on" : ""}" data-v="hw">📮 과제 제출</button><button class="t ${view === "ot" ? "on" : ""}" data-v="ot">📝 OT 진단</button><button class="t ${view === "blog" ? "on" : ""}" data-v="blog">📰 블로그 이미지</button><button class="t ${view === "rec" ? "on" : ""}" data-v="rec">🎥 수업 녹화</button><button class="t ${view === "log" ? "on" : ""}" data-v="log">🧾 결제 기록</button><button class="t ${view === "price" ? "on" : ""}" data-v="price">💳 상품 가격</button><button class="t ${view === "use" ? "on" : ""}" data-v="use" style="grid-column:1/-1">📊 이용 통계</button></div>
+  return `<div class="card hero"><span class="kicker">MAKE TOEIC · 학습실 관리자</span><h1>${view === "use" ? "이용 통계" : view === "att" ? "당일 출석 현황" : view === "notice" ? "수업 공지 게시판" : view === "blog" ? "블로그 이미지" : view === "rec" ? "당일 수업 녹화" : view === "price" ? "상품 가격" : view === "log" ? "등록 · 결제 기록" : view === "hw" ? "A급 과제 제출 현황" : view === "vtyp" ? "VOCA 단어 타자 숙제" : view === "ot" ? "OT 기초 진단 · 매일 공부 가이드" : "수강생 관리"}</h1></div>
+  <div class="tabs"><button class="t ${view === "list" ? "on" : ""}" data-v="list">👥 수강생 · 진도</button><button class="t ${view === "att" ? "on" : ""}" data-v="att">📅 오늘 출석</button><button class="t ${view === "notice" ? "on" : ""}" data-v="notice">📢 수업 공지</button><button class="t ${view === "hw" ? "on" : ""}" data-v="hw">📮 과제 제출</button><button class="t ${view === "ot" ? "on" : ""}" data-v="ot">📝 OT 진단</button><button class="t ${view === "vtyp" ? "on" : ""}" data-v="vtyp">⌨️ VOCA 숙제</button><button class="t ${view === "blog" ? "on" : ""}" data-v="blog">📰 블로그 이미지</button><button class="t ${view === "rec" ? "on" : ""}" data-v="rec">🎥 수업 녹화</button><button class="t ${view === "log" ? "on" : ""}" data-v="log">🧾 결제 기록</button><button class="t ${view === "price" ? "on" : ""}" data-v="price">💳 상품 가격</button><button class="t ${view === "use" ? "on" : ""}" data-v="use" style="grid-column:1/-1">📊 이용 통계</button></div>
   <div class="tabs2"><button class="btn ghost sm" onclick="location.replace(location.pathname+'?v='+Date.now())">🔄 최신으로</button><button class="btn ghost sm" id="ad-chpw">비밀번호</button><button class="btn ghost sm" id="ad-out">로그아웃</button><a class="btn navy sm" href="/" style="text-decoration:none">🏠 나가기</a></div>`;
 }
 function bindHead() {
-  app.querySelectorAll("[data-v]").forEach(function (b) { b.onclick = function () { view = b.dataset.v; view === "att" ? viewAtt(today()) : view === "notice" ? viewNotice() : view === "hw" ? viewHw() : view === "ot" ? viewOt() : view === "blog" ? viewBlog() : view === "rec" ? viewRecs() : view === "price" ? viewPrice() : view === "use" ? viewUse() : view === "log" ? viewLog() : draw(); }; });
+  app.querySelectorAll("[data-v]").forEach(function (b) { b.onclick = function () { view = b.dataset.v; view === "att" ? viewAtt(today()) : view === "notice" ? viewNotice() : view === "hw" ? viewHw() : view === "vtyp" ? viewVtyp() : view === "ot" ? viewOt() : view === "blog" ? viewBlog() : view === "rec" ? viewRecs() : view === "price" ? viewPrice() : view === "use" ? viewUse() : view === "log" ? viewLog() : draw(); }; });
   document.getElementById("ad-out").onclick = function () { sb.auth.signOut().then(function () { viewLogin(); }); };
   document.getElementById("ad-chpw").onclick = pwForm;
 }
@@ -926,6 +926,42 @@ function viewRecs() {
         .catch(function (e) { msg.innerHTML = '<div class="msg err">' + esc(e.message) + "</div>"; });
     };
   }).catch(function (e) { render(head() + '<div class="msg err">' + esc(e.message) + "</div>"); bindHead(); });
+}
+
+
+/* ---------- VOCA 단어 타자 숙제 (2026-12-12): 학습실 VOCA → 회차별 '떨어지는 단어 치기'를 다 없애면 progress "vtyp:회:YYYYMMDD" (값 = 점수×10 + 실력모드 1) ---------- */
+var VT = {};
+function viewVtyp(mon) {
+  mon = mon || VT.mon || today().slice(0, 7); VT.mon = mon;
+  render(head() + '<div class="card">불러오는 중…</div>'); bindHead();
+  var m0 = mon + "-01", m1 = monthEnd(m0);
+  (students.length ? Promise.resolve(students) : rpc("admin_list_students").then(function (x) { students = x || []; return students; })).then(function (L) {
+    var cand = L.filter(function (s) { return (!s.start_date || String(s.start_date) <= m1) && (!s.end_date || String(s.end_date) >= m0); });
+    return Promise.all(cand.map(function (s) {
+      return rpc("admin_student_progress", { p_id: s.id, p_prefix: "vtyp:" }).catch(function () { return rpc("admin_student_progress", { p_id: s.id, p_prefix: "" }); }).catch(function () { return {}; }).then(function (p) {
+        var o = {}; Object.keys(p || {}).forEach(function (k) { var m = k.match(/^vtyp:(\d+):(\d{4})(\d{2})(\d{2})$/); if (!m || !p[k] || !p[k][1]) return; var d = m[2] + "-" + m[3] + "-" + m[4], v = +p[k][0] || 0, n = +m[1], e = o[n] = o[n] || { d: d, sc: 0, hard: false, all: [] }; e.all.push(d); if (d < e.d) e.d = d; e.sc = Math.max(e.sc, Math.floor(v / 10)); if (v % 10 === 1) e.hard = true; }); return [s, o];
+      });
+    }));
+  }).then(function (rows) {
+    if (view !== "vtyp") return;
+    rows.sort(function (a, b) { return Object.keys(b[1]).length - Object.keys(a[1]).length || String(a[0].name).localeCompare(String(b[0].name), "ko"); });
+    var N = []; for (var i = 1; i <= 30; i++) N.push(i);
+    var doneM = rows.filter(function (r) { return Object.keys(r[1]).some(function (n) { return r[1][n].all.some(function (d) { return d.slice(0, 7) === mon; }); }); }).length;
+    render(head() + `<div class="card"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input class="in" type="month" id="vt-m" value="${esc(mon)}" style="max-width:180px"><button class="btn ghost sm" id="vt-r">🔄 새로고침</button></div>
+      <p class="note" style="margin:6px 0 0">학생이 학습실 VOCA에서 회차별 '⌨️ 단어 타자'를 끝까지 다 없애면 숙제 완료로 기록돼요. ✔ = 완료 · ★ = 실력 모드(뜻만 보고 치기)로 완료</p></div>
+    <div class="card"><div class="stat" style="grid-template-columns:repeat(2,1fr)"><div><b style="color:var(--ok)">${doneM}</b>${+mon.slice(5)}월에 숙제한 학생</div><div><b>${rows.length}</b>수강 기간 학생</div></div>
+      <div style="overflow-x:auto;margin-top:10px"><table style="min-width:${150 + N.length * 34}px"><tr><th style="position:sticky;left:0;background:var(--bg);min-width:80px">이름</th><th>완료</th>${N.map(function (n) { return '<th style="text-align:center;padding:6px 2px">' + n + "회</th>"; }).join("")}</tr>
+      ${rows.map(function (r) { var o = r[1], c = Object.keys(o).length; return '<tr><td style="position:sticky;left:0;background:#fff;font-weight:800">' + esc(r[0].name) + "</td><td><b>" + c + "</b>/30</td>" + N.map(function (n) { var e = o[n]; return '<td style="text-align:center;padding:6px 2px" title="' + (e ? esc(e.d + " · 최고 " + e.sc + "점") : "") + '">' + (e ? '<b style="color:' + (e.hard ? "#C77700" : "var(--ok)") + '">' + (e.hard ? "★" : "✔") + '</b><br><small style="font-size:10px">' + (+e.d.slice(5, 7)) + "/" + (+e.d.slice(8)) + "</small>" : "") + "</td>"; }).join("") + "</tr>"; }).join("")}</table></div>
+      <button class="btn ghost sm" id="vt-csv" style="margin-top:10px">⬇️ 숙제표 엑셀(CSV) 내려받기</button></div>`);
+    bindHead();
+    document.getElementById("vt-m").onchange = function () { if (this.value) viewVtyp(this.value); };
+    document.getElementById("vt-r").onclick = function () { viewVtyp(mon); };
+    document.getElementById("vt-csv").onclick = function () {
+      var lines = [["이름", "전화번호", "완료"].concat(N.map(function (n) { return n + "회"; }))].concat(rows.map(function (r) { return [r[0].name, r[0].phone, Object.keys(r[1]).length + "/30"].concat(N.map(function (n) { var e = r[1][n]; return e ? e.d + (e.hard ? " ★" : "") : ""; })); }));
+      var csv = "﻿" + lines.map(function (l) { return l.map(function (c) { return '"' + String(c == null ? "" : c).replace(/"/g, '""') + '"'; }).join(","); }).join("\r\n");
+      var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" })); a.download = "메이크토익_VOCA타자숙제_" + mon + ".csv"; document.body.appendChild(a); a.click(); a.remove();
+    };
+  }).catch(function (e) { render(head() + '<div class="msg err">' + esc(e.message || e) + "</div>"); bindHead(); });
 }
 
 /* ---------- 당일 출석 현황 (2026-11-06): 학생이 학습실 첫 화면 출석 도장을 찍은 기록(progress "att:YYYY-MM-DD") ---------- */
