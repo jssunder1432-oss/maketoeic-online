@@ -160,12 +160,11 @@ document.addEventListener("click", function (e) { var b = e.target.closest && e.
     sc.parentNode.insertBefore(d, sc); thvBind(d);
   }
   function thvMock() {
-    return; // RC 모의고사 화면에는 이론 강의 안 넣음 — 모의고사 10회 해설강의만 (2026-12-12)
     if (!/^#\/rcm(\/|$)/.test(location.hash) || document.getElementById("rcb-thvm")) return;
     var v = document.getElementById("rcm-v"), at = v ? v.parentNode : document.querySelector(".mkst .card.hero");
     if (!at) return;
     var d = document.createElement("div"); d.id = "rcb-thvm";
-    d.innerHTML = '<div style="font-weight:800;color:#172844;margin:2px 2px 8px">📚 이론 강의 모음 <small style="color:#33404F;font-weight:700">문법 · 어휘 · 파트7</small></div>' + thvHtml("p5b") + thvHtml("vt") + thvHtml("pt");
+    d.innerHTML = '<details class="card" style="border:2px solid #172844;padding:12px 14px;margin:0 0 12px;background:#F7F9FC"><summary style="font-weight:900;font-size:17px;color:#172844;cursor:pointer">📁 파트5·7 이론 강의 <small style="color:#33404F;font-weight:700">문법 · 어휘 · 독해 · 누르면 열려요</small></summary><div style="margin-top:10px">' + thvHtml("p5b") + thvHtml("vt") + thvHtml("pt") + '</div></details>';
     if (v) at.parentNode.insertBefore(d, at); else at.insertAdjacentElement("afterend", d);
     thvBind(d);
   }
