@@ -7,11 +7,11 @@ function T(f) { var s = f.toString(); return s.slice(s.indexOf("/*") + 2, s.last
 var FN = T(function () {/*// RC 모의고사 해설강의 — study/rcmock.js
 function rcmRounds(ser) { return (window.MKST_RCM || {})[ser] || {}; }
 function rcmRow(ser) {
-  if (typeof hasRcm !== "function" || !hasRcm()) return "";
+  var ok = typeof hasRcm === "function" && hasRcm();
   var R = rcmRounds(ser), n = Object.keys(R).length;
-  return roomRow("#/rcm", "모의", "🎬 RC 모의고사 해설강의", "기출 Season " + ser + (n ? " · " + n + "회 · 문제를 골라 그 문제 강의만 보기" : " · 영상 올리는 중 — 곧 열려요"), "linear-gradient(125deg,#14233E,#233C5C)");
+  return roomRow("#/rcm", ok ? "모의" : "🔒", "🎬 풀패키지 RC 모의고사 해설강의", ok ? "기출 Season " + ser + (n ? " · " + n + "회 · 문제를 골라 그 문제 강의만 보기" : " · 영상 올리는 중 — 곧 열려요") : "풀패키지 등록 학생 전용 · 누르면 안내", "linear-gradient(125deg,#14233E,#233C5C)");
 }
-function rcmLocked() { render(topbar("RC 모의고사 해설강의") + '<div class="card hero"><span class="kicker">MAKE TOEIC</span><h1>RC 모의고사 해설강의</h1><p>풀패키지 또는 RC 모의고사 강의를 등록한 학생만 볼 수 있어요. 등록은 카카오톡 고객 문의로 알려 주세요.</p></div><button class="btn ghost" data-go="#/">학습실 홈으로</button>'); bindCommon(); }
+function rcmLocked() { render(topbar("RC 모의고사 해설강의") + '<div class="card hero"><span class="kicker">MAKE TOEIC</span><h1>🔒 풀패키지 RC 모의고사 해설강의</h1><p>풀패키지 또는 RC 모의고사 강의를 등록한 학생만 볼 수 있어요. 등록은 카카오톡 고객 문의로 알려 주세요.</p></div><button class="btn ghost" data-go="#/">학습실 홈으로</button>'); bindCommon(); }
 function viewRcm(r) {
   var ser = curSer();
   if (typeof hasRcm !== "function" || !hasRcm()) return rcmLocked();
