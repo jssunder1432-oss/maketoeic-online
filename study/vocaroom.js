@@ -89,6 +89,7 @@ function vtypPlay(n, mode) {
     '<p style="font-size:13px;color:#33404F;font-weight:700;margin:6px 2px">맞게 치면 바로 사라져요 · 띄어쓰기도 맞게 · 대소문자는 상관없어요</p>');
   vtypBind();
   var F = document.getElementById("vt-f"), IN = document.getElementById("vt-in"), MSG = document.getElementById("vt-msg");
+  var VT_MAX = 2;
   var Q = W.slice(), live = [], hp = 5, sc = 0, done = 0, miss = 0, total = W.length, t0 = Date.now(), last = 0, nextAt = 600, alive = true, prev = 0;
   function upd() { document.getElementById("vt-left").textContent = "남은 단어 " + (total - done); document.getElementById("vt-sc").textContent = "점수 " + sc; document.getElementById("vt-hp").textContent = "♥♥♥♥♥".slice(0, hp) + "♡♡♡♡♡".slice(0, 5 - hp); }
   function flash(t, c) { MSG.innerHTML = t; MSG.style.color = c || "#1D4E89"; clearTimeout(flash.t); flash.t = setTimeout(function () { MSG.innerHTML = ""; }, 1100); }
@@ -100,8 +101,8 @@ function vtypPlay(n, mode) {
     el.style.left = Math.max(4, Math.random() * (fw - ew - 8)) + "px";
     live.push({ w: w, el: el, y: -el.offsetHeight });
   }
-  function speed() { var p = done / total; return F.clientHeight / ((hard ? 11 : 10) - p * 3.5); }
-  function gap() { var p = done / total; return (hard ? 2900 : 2500) - p * 900; }
+  function speed() { var p = done / total; return F.clientHeight / ((hard ? 14 : 13) - p * 3); }
+  function gap() { var p = done / total; return (hard ? 4200 : 3800) - p * 1000; }
   function hit(v) {
     v = vtypNorm(v); if (!v) return false;
     var k = -1, by = -1; live.forEach(function (o, i) { if (vtypNorm(o.w[0]) === v && o.y > by) { by = o.y; k = i; } });
@@ -109,7 +110,7 @@ function vtypPlay(n, mode) {
     var o = live.splice(k, 1)[0]; o.el.style.transition = "transform .25s, opacity .25s"; o.el.style.transform = "scale(1.3)"; o.el.style.opacity = "0"; o.el.style.background = "#DFF5E3";
     setTimeout(function () { o.el.remove(); }, 260);
     done++; sc += 10 + o.w[0].length + Math.round((1 - o.y / F.clientHeight) * 10); upd();
-    if (!live.length && Q.length) nextAt = Math.min(nextAt, 250);
+    if (!live.length && Q.length) nextAt = Math.min(nextAt, 700);
     return true;
   }
   IN.addEventListener("input", function () { if (hit(IN.value)) IN.value = ""; });
@@ -134,7 +135,7 @@ function vtypPlay(n, mode) {
     if (!alive) return;
     if (!document.body.contains(F)) { alive = false; return; }
     if (!prev) prev = ts; var dt = Math.min(0.05, (ts - prev) / 1000); prev = ts; last += dt * 1000;
-    if (last >= nextAt && Q.length) { spawn(); last = 0; nextAt = gap(); }
+    if (last >= nextAt && Q.length && live.length < VT_MAX) { spawn(); last = 0; nextAt = gap(); }
     var H = F.clientHeight - 6, v = speed();
     for (var i = live.length - 1; i >= 0; i--) {
       var o = live[i]; o.y += v * dt; o.el.style.transform = "translateY(" + o.y + "px)";
