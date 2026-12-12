@@ -160,6 +160,7 @@ document.addEventListener("click", function (e) { var b = e.target.closest && e.
     sc.parentNode.insertBefore(d, sc); thvBind(d);
   }
   function thvMock() {
+    return; // RC 모의고사 화면에는 이론 강의 안 넣음 — 모의고사 10회 해설강의만 (2026-12-12)
     if (!/^#\/rcm(\/|$)/.test(location.hash) || document.getElementById("rcb-thvm")) return;
     var v = document.getElementById("rcm-v"), at = v ? v.parentNode : document.querySelector(".mkst .card.hero");
     if (!at) return;

@@ -11,7 +11,14 @@ function rcmRow(ser) {
   var R = rcmRounds(ser), n = Object.keys(R).length;
   return roomRow("#/rcm", ok ? "모의" : "🔒", "🎬 풀패키지 RC 모의고사 해설강의", ok ? "기출 Season " + ser + (n ? " · " + n + "회 · 문제를 골라 그 문제 강의만 보기" : " · 영상 올리는 중 — 곧 열려요") : "풀패키지 등록 학생 전용 · 누르면 안내", "linear-gradient(125deg,#14233E,#233C5C)");
 }
-function rcmLocked() { render(topbar("RC 모의고사 해설강의") + '<div class="card hero"><span class="kicker">MAKE TOEIC</span><h1>🔒 풀패키지 RC 모의고사 해설강의</h1><p>풀패키지 또는 RC 모의고사 강의를 등록한 학생만 볼 수 있어요. 등록은 카카오톡 고객 문의로 알려 주세요.</p></div><button class="btn ghost" data-go="#/">학습실 홈으로</button>'); bindCommon(); }
+function rcmLocked() {
+  var ser = curSer(), R = rcmRounds(ser), ks = Object.keys(R).map(Number).sort(function (a, b) { return a - b; });
+  render(topbar("RC 모의고사 해설강의") + '<div class="card hero"><span class="kicker">MAKE TOEIC · 기출 Season ' + ser + '</span><h1>🔒 풀패키지 RC 모의고사 해설강의</h1><p>기출 RC 모의고사 ' + (ks.length || 10) + '회 · 101~200번 문제별 해설강의예요. 풀패키지 또는 RC 모의고사 강의를 등록한 학생만 볼 수 있어요. 등록은 카카오톡 고객 문의로 알려 주세요.</p></div>' +
+    ks.map(function (k) { return '<button class="row" data-rcmlk="1" style="opacity:.75"><span class="pill" style="background:#14233E;color:#fff">🔒</span><span class="t"><b>기출 Season ' + ser + ' · ' + k + '회</b><small>' + R[k].length + '개 해설강의 · 풀패키지 전용</small></span>🔒</button>'; }).join("") +
+    '<button class="btn ghost" data-go="#/">학습실 홈으로</button>');
+  bindCommon();
+  app.querySelectorAll("[data-rcmlk]").forEach(function (b) { b.onclick = function () { alert("풀패키지 또는 RC 모의고사 강의를 등록한 학생만 볼 수 있어요. 등록은 카카오톡 고객 문의로 알려 주세요."); }; });
+}
 function viewRcm(r) {
   var ser = curSer();
   if (typeof hasRcm !== "function" || !hasRcm()) return rcmLocked();
