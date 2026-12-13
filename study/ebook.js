@@ -10,11 +10,11 @@ var FN = T(function () {/*// 교재 전자책 — study/ebook.js
 var EB_BASE = "/study/eb/";
 var EB_PDF = { 1: [["s1_book", "교재1 원본 PDF", "MAKETOEIC_Season1_교재1.pdf", "10MB"], ["s1_ans", "교재1 해설지 PDF", "MAKETOEIC_Season1_해설지.pdf", "6MB"]], 2: [["s2_book", "교재2 원본 PDF", "MAKETOEIC_Season2_교재2.pdf", "31MB"], ["s2_ans", "교재2 해설지 PDF", "MAKETOEIC_Season2_해설지.pdf", "20MB"]], 3: [["s3_book", "통합 교재 원본 PDF", "MAKETOEIC_Season3_통합교재.pdf", "8MB"], ["s3_ans", "통합 교재 해설지 PDF", "MAKETOEIC_Season3_해설지.pdf", "20MB"]] };
 function ebPdfFolder(ser) {
-  if (ls("ebtab") === "1") return ""; // 기초 RC 입문 전자책에는 시즌 교재 PDF 안 보임 (2026-12-11)
+  if (ls("ebtab") === "1" || ls("ebtab") === "2") return ""; // 기초 RC 입문·풀패키지 전자책에는 시즌 교재 PDF 안 보임 (2026-12-11)
   var F = EB_PDF[ser] || []; if (!F.length) return "";
   return `<div class="eb-fd"><b>📁 원본 PDF 받기 <small>Season ${ser}</small></b>${F.map(function (f) { return `<a class="row" href="${EB_BASE}files/${f[0]}.pdf?v=1125" download="${esc(f[2])}" target="_blank" rel="noopener"><span class="pill" style="background:${/ans/.test(f[0]) ? "#1E8E5A" : "#172844"};color:#fff">${/ans/.test(f[0]) ? "해설" : "교재"}</span><span class="t"><b>${esc(f[1])}</b><small>${f[3]} · 누르면 내려받아요</small></span>⬇</a>`; }).join("")}</div>`;
 }
-var EB_BOOKS = { 1: [{ id: "b1", nm: "교재1", sub: "문제 교재" }, { id: "bb", nm: "기초 RC 입문", sub: "기초 교재 · 평생 무료" }], 2: [{ id: "b2", nm: "교재2", sub: "문제 교재" }, { id: "bb", nm: "기초 RC 입문", sub: "기초 교재 · 평생 무료" }], 3: [{ id: "b3", nm: "통합 교재", sub: "문제 교재" }, { id: "bb", nm: "기초 RC 입문", sub: "기초 교재 · 평생 무료" }] };
+var EB_BOOKS = { 1: [{ id: "b1", nm: "교재1", sub: "문제 교재" }, { id: "bb", nm: "기초 RC 입문", sub: "기초 교재 · 평생 무료" }, { id: "r1", nm: "풀패키지 RC 모의고사", sub: "기출 Season 1 · 10회" }], 2: [{ id: "b2", nm: "교재2", sub: "문제 교재" }, { id: "bb", nm: "기초 RC 입문", sub: "기초 교재 · 평생 무료" }, { id: "r2", nm: "풀패키지 RC 모의고사", sub: "기출 Season 2 · 10회" }], 3: [{ id: "b3", nm: "통합 교재", sub: "문제 교재" }, { id: "bb", nm: "기초 RC 입문", sub: "기초 교재 · 평생 무료" }, { id: "r3", nm: "풀패키지 RC 모의고사", sub: "기출 Season 3 · 10회" }] };
 var EB = { meta: {}, page: {} };
 function ebBooks(ser) { return EB_BOOKS[ser] || []; }
 function ebMeta(id) {
@@ -164,15 +164,17 @@ function viewEb(all) {
   ebStyle(); ls("eball", all ? "1" : "0");
   var ser = curSer(), B = ebBooks(ser), lc = S.area === "LC";
   if (!B.length) { render(topbar("교재 전자책") + '<div class="empty">Season ' + ser + ' 교재 전자책은 곧 열려요.</div>'); bindCommon(); return; }
-  var cur = ls("ebtab") === "1" && B[1] ? 1 : 0, bk = B[cur];
+  if (ls("ebtab") === "2" && !(typeof hasRcm === "function" && hasRcm())) ls("ebtab", "0");
+  var cur = ls("ebtab") === "2" && B[2] ? 2 : ls("ebtab") === "1" && B[1] ? 1 : 0, bk = B[cur], rmk = /^r\d/.test(bk.id);
   render(topbar("교재 전자책") + '<div class="empty">불러오는 중…</div>'); bindCommon();
   ebMeta(bk.id).then(function (m) {
     var chs = (m.toc || []).filter(function (c) { return all || c.area === S.area; });
     var last = +(ls("ebp:" + bk.id) || 0);
     render(topbar("교재 전자책") +
-      `<div class="card hero"><span class="kicker">SEASON ${ser} · ${all ? "LC · RC" : lc ? "🎧 LC" : "📖 RC"} 교재</span><h1>📖 ${esc(bk.nm)} 전자책</h1><p>${all ? "LC는 지문·문제를 누르면 원본 음원, RC는 단어를 누르면 품사와 뜻이 나와요." : lc ? "지문·문제를 누르면 그 문장 원본 음원이 나오고, 단어 뜻도 함께 보여요." : "단어를 누르면 그 문장에 맞는 품사와 뜻이 나와요."} 문제를 풀고 쪽 아래 <b>정답 매기기</b>를 누르면 정답과 해설이 나와요.</p></div>` +
-      (B.length > 1 ? `<div class="eb-tabs">${B.map(function (b, i) { if (bk.id === "bb" && b.id !== "bb") return ""; if (b.id === "bb") { var rk = typeof hasRcm === "function" && hasRcm(); return `<button data-go="#/rcm" style="background:linear-gradient(125deg,#14233E,#233C5C);color:#fff;border-color:#14233E">${rk ? "" : "🔒 "}풀패키지<br><small style="font-weight:600">RC 모의고사 해설강의</small></button>`; } return `<button data-ebt="${i}" class="${i === cur ? "on" : ""}">${esc(b.nm)}<br><small style="font-weight:600">${esc(b.sub)}</small></button>`; }).join("")}</div>` : "") +
+      `<div class="card hero"><span class="kicker">SEASON ${ser} · ${all ? "LC · RC" : lc ? "🎧 LC" : "📖 RC"} 교재</span><h1>📖 ${esc(bk.nm)} 전자책</h1><p>${rmk ? "기출 RC 모의고사 10회 문제를 전자책으로 풀어요. 단어를 누르면 품사와 뜻, 문제 옆 <b>▶ 해설</b>을 누르면 그 문제 해설강의가 나와요. 쪽 아래 <b>정답 매기기</b>로 채점하세요." : all ? "LC는 지문·문제를 누르면 원본 음원, RC는 단어를 누르면 품사와 뜻이 나와요." : lc ? "지문·문제를 누르면 그 문장 원본 음원이 나오고, 단어 뜻도 함께 보여요." : "단어를 누르면 그 문장에 맞는 품사와 뜻이 나와요."} 문제를 풀고 쪽 아래 <b>정답 매기기</b>를 누르면 정답과 해설이 나와요.</p></div>` +
+      (B.length > 1 ? `<div class="eb-tabs">${B.map(function (b, i) { if (bk.id === "bb" && b.id !== "bb") return ""; if (b.id === "bb" && bk.id !== "bb") return ""; if (/^r\d/.test(b.id)) { var rk = typeof hasRcm === "function" && hasRcm(); return `<button data-ebt="${i}" class="${i === cur ? "on" : ""}" style="${i === cur ? "background:#E95721;border-color:#E95721" : "background:linear-gradient(125deg,#14233E,#233C5C);border-color:#14233E"};color:#fff">${rk ? "" : "🔒 "}풀패키지<br><small style="font-weight:600">RC 모의고사 전자책</small></button>`; } return `<button data-ebt="${i}" class="${i === cur ? "on" : ""}">${esc(b.nm)}<br><small style="font-weight:600">${esc(b.sub)}</small></button>`; }).join("")}</div>` : "") +
       (bk.id === "bb" && typeof rcbPdfBox === "function" ? rcbPdfBox() : "") +
+      (rmk ? `<button class="row" data-go="#/rcm" style="border:2px solid #14233E;background:#F2F5FA"><span class="pill" style="background:#14233E;color:#fff">강의</span><span class="t"><b>🎬 해설강의 목록 · 이론 강의</b><small>회차별 문제 강의를 골라 보기 · 파트5·7 이론</small></span>›</button>` : "") +
       (last ? `<button class="row" data-go="#/eb/${bk.id}/${last}" style="background:linear-gradient(125deg,#E95721,#FF8A3D);color:#fff;border:0"><span class="pill" style="background:#fff;color:#E95721">이어</span><span class="t"><b style="color:#fff">이어 보기 · ${last}쪽</b><small style="color:#fff">마지막으로 본 쪽</small></span>›</button>` : "") +
       (chs.length ? chs.map(function (c) {
         return `<div class="eb-ch"><b>${all ? `<span class="pill ${c.area === "LC" ? "n" : "o"}" style="margin-right:6px">${c.area}</span>` : ""}${esc(c.t)} <small style="color:#5B6573;font-weight:700">${c.p}~${c.e}쪽</small></b><div class="eb-sub">${(c.s && c.s.length ? c.s : [{ t: "처음부터", p: c.p }]).map(function (x) { return `<button data-go="#/eb/${bk.id}/${x.p}">${esc(x.t)}<small>${x.p}쪽</small></button>`; }).join("")}</div></div>`;
@@ -181,7 +183,7 @@ function viewEb(all) {
       `<button class="row" data-go="#/eb/voc" style="border:2px solid #E8B500;background:#FFFBEA"><span class="pill" style="background:#E8B500;color:#fff">단어</span><span class="t"><b>⭐ 내 단어장 · ${ebVoc().length}개</b><small>모르는 단어를 눌러 ☆ 저장 → 모아서 PDF로 저장·보내기</small></span>›</button>` +
       `<button class="row" id="eb-pdf" data-ebook="${bk.id}" style="border:2px dashed #5B2A86"><span class="pill" style="background:#5B2A86;color:#fff">PDF</span><span class="t"><b>📄 쪽 골라 PDF로 저장</b><small>당일 수업 필기 쪽 번호를 적으면 그 쪽들만 PDF 파일로 만들어요</small></span>›</button>${ebPdfFolder(ser)}<p class="eb-tip">💡 휴대폰은 가로로 돌리면 더 크게 보여요. 페이지 안에서 두 손가락으로 확대할 수 있어요.</p>`);
     bindCommon();
-    app.querySelectorAll("[data-ebt]").forEach(function (b) { b.onclick = function () { ls("ebtab", b.dataset.ebt); viewEb(all); }; });
+    app.querySelectorAll("[data-ebt]").forEach(function (b) { b.onclick = function () { if (b.dataset.ebt === "2" && !(typeof hasRcm === "function" && hasRcm())) { go("#/rcm"); return; } ls("ebtab", b.dataset.ebt); viewEb(all); }; });
   }).catch(function () { render(topbar("교재 전자책") + '<div class="empty">전자책을 불러오지 못했어요. 새로고침해 주세요.</div>'); bindCommon(); });
 }
 // 페이지 보기: #/eb/<책>/<쪽>
@@ -189,6 +191,7 @@ function viewEbPage(id, n) {
   ebStyle();
   var ser = curSer(), bk = ebBooks(ser).filter(function (b) { return b.id === id; })[0];
   if (!bk) { render(topbar("교재 전자책") + '<div class="empty">이 Season에서는 볼 수 없는 교재예요.</div>'); bindCommon(); return; }
+  if (/^r\d/.test(id) && !(typeof hasRcm === "function" && hasRcm())) { if (typeof rcmLocked === "function") return rcmLocked(); render(topbar("풀패키지 RC 모의고사") + '<div class="empty">풀패키지 등록 학생만 볼 수 있어요.</div>'); bindCommon(); return; }
   ebMeta(id).then(function (m) {
     n = Math.max(1, Math.min(m.n, n || 1)); ls("ebp:" + id, n);
     var z = +(ls("ebz2") || 1);
