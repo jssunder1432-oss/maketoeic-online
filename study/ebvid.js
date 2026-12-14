@@ -9,7 +9,8 @@ var FN = T(function () {/*// 교재 수업 영상 — study/ebvid.js
 function ebvCats(ser) { return (window.MKST_EBV || {})[ser] || []; }
 function ebvAll(ser) { var o = []; ebvCats(ser).forEach(function (c, ci) { (c.l || []).forEach(function (l) { o.push(Object.assign({ ci: ci }, l)); }); }); return o; }
 function ebvNm(l) { return l.h ? esc(l.h) : l.r + "번 · " + esc(l.t); }
-function ebvSrc(ser, l) { if (l.u) return (window.MKST_EBV_BASE || "") + l.u; if (l.f) return (window.MKST_EBV_BASE || "") + "s" + ser + "/" + l.f; return (window.MKST_EBV_BASE || "") + "s" + ser + "/p7_" + (l.n < 10 ? "0" : "") + l.n + ".mp4"; }
+function ebvSrc(ser, l) { var q = l.v ? "?v=" + l.v : ""; return ebvSrc0(ser, l) + q; }
+function ebvSrc0(ser, l) { if (l.u) return (window.MKST_EBV_BASE || "") + l.u; if (l.f) return (window.MKST_EBV_BASE || "") + "s" + ser + "/" + l.f; return (window.MKST_EBV_BASE || "") + "s" + ser + "/p7_" + (l.n < 10 ? "0" : "") + l.n + ".mp4"; }
 function ebVidFolder(ser) {
   if (ls("ebtab") === "1" || ls("ebtab") === "2") return ""; // 기초 RC 입문·풀패키지 전자책에는 시즌 수업 영상 안 보임 (2026-12-11)
   var BX = "파트5 기초 해설강의"; // 목차 위 주황 칸에 이미 있어서 수업 영상 폴더에선 뺌 (중복 제거, 2026-12-12)
