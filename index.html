@@ -213,7 +213,7 @@ footer .logo{display:inline-block;margin-bottom:10px}
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="메이크토익">
-<script>/* 새 버전이 올라가면 예전 화면 대신 새로 받기 */(function(){var B="h8";function c(){fetch("/ver-home.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(!v||v===B)return;try{if(sessionStorage.getItem("mk:rlh")===v)return;sessionStorage.setItem("mk:rlh",v)}catch(e){}location.replace(location.pathname+"?v="+v+location.hash)}).catch(function(){})}c();document.addEventListener("visibilitychange",function(){if(!document.hidden)c()});window.addEventListener("pageshow",function(e){if(e.persisted)c()})})();</script>
+<script>/* 새 버전이 올라가면 예전 화면 대신 새로 받기 */(function(){var B="h9";function c(){fetch("/ver-home.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(!v||v===B)return;try{if(sessionStorage.getItem("mk:rlh")===v)return;sessionStorage.setItem("mk:rlh",v)}catch(e){}location.replace(location.pathname+"?v="+v+location.hash)}).catch(function(){})}c();document.addEventListener("visibilitychange",function(){if(!document.hidden)c()});window.addEventListener("pageshow",function(e){if(e.persisted)c()})})();</script>
 </head>
 <body>
 
@@ -269,8 +269,9 @@ footer .logo{display:inline-block;margin-bottom:10px}
     <ol class="mflow">
       <li><b>수업 등록</b><span>현장 수업(maketoeic.com) 또는 온라인 수업(이 페이지)을 등록해요.</span></li>
       <li><b>회원 학습실 입장</b><span>등록한 이름 + 휴대폰 뒤 4자리로 입장. 수업 듣는 달은 앱 전체 이용.</span></li>
-      <li><b>수업이 끝난 뒤</b><span>학습실에 로그인하면 회원 전용 결제로 필요한 강의만 골라 이용 기간을 늘릴 수 있어요.</span></li>
+      <li><b>수업이 끝난 뒤 · 이전 수강생</b><span>학습실에 로그인하면 회원 전용 결제로 필요한 강의만 골라 이용 기간을 늘릴 수 있어요.</span></li>
     </ol>
+    <p class="tip"><b>예전에 수업을 들은 분</b> · 앱을 결제해 다시 이용할 수 있어요. <a href="/pay/?p=prev"><b>이전 수강생 결제 신청</b></a></p>
     <p class="tip"><b>수업을 듣지 않은 분</b> · 학습실 입장과 앱 결제가 막혀 있어요. 먼저 아래에서 수업을 등록해 주세요.</p>
   </div>
 </section>
@@ -368,6 +369,7 @@ footer .logo{display:inline-block;margin-bottom:10px}
   <div class="wrap">
     <div class="head"><h2>자주 묻는 질문</h2></div>
     <details><summary>수업을 안 들어도 앱만 쓸 수 있나요?</summary><p>아니요. 메이크토익은 회원제로 운영해요. 현장 수업이나 온라인 수업을 등록한 회원만 앱(학습실)을 이용할 수 있고, 앱만 따로 결제하는 상품은 없어요.</p></details>
+    <details><summary>예전에 수업을 들었는데 결제할 수 있나요?</summary><p>네. 메이크토익에서 수업을 들었던 분은 언제든 앱을 결제해 이용할 수 있어요. 학습실에 로그인하면 바로 결제 화면이 나오고, 로그인이 안 되면 <a href="/pay/?p=prev">이전 수강생 결제 신청</a>으로 수강 확인을 요청해 주세요.</p></details>
     <details><summary>수업이 끝나면 앱은 어떻게 되나요?</summary><p>수업 듣는 달이 끝나면 닫혀요. 계속 쓰고 싶으면 학습실에 로그인해 회원 전용 결제로 필요한 강의를 골라 결제하면 돼요. 무료강의 폴더는 회원이면 평생 열려 있어요.</p></details>
     <details><summary>어떻게 입장하나요?</summary><p>수업 등록 때 적은 이름(실명)과 휴대폰 번호 뒤 4자리로 입장해요.</p></details>
     <details><summary>풀패키지는 무엇이 다른가요?</summary><p>정규강의에 기출 RC 모의고사 10회 해설강의(PART 5·6·7, 수강기간 50일)가 더해진 상품이에요. 풀패키지를 등록하지 않은 회원에게는 RC 모의고사 강의가 잠겨 보여요.</p></details>

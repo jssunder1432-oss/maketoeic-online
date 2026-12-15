@@ -216,8 +216,33 @@ function doneInno() {
 // 2026-12-15 회원제: 수업(현장·온라인)을 듣지 않은 사람은 앱(학습실) 결제 불가 — 비회원 30일권 결제 화면 막음
 function membersOnly() {
   app.innerHTML = '<div class="card hero"><span class="kicker">MAKE TOEIC · 회원제</span><h1>앱은 수강생 전용이에요</h1><p>메이크토익 학습 앱은 현장 수업 또는 온라인 수업을 등록한 회원만 이용·결제할 수 있어요. 먼저 수업을 등록해 주세요.</p></div>' +
-    '<div class="card"><b style="color:var(--ink)">수업 들은 회원이세요?</b><p class="note">학습실에 로그인하면 회원 전용 결제로 이용 기간을 늘릴 수 있어요.</p><a class="btn navy" href="/study/" style="margin-top:10px">회원 학습실 로그인</a></div>' +
+    '<div class="card"><b style="color:var(--ink)">수업 들은 회원이세요?</b><p class="note">학습실에 로그인하면 회원 전용 결제로 이용 기간을 늘릴 수 있어요.</p><a class="btn navy" href="/study/" style="margin-top:10px">회원 학습실 로그인</a><a class="btn" href="/pay/?p=prev" style="margin-top:8px;background:#0E7A5F">예전에 수업을 들었어요 · 결제 신청</a></div>' +
     '<div class="card"><b style="color:var(--ink)">수업 등록하기</b><a class="btn" href="/class/" style="margin-top:10px">온라인 수업 수강신청</a><a class="btn navy" href="https://maketoeic.com/shop/list.php?ca_id=10" style="margin-top:8px">현장 수업 수강신청 (maketoeic.com)</a></div>';
+}
+// 2026-12-15 이전 수강생(학습실에 아직 등록 안 된 예전 수강생): 이름·번호·수강 시기를 선생님께 문자로 보내 확인 요청
+//  → 관리자에서 학생 등록(기간 지난 날짜로) → 학습실 로그인 시 바로 결제 화면(카드·계좌이체)
+function prevForm(msg) {
+  app.innerHTML = '<div class="card hero"><span class="kicker">MAKE TOEIC · 이전 수강생</span><h1>예전에 수업을 들었어요</h1><p>메이크토익에서 수업을 들었던 분은 앱을 결제해 다시 이용할 수 있어요. 수강 확인 후 학습실에 등록해 드리면, 로그인해서 바로 결제하면 돼요.</p></div>' +
+    '<div class="card"><b style="color:var(--ink)">① 수강 확인 요청</b>' +
+    '<label for="nm">이름 (실명)</label><input id="nm" autocomplete="name" placeholder="수업 들을 때 이름 (예: 김민지)">' +
+    '<label for="ph">휴대폰 번호</label><input id="ph" inputmode="numeric" autocomplete="tel" placeholder="010-1234-5678">' +
+    '<label for="when">수업 들은 시기</label><input id="when" placeholder="예: 2025년 8월 · 현장 정규강의">' +
+    (msg || '') + '<button class="btn" id="prev" style="margin-top:14px">📩 수강 확인 요청 문자 보내기</button>' +
+    '<p class="note">문자 앱이 안 열리면 010-4845-1432로 이름 · 번호 · 수강 시기를 보내 주세요.</p></div>' +
+    '<div class="card"><b style="color:var(--ink)">② 확인 문자를 받으면</b><ul><li>학습실(maketoeic.kr/study)에 <b>이름 + 휴대폰 뒤 4자리</b>로 로그인</li><li>바로 결제 화면이 나와요 — 필요한 강의를 골라 카드 또는 계좌이체로 결제</li><li>결제가 확인되면 학습실이 열려요</li></ul>' +
+    '<a class="btn navy" href="/study/" style="margin-top:12px">이미 확인 받았어요 · 로그인</a></div>';
+  document.getElementById("prev").onclick = function () {
+    var nm = v("nm").trim(), ph = v("ph").replace(/\D/g, ""), wh = v("when").trim();
+    function err(t) { var a = nm, b2 = v("ph"), c = wh; prevForm('<div class="msg err">' + t + '</div>'); document.getElementById("nm").value = a; document.getElementById("ph").value = b2; document.getElementById("when").value = c; }
+    if (!nm) return err("이름을 적어 주세요.");
+    if (!realName(nm)) return err(NAME_ERR);
+    if (!/^01\d{8,9}$/.test(ph)) return err("휴대폰 번호를 정확히 적어 주세요.");
+    if (!wh) return err("수업 들은 시기를 적어 주세요.");
+    var body = "[메이크토익 이전 수강생 앱 결제 신청]\n이름: " + nm + "\n번호: " + ph.replace(/^(\d{3})(\d+)(\d{4})$/, "$1-$2-$3") + "\n수강 시기: " + wh + "\n→ 학습실 등록 후 결제하겠습니다.";
+    location.href = "sms:01048451432" + (/iPhone|iPad|iPod/.test(navigator.userAgent) ? "&" : "?") + "body=" + encodeURIComponent(body);
+    var m = document.createElement("div"); m.className = "msg ok"; m.innerHTML = "문자 앱이 열리면 그대로 <b>보내기</b>를 눌러 주세요. 확인되면 문자로 알려 드려요.";
+    this.parentNode.insertBefore(m, this.nextSibling);
+  };
 }
 function start() {
   if (q.get("paymentToken") && q.get("tid")) return doneInno();
@@ -225,6 +250,7 @@ function start() {
   if (q.get("fail")) form('<div class="msg err">' + esc(q.get("message") || "결제가 취소됐어요.") + '</div>');
   else form();
 }
+if (q.get("p") === "prev") { prevForm(); return; }
 if (LC && !MM && !(q.get("paymentToken") && q.get("tid"))) { membersOnly(); return; }
 // 결제 키·가격은 서버(Supabase shop_cfg)에서 받아 온다 — 키를 바꿀 때 이 파일은 그대로
 rpc("pay_cfg", {}).then(function (c) {

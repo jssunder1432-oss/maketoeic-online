@@ -157,7 +157,7 @@ window.MKST_PATCHES = (window.MKST_PATCHES || []).concat([
 // LC 수강권: 목록에는 이번 달 LC 실전 모의고사만
 ["S.catalog = x[0] || { sections: [] }; S.videos", "S.catalog = x[0] || { sections: [] }; if (payLc()) S.catalog = { sections: S.catalog.sections.filter(planSec) }; S.videos"],
 // 로그인 화면: 처음 온 사람도 이용권 결제
-["<b>처음이신가요?</b><p style=\"margin:6px 0 12px;font-size:14px\">학습실은 메이크토익 수강생 전용입니다. 등록·기간 연장 문의는 카카오톡으로 해 주세요.</p>", "<b>처음이신가요?</b><p style=\"margin:6px 0 12px;font-size:14px\">메이크토익 앱은 <b>회원제</b>로 운영해요. 현장 수업 또는 온라인 수업을 등록한 회원만 이용할 수 있어요. 수업 등록 때 적은 이름·휴대폰 뒤 4자리로 입장하세요.</p><a class=\"btn\" href=\"/class/\" style=\"margin-bottom:8px\">온라인 수업 수강신청</a><a class=\"btn ghost\" href=\"https://maketoeic.com/shop/list.php?ca_id=10\" style=\"margin-bottom:8px\">현장 수업 수강신청</a>"],
+["<b>처음이신가요?</b><p style=\"margin:6px 0 12px;font-size:14px\">학습실은 메이크토익 수강생 전용입니다. 등록·기간 연장 문의는 카카오톡으로 해 주세요.</p>", "<b>처음이신가요?</b><p style=\"margin:6px 0 12px;font-size:14px\">메이크토익 앱은 <b>회원제</b>로 운영해요. 현장 수업 또는 온라인 수업을 등록한 회원만 이용할 수 있어요. 수업 등록 때 적은 이름·휴대폰 뒤 4자리로 입장하세요.</p><a class=\"btn\" href=\"/class/\" style=\"margin-bottom:8px\">온라인 수업 수강신청</a><a class=\"btn ghost\" href=\"https://maketoeic.com/shop/list.php?ca_id=10\" style=\"margin-bottom:8px\">현장 수업 수강신청</a><a class=\"btn ghost\" href=\"/pay/?p=prev\" style=\"margin-bottom:8px\">예전에 수업을 들었어요 · 결제 신청</a>"],
 // 결제 직후 로그인: 아직 학습실에 안 넘어왔으면 한 번 당겨 오고 다시 로그인
 ["      if (r.status === \"notfound\") return viewLogin(", "      if (r.status === \"notfound\" && !submit.retried) { submit.retried = true; return paySync().then(function () { b.disabled = false; submit(); }); }\n      if (r.status === \"notfound\") return viewLogin("]
 ]);
