@@ -95,6 +95,10 @@ function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function 
 function render(h) { app.innerHTML = h; }
 function ymd(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
 function today(off) { var d = new Date(); d.setDate(d.getDate() + (off || 0)); return ymd(d); }
+/* 풀패키지 50일 (2026-12-16): 카테고리에 "pk:풀패키지 시작일:수업 종료일" 표시를 함께 저장 — 계정 종료일은 max(수업 종료일, 시작일+49일) */
+function addDays(s, n) { var p = String(s).split("-"); return ymd(new Date(+p[0], +p[1] - 1, +p[2] + n)); }
+function pkOf(s) { var c = (s && s.cats) || []; for (var i = 0; i < c.length; i++) { var m = /^pk:(\d{4}-\d{2}-\d{2}):(\d{4}-\d{2}-\d{2})$/.exec(c[i]); if (m) return { s: m[1], c: m[2], e: addDays(m[1], 49) }; } return null; }
+function realCats(c) { return (c || []).filter(function (k) { return !/^pk:/.test(k); }); }
 function monthEnd(from) { var p = from.split("-"); return ymd(new Date(+p[0], +p[1], 0)); }
 function md(s) { if (!s) return ""; var d = new Date(s); return (d.getMonth() + 1) + "/" + d.getDate(); }
 function ago(s) {
@@ -114,10 +118,12 @@ function seasonsOf(start, end, upToNow) {
   return out;
 }
 function seaTag(s) {
-  var ct = s.cats && s.cats.length ? ' <span class="tag soon">' + s.cats.map(function (k) { return { lcmock: "LC모의", lcp2: "LC유형", rcbook: "RC교재", agrade: "A급", voca: "VOCA", rcmock: "풀패키지·RC모의", rcmockonly: "RC모의만" }[k]; }).join("·") + '</span>' : "";
+  var rc = realCats(s.cats), pk = pkOf(s);
+  var ct = rc.length ? ' <span class="tag soon">' + rc.map(function (k) { return { lcmock: "LC모의", lcp2: "LC유형", rcbook: "RC교재", agrade: "A급", voca: "VOCA", rcmock: "풀패키지(LC·RC모의)", rcmockonly: "RC모의만" }[k]; }).join("·") + '</span>' : "";
+  if (pk && (rc.indexOf("rcmock") >= 0 || rc.indexOf("rcmockonly") >= 0)) ct += ' <span class="tag" style="background:#E95721;color:#fff">모의고사 ~' + pk.e.slice(5).replace("-", "/") + '</span>';
   if (PLAN_NM[s.plan] && !(s.seasons && s.seasons.length)) return ct;
   if (s.seasons && s.seasons.length) return ct + " " + s.seasons.map(function (n) { return `<span class="tag" style="background:#FF581F;color:#fff">Season ${n}</span>`; }).join(" ") + ' <span class="tag soon">직접 지정</span>';
-  var a = seasonsOf(s.start_date, s.end_date, true), u = [];
+  var a = seasonsOf(s.start_date, (pkOf(s) || {}).c || s.end_date, true), u = [];
   a.forEach(function (x) { if (u.indexOf(x[2]) < 0) u.push(x[2]); });
   return (u.length ? u.sort().map(function (n) { return `<span class="tag ok" style="background:#1F3864;color:#fff">Season ${n}</span>`; }).join(" ") : "") + ct;
 }
@@ -194,7 +200,7 @@ function bindHead() {
 /* ---------- 수강생 목록 ---------- */
 function refresh() { return rpc("admin_list_students").then(function (d) { students = d || []; SUBM = null; draw(); setTimeout(function () { try { blogAuto(); } catch (e) { } }, 4000); }).catch(function (e) { render('<div class="msg err">' + esc(e.message) + "</div>"); }); }
 function stTag(s) { return s.days_left < 0 ? '<span class="tag end">만료</span>' : s.days_left <= 7 ? `<span class="tag soon">D-${s.days_left}</span>` : `<span class="tag ok">D-${s.days_left}</span>`; }
-var CATS = [["lcmock", "LC 실전 모의고사 · 해설강의"], ["lcp2", "LC Part 2 유형별"], ["rcbook", "RC 교재 문제 · 실전 테스트"], ["agrade", "A급 과제 · 해설강의"], ["voca", "VOCA · 단어 게임"], ["rcmock", "＋ RC 모의고사 해설강의 (풀패키지 · 다른 메뉴는 그대로)"], ["rcmockonly", "RC 모의고사 해설강의만 (RC 모의고사 강의만 등록 · 나머지 잠금)"]];
+var CATS = [["lcmock", "LC 실전 모의고사 · 해설강의"], ["lcp2", "LC Part 2 유형별"], ["rcbook", "RC 교재 문제 · 실전 테스트"], ["agrade", "A급 과제 · 해설강의"], ["voca", "VOCA · 단어 게임"], ["rcmock", "＋ 실전 모의고사 풀패키지 (LC·RC 모의고사 50일 · 다른 메뉴는 그대로)"], ["rcmockonly", "RC 모의고사만 (RC 모의고사 50일 · 나머지 잠금)"]];
 var PLAN_CATS = { lc: ["lcmock"], rc: ["rcbook"], lcrc: ["lcmock", "rcbook"] };
 var PLAN_NM = { lc: "LC 30일권", rc: "RC 30일권", lcrc: "LC+RC 30일권" };
 var ONL_MK = "[온라인]";
@@ -299,8 +305,11 @@ function renewCopy(s) {
 }
 function editForm(s, renew, tpl) {
   var isNew = !s;
+  var pk0 = s ? pkOf(s) : null;
   if (renew) s = renewCopy(s);
   s = s || tpl || { name: "", phone: "", level: "기초", start_date: today(), end_date: monthEnd(today()), memo: "", plan: null };
+  if (pk0 && !renew) s = Object.assign({}, s, { end_date: pk0.c });   // 종료일 칸에는 수업 종료일을 보여 줌
+  if (pk0 && renew && pk0.e < today()) s = Object.assign({}, s, { cats: realCats(s.cats).filter(function (k) { return k !== "rcmock" && k !== "rcmockonly"; }) });   // 지난 풀패키지는 재등록 때 해제
   var m = modal(`<h2>${isNew ? "수강생 등록" : renew ? "수강생 재등록" : "수강생 수정"}</h2>${renew ? '<div class="msg ok">지난 등록 기록이 있는 학생이에요. 새로 만들지 않고 <b>기간만 이번 달로 바꿔 저장</b>해요 (학습 기록 유지). 연속 등록이면 시작일은 그대로 둬요.</div>' : ""}
     <p class="note" style="margin:0">학생은 <b>이름 + 휴대폰 번호 뒤 4자리</b>로 학습실에 들어가요.</p>
     <label>이름</label><input class="in" id="f-name" value="${esc(s.name)}">
@@ -315,6 +324,7 @@ function editForm(s, renew, tpl) {
     <div id="f-seas" style="display:flex;gap:8px;flex-wrap:wrap">${[1, 2, 3].map(function (n) { return `<label style="margin:0;display:flex;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;font-size:15px;cursor:pointer"><input type="checkbox" value="${n}" ${(s.seasons || []).indexOf(n) >= 0 ? "checked" : ""} style="width:20px;height:20px">Season ${n}</label>`; }).join("")}</div>
     <label>볼 수 있는 카테고리 (직접 고르기)</label>
     <div id="f-cats" style="display:grid;gap:6px">${CATS.map(function (c) { return `<label style="margin:0;display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;font-size:15px;font-weight:700;cursor:pointer"><input type="checkbox" value="${c[0]}" ${(s.cats || []).indexOf(c[0]) >= 0 ? "checked" : ""} style="width:20px;height:20px">${c[1]}</label>`; }).join("")}</div>
+    <div id="f-pkbox" style="display:none;margin-top:8px;border:2px solid #E95721;border-radius:12px;padding:10px 12px;background:#FFF4EC"><label style="margin-top:0">풀패키지 시작일 (이날부터 50일 동안 모의고사)</label><input class="in" type="date" id="f-pk" value="${esc(pk0 && !renew ? pk0.s : "")}"><div class="note" id="f-pknote" style="margin-top:6px"></div></div>
     <div class="msg ok" id="f-sea" style="margin-top:10px"></div>
     <label>레벨</label><select class="in" id="f-level">${["기초", "중급", "고급"].map(function (l) { return `<option ${s.level === l ? "selected" : ""}>${l}</option>`; }).join("")}</select>
     <label>메모 (반 · 입금 등)</label><input class="in" id="f-memo" value="${esc(memoTxt(s))}">
@@ -333,16 +343,20 @@ function editForm(s, renew, tpl) {
     var pick = [].map.call(m.querySelectorAll("#f-seas input:checked"), function (c) { return "Season " + c.value; });
     var cats = [].map.call(m.querySelectorAll("#f-cats input:checked"), function (c) { return c.value; });
     var rcmF = cats.indexOf("rcmock") >= 0; cats = cats.filter(function (k) { return k !== "rcmock"; });
+    var pkOn = rcmF || cats.indexOf("rcmockonly") >= 0, pkb = m.querySelector("#f-pkbox"), pki = m.querySelector("#f-pk");
+    pkb.style.display = pkOn ? "" : "none";
+    if (pkOn && !pki.value) pki.value = st || today();
+    if (pkOn && pki.value) { var pe = addDays(pki.value, 49); m.querySelector("#f-pknote").innerHTML = "모의고사 이용: <b>" + pki.value + " ~ " + pe + "</b> (50일)" + (rcmF ? " · LC·RC 모의고사" : " · RC 모의고사") + "<br>다른 메뉴·수업 다시보기는 위 종료일(" + (en || "-") + ")까지" + (pe > (en || "") ? " · 학습실 계정은 " + pe + "까지 열려 있어요" : ""); }
     var catTxt = (cats.length ? cats : PLAN_CATS[pl] || null);
     catTxt = catTxt ? catTxt.map(function (k) { return CATS.filter(function (c) { return c[0] === k; })[0][1]; }).join(", ") : "전체 (LC · RC · A급 과제 · VOCA)";
-    if (rcmF) catTxt += " + RC 모의고사 해설강의(풀패키지)";
+    if (rcmF) catTxt += " + 실전 모의고사 풀패키지(LC·RC 모의고사 50일)";
     var seaTxt = pick.length ? pick.join(", ") + " (직접 고름)" : pl ? "이번 달 Season (체크하면 그 Season으로)" : (seaPlan(st, en).replace("열리는 Season: ", "") || "기간을 넣으면 보여요") + " (기간 기준 자동)";
     el.innerHTML = "열리는 Season: <b>" + seaTxt + "</b><br>열리는 카테고리: <b>" + catTxt + "</b>" + (cats.length ? " (직접 고름)" : pl ? " (상품 기본)" : " (기본)");
   }
   m.querySelectorAll("#f-cats input").forEach(function (c) { c.addEventListener("change", sea); });
   if (isNew) m.querySelector("#f-plan").addEventListener("change", function () { m.querySelector("#f-mem").checked = !m.querySelector("#f-plan").value; });
   m.querySelectorAll("#f-seas input").forEach(function (c) { c.addEventListener("change", sea); });
-  ["#f-start", "#f-end", "#f-plan"].forEach(function (q) { m.querySelector(q).addEventListener("change", sea); m.querySelector(q).addEventListener("input", sea); });
+  ["#f-start", "#f-end", "#f-plan", "#f-pk"].forEach(function (q) { m.querySelector(q).addEventListener("change", sea); m.querySelector(q).addEventListener("input", sea); });
   m.querySelectorAll("[data-dur]").forEach(function (b) { b.addEventListener("click", sea); });
   sea();
   m.querySelector("#f-cancel").onclick = function () { m.remove(); };
@@ -369,6 +383,11 @@ function editForm(s, renew, tpl) {
     }
     var seas = [].map.call(m.querySelectorAll("#f-seas input:checked"), function (c) { return +c.value; });
     var cats = [].map.call(m.querySelectorAll("#f-cats input:checked"), function (c) { return c.value; });
+    if (cats.indexOf("rcmock") >= 0 || cats.indexOf("rcmockonly") >= 0) {
+      var pks = m.querySelector("#f-pk").value || v.p_start, pke = addDays(pks, 49);
+      cats.push("pk:" + pks + ":" + v.p_end);
+      if (pke > v.p_end) v.p_end = pke;
+    }
     function saveSt() {
       return rpc("admin_save_student", v).catch(function (e) {
         var t = (e && (e.code + " " + e.message + " " + (e.details || ""))) || "";
