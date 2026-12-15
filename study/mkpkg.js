@@ -86,7 +86,8 @@ window.MKST_PATCHES = (window.MKST_PATCHES || []).concat([
  ["if (h[0] === \"eb\" && h[1] === \"all\") { if (h[2] && allowedSeries().indexOf(+h[2]) >= 0) ls(\"ser\", h[2]); return viewEb(true); }",
   "if (h[0] === \"eb\" && h[1] === \"all\") { if (h[2] && allowedSeries().indexOf(+h[2]) >= 0) ls(\"ser\", h[2]); if (h[3] === \"rm\") ls(\"ebtab\", \"2\"); return viewEb(true); }"],
  // 첫 화면: 교재 전자책 아래에 풀패키지 폴더 · 수업 기간이 끝난 풀패키지 학생은 교재 전자책 숨김
- ["${freeBox()}${ebFreePdf()}${ebRoomBox()}", "${freeBox()}${ebFreePdf()}${pkPast() ? \"\" : ebRoomBox()}${mkBox()}"],
+ ["${freeBox()}${ebFreePdf()}${ebRoomBox()}", "${freeBox()}${ebFreePdf()}${pkPast() ? \"\" : ebRoomBox()}"],
+ ["<small style=\"color:#fff\">읽기 · PART 5~7 · A급 과제 · VOCA 단어 암기장</small></span>›</button>", "<small style=\"color:#fff\">읽기 · PART 5~7 · A급 과제 · VOCA 단어 암기장</small></span>›</button>\n    ${mkBox()}"],
  ["  if (!S.roomPicked) return viewRoom();\n", "  if (!S.roomPicked) return viewRoom();\n  if (pkPast()) return viewPkOnly();\n"],
  // LC 학습실에서 실전 모의고사 줄 빼기
  ["      roomRow(\"#/lcf/mock\", \"모의고사\", \"📂 실전 모의고사\", \"회차 풀기 · 해설강의 · 실전 테스트 · 오답노트 · 실력 분석\" + (fulls.length ? \" · \" + fulls.length + \"회\" : \"\"), \"linear-gradient(125deg,#E95721,#FF8A3D)\") +\n", ""],
