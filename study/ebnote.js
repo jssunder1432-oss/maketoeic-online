@@ -51,6 +51,32 @@ function ebExCat(Q, st) {
   }).join("");
   return `<div style="margin-top:12px;border:2px solid #172844;border-radius:14px;padding:10px 12px;background:#fff"><b style="font-size:16px">📘 해설 · 해설강의</b><p style="margin:2px 0 4px;font-size:13px;color:#33404F">문제 번호를 누르면 해설 · 해석 · 해설강의가 열려요.</p>${rows}</div>`;
 }
+// 교재 PART 5·7 단원(문제 번호 1~)도 PART·유형을 정해 오답 분석 · 추가문제가 나오게 (2026-12-16)
+var EB_T5 = ["어휘 · 명사", "어휘 · 동사", "어휘 · 형용사", "어휘 · 부사", "품사 자리", "동사 태", "동사 시제·수일치", "준동사", "대명사", "전치사 선택", "전치사 vs 접속사 vs 접속부사", "관계사 · 명사절", "비교 · 수량 · 한정사"];
+function ebGuessY(q, chap) {
+  var ex = String(q.ex || ""), first = ex.split("\n")[0];
+  if (/어휘/.test(chap)) {
+    var c = { 명사: 0, 동사: 0, 형용사: 0, 부사: 0, 전치사: 0 };
+    (ex.match(/\([A-D]\)[^\n]+/g) || []).forEach(function (l) { var m = l.match(/(명사|동사|형용사|부사|전치사)/); if (m) c[m[1]]++; });
+    var top = Object.keys(c).sort(function (a, b) { return c[b] - c[a]; })[0];
+    if (!c[top]) top = /형용사/.test(first) ? "형용사" : /부사/.test(first) ? "부사" : /동사/.test(first) ? "동사" : "명사";
+    return top === "전치사" ? "전치사 선택" : "어휘 · " + top;
+  }
+  var R = [[/관계대명사|관계사|명사절|whoever|whatever/, "관계사 · 명사절"], [/재귀대명사|소유격|목적격|주격|대명사/, "대명사"], [/접속부사|부사절 접속사|등위접속사|접속사/, "전치사 vs 접속사 vs 접속부사"], [/수동|능동|be pp|목적어가 없/, "동사 태"], [/시제|수일치|수 일치|현재완료|과거완료|미래/, "동사 시제·수일치"], [/to부정사|동명사|분사|준동사/, "준동사"], [/(명사|형용사|부사|동사) 자리|품사/, "품사 자리"], [/비교급|최상급|비교|한정사|수량/, "비교 · 수량 · 한정사"], [/전치사/, "전치사 선택"]];
+  for (var i = 0; i < R.length; i++) if (R[i][0].test(first)) return R[i][1];
+  for (i = 0; i < R.length; i++) if (R[i][0].test(ex)) return R[i][1];
+  return "품사 자리";
+}
+function ebFill(id, n, d) {
+  var m = EB.meta[id] || {}, ch = (m.toc || []).filter(function (c) { return n >= c.p && n <= c.e; })[0] || {}, t = String(ch.t || "");
+  var pt = ch.area === "LC" ? 0 : /PART 6/.test(t) ? 6 : /PART 7|독해/.test(t) ? 7 : /PART 5|문법|어휘|KEY POINT/.test(t) ? 5 : 0;
+  (d.q || []).forEach(function (q) {
+    var k = +String(q.n).replace(/\D/g, "") || 0;
+    q._pt = k >= 101 ? (k >= 147 ? 7 : k >= 131 ? 6 : 5) : pt;
+    if (q._pt === 5 && EB_T5.indexOf(q.y) < 0) q.y = ebGuessY(q, t);
+    if (q._pt && !q.y) q.y = "PART " + q._pt + " · 독해";
+  });
+}
 function ebQuiz(id, n, d) {
 */});
 var ROWS = "      Q.map(function (q, i) {\n        var p = st.p[i], g = st.g;\n        return `<div class=\"eb-qr\"><div class=\"hd\"><span class=\"no\">${esc(q.n)}</span><span class=\"ch\">${LT.slice(0, q.k || 4).split(\"\").map(function (L, j) {\n          var c = g ? (j === q.a ? \"ok\" : (p === j ? \"bad\" : \"\")) : (p === j ? \"on\" : \"\");\n          return `<button data-qi=\"${i}\" data-qj=\"${j}\" class=\"${c}\">${L}</button>`; }).join(\"\")}</span>` +\n          (g ? `<span class=\"rs ${p === q.a ? \"o\" : \"x\"}\">${p == null ? \"안 풂 · 정답 \" + LT[q.a] : p === q.a ? \"✔ 정답\" : \"✘ 정답 \" + LT[q.a]}</span>${q.ex || q.tr ? `<button class=\"exb\" data-qx=\"${i}\">해설</button>` : \"\"}` : \"\") +\n          `</div><div class=\"ex\" id=\"eb-x${i}\" style=\"display:none\">${esc(q.ex || \"\")}${q.tr ? \"\\n\\n해석  \" + esc(q.tr) : \"\"}</div>${ebvAfterQ(q, i)}</div>`;\n      }).join(\"\") +\n";
@@ -67,6 +93,8 @@ window.MKST_PATCHES = (window.MKST_PATCHES || []).concat([
  ["ebPage(id, n).then(function (d) { ebDraw(m, d); ebPs(d); ebQuiz(id, n, d); ebAudFloat(); ebvPg(d); });", "ebPage(id, n).then(function (d) { ebDraw(m, d); ebPs(d); ebQuiz(id, n, d); ebAudFloat(); });"],
  ["\"정답을 맞춰 봤어요. 해설 버튼을 누르면 정답 해설이 나와요.\" : \"문제를 풀고 답을 고른 뒤", "\"채점했어요. 아래 오답 분석 · 오답노트 · 해설에서 확인하세요.\" : \"쪽 위 문제 옆 OMR 버튼으로 답을 고른 뒤"],
  ["문제 옆 <b>해설</b>을 눌러 틀린 이유를 확인하세요.", "아래 <b>📘 해설</b>에서 문제 번호를 누르면 틀린 이유가 나와요."],
+ ["function ebPartOf(q) { var n = +String(q.n).replace(/\\D/g, \"\") || 0; return n >= 147 ? 7 : n >= 131 ? 6 : n >= 101 ? 5 : 0; }", "function ebPartOf(q) { if (q._pt != null) return q._pt; var n = +String(q.n).replace(/\\D/g, \"\") || 0; return n >= 147 ? 7 : n >= 131 ? 6 : n >= 101 ? 5 : 0; }"],
+ ["var box = app.querySelector(\"#eb-qbox\"), Q = d.q || []; if (!box || !Q.length) return;", "var box = app.querySelector(\"#eb-qbox\"), Q = d.q || []; if (!box || !Q.length) return; ebFill(id, n, d);"],
  ["var N = Math.min(50, Math.max(10, cnt * 10));", "var N = 50;"],
  ["ON_N = Math.min(50, Math.max(10, cnt * 10));", "ON_N = 50;"],
  ["틀린 문제를 바로 분석해서 유형별 강화 추가문제를 드려요.", "틀린 문제를 바로 분석해서 오답노트와 유형별 강화 추가문제 50문제를 드려요."]

@@ -243,10 +243,36 @@
     var o = [], L4 = "ABCD"; for (var j = 0; j < (k || 4); j++) { var m = String(ex || "").match(new RegExp("\\(" + L4[j] + "\\)\\s*([^:：\\n]+)[:：]")); o.push(m ? m[1].trim() : ""); }
     return o;
   }
+  var EB_T5 = ["어휘 · 명사", "어휘 · 동사", "어휘 · 형용사", "어휘 · 부사", "품사 자리", "동사 태", "동사 시제·수일치", "준동사", "대명사", "전치사 선택", "전치사 vs 접속사 vs 접속부사", "관계사 · 명사절", "비교 · 수량 · 한정사"];
+  function ebGuessY(q, chap) {
+    var ex = String(q.ex || ""), first = ex.split("\n")[0];
+    if (/어휘/.test(chap)) {
+      var c = { 명사: 0, 동사: 0, 형용사: 0, 부사: 0, 전치사: 0 };
+      (ex.match(/\([A-D]\)[^\n]+/g) || []).forEach(function (l) { var m = l.match(/(명사|동사|형용사|부사|전치사)/); if (m) c[m[1]]++; });
+      var top = Object.keys(c).sort(function (a, b) { return c[b] - c[a]; })[0];
+      if (!c[top]) top = /형용사/.test(first) ? "형용사" : /부사/.test(first) ? "부사" : /동사/.test(first) ? "동사" : "명사";
+      return top === "전치사" ? "전치사 선택" : "어휘 · " + top;
+    }
+    var R = [[/관계대명사|관계사|명사절|whoever|whatever/, "관계사 · 명사절"], [/재귀대명사|소유격|목적격|주격|대명사/, "대명사"], [/접속부사|부사절 접속사|등위접속사|접속사/, "전치사 vs 접속사 vs 접속부사"], [/수동|능동|be pp|목적어가 없/, "동사 태"], [/시제|수일치|수 일치|현재완료|과거완료|미래/, "동사 시제·수일치"], [/to부정사|동명사|분사|준동사/, "준동사"], [/(명사|형용사|부사|동사) 자리|품사/, "품사 자리"], [/비교급|최상급|비교|한정사|수량/, "비교 · 수량 · 한정사"], [/전치사/, "전치사 선택"]];
+    for (var i = 0; i < R.length; i++) if (R[i][0].test(first)) return R[i][1];
+    for (i = 0; i < R.length; i++) if (R[i][0].test(ex)) return R[i][1];
+    return "품사 자리";
+  }
+  function ebPrep(d, m, n) {
+    m = m || {}; var ch = (m.toc || []).filter(function (c) { return n >= c.p && n <= c.e; })[0] || {}, t = String(ch.t || "");
+    var pt = ch.area === "LC" ? 0 : /PART 6/.test(t) ? 6 : /PART 7|독해/.test(t) ? 7 : /PART 5|문법|어휘|KEY POINT/.test(t) ? 5 : 0;
+    (d.q || []).forEach(function (q) {
+      var k = +String(q.n).replace(/\D/g, "") || 0;
+      q._pt = k >= 101 ? (k >= 147 ? 7 : k >= 131 ? 6 : 5) : pt;
+      if (q._pt === 5 && EB_T5.indexOf(q.y) < 0) q.y = ebGuessY(q, t);
+      if (q._pt && !q.y) q.y = "PART " + q._pt + " · 독해";
+    });
+  }
+  
   function ebParts(d, ans, key) {
     var P = {};
     (d.q || []).forEach(function (q, i) {
-      var pt = ebPartOf(q.n); if (!pt) return;
+      var pt = q._pt != null ? q._pt : ebPartOf(q.n); if (!pt) return;
       var mine = ans[i] == null ? -1 : +ans[i], r = pt === 5 ? ebRec(d, i) : null, op = r ? r.o : ebOpts(q.ex, q.k);
       if (op[q.a] === "" ) { var mm = String(q.ex || "").match(/의식의 흐름[^\n]*?([A-Za-z][A-Za-z' -]*)\.\s*$/m); if (mm) op[q.a] = mm[1].trim(); }
       if (op.filter(Boolean).length < 2) op = [];
@@ -255,5 +281,5 @@
     });
     return Object.keys(P).sort().map(function (p) { return { part: +p, title: "", list: P[p] }; });
   }
-  window.MKONOTE = { open: open, openSet: openSet, html: html, guess: onGuess, itemsOf: itemsOf, adv: ADV, ebParts: ebParts };
+  window.MKONOTE = { open: open, openSet: openSet, html: html, guess: onGuess, itemsOf: itemsOf, adv: ADV, ebParts: ebParts, ebPrep: ebPrep };
 })();
