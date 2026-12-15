@@ -139,7 +139,7 @@ function form(msg) {
     rpc("pay_order", { p_name: nm, p_phone: ph, p_kind: KIND, p_season: LC ? SEA : null, p_guest: !MM }).then(function (o) {
       if (o.status === "noprice") throw new Error("아직 판매 준비 중인 상품이에요. 다른 상품을 골라 주세요.");
       if (o.status !== "ok") throw new Error(o.status);
-      if (MM && !o.member) throw new Error("메이크토익 수강생으로 확인되지 않아요. 수강생이 아니면 비회원 30일권으로 결제해 주세요.");
+      if (MM && !o.member) throw new Error("메이크토익 수강생으로 확인되지 않아요. 앱 결제는 수업을 들은 회원만 할 수 있어요.");
       try { sessionStorage.setItem("mkpay", JSON.stringify({ name: nm, last4: ph.slice(-4) })); } catch (e) { }
       if (o.amount !== PRICE) PRICE = o.amount;
       return loadInno().then(function () {
@@ -213,11 +213,19 @@ function doneInno() {
     app.innerHTML = '<div class="card"><div class="msg err">' + esc(e.message) + '</div><p class="note">카드 금액이 빠져나갔는데 이 화면이 나오면 카카오톡 고객 문의나 010-4845-1432로 알려 주세요.</p></div><a class="btn" href="/pay/">다시 결제하기</a>';
   });
 }
+// 2026-12-15 회원제: 수업(현장·온라인)을 듣지 않은 사람은 앱(학습실) 결제 불가 — 비회원 30일권 결제 화면 막음
+function membersOnly() {
+  app.innerHTML = '<div class="card hero"><span class="kicker">MAKE TOEIC · 회원제</span><h1>앱은 수강생 전용이에요</h1><p>메이크토익 학습 앱은 현장 수업 또는 온라인 수업을 등록한 회원만 이용·결제할 수 있어요. 먼저 수업을 등록해 주세요.</p></div>' +
+    '<div class="card"><b style="color:var(--ink)">수업 들은 회원이세요?</b><p class="note">학습실에 로그인하면 회원 전용 결제로 이용 기간을 늘릴 수 있어요.</p><a class="btn navy" href="/study/" style="margin-top:10px">회원 학습실 로그인</a></div>' +
+    '<div class="card"><b style="color:var(--ink)">수업 등록하기</b><a class="btn" href="/class/" style="margin-top:10px">온라인 수업 수강신청</a><a class="btn navy" href="https://maketoeic.com/shop/list.php?ca_id=10" style="margin-top:8px">현장 수업 수강신청 (maketoeic.com)</a></div>';
+}
 function start() {
   if (q.get("paymentToken") && q.get("tid")) return doneInno();
+  if (LC && !MM) return membersOnly();
   if (q.get("fail")) form('<div class="msg err">' + esc(q.get("message") || "결제가 취소됐어요.") + '</div>');
   else form();
 }
+if (LC && !MM && !(q.get("paymentToken") && q.get("tid"))) { membersOnly(); return; }
 // 결제 키·가격은 서버(Supabase shop_cfg)에서 받아 온다 — 키를 바꿀 때 이 파일은 그대로
 rpc("pay_cfg", {}).then(function (c) {
   if (!c || !c.mid) return; CFG = c; MID = c.mid;
