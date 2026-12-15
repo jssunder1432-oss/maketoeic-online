@@ -1176,7 +1176,7 @@ var SP_DEF = [{ id: "ext", t: "다음 달 수업 연장 (1개월)", b: "다음 �
 function spAdmin() {
   var box = document.getElementById("sp-box"); if (!box) return;
   rpc("admin_get_content", { p_key: "videos" }).then(function (v) {
-    var L = ((v || {}).spay && v.spay.length ? v.spay : SP_DEF).map(function (x) { var y = Object.assign({}, x); if (x.parts) y.parts = x.parts.map(function (q) { return Object.assign({}, q); }); return y; });
+    var L = ((v || {}).spay && v.spay.length ? v.spay : SP_DEF).filter(function (x) { return x && x.id !== "app" && !/학습실 앱 이용/.test(x.t || ""); }).map(function (x) { var y = Object.assign({}, x); if (x.parts) y.parts = x.parts.map(function (q) { return Object.assign({}, q); }); return y; });
     // 2026-11-06 학습실 앱 이용 연장 추천 가격 — 저장된 항목 가격이 비어 있으면 기본 가격으로 채워 둠 (저장을 눌러야 반영)
     var spFill = 0;
     L.forEach(function (x) { var d = SP_DEF.filter(function (y) { return y.id === x.id; })[0]; if (x.parts && d && d.parts) x.parts.forEach(function (q) { var dq = d.parts.filter(function (z) { return z.id === q.id; })[0]; if (!(+q.p > 0) && dq && dq.p > 0) { q.p = dq.p; spFill = 1; } }); });

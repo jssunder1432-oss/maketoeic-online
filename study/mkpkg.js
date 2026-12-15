@@ -101,6 +101,9 @@ window.MKST_PATCHES = (window.MKST_PATCHES || []).concat([
   "(B.length > 1 && !rmk ? `<div class=\"eb-tabs\">${B.map(function (b, i) { if (/^r\\d/.test(b.id)) return \"\"; if (bk.id === \"bb\" && b.id !== \"bb\") return \"\";"],
  ["go(id === \"l5\" ? \"#/lc5\" : ls(\"eball\") === \"1\" ? \"#/eb/all/\" + ser : \"#/eb\");",
   "go(id === \"l5\" ? \"#/lc5\" : /^r\\d/.test(id) ? \"#/eb/all/\" + ser + \"/rm\" : ls(\"eball\") === \"1\" ? \"#/eb/all/\" + ser : \"#/eb\");"],
+ // 수업 결제에서 '학습실 앱 이용 연장' 상품 지움 (2026-12-16)
+ ["return (L && L.length ? L : SP_DEF).filter(function (x) { return x && x.t && !x.hide; }); }", "return (L && L.length ? L : SP_DEF).filter(function (x) { return x && x.t && !x.hide && x.id !== \"app\" && !/학습실 앱 이용/.test(x.t); }); }"],
+ ["수업 연장 · 온라인 only · 녹화 연장 · 교재비 · 앱 연장", "수업 연장 · 온라인 only · 녹화 연장 · 교재비"],
  // 첫 화면 LC 학습실 설명 · RC 모의고사 전자책 머리말
  ["<small style=\"color:#fff\">듣기 · PART 1~4 · 실전 모의고사 · 해설강의</small>", "<small style=\"color:#fff\">듣기 · PART 1~4 · 교재 강의</small>"],
  ["<span class=\"kicker\">SEASON ${ser} · ${all ? \"LC · RC\" : lc ? \"🎧 LC\" : \"📖 RC\"} 교재</span>", "<span class=\"kicker\">SEASON ${ser} · ${rmk ? \"📂 RC 실전 모의고사\" : all ? \"LC · RC\" : lc ? \"🎧 LC\" : \"📖 RC\"}${rmk ? \"\" : \" 교재\"}</span>"],
