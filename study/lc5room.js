@@ -15,7 +15,7 @@ function lc5Min(L) { var s = 0; L.forEach(function (x) { s += x.d || 0; }); retu
 function lc5Box() {
   var L = lc5L(); if (!L.length) return "";
   var n = 0; L.forEach(function (r) { n += r.l.length; });
-  return '<button class="row" data-go="#/lc5" style="padding:24px 20px;background:linear-gradient(125deg,#5B2A86,#8E4FC4);color:#fff;border:0"><span class="pill" style="background:#fff;color:#5B2A86;font-size:15px;padding:6px 14px">LC</span><span class="t"><b style="color:#fff;font-size:20px">🎧 LC 모의고사 해설강의</b><small style="color:#fff">' + L.length + '회 · 문제별 해설영상 ' + n + '개 · PART 2·3·4</small></span><span style="font-size:22px;color:#fff">›</span></button>';
+  return '<button class="row" data-go="#/lc5" style="padding:24px 20px;background:linear-gradient(125deg,#5B2A86,#8E4FC4);color:#fff;border:0"><span class="pill" style="background:#fff;color:#5B2A86;font-size:15px;padding:6px 14px">LC</span><span class="t"><b style="color:#fff;font-size:20px">🎧 LC 모의고사 해설강의</b><small style="color:#fff">' + L.length + '회 · 문제별 해설영상 ' + n + '개 · 정답·해설 전자책 · PART 2·3·4</small></span><span style="font-size:22px;color:#fff">›</span></button>';
 }
 function lc5View(p) {
   stopPlay && stopPlay();
@@ -24,7 +24,9 @@ function lc5View(p) {
   if (!R) {
     render(topbar("LC 모의고사 해설강의") +
       '<div class="card hero"><span class="kicker">MAKE TOEIC · LC 모의고사</span><h1>🎧 LC 모의고사 해설강의</h1><p>모의고사를 먼저 풀고, 틀린 문제부터 해설영상을 보세요. 문제마다 <b>설명 → 정답 → 빠른 반복 청취</b> 순서로 나와요.</p></div>' +
-      L.map(function (r) { return '<button class="row" data-go="#/lc5/' + r.r + '"><span class="pill" style="background:#5B2A86;color:#fff">' + r.r + '회</span><span class="t"><b>LC 모의고사 ' + r.r + '회 해설강의</b><small>문제 ' + r.l.length + '개 · 모두 ' + lc5Min(r.l) + '</small></span>›</button>'; }).join(""));
+      L.map(function (r) { var E = ((window.MKST_LC5EB || {}).r || {})[r.r]; return '<div class="grp">' + r.r + '회</div><button class="row" data-go="#/lc5/' + r.r + '"><span class="pill" style="background:#5B2A86;color:#fff">🎬</span><span class="t"><b>LC 모의고사 ' + r.r + '회 해설강의</b><small>문제 ' + r.l.length + '개 · 모두 ' + lc5Min(r.l) + '</small></span>›</button>' +
+        (E ? '<button class="row" data-go="#/eb/l5/' + E.s + '" style="border:2px solid #5B2A86;background:#F6F0FC"><span class="pill" style="background:#5B2A86;color:#fff">전자책</span><span class="t"><b>📖 LC 모의고사 ' + r.r + '회 전자책</b><small>정답·해설 · 단어 누르면 품사·뜻 · 문장 누르면 원본 음원</small></span>›</button>' +
+          '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:-2px 0 12px">' + ["PART 2", "PART 3", "PART 4"].map(function (t, k) { return '<button class="btn sm ghost" data-go="#/eb/l5/' + E.p[k] + '" style="color:#5B2A86;border-color:#5B2A86">📖 ' + t + '</button>'; }).join("") + '</div>' : ""); }).join(""));
     bindCommon(); window.scrollTo(0, 0); return;
   }
   var i = a[1] ? +a[1] : -1, ls_ = "lc5:" + R.r;
@@ -35,6 +37,7 @@ function lc5View(p) {
     '<div style="position:sticky;top:0;z-index:5;border-radius:14px;overflow:hidden;background:#000;margin-bottom:8px"><video id="lc5-v" src="' + esc(lc5Src(R.r, x)) + '" controls playsinline autoplay preload="metadata" style="display:block;width:100%;aspect-ratio:16/9;background:#000"></video></div>' +
     '<div class="card" style="margin-bottom:8px"><b style="font-size:17px;color:#172844">' + R.r + '회 · ' + esc(lc5Nm(x)) + '</b><small style="display:block;color:#33404F;font-weight:600;margin-top:2px">영상이 끝나면 다음 문제로 넘어가요</small>' +
     '<div style="display:flex;gap:8px;margin-top:8px">' + (i > 0 ? '<button class="btn ghost sm" data-go="#/lc5/' + R.r + '/' + (i - 1) + '" style="flex:1">◀ ' + esc(R.l[i - 1].q) + '번</button>' : "") + (i < R.l.length - 1 ? '<button class="btn sm" data-go="#/lc5/' + R.r + '/' + (i + 1) + '" style="flex:1">' + esc(R.l[i + 1].q) + '번 ▶</button>' : "") + '</div>' +
+    (function () { var pg = (((window.MKST_LC5EB || {}).qp || {})[R.r] || {})[i]; return pg ? '<button class="btn sm ghost" data-go="#/eb/l5/' + pg + '" style="width:100%;margin-top:8px;color:#5B2A86;border-color:#5B2A86">📖 이 문제 전자책(정답·해설) 쪽 보기</button>' : ""; })() +
     '<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">' + L.map(function (r) { return '<button class="btn sm ' + (r.r === R.r ? "" : "ghost") + '" data-go="#/lc5/' + r.r + '" style="flex:1;padding:6px 4px' + (r.r === R.r ? ';background:#5B2A86' : '') + '">' + r.r + '회</button>'; }).join("") + '</div></div>' +
     R.l.map(function (y, j) {
       var g = y.p !== grp ? '<div class="grp">PART ' + y.p + '</div>' : ""; grp = y.p;
