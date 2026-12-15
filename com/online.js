@@ -83,7 +83,7 @@
       '<a class="bt nv" href="https://maketoeic.kr/study/">학습실 입장</a></div></div>' +
       '<div class="c"><div class="mkonl-hd"><small>현장에 오기 어려운 분</small><strong>온라인 only 정규반</strong></div><div class="bd">' +
       "<p>정규강의(기초이론 설명 + 문제풀이) 수업 녹화 강의와 학습 앱으로 1개월 수강해요.</p>" +
-      '<div class="pr"><b>200,000원</b> / 1개월</div>' +
+      '<div class="pr"><b>220,000원</b> / 1개월</div>' +
       '<a class="bt" href="https://maketoeic.kr/class/">자세히 보기</a></div></div>' +
       '<div class="c"><div class="mkonl-hd"><small>RC 모의고사 강의까지</small><strong>온라인 풀패키지</strong></div><div class="bd">' +
       "<p>온라인 only 정규반 + 기출 RC 모의고사 10회 해설강의(수강기간 50일)</p>" +
