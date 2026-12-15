@@ -46,7 +46,7 @@ var SUPA = "https://hrlldteviatcatxyzrrz.supabase.co", KEY = "sb_publishable_YT1
 var PRICE = 220000, NAME = "온라인 only 정규반 (1개월)";
 var app = document.getElementById("app"), q = new URLSearchParams(location.search);
 // 2026-12-10 온라인 풀패키지(?p=full): 온라인 only 정규반 + 기출 RC 모의고사 10회 해설강의 — 카드결제 서버 상품이 아직 없어 계좌이체로만 받는다
-var FULL = q.get("p") === "full"; if (FULL) { PRICE = 260000; NAME = "온라인 풀패키지 (1개월)"; }
+var FULL = q.get("p") === "full"; if (FULL) { PRICE = 280000; NAME = "온라인 풀패키지 (1개월)"; }
 var KIND = ["lc", "rc", "lcrc"].indexOf(q.get("p")) >= 0 ? q.get("p") : (q.get("p") === "class" || FULL ? "pass" : "lc"), LC = KIND !== "pass", CFG = {}, SEA = +q.get("s") || 0;
 // 비회원 30일 수강권 (가격이 정해진 상품만 보여 줌 — 가격은 관리자 페이지에서)
 var PRODS = { lc: { name: "LC 30일 수강권", price: 30000, items: ["고른 Season의 LC 실전 모의고사 10회 (회차 전체 · PART별)", "원본 음성 · 스크립트 · 해석 · 문제별 해설강의", "📘 교재 PDF 10,000원 (추가 비용 · 원하면 따로 신청)"] },

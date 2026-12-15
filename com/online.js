@@ -87,7 +87,7 @@
       '<a class="bt" href="https://maketoeic.kr/class/">자세히 보기</a></div></div>' +
       '<div class="c"><div class="mkonl-hd"><small>RC 모의고사 강의까지</small><strong>온라인 풀패키지</strong></div><div class="bd">' +
       "<p>온라인 only 정규반 + 기출 RC 모의고사 10회 해설강의(수강기간 50일)</p>" +
-      '<div class="pr"><b>260,000원</b> / 1개월</div>' +
+      '<div class="pr"><b>280,000원</b> / 1개월</div>' +
       '<a class="bt" href="https://maketoeic.kr/class/#full">자세히 보기</a></div></div>' +
       "</div>" +
       '<p class="bk">※ 온라인 수강 교재비는 별도 · 택배 배송 시 착불 · 문의 요망 (010-4845-1432)</p>' +
