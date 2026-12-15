@@ -222,5 +222,38 @@
     d.querySelector(".pr").onclick = function () { document.title = "메이크토익_" + (o.title || "추가문제").replace(/\s+/g, "_") + "_" + (o.name || ""); window.print(); setTimeout(function () { document.title = t0; }, 1500); };
     return d;
   }
-  window.MKONOTE = { open: open, openSet: openSet, html: html, guess: onGuess, itemsOf: itemsOf, adv: ADV };
+  /* 교재 전자책 한 쪽(eb/<책>/p/<쪽>.json) + 학생이 고른 답 → 오답노트 parts (2026-12-16)
+     PART 5는 쪽 글자 위치(w·qp)로 문장·보기를 다시 만들고, 못 찾으면 해설의 (A)~(D) 줄로 보기를 채움 */
+  function ebPartOf(n) { n = +String(n).replace(/\D/g, "") || 0; return n >= 147 ? 7 : n >= 131 ? 6 : n >= 101 ? 5 : 0; }
+  function ebRec(d, i) {
+    var W = d.w || [], q = (d.q || [])[i] || {}, P = (d.qp || [])[i], k = q.k || 4;
+    if (!P || P.c || typeof P[0] !== "number") return null;
+    var qx = P[0], qy = P[1], qx2 = P[2], lines = {}, ys;
+    W.forEach(function (w) { if (w[0] >= qx - 0.12 && w[0] <= qx2 + 0.005) { var y = Math.round(w[1] * 1000) / 1000; (lines[y] = lines[y] || []).push(w); } });
+    ys = Object.keys(lines).map(Number).sort(function (a, b) { return a - b; });
+    var opt = ys.filter(function (y) { return y >= qy - 0.006; }).slice(0, k); if (opt.length < k) return null;
+    var ox = Math.min.apply(null, [].concat.apply([], opt.map(function (y) { return lines[y].map(function (w) { return w[0]; }); })));
+    function inl(y) { return lines[y].filter(function (w) { return w[0] >= ox - 0.03; }).sort(function (a, b) { return a[0] - b[0]; }); }
+    function line(ws, st) { var out = [], e = st ? ox - 0.0172 : null; ws.forEach(function (w) { if (e != null && w[0] - e > 0.015) out.push("-------"); out.push(w[6]); e = w[0] + w[2]; }); return out.join(" "); }
+    var stem = [], prev = qy, up = ys.filter(function (y) { return y < qy - 0.006; }).reverse();
+    for (var j = 0; j < up.length; j++) { var ws = inl(up[j]); if (!ws.length) continue; if (prev - up[j] > 0.03 || stem.length >= 6 || (ws[0][0] >= ox - 0.008 && ws.length <= 3)) break; stem.unshift(line(ws, 1)); prev = up[j]; }
+    return { q: stem.join(" "), o: opt.map(function (y) { return line(inl(y)); }) };
+  }
+  function ebOpts(ex, k) {
+    var o = [], L4 = "ABCD"; for (var j = 0; j < (k || 4); j++) { var m = String(ex || "").match(new RegExp("\\(" + L4[j] + "\\)\\s*([^:：\\n]+)[:：]")); o.push(m ? m[1].trim() : ""); }
+    return o;
+  }
+  function ebParts(d, ans, key) {
+    var P = {};
+    (d.q || []).forEach(function (q, i) {
+      var pt = ebPartOf(q.n); if (!pt) return;
+      var mine = ans[i] == null ? -1 : +ans[i], r = pt === 5 ? ebRec(d, i) : null, op = r ? r.o : ebOpts(q.ex, q.k);
+      if (op[q.a] === "" ) { var mm = String(q.ex || "").match(/의식의 흐름[^\n]*?([A-Za-z][A-Za-z' -]*)\.\s*$/m); if (mm) op[q.a] = mm[1].trim(); }
+      if (op.filter(Boolean).length < 2) op = [];
+      (P[pt] = P[pt] || []).push({ key: key + ":" + q.n, mine: mine, ok: mine === q.a, type: q.y || "",
+        q: { no: q.n, q: r ? r.q : "", options: op, answer: q.a, explain: q.ex || "", translation: q.tr || "" } });
+    });
+    return Object.keys(P).sort().map(function (p) { return { part: +p, title: "", list: P[p] }; });
+  }
+  window.MKONOTE = { open: open, openSet: openSet, html: html, guess: onGuess, itemsOf: itemsOf, adv: ADV, ebParts: ebParts };
 })();

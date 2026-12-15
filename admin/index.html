@@ -81,7 +81,7 @@ th{background:var(--bg);font-size:13px;color:var(--navy)}
 <body>
 <div class="wrap" id="app"><div class="card">불러오는 중…</div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="/study/onote-core.js?v=6"></script>
+<script src="/study/onote-core.js?v=7"></script>
 <script>
 /* 새 버전(ver.txt)이 올라가면 앱·브라우저에 열려 있던 관리자 화면도 자동으로 새로 받기 */
 (function () { var B = "a1215p"; function chk() { fetch("ver.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) { v = (v || "").trim(); if (!v || v === B) return; try { if (sessionStorage.getItem("mkad:rl") === v) return; sessionStorage.setItem("mkad:rl", v); } catch (e) { } location.replace(location.pathname + "?v=" + v + location.hash); }).catch(function () { }); }
@@ -441,6 +441,24 @@ function report(s) {
       box.innerHTML = L.length ? '<table><tr><th>제출</th><th>과제</th><th>푼 문제</th><th></th></tr>' + L.map(function (x, i) { return "<tr><td><b>" + esc(x.t) + "</b></td><td>" + x.n + "회 <span class=\"tag full\">S" + x.ser + "</span></td><td>" + x.c + "문제</td><td><button class=\"btn navy sm\" data-rhw=\"" + i + "\">📄 오답노트</button></td></tr>"; }).join("") + "</table>" : "아직 제출한 과제가 없어요.";
       box.querySelectorAll("[data-rhw]").forEach(function (b) { b.onclick = function () { var x = L[+b.dataset.rhw]; HW.day = x.d; hwNote(s, x.ser, x.n, b); }; });
     }).catch(function () { hb.querySelector(".note").textContent = "불러오지 못했어요."; });
+    /* 📖 교재 전자책 제출 → 오답노트 (2026-12-16) — 학생이 전자책에서 제출한 쪽(ebs:)과 고른 답(eb:)으로 다시 만든다 · 블로그용 */
+    var eb = document.createElement("div"); eb.style.marginTop = "14px"; eb.innerHTML = '<p class="grp">📖 교재 전자책 제출 · 오답노트</p><div class="note">불러오는 중…</div>'; m.querySelector(".card").insertBefore(eb, nb);
+    rpc("admin_student_progress", { p_id: s.id, p_prefix: "" }).then(function (p) {
+      p = p || {};
+      var BK = { b1: "교재1", b2: "교재2", b3: "통합 교재", bb: "기초 RC 입문", r1: "RC 모의고사 S1", r2: "RC 모의고사 S2", r3: "RC 모의고사 S3" };
+      var L = Object.keys(p).map(function (k) { var x = k.match(/^ebs:([a-z0-9]+):(\d+):(\d{4})(\d{2})(\d{2})$/); if (!x) return null; var v = +p[k][0] || 0; return { id: x[1], n: +x[2], d: x[3] + "-" + x[4] + "-" + x[5], ok: Math.floor(v / 1000), tot: v % 1000 }; }).filter(Boolean).sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : a.n - b.n; });
+      var box = eb.querySelector(".note");
+      box.innerHTML = L.length ? '<table><tr><th>제출</th><th>교재 · 쪽</th><th>맞은 개수</th><th></th></tr>' + L.map(function (x, i) { return "<tr><td><b>" + (+x.d.slice(5, 7)) + "/" + (+x.d.slice(8)) + "</b></td><td>" + esc(BK[x.id] || x.id) + " " + x.n + "쪽</td><td>" + x.ok + " / " + x.tot + "</td><td><button class=\"btn ghost sm\" data-reb=\"" + i + "\">오답노트</button></td></tr>"; }).join("") + "</table>" : "아직 전자책에서 제출한 문제가 없어요.";
+      box.querySelectorAll("[data-reb]").forEach(function (b) {
+        b.onclick = function () {
+          var x = L[+b.dataset.reb], old = b.textContent; b.disabled = true; b.textContent = "여는 중…";
+          fetch("/study/eb/" + x.id + "/p/" + x.n + ".json?t=" + Date.now()).then(function (r) { if (!r.ok) throw new Error("교재 쪽을 불러오지 못했어요."); return r.json(); }).then(function (d) {
+            var ans = {}; (d.q || []).forEach(function (q, i) { var v = p["eb:" + x.id + ":" + x.n + ":" + q.n]; if (v && +v[0] >= 0) ans[i] = +v[0]; });
+            MKONOTE.open({ name: s.name, title: (BK[x.id] || x.id) + " " + x.n + "쪽", date: x.d.replace(/-/g, "."), parts: MKONOTE.ebParts(d, ans, "eb:" + x.id + ":" + x.n) });
+          }).catch(function (e) { alert(e.message || e); }).then(function () { b.disabled = false; b.textContent = old; });
+        };
+      });
+    }).catch(function () { eb.querySelector(".note").textContent = "불러오지 못했어요."; });
   }).catch(function (e) { m.querySelector(".card").innerHTML = '<div class="msg err">' + esc(e.message) + '</div><button class="btn ghost" onclick="this.closest(\'.modal\').remove()">닫기</button>'; });
 }
 
