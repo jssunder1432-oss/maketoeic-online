@@ -6,22 +6,13 @@
 (function () {
 function T(f) { var s = f.toString(); return s.slice(s.indexOf("/*") + 2, s.lastIndexOf("*/")); }
 var FN = T(function () {/*// 수업 결제 — study/spay.js
-var SP_DEF = [
-  { id: "ext", t: "다음 달 수업 연장 (1개월)", b: "다음 달 정규 수업 연장 · 학습실 전체 이용 포함", d: "다음 달 정규 수업(현장) 1개월 등록\n학습실 전체 이용 — LC · RC 문제, 교재 전자책, 해설강의, 수업 다시보기\n매일 과제 · 출석 도장 · 오답노트 그대로 이어서\n교재비 28,000원은 합산 결제 또는 별도 결제 중 선택", p: 240000, bk: 28000 },
-  { id: "on", t: "온라인 only 정규반 연장 (1개월)", b: "온라인 only 정규반 다음 달 연장 · 학습실 전체 이용 포함", d: "수업 당일 녹화 영상으로 듣는 온라인 only 정규반 1개월\n학습실 전체 이용 — LC · RC 문제, 교재 전자책, 해설강의, 수업 다시보기\n매일 과제 · 오답노트 그대로 이어서\n교재비 28,000원은 합산 결제 또는 별도 결제 중 선택", p: 220000, bk: 28000 },
-  { id: "rec", t: "온라인 only 전달 수업 녹화 연장", b: "수업 다시보기 + A급 과제 + 이번 달 시즌 학습실 전체 (1개월)", d: "수업 녹화 영상 다시보기 1개월\nA급 과제 (문제 · 해설강의 · 오답노트)\n이번 달 시즌 학습실 전체 — LC · RC 문제, 교재 전자책, 해설강의, VOCA\n결제가 확인되면 학습실이 열려요", p: 100000 },
-  { id: "book", t: "교재비", b: "교재만 따로 결제 · 택배 배송 시 착불", d: "해당 시즌 메이크토익 교재(실물)\n학원에서 받거나 택배(착불)로 받을 수 있어요", p: 28000 },
-  { id: "wk", t: "주말특강", b: "주말 특강 수업 등록", d: "주말 특강 수업 등록\n일정 · 금액은 문자로 안내해 드려요", p: 0 },
-  { id: "app", t: "학습실 앱 이용 연장 (1개월)", b: "쓰고 싶은 것만 골라서 결제 (수업 다시보기 제외)", d: "수업 없이 학습실만 1개월 더 이용\n필요한 것만 골라서 결제 (수업 다시보기 제외)\n고른 항목만 1개월 동안 열려요", p: 0, parts: [
-    { id: "lcmock", t: "LC 실전 모의고사 (문제 · 해설강의)", p: 0 }, { id: "lcp2", t: "LC 교재 강의 · PART 2 유형별", p: 0 },
-    { id: "rcbook", t: "RC 교재 문제 · 해설", p: 10000 }, { id: "agrade", t: "A급 과제 (문제 · 해설강의 · 오답노트)", p: 20000 }, { id: "voca", t: "VOCA 단어 암기장", p: 5000 }] }
-];
+var SP_DEF = [{"id": "fpx", "t": "다음 달 풀패키지 연장 (현장 · 1개월)", "b": "다음 달 정규강의 + 기출 RC 모의고사 10회 해설강의", "d": "다음 달 정규강의(현장) 1개월 등록\n기출 RC 모의고사 10회 해설강의 (PART 5·6·7 · 수강기간 50일)\n학습실 전체 이용 — LC · RC 문제, 교재 전자책, 해설강의, 수업 다시보기\n교재비 28,000원은 합산 결제 또는 별도 결제 중 선택\nRC 모의고사 교재(문제+해설지) 18,000원은 따로 문의", "p": 300000, "bk": 28000}, {"id": "ext", "t": "다음 달 정규강의 연장 (현장 · 1개월)", "b": "다음 달 정규 수업 연장 · 학습실 전체 이용 포함", "d": "다음 달 정규 수업(현장) 1개월 등록\n학습실 전체 이용 — LC · RC 문제, 교재 전자책, 해설강의, 수업 다시보기\n매일 과제 · 출석 도장 · 오답노트 그대로 이어서\n교재비 28,000원은 합산 결제 또는 별도 결제 중 선택", "p": 240000, "bk": 28000}, {"id": "ofull", "t": "온라인 풀패키지 (1개월)", "b": "온라인 only 정규반 + 기출 RC 모의고사 10회 해설강의", "d": "수업 당일 녹화 영상으로 듣는 온라인 only 정규반 1개월\n학습실 전체 이용 — LC · RC 문제, 교재 전자책, 해설강의, 수업 다시보기\n기출 RC 모의고사 10회 해설강의 (PART 5·6·7 · 수강기간 50일)\n교재비 28,000원은 합산 결제 또는 별도 결제 중 선택\nRC 모의고사 교재(문제+해설지) 18,000원은 따로 문의", "p": 280000, "bk": 28000}, {"id": "on", "t": "온라인 only 정규반 연장 (1개월)", "b": "온라인 only 정규반 다음 달 연장 · 학습실 전체 이용 포함", "d": "수업 당일 녹화 영상으로 듣는 온라인 only 정규반 1개월\n학습실 전체 이용 — LC · RC 문제, 교재 전자책, 해설강의, 수업 다시보기\n매일 과제 · 오답노트 그대로 이어서\n교재비 28,000원은 합산 결제 또는 별도 결제 중 선택", "p": 220000, "bk": 28000}, {"id": "rec", "t": "수업 다시보기 + 앱 이용 연장 (1개월)", "b": "지난달 수업 녹화 다시보기 + 학습실 앱 전체 · 1개월", "d": "지난달 수업 녹화 영상 다시보기 1개월\n학습실 전체 이용 — 교재 전자책 · 해설강의, A급 과제(문제 · 해설강의 · 오답노트), LC · RC 문제\n새 달 수업은 포함되지 않아요 — 새 수업은 수업 연장 상품으로\n결제가 확인되면 학습실이 열려요", "p": 100000}, {"id": "lcm", "t": "LC 실전 모의고사 앱 (1개월)", "b": "LC 실전 모의고사만 · 1개월", "d": "LC 실전 모의고사 문제 · 문제별 해설강의 · 문장별 반복 청취\n스크립트 · 해석 · 오답 분석\n고른 기간 1개월 동안 LC 모의고사만 열려요", "p": 20000}, {"id": "book", "t": "교재비", "b": "교재만 따로 결제 · 택배 배송 시 착불", "d": "해당 시즌 메이크토익 교재(실물)\n학원에서 받거나 택배(착불)로 받을 수 있어요", "p": 28000}, {"id": "wk", "t": "주말특강", "b": "주말 특강 수업 등록", "d": "주말 특강 수업 등록\n일정 · 금액은 문자로 안내해 드려요", "p": 0}];
 function spList() { var L = (S.videos || {}).spay; return (L && L.length ? L : SP_DEF).filter(function (x) { return x && x.t && !x.hide; }); }
 function spWon(n) { return n > 0 ? Number(n).toLocaleString() + "원" : "금액 문의"; }
 function spHasParts(x) { return x && x.parts && x.parts.length; }
 function spPartsOk(x) { return (x.parts || []).filter(function (q) { return +q.p > 0; }); }
 function spRow() {
-  return '<button class="row" data-go="#/spay" data-sp="1" style="padding:22px 20px;background:linear-gradient(125deg,#F28C28,#FFB25B);color:#fff;border:0"><span class="pill" style="background:#fff;color:#E8702A;font-size:15px;padding:6px 14px">결제</span><span class="t"><b style="color:#fff;font-size:21px">💳 수업 결제</b><small style="color:#fff">수업 연장 · 온라인 only · 녹화 연장 · 교재비 · 앱 연장</small></span><span style="font-size:22px;color:#fff">›</span></button>';
+  return '<button class="row" data-go="#/spay" data-sp="1" style="padding:22px 20px;background:linear-gradient(125deg,#F28C28,#FFB25B);color:#fff;border:0"><span class="pill" style="background:#fff;color:#E8702A;font-size:15px;padding:6px 14px">결제</span><span class="t"><b style="color:#fff;font-size:21px">💳 수업 결제</b><small style="color:#fff">수업 연장 · 풀패키지 · 다시보기 · LC 모의고사 · 교재비</small></span><span style="font-size:22px;color:#fff">›</span></button>';
 }
 function spBox() {
   var L = spList();
