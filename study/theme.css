@@ -1,0 +1,86 @@
+/* 메이크토익 학습실 디자인 레이어 (2026-12-17)
+   기능 코드는 그대로 두고 화면만 다듬는 CSS입니다. 이 파일을 빼면 예전 디자인으로 돌아갑니다.
+   기준: taste(한 시스템·과한 장식 없음) · impeccable(대비·여백·숫자 정렬·포커스) · emil(이징·누름 반응·특정 속성 전환) */
+
+body .mkst{
+  --ease-out:cubic-bezier(.23,1,.32,1);
+  --ink:#0F1B2D;
+  --sub:#55627A;
+  font-family:"Pretendard Variable",Pretendard,"Noto Sans KR",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  letter-spacing:-.012em;
+  -webkit-font-smoothing:antialiased;
+  -webkit-tap-highlight-color:transparent;
+  caret-color:var(--orange);
+  interpolate-size:allow-keywords;
+}
+html{scrollbar-color:#B8C1D1 transparent}
+body .mkst ::selection{background:#FFD6C7;color:var(--navy)}
+
+/* 제목: 줄바꿈 균형, 자간 */
+body .mkst h1,body .mkst h2{text-wrap:balance}
+body .mkst h2{letter-spacing:-.035em}
+body .mkst .hero h1{letter-spacing:-.04em;line-height:1.3}
+body .mkst .hero{background:#14233E}
+body .mkst .hero p{color:#D3DCEA}
+
+/* 숫자는 폭을 맞춰 흔들리지 않게 */
+body .mkst .qhead,body .mkst .qno,body .mkst .pill,body .mkst .dday,body .mkst .score .big,body .mkst .serbar b,body .mkst .opt .k{font-variant-numeric:tabular-nums}
+
+/* 카드: 번지는 그림자 대신 얇은 선 + 아주 옅은 그림자 */
+body .mkst .card{box-shadow:0 1px 2px rgba(23,40,68,.05)}
+body .mkst .card.hero{box-shadow:none}
+
+/* 키보드 포커스 */
+body .mkst :focus-visible{outline:2.5px solid var(--orange);outline-offset:2px;border-radius:10px}
+body .mkst input.in:focus{box-shadow:0 0 0 4px rgba(255,88,31,.14)}
+body .mkst input.in{transition:border-color 180ms ease,box-shadow 180ms ease}
+
+/* 누르는 요소: 전환은 필요한 속성만, 누르면 살짝 눌림 */
+body .mkst .btn,
+body .mkst .seg button,
+body .mkst .top .back,
+body .mkst .serbar button,
+body .mkst .audio .play{transition:transform 160ms var(--ease-out),background-color 200ms ease,color 200ms ease,border-color 200ms ease,opacity 200ms ease}
+body .mkst .row,
+body .mkst .tile,
+body .mkst .opt,
+body .mkst details.nc{transition:transform 180ms var(--ease-out),border-color 200ms ease,background-color 200ms ease,box-shadow 200ms ease}
+body .mkst .opt .k{transition:background-color 200ms ease,color 200ms ease}
+body .mkst .btn:not([disabled]):active,
+body .mkst .seg button:active,
+body .mkst .top .back:active,
+body .mkst .serbar button:active,
+body .mkst .audio .play:active{transform:scale(.97)}
+body .mkst .row:active,
+body .mkst .tile:active,
+body .mkst .opt:not([disabled]):active{transform:scale(.985)}
+
+/* 마우스가 있는 기기에서만 호버 */
+@media (hover:hover){
+  body .mkst .btn:not([disabled]):hover{filter:brightness(.94)}
+  body .mkst .btn.ghost:not([disabled]):hover{filter:none;border-color:var(--navy)}
+  body .mkst .tile:hover,body .mkst .opt:not(.sel):not(.right):not(.wrong):hover{border-color:#C9D1DE}
+  body .mkst .row:hover{box-shadow:0 8px 20px -14px rgba(23,40,68,.35)}
+  body .mkst .top .back:hover,body .mkst .serbar button:hover{border-color:var(--navy)}
+}
+
+/* 목록 줄·타일: 보조 글자 대비 */
+body .mkst .row .t small,body .mkst .tile small{color:var(--sub);line-height:1.45}
+body .mkst .row .t b{letter-spacing:-.02em}
+
+/* 진행 막대: 채워질 때 부드럽게 */
+body .mkst .bar i,body .mkst .pbar i{transition:width 400ms var(--ease-out)}
+
+/* 단어 뜻 팝업: 같은 이징 */
+body .mkst .gpop{animation-timing-function:var(--ease-out);animation-duration:200ms}
+
+/* 접히는 칸(노트 등): 펼칠 때 부드럽게 */
+body .mkst details.nc::details-content{block-size:0;overflow:hidden;transition:block-size 280ms var(--ease-out),content-visibility 280ms allow-discrete}
+body .mkst details.nc[open]::details-content{block-size:auto}
+body .mkst details.nc summary{-webkit-tap-highlight-color:transparent}
+
+/* 움직임 줄이기 설정 존중 */
+@media (prefers-reduced-motion:reduce){
+  body .mkst *{transition:none!important}
+  body .mkst .btn:active,body .mkst .row:active,body .mkst .tile:active,body .mkst .opt:active,body .mkst .seg button:active{transform:none!important}
+}
