@@ -277,7 +277,7 @@
       if (op[q.a] === "" ) { var mm = String(q.ex || "").match(/의식의 흐름[^\n]*?([A-Za-z][A-Za-z' -]*)\.\s*$/m); if (mm) op[q.a] = mm[1].trim(); }
       if (op.filter(Boolean).length < 2) op = [];
       (P[pt] = P[pt] || []).push({ key: key + ":" + q.n, mine: mine, ok: mine === q.a, type: q.y || "",
-        q: { no: q.n, q: r ? r.q : "", options: op, answer: q.a, explain: q.ex || "", translation: q.tr || "" } });
+        q: { no: q.n, q: q.s || (r ? r.q : ""), options: op, answer: q.a, explain: q.ex || "", translation: q.tr || "" } });
     });
     return Object.keys(P).sort().map(function (p) { return { part: +p, title: "", list: P[p] }; });
   }
