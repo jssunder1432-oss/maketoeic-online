@@ -70,10 +70,11 @@
       }).then(function (r) { return r.json(); }).then(function (r) {
         if (!r || (r.status !== "ok" && r.status !== "wait")) return;
         try { localStorage.setItem(key, "1"); } catch (e) { }
-        if (r.status !== "ok" || !r.name) return;
+        if ((r.status !== "ok" && r.status !== "sched") || !r.name) return;
+        var sch = r.status === "sched" && r.open_on ? r.open_on.split("-") : null;
         var box = document.createElement("div");
         box.style.cssText = "max-width:760px;margin:12px auto;background:#E9F8EE;border:2px solid #03C75A;border-radius:14px;padding:14px 16px;font-family:inherit;text-align:left";
-        box.innerHTML = '<b style="font-size:16px;color:#0B6B33">✅ 메이크토익 학습 앱이 열렸어요</b><p style="margin:6px 0 10px;font-size:14px;line-height:1.6;color:#1F2937">' + r.name.replace(/[<>&]/g, "") + '님, 학습 앱(maketoeic.kr)에 등록됐어요. 이름 + 휴대폰 뒤 4자리로 로그인하세요.</p><a href="https://maketoeic.kr/study/" style="display:inline-block;background:#1D2C4D;color:#fff;text-decoration:none;font-weight:800;border-radius:10px;padding:9px 14px">학습 앱 열기</a>';
+        box.innerHTML = (sch ? '<b style="font-size:16px;color:#0B6B33">✅ 결제 완료 · ' + (+sch[1]) + '월 ' + (+sch[2]) + '일 수업 시작일에 학습 앱이 열려요</b>' : '<b style="font-size:16px;color:#0B6B33">✅ 메이크토익 학습 앱이 열렸어요</b>') + '<p style="margin:6px 0 10px;font-size:14px;line-height:1.6;color:#1F2937">' + r.name.replace(/[<>&]/g, "") + (sch ? '님, 수업 시작일부터 학습 앱(maketoeic.kr)에 이름 + 휴대폰 뒤 4자리로 로그인할 수 있어요.</p>' : '님, 학습 앱(maketoeic.kr)에 등록됐어요. 이름 + 휴대폰 뒤 4자리로 로그인하세요.</p>') + '<a href="https://maketoeic.kr/study/" style="display:inline-block;background:#1D2C4D;color:#fff;text-decoration:none;font-weight:800;border-radius:10px;padding:9px 14px">학습 앱 열기</a>';
         var at = document.querySelector("#sod_fin, #sod_v, #container") || document.body;
         at.insertBefore(box, at.firstChild);
       }).catch(function () { });
