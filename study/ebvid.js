@@ -180,3 +180,18 @@ window.MKST_PATCHES = (window.MKST_PATCHES || []).concat([
 ["<div class=\"eb-pr\"><span class=\"no\">${esc(p.h)}</span>", "<div class=\"eb-pr\"><span class=\"no\">${esc(p.h)}</span>${ebvAfterPs(p)}"]
 ]);
 })();
+
+// 교재 전자책 'PART 5 기초 문법 이론' 쪽: 그 쪽 강의(파트5 기초 해설강의) 버튼을 쪽 아래에 (2026-12-17)
+(function () {
+  function run() {
+    var old = document.getElementById("ebv-pgc"), h = ebvHere(), sc = document.getElementById("eb-sc");
+    var L = h && sc ? ebvOnPage().filter(function (l) { return !l.qs; }) : [];
+    var key = h ? h.id + ":" + h.n : "";
+    if (!L.length) { if (old) old.remove(); return; }
+    if (old && old.dataset.k === key) return; if (old) old.remove();
+    var d = document.createElement("div"); d.id = "ebv-pgc"; d.dataset.k = key; d.className = "card"; d.style.cssText = "border:2px solid #E95721;margin:10px 0";
+    d.innerHTML = '<b style="font-size:17px">🎬 이 쪽 해설강의</b><div style="display:grid;gap:8px;margin-top:8px">' + L.map(function (l) { return ebvBtn(Object.assign({ lb: l.h || l.t }, l), true); }).join("") + "</div>";
+    sc.insertAdjacentElement("afterend", d);
+  }
+  setInterval(run, 700);
+})();
