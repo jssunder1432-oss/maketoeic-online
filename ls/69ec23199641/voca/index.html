@@ -196,5 +196,6 @@ function test(d){ head('DAY '+pad(d.day)+' · 뜻 테스트',0,true);
 
 fetch('data.json').then(r=>r.json()).then(j=>{ DATA=j; route(); }).catch(()=>{ app.innerHTML='<p class="empty">단어 데이터를 불러오지 못했어요. 새로고침해 주세요.</p>'; });
 </script>
+<script src="/swipe-back.js?v=1" defer></script>
 </body>
 </html>
