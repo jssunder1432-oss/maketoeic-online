@@ -1,4 +1,4 @@
-/* 🔴 실시간 수업 (2026-12-17): 관리자가 '📡 실시간 수업'에서 유튜브 라이브(일부 공개) 주소를 넣고 [수업 시작]을 누르면
+/* 🔴 실시간 수업 (2026-12-17, 12-17 저녁 줌 전용으로 변경 — 유튜브 방식 삭제): 관리자가 '📡 줌 실시간 수업'에서 줌 링크를 넣고 [수업 시작]을 누르면
    - 학습실 앱 첫 화면 맨 위에 빨간 'LIVE 실시간 수업 중' 카드 → 누르면 #/live 에서 앱 안에서 바로 시청
    - 저장: videos.live = { on, id(유튜브 11자리), t(제목), s(Season, 비우면 모든 Season), at(시작 시각) }
    - 입장 코드(videos.live.c): 넣어 두면 학생은 코드를 맞게 입력해야 영상이 열림(기기에 기억, 라이브가 바뀌면 다시 입력)
@@ -20,7 +20,7 @@ function lvCan() {
 }
 function lvCur() {
   var L = (S.videos || {}).live;
-  if (!L || !L.on || !(L.z || L.id) || !lvCan()) return null;
+  if (!L || !L.on || !L.z || !lvCan()) return null;
   if (L.s && !(typeof isOwner === "function" && isOwner()) && allowedSeries().indexOf(+L.s) < 0) return null;
   return L;
 }
@@ -100,28 +100,8 @@ function viewLive() {
       '<button class="btn ghost" data-go="#/">학습실 첫 화면으로</button>');
     bindCommon(); lvAtt(); lvPoll(); return;
   }
-  var own = typeof isOwner === "function" && isOwner(), ck = "lvok:" + L.id;
-  if (L.c && !own && (function () { try { return localStorage.getItem(ck) !== String(L.c); } catch (e) { return S[ck] !== String(L.c); } })()) {
-    render(topbar("실시간 수업") + '<div class="card hero"><span class="kicker">MAKE TOEIC · LIVE</span><h1>🔒 입장 코드</h1><p>아래 오늘의 입장 코드를 넣고 입장하세요.</p><div style="margin-top:12px;padding:14px;border-radius:14px;background:#fff;color:#172844;text-align:center"><small style="display:block;font-size:13px;font-weight:800;color:#5B6573">오늘의 입장 코드</small><b style="display:block;font-size:34px;font-weight:900;letter-spacing:10px;color:#C81E1E">' + esc(String(L.c)) + '</b></div></div>' +
-      '<div class="card"><input id="lv-code" inputmode="numeric" autocomplete="off" placeholder="입장 코드" style="box-sizing:border-box;width:100%;padding:15px;font-size:22px;font-weight:900;text-align:center;letter-spacing:6px;border:2px solid #D5DAE3;border-radius:12px">' +
-      '<button class="btn" id="lv-ok" style="margin-top:12px;background:#C81E1E">입장하기</button><div id="lv-cm" style="margin-top:8px;color:#C81E1E;font-weight:800;font-size:14px"></div></div>' +
-      '<button class="btn ghost" data-go="#/">학습실 첫 화면으로</button>');
-    bindCommon();
-    var ok = function () { var v = (document.getElementById("lv-code").value || "").replace(/\s/g, ""); if (v === String(L.c)) { try { localStorage.setItem(ck, v); } catch (e) { S[ck] = v; } viewLive(); } else document.getElementById("lv-cm").textContent = "코드가 맞지 않아요. 다시 확인해 주세요."; };
-    document.getElementById("lv-ok").onclick = ok;
-    document.getElementById("lv-code").onkeydown = function (e) { if (e.key === "Enter") ok(); };
-    lvPoll(); return;
-  }
-  render(topbar("실시간 수업") +
-    '<div style="display:flex;align-items:center;gap:8px;margin:0 0 8px"><span style="background:#E0322B;color:#fff;font-weight:900;font-size:13px;border-radius:6px;padding:3px 8px"><span class="lv-dot" style="background:#fff"></span>LIVE</span><b style="font-size:17px;color:#172844;flex:1;min-width:0">' + esc(L.t || "MAKE TOEIC 실시간 수업") + '</b></div>' +
-    '<div id="lv-wrap" style="position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;margin-bottom:10px"><iframe id="lv-yt" src="https://www.youtube.com/embed/' + esc(L.id) + '?autoplay=1&playsinline=1&rel=0&modestbranding=1" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>' +
-    '<div data-lvatt style="display:none;margin:0 0 10px;padding:10px 12px;border-radius:12px;background:#E9F7EF;color:#1E6B45;font-weight:800;font-size:14px">✔ 오늘 출석 도장이 자동으로 찍혔어요</div>' +
-    '<div class="card"><b style="font-size:16px">📌 시청 안내</b><p style="margin:8px 0 0;line-height:1.65;color:#1F2937;font-weight:600">· 소리가 안 나오면 화면을 한 번 눌러 주세요.<br>· 가로로 크게 보려면 영상 오른쪽 아래 전체화면 버튼을 누르세요.<br>· 화면이 멈추면 아래 [다시 연결]을 눌러 주세요.<br>· ' + lvAgo(L.at) + '</p>' +
-    '<button class="btn" id="lv-re" style="margin-top:12px;background:#172844">🔄 다시 연결</button></div>' +
-    '<button class="btn ghost" data-go="#/">학습실 첫 화면으로</button>');
-  bindCommon();
-  var re = document.getElementById("lv-re"); if (re) re.onclick = function () { var f = document.getElementById("lv-yt"); if (f) { var s = f.getAttribute("src"); f.setAttribute("src", "about:blank"); setTimeout(function () { f.setAttribute("src", s); }, 150); } };
-  lvAtt(); lvPoll();
+  render(topbar("실시간 수업") + '<div class="card hero"><span class="kicker">MAKE TOEIC · LIVE</span><h1>📡 실시간 수업</h1><p>지금은 진행 중인 실시간 수업이 없어요.</p></div><button class="btn" data-go="#/">학습실 첫 화면으로</button>');
+  bindCommon(); lvPoll();
 }
 function viewLectures(id) {
 */});
