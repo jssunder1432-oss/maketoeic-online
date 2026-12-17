@@ -88,7 +88,7 @@ function viewLive() {
   }
   var own = typeof isOwner === "function" && isOwner(), ck = "lvok:" + L.id;
   if (L.c && !own && (function () { try { return localStorage.getItem(ck) !== String(L.c); } catch (e) { return S[ck] !== String(L.c); } })()) {
-    render(topbar("실시간 수업") + '<div class="card hero"><span class="kicker">MAKE TOEIC · LIVE</span><h1>🔒 입장 코드</h1><p>수업 시간에 선생님이 알려 준 입장 코드를 넣어 주세요.</p></div>' +
+    render(topbar("실시간 수업") + '<div class="card hero"><span class="kicker">MAKE TOEIC · LIVE</span><h1>🔒 입장 코드</h1><p>아래 오늘의 입장 코드를 넣고 입장하세요.</p><div style="margin-top:12px;padding:14px;border-radius:14px;background:#fff;color:#172844;text-align:center"><small style="display:block;font-size:13px;font-weight:800;color:#5B6573">오늘의 입장 코드</small><b style="display:block;font-size:34px;font-weight:900;letter-spacing:10px;color:#C81E1E">' + esc(String(L.c)) + '</b></div></div>' +
       '<div class="card"><input id="lv-code" inputmode="numeric" autocomplete="off" placeholder="입장 코드" style="box-sizing:border-box;width:100%;padding:15px;font-size:22px;font-weight:900;text-align:center;letter-spacing:6px;border:2px solid #D5DAE3;border-radius:12px">' +
       '<button class="btn" id="lv-ok" style="margin-top:12px;background:#C81E1E">입장하기</button><div id="lv-cm" style="margin-top:8px;color:#C81E1E;font-weight:800;font-size:14px"></div></div>' +
       '<button class="btn ghost" data-go="#/">학습실 첫 화면으로</button>');
