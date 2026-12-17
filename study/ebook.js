@@ -346,9 +346,6 @@ function ebCamFloat(fn) {
   var old2 = document.querySelector(".mkst .eb-inkf"); if (old2) old2.remove();
   var bi = document.createElement("button"); bi.className = "eb-inkf eb-inkb"; bi.innerHTML = "✏️<small>필기</small>"; bi.onclick = function () { ebInkToggle(); };
   (document.querySelector(".mkst") || document.body).appendChild(bi); ebFollow(bi, 158, 96);
-  var old3 = document.querySelector(".mkst .eb-posf"); if (old3) old3.remove();
-  var bpz = document.createElement("button"); bpz.className = "eb-posf" + (ls("ebpos") === "1" ? " on" : ""); bpz.innerHTML = "🔤<small>품사</small>"; bpz.title = "전체 품사 · 문장 구조 보기"; bpz.onclick = function () { if (EB.posTog) EB.posTog(); };
-  (document.querySelector(".mkst") || document.body).appendChild(bpz); ebFollow(bpz, 230, 96);
   var V = window.visualViewport;
   function place() {
     if (!b.isConnected || !ebOnPg()) { b.remove(); if (V) { V.removeEventListener("resize", place); V.removeEventListener("scroll", place); } return; }
@@ -931,7 +928,7 @@ function ebDraw(m, d) {
     ebHide(); if (svOn === "all") { svOn = -1; ebSvDraw(); } ebPosDraw();
     if (on) ebToast("품사 · 주어/목적어 보기 켜짐");
   };
-  if (ls("ebpos") === "1") ebPosDraw();
+  ls("ebpos", "0");
   ov.onclick = function (e) {
     var el = e.target.closest(".eb-w"); if (!el) return;
     var w = W[+el.dataset.i], g = w[4] >= 0 ? G[w[4]] : null, a = w[5] >= 0 && A[w[5]] ? ebGrp(d, w[5]) : null;
