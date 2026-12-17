@@ -31,6 +31,55 @@
     }
     var tries = 0; (function loop() { if (!go() && tries++ < 40) setTimeout(loop, 250); })();
   })();
+  /* .com 결제 → maketoeic.kr 학습실 자동 등록 (2026-12-17)
+     - 영카트 주문 확인 화면(shop/orderinquiryview.php?od_id=...)이 열리면 주문자 이름·핸드폰·상품·결제 여부를 읽어 .kr로 보냄
+     - 카드결제 완료(미결제액 0)면 바로 학습실 등록·연장, 무통장 미입금이면 .kr 관리자 '결제 기록'에 '입금 대기'로 남김
+     - 같은 주문은 한 번만 처리(주문번호 기준), 처음 들어온 이름·번호로만 등록 */
+  (function comOrderSync() {
+    if (!/orderinquiryview\.php/.test(location.pathname)) return;
+    var od = (new URLSearchParams(location.search).get("od_id") || "").replace(/\D/g, "");
+    if (!/^\d{16}$/.test(od)) return;
+    function T(e) { return e ? (e.textContent || "").replace(/\s+/g, " ").trim() : ""; }
+    function fieldOf(label) {
+      var ths = document.querySelectorAll("th, dt, li > strong, .tit");
+      for (var i = 0; i < ths.length; i++) {
+        if (T(ths[i]).replace(/\s/g, "") !== label) continue;
+        var v = ths[i].nextElementSibling; if (v && T(v)) return T(v);
+      }
+      return "";
+    }
+    function run() {
+      var name = fieldOf("이름"), hp = fieldOf("핸드폰") || fieldOf("휴대폰") || fieldOf("연락처");
+      var seen = {}, items = [];
+      document.querySelectorAll('.sod_name a, .li_name a, .sod_fin_list a[href*="item"], #sod_fin_list a[href*="item"], #sod_list a[href*="item"], td a[href*="it_id="]').forEach(function (a) {
+        var n = T(a); if (!n || n.length > 120 || seen[n]) return; seen[n] = 1;
+        var row = a.closest("li, tr") || a.parentNode, st = row ? (row.querySelector(".prqty_stat, .td_mngsmall, .td_stat") || {}) : {};
+        items.push({ name: n, status: T(st.nodeType ? st : null) });
+      });
+      if (!name || !hp || !items.length) return;
+      var body = T(document.body);
+      var unpaidM = /미결제액\s*([\d,]+)\s*원/.exec(body), unpaid = unpaidM ? +unpaidM[1].replace(/,/g, "") : 0;
+      var paid = !unpaid && (/완불/.test(body) || /결제액\s*[1-9][\d,]*\s*원/.test(body));
+      var totM = /총\s*구매액\s*([\d,]+)\s*원/.exec(body) || /결제금액\s*([\d,]+)\s*원/.exec(body);
+      var meth = (/(신용카드|간편결제|가상계좌|계좌이체|휴대폰|무통장)/.exec(fieldOf("결제방식") || body) || [""])[0];
+      var key = "mkcom:" + od + ":" + (paid ? 1 : 0);
+      try { if (localStorage.getItem(key)) return; } catch (e) { }
+      fetch("https://hrlldteviatcatxyzrrz.supabase.co/rest/v1/rpc/com_order_push", {
+        method: "POST", headers: { apikey: "sb_publishable_YT1A99HvH7VoMz76xq7Tvg__Imr0_qy", "Content-Type": "application/json" },
+        body: JSON.stringify({ p: { od_id: od, name: name, hp: hp, items: items, paid: paid, amount: totM ? totM[1] : "", method: meth } })
+      }).then(function (r) { return r.json(); }).then(function (r) {
+        if (!r || (r.status !== "ok" && r.status !== "wait")) return;
+        try { localStorage.setItem(key, "1"); } catch (e) { }
+        if (r.status !== "ok" || !r.name) return;
+        var box = document.createElement("div");
+        box.style.cssText = "max-width:760px;margin:12px auto;background:#E9F8EE;border:2px solid #03C75A;border-radius:14px;padding:14px 16px;font-family:inherit;text-align:left";
+        box.innerHTML = '<b style="font-size:16px;color:#0B6B33">✅ 메이크토익 학습 앱이 열렸어요</b><p style="margin:6px 0 10px;font-size:14px;line-height:1.6;color:#1F2937">' + r.name.replace(/[<>&]/g, "") + '님, 학습 앱(maketoeic.kr)에 등록됐어요. 이름 + 휴대폰 뒤 4자리로 로그인하세요.</p><a href="https://maketoeic.kr/study/" style="display:inline-block;background:#1D2C4D;color:#fff;text-decoration:none;font-weight:800;border-radius:10px;padding:9px 14px">학습 앱 열기</a>';
+        var at = document.querySelector("#sod_fin, #sod_v, #container") || document.body;
+        at.insertBefore(box, at.firstChild);
+      }).catch(function () { });
+    }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
+  })();
   // 2026-12-01: 수강신청 페이지 하단 '온라인 수업' 섹션 삭제 요청 — 더 이상 붙이지 않음
   return;
   if (!/\/shop\/list\.php$/.test(location.pathname)) return;
