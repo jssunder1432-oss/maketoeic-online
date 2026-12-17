@@ -9,10 +9,14 @@
 function T(f) { var s = f.toString(); return s.slice(s.indexOf("/*") + 2, s.lastIndexOf("*/")); }
 var FN = T(function () {/*// 실시간 수업 — study/live.js
 function lvCan() {
+  // 이번 달 수업 등록생만: 기간 시작~수업 종료일 안 · 앱 일부만 결제(30일권 등)·기간 끝난 연장 이용(ex) 제외 · 풀패키지는 수업 종료일까지
   if (typeof isOwner === "function" && isOwner()) return true;
   if (typeof payPart === "function" && payPart()) return false;
-  var p = S.profile || {};
-  return !p.end_date || mkToday() <= String(p.end_date);
+  var p = S.profile || {}, t = mkToday();
+  if (p.ex || p.active === false || p.full === false) return false;
+  if (!p.start_date || String(p.start_date) > t) return false;
+  var cend = (typeof pkInfo === "function" && pkInfo()) ? pkInfo().c : p.end_date;
+  return !!cend && t <= String(cend);
 }
 function lvCur() {
   var L = (S.videos || {}).live;
@@ -82,7 +86,7 @@ function viewLive() {
   lvCss();
   var L = lvCur();
   if (!L) {
-    render(topbar("실시간 수업") + '<div class="card hero"><span class="kicker">MAKE TOEIC · LIVE</span><h1>📡 실시간 수업</h1><p>' + (lvCan() ? "지금은 진행 중인 실시간 수업이 없어요.<br>수업이 시작되면 학습실 첫 화면 맨 위에 빨간 LIVE 카드가 떠요." : "실시간 수업은 수강 기간 안의 수강생만 볼 수 있어요.") + '</p></div>' +
+    render(topbar("실시간 수업") + '<div class="card hero"><span class="kicker">MAKE TOEIC · LIVE</span><h1>📡 실시간 수업</h1><p>' + (lvCan() ? "지금은 진행 중인 실시간 수업이 없어요.<br>수업이 시작되면 학습실 첫 화면 맨 위에 빨간 LIVE 카드가 떠요." : "실시간 수업은 이번 달 수업에 등록한 수강생만 볼 수 있어요.") + '</p></div>' +
       '<button class="btn" data-go="#/">학습실 첫 화면으로</button>');
     bindCommon(); if (lvCan()) lvPoll(); return;
   }
