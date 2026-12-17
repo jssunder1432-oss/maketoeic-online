@@ -21,7 +21,8 @@ function lvCur() {
 }
 function lvAgo(at) { var m = Math.max(0, Math.round((Date.now() - (+at || Date.now())) / 60000)); return m < 1 ? "방금 시작" : m < 60 ? m + "분째 진행 중" : Math.floor(m / 60) + "시간 " + (m % 60) + "분째 진행 중"; }
 function lvCard() {
-  var L = lvCur(); if (!L) return "";
+  var L = lvCur();
+  if (!L) return lvCan() ? '<button data-lvgo="1" data-lv="1" style="all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;width:100%;margin:0 0 14px;padding:15px 16px;border-radius:16px;background:#fff;border:1.5px solid #E7EAF0;color:#172844"><span style="flex:none;background:#F1F3F7;color:#5B6573;font-size:13px;font-weight:900;border-radius:999px;padding:5px 11px">LIVE</span><span style="flex:1;min-width:0"><b style="display:block;font-size:17px">📡 실시간 수업</b><small style="display:block;font-size:13px;font-weight:700;color:#33404F;margin-top:2px">지금은 진행 중인 수업이 없어요 · 시작하면 여기가 빨갛게 바뀌어요</small></span><span style="font-size:22px;font-weight:900">›</span></button>' : "";
   return '<button data-lvgo="1" data-lv="1" style="all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:14px;width:100%;margin:0 0 14px;padding:20px 18px;border-radius:18px;background:linear-gradient(125deg,#C81E1E,#F04438);color:#fff;box-shadow:0 8px 22px rgba(200,30,30,.28)">' +
     '<span style="flex:none;background:#fff;color:#C81E1E;font-size:14px;font-weight:900;border-radius:999px;padding:6px 12px"><span class="lv-dot"></span>LIVE</span>' +
     '<span style="flex:1;min-width:0"><b style="display:block;font-size:19px;line-height:1.35">실시간 수업 중 · 지금 입장하기</b><small style="display:block;font-size:14px;font-weight:700;margin-top:3px;opacity:.95">' + esc(L.t || "MAKE TOEIC 실시간 수업") + " · " + lvAgo(L.at) + '</small></span><span style="font-size:24px;font-weight:900">›</span></button>';
