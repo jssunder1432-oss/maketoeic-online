@@ -84,7 +84,7 @@ th{background:var(--bg);font-size:13px;color:var(--navy)}
 <script src="/study/onote-core.js?v=9"></script>
 <script>
 /* 새 버전(ver.txt)이 올라가면 앱·브라우저에 열려 있던 관리자 화면도 자동으로 새로 받기 */
-(function () { var B = "a1217d"; function chk() { fetch("ver.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) { v = (v || "").trim(); if (!v || v === B) return; try { if (sessionStorage.getItem("mkad:rl") === v) return; sessionStorage.setItem("mkad:rl", v); } catch (e) { } location.replace(location.pathname + "?v=" + v + location.hash); }).catch(function () { }); }
+(function () { var B = "a1217e"; function chk() { fetch("ver.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) { v = (v || "").trim(); if (!v || v === B) return; try { if (sessionStorage.getItem("mkad:rl") === v) return; sessionStorage.setItem("mkad:rl", v); } catch (e) { } location.replace(location.pathname + "?v=" + v + location.hash); }).catch(function () { }); }
   chk(); document.addEventListener("visibilitychange", function () { if (!document.hidden) chk(); }); window.addEventListener("pageshow", function (e) { if (e.persisted) location.reload(); }); })();
 (function () {
 "use strict";
@@ -187,12 +187,12 @@ function pwForm() {
 
 /* ---------- 상단 ---------- */
 function head() {
-  return `<div class="card hero"><span class="kicker">MAKE TOEIC · 학습실 관리자</span><h1>${view === "use" ? "이용 통계" : view === "att" ? "당일 출석 현황" : view === "notice" ? "수업 공지 게시판" : view === "blog" ? "블로그 이미지" : view === "rec" ? "당일 수업 녹화" : view === "price" ? "상품 가격" : view === "log" ? "등록 · 결제 기록" : view === "hw" ? "A급 과제 제출 현황" : view === "vtyp" ? "VOCA 단어 타자 숙제" : view === "ot" ? "OT 기초 진단 · 매일 공부 가이드" : "수강생 관리"}</h1></div>
-  <div class="tabs"><button class="t ${view === "list" ? "on" : ""}" data-v="list">👥 수강생 · 진도</button><button class="t ${view === "att" ? "on" : ""}" data-v="att">📅 오늘 출석</button><button class="t ${view === "notice" ? "on" : ""}" data-v="notice">📢 수업 공지</button><button class="t ${view === "hw" ? "on" : ""}" data-v="hw">📮 과제 제출</button><button class="t ${view === "ot" ? "on" : ""}" data-v="ot">📝 OT 진단</button><button class="t ${view === "vtyp" ? "on" : ""}" data-v="vtyp">⌨️ VOCA 숙제</button><button class="t ${view === "blog" ? "on" : ""}" data-v="blog">📰 블로그 이미지</button><button class="t ${view === "rec" ? "on" : ""}" data-v="rec">🎥 수업 녹화</button><button class="t ${view === "log" ? "on" : ""}" data-v="log">🧾 결제 기록</button><button class="t ${view === "price" ? "on" : ""}" data-v="price">💳 상품 가격</button><button class="t ${view === "use" ? "on" : ""}" data-v="use" style="grid-column:1/-1">📊 이용 통계</button></div>
+  return `<div class="card hero"><span class="kicker">MAKE TOEIC · 학습실 관리자</span><h1>${view === "live" ? "실시간 수업" : view === "use" ? "이용 통계" : view === "att" ? "당일 출석 현황" : view === "notice" ? "수업 공지 게시판" : view === "blog" ? "블로그 이미지" : view === "rec" ? "당일 수업 녹화" : view === "price" ? "상품 가격" : view === "log" ? "등록 · 결제 기록" : view === "hw" ? "A급 과제 제출 현황" : view === "vtyp" ? "VOCA 단어 타자 숙제" : view === "ot" ? "OT 기초 진단 · 매일 공부 가이드" : "수강생 관리"}</h1></div>
+  <div class="tabs"><button class="t ${view === "live" ? "on" : ""}" data-v="live" style="grid-column:1/-1;font-weight:900;color:${view === "live" ? "" : "#C81E1E"}">📡 실시간 수업 (LIVE)</button><button class="t ${view === "list" ? "on" : ""}" data-v="list">👥 수강생 · 진도</button><button class="t ${view === "att" ? "on" : ""}" data-v="att">📅 오늘 출석</button><button class="t ${view === "notice" ? "on" : ""}" data-v="notice">📢 수업 공지</button><button class="t ${view === "hw" ? "on" : ""}" data-v="hw">📮 과제 제출</button><button class="t ${view === "ot" ? "on" : ""}" data-v="ot">📝 OT 진단</button><button class="t ${view === "vtyp" ? "on" : ""}" data-v="vtyp">⌨️ VOCA 숙제</button><button class="t ${view === "blog" ? "on" : ""}" data-v="blog">📰 블로그 이미지</button><button class="t ${view === "rec" ? "on" : ""}" data-v="rec">🎥 수업 녹화</button><button class="t ${view === "log" ? "on" : ""}" data-v="log">🧾 결제 기록</button><button class="t ${view === "price" ? "on" : ""}" data-v="price">💳 상품 가격</button><button class="t ${view === "use" ? "on" : ""}" data-v="use" style="grid-column:1/-1">📊 이용 통계</button></div>
   <div class="tabs2"><button class="btn ghost sm" onclick="location.replace(location.pathname+'?v='+Date.now())">🔄 최신으로</button><button class="btn ghost sm" id="ad-chpw">비밀번호</button><button class="btn ghost sm" id="ad-out">로그아웃</button><a class="btn navy sm" href="/" style="text-decoration:none">🏠 나가기</a></div>`;
 }
 function bindHead() {
-  app.querySelectorAll("[data-v]").forEach(function (b) { b.onclick = function () { view = b.dataset.v; view === "att" ? viewAtt(today()) : view === "notice" ? viewNotice() : view === "hw" ? viewHw() : view === "vtyp" ? viewVtyp() : view === "ot" ? viewOt() : view === "blog" ? viewBlog() : view === "rec" ? viewRecs() : view === "price" ? viewPrice() : view === "use" ? viewUse() : view === "log" ? viewLog() : draw(); }; });
+  app.querySelectorAll("[data-v]").forEach(function (b) { b.onclick = function () { view = b.dataset.v; view === "live" ? viewLiveAdm() : view === "att" ? viewAtt(today()) : view === "notice" ? viewNotice() : view === "hw" ? viewHw() : view === "vtyp" ? viewVtyp() : view === "ot" ? viewOt() : view === "blog" ? viewBlog() : view === "rec" ? viewRecs() : view === "price" ? viewPrice() : view === "use" ? viewUse() : view === "log" ? viewLog() : draw(); }; });
   document.getElementById("ad-out").onclick = function () { sb.auth.signOut().then(function () { viewLogin(); }); };
   document.getElementById("ad-chpw").onclick = pwForm;
 }
@@ -1058,6 +1058,51 @@ function viewAtt(day, quiet) {
       var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" })); a.download = "메이크토익_출석표_" + day.slice(0, 7) + ".csv"; document.body.appendChild(a); a.click(); a.remove();
     };
     if (!AT.t) atTick();
+  }).catch(function (e) { render(head() + '<div class="msg err">' + esc(e.message || e) + "</div>"); bindHead(); });
+}
+
+/* ---------- 📡 실시간 수업 (2026-12-17): 유튜브 라이브(일부 공개) 주소 넣고 [수업 시작] → 학생 학습실 앱 첫 화면에 빨간 LIVE 카드 — videos.live 에 저장 ---------- */
+function lvYid(u) { var m = String(u || "").match(/(?:youtu\.be\/|[?&]v=|embed\/|shorts\/|\/live\/|\/video\/)([\w-]{11})/); return m ? m[1] : (/^[\w-]{11}$/.test(String(u || "").trim()) ? String(u).trim() : null); }
+function viewLiveAdm() {
+  render(head() + '<div class="card">불러오는 중…</div>'); bindHead();
+  rpc("admin_get_content", { p_key: "videos" }).then(function (v) {
+    v = v || {}; var L = v.live || {};
+    var on = !!(L.on && L.id), mins = on ? Math.max(0, Math.round((Date.now() - (+L.at || Date.now())) / 60000)) : 0;
+    render(head() + (on ? `<div class="card" style="border:2px solid #C81E1E;background:#FFF5F5">
+        <b style="font-size:19px;color:#C81E1E">🔴 지금 실시간 수업 중</b>
+        <div class="info" style="font-size:16px;margin-top:6px;font-weight:800">${esc(L.t || "실시간 수업")} · ${L.s ? "Season " + esc(L.s) + " 학생" : "모든 Season 학생"} · ${mins}분째</div>
+        <div style="position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000;margin-top:10px"><iframe src="https://www.youtube.com/embed/${esc(L.id)}?autoplay=0&playsinline=1&mute=1" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe></div>
+        <p class="note" style="margin:8px 0 0">학생 화면 미리보기(소리 꺼짐). 학생들은 학습실 앱 첫 화면 맨 위 <b>🔴 LIVE</b> 카드를 눌러 들어와요. 앱을 켜 두고 있던 학생도 45초 안에 카드가 떠요.</p>
+        <label style="display:flex;align-items:center;gap:8px;margin-top:12px"><input type="checkbox" id="lv-rec" checked style="width:20px;height:20px"> 끝내면 이 라이브를 <b>🎥 당일 수업 녹화</b>에 바로 올리기</label>
+        <button class="btn red" id="lv-stop" style="width:100%;margin-top:10px;padding:15px;font-size:17px">⏹ 수업 끝내기</button><div id="lv-msg"></div></div>` : "") +
+      `<div class="card"><b style="font-size:18px">${on ? "다른 라이브로 바꾸기" : "📡 실시간 수업 시작하기"}</b>
+        <label>유튜브 라이브 주소</label><input class="in" id="lv-u" value="${on ? "https://youtu.be/" + esc(L.id) : ""}" placeholder="예: https://youtube.com/live/XXXXXXXXXXX">
+        <label>수업 제목</label><input class="in" id="lv-t" value="${esc(on ? L.t || "" : (new Date().getMonth() + 1) + "월 " + new Date().getDate() + "일 실시간 수업")}">
+        <label>보이는 학생</label><select class="in" id="lv-s"><option value="">모든 Season 수강생</option>${[1, 2, 3].map(function (n) { return `<option value="${n}" ${+L.s === n ? "selected" : ""}>Season ${n} 수강생만</option>`; }).join("")}</select>
+        <button class="btn" id="lv-go" style="width:100%;margin-top:14px;padding:15px;font-size:17px;background:#C81E1E">${on ? "이 라이브로 바꾸기" : "🔴 수업 시작 (학생 앱에 LIVE 띄우기)"}</button><div id="lv-msg2"></div>
+        <p class="note" style="margin:10px 0 0">보이는 학생: 수강 기간 안의 수강생(비회원 30일권·기간 끝난 학생 제외). 학생이 라이브에 들어오면 오늘 출석 도장이 자동으로 찍혀요.</p></div>
+      <div class="card"><b style="font-size:17px">🎬 유튜브 라이브 여는 법</b>
+        <div class="info" style="font-size:15px;line-height:1.75;margin-top:6px">① 유튜브 스튜디오 → <b>만들기 → 라이브 스트리밍 시작</b> (컴퓨터 웹캠 또는 OBS)<br>② 공개 범위는 <b>일부 공개</b>로 — 검색에 안 뜨고 앱 학생만 봐요<br>③ <b>삽입(퍼가기) 허용</b>이 켜져 있어야 앱 안에서 재생돼요(기본값 켜짐)<br>④ 라이브 화면의 <b>공유 → 링크 복사</b> → 위 칸에 붙여넣고 [수업 시작]<br>⑤ 수업이 끝나면 유튜브 라이브를 끝내고, 여기서 <b>⏹ 수업 끝내기</b><br><span style="color:#C81E1E">※ 처음 라이브를 켜는 채널은 유튜브 승인까지 최대 24시간 걸려요. 휴대폰 앱으로 라이브하려면 구독자 50명 이상 조건이 있어요(컴퓨터 웹캠·OBS는 조건 없음).</span></div></div>`);
+    bindHead();
+    function put(mut) { return rpc("admin_get_content", { p_key: "videos" }).then(function (cur) { cur = cur || {}; var o = mut(Object.assign({}, cur)) || cur; return rpc("admin_put_content", { p_key: "videos", p_data: o, p_text: null }); }); }
+    document.getElementById("lv-go").onclick = function () {
+      var id = lvYid(document.getElementById("lv-u").value), t = document.getElementById("lv-t").value.trim(), sv = document.getElementById("lv-s").value, m = document.getElementById("lv-msg2"), btn = this;
+      if (!id) { m.innerHTML = '<div class="msg err">유튜브 라이브 주소를 붙여 넣어 주세요. (youtube.com/live/… 또는 youtu.be/…)</div>'; return; }
+      btn.disabled = true; btn.textContent = "저장 중…";
+      put(function (o) { o.live = { on: true, id: id, t: t || "실시간 수업", s: sv ? +sv : null, at: on && L.id === id ? L.at : Date.now(), d: today() }; return o; })
+        .then(function () { viewLiveAdm(); }).catch(function (e) { btn.disabled = false; btn.textContent = "다시 시도"; m.innerHTML = '<div class="msg err">' + esc(e.message || e) + "</div>"; });
+    };
+    var stop = document.getElementById("lv-stop");
+    if (stop) stop.onclick = function () {
+      if (!confirm("실시간 수업을 끝낼까요? 학생 앱에서 LIVE 카드가 사라져요.")) return;
+      var addRec = document.getElementById("lv-rec").checked; stop.disabled = true; stop.textContent = "끝내는 중…";
+      put(function (o) {
+        var x = o.live || L;
+        if (addRec && x.id) { var u = "https://youtu.be/" + x.id, rec = (o.rec || []).slice(); if (!rec.some(function (r) { return lvYid(r.u) === x.id; })) rec.unshift({ t: x.t || ((x.d || today()) + " 수업"), d: x.d || today(), u: u, s: x.s || null }); o.rec = rec; }
+        o.live = Object.assign({}, x, { on: false, end: Date.now() }); return o;
+      }).then(function () { viewLiveAdm(); if (addRec) setTimeout(function () { alert("수업을 끝냈어요. 🎥 수업 녹화 목록 맨 위에 올렸어요.\n유튜브에서 라이브 녹화본 처리가 끝나면 학생들이 다시 볼 수 있어요."); }, 50); })
+        .catch(function (e) { stop.disabled = false; stop.textContent = "⏹ 수업 끝내기"; document.getElementById("lv-msg").innerHTML = '<div class="msg err">' + esc(e.message || e) + "</div>"; });
+    };
   }).catch(function (e) { render(head() + '<div class="msg err">' + esc(e.message || e) + "</div>"); bindHead(); });
 }
 
