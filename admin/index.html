@@ -84,7 +84,7 @@ th{background:var(--bg);font-size:13px;color:var(--navy)}
 <script src="/study/onote-core.js?v=9"></script>
 <script>
 /* 새 버전(ver.txt)이 올라가면 앱·브라우저에 열려 있던 관리자 화면도 자동으로 새로 받기 */
-(function () { var B = "a1217e"; function chk() { fetch("ver.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) { v = (v || "").trim(); if (!v || v === B) return; try { if (sessionStorage.getItem("mkad:rl") === v) return; sessionStorage.setItem("mkad:rl", v); } catch (e) { } location.replace(location.pathname + "?v=" + v + location.hash); }).catch(function () { }); }
+(function () { var B = "a1217f"; function chk() { fetch("ver.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) { v = (v || "").trim(); if (!v || v === B) return; try { if (sessionStorage.getItem("mkad:rl") === v) return; sessionStorage.setItem("mkad:rl", v); } catch (e) { } location.replace(location.pathname + "?v=" + v + location.hash); }).catch(function () { }); }
   chk(); document.addEventListener("visibilitychange", function () { if (!document.hidden) chk(); }); window.addEventListener("pageshow", function (e) { if (e.persisted) location.reload(); }); })();
 (function () {
 "use strict";
@@ -1071,6 +1071,7 @@ function viewLiveAdm() {
     render(head() + (on ? `<div class="card" style="border:2px solid #C81E1E;background:#FFF5F5">
         <b style="font-size:19px;color:#C81E1E">🔴 지금 실시간 수업 중</b>
         <div class="info" style="font-size:16px;margin-top:6px;font-weight:800">${esc(L.t || "실시간 수업")} · ${L.s ? "Season " + esc(L.s) + " 학생" : "모든 Season 학생"} · ${mins}분째</div>
+        <div style="margin-top:8px;font-size:18px;font-weight:900;color:#172844">🔒 입장 코드: <span style="color:#C81E1E;letter-spacing:3px">${L.c ? esc(L.c) : "없음"}</span></div>
         <div style="position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000;margin-top:10px"><iframe src="https://www.youtube.com/embed/${esc(L.id)}?autoplay=0&playsinline=1&mute=1" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe></div>
         <p class="note" style="margin:8px 0 0">학생 화면 미리보기(소리 꺼짐). 학생들은 학습실 앱 첫 화면 맨 위 <b>🔴 LIVE</b> 카드를 눌러 들어와요. 앱을 켜 두고 있던 학생도 45초 안에 카드가 떠요.</p>
         <label style="display:flex;align-items:center;gap:8px;margin-top:12px"><input type="checkbox" id="lv-rec" checked style="width:20px;height:20px"> 끝내면 이 라이브를 <b>🎥 당일 수업 녹화</b>에 바로 올리기</label>
@@ -1078,6 +1079,7 @@ function viewLiveAdm() {
       `<div class="card"><b style="font-size:18px">${on ? "다른 라이브로 바꾸기" : "📡 실시간 수업 시작하기"}</b>
         <label>유튜브 라이브 주소</label><input class="in" id="lv-u" value="${on ? "https://youtu.be/" + esc(L.id) : ""}" placeholder="예: https://youtube.com/live/XXXXXXXXXXX">
         <label>수업 제목</label><input class="in" id="lv-t" value="${esc(on ? L.t || "" : (new Date().getMonth() + 1) + "월 " + new Date().getDate() + "일 실시간 수업")}">
+        <label>입장 코드 (학생이 넣어야 영상이 열려요 · 비우면 코드 없이 입장)</label><input class="in" id="lv-c" inputmode="numeric" value="${esc(on ? L.c || "" : String(Math.floor(1000 + Math.random() * 9000)))}" placeholder="예: 1234">
         <label>보이는 학생</label><select class="in" id="lv-s"><option value="">모든 Season 수강생</option>${[1, 2, 3].map(function (n) { return `<option value="${n}" ${+L.s === n ? "selected" : ""}>Season ${n} 수강생만</option>`; }).join("")}</select>
         <button class="btn" id="lv-go" style="width:100%;margin-top:14px;padding:15px;font-size:17px;background:#C81E1E">${on ? "이 라이브로 바꾸기" : "🔴 수업 시작 (학생 앱에 LIVE 띄우기)"}</button><div id="lv-msg2"></div>
         <p class="note" style="margin:10px 0 0">보이는 학생: 수강 기간 안의 수강생(비회원 30일권·기간 끝난 학생 제외). 학생이 라이브에 들어오면 오늘 출석 도장이 자동으로 찍혀요.</p></div>
@@ -1086,10 +1088,10 @@ function viewLiveAdm() {
     bindHead();
     function put(mut) { return rpc("admin_get_content", { p_key: "videos" }).then(function (cur) { cur = cur || {}; var o = mut(Object.assign({}, cur)) || cur; return rpc("admin_put_content", { p_key: "videos", p_data: o, p_text: null }); }); }
     document.getElementById("lv-go").onclick = function () {
-      var id = lvYid(document.getElementById("lv-u").value), t = document.getElementById("lv-t").value.trim(), sv = document.getElementById("lv-s").value, m = document.getElementById("lv-msg2"), btn = this;
+      var id = lvYid(document.getElementById("lv-u").value), t = document.getElementById("lv-t").value.trim(), sv = document.getElementById("lv-s").value, cd = document.getElementById("lv-c").value.replace(/\s/g, ""), m = document.getElementById("lv-msg2"), btn = this;
       if (!id) { m.innerHTML = '<div class="msg err">유튜브 라이브 주소를 붙여 넣어 주세요. (youtube.com/live/… 또는 youtu.be/…)</div>'; return; }
       btn.disabled = true; btn.textContent = "저장 중…";
-      put(function (o) { o.live = { on: true, id: id, t: t || "실시간 수업", s: sv ? +sv : null, at: on && L.id === id ? L.at : Date.now(), d: today() }; return o; })
+      put(function (o) { o.live = { on: true, id: id, t: t || "실시간 수업", s: sv ? +sv : null, c: cd || null, at: on && L.id === id ? L.at : Date.now(), d: today() }; return o; })
         .then(function () { viewLiveAdm(); }).catch(function (e) { btn.disabled = false; btn.textContent = "다시 시도"; m.innerHTML = '<div class="msg err">' + esc(e.message || e) + "</div>"; });
     };
     var stop = document.getElementById("lv-stop");
