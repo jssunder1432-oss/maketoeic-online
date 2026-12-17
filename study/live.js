@@ -20,7 +20,7 @@ function lvCan() {
 }
 function lvCur() {
   var L = (S.videos || {}).live;
-  if (!L || !L.on || !L.id || !lvCan()) return null;
+  if (!L || !L.on || !(L.z || L.id) || !lvCan()) return null;
   if (L.s && !(typeof isOwner === "function" && isOwner()) && allowedSeries().indexOf(+L.s) < 0) return null;
   return L;
 }
@@ -30,7 +30,7 @@ function lvCard() {
   if (!L) return lvCan() ? '<button data-lvgo="1" data-lv="1" style="all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;width:100%;margin:0 0 14px;padding:15px 16px;border-radius:16px;background:#fff;border:1.5px solid #E7EAF0;color:#172844"><span style="flex:none;background:#F1F3F7;color:#5B6573;font-size:13px;font-weight:900;border-radius:999px;padding:5px 11px">LIVE</span><span style="flex:1;min-width:0"><b style="display:block;font-size:17px">📡 실시간 수업</b><small style="display:block;font-size:13px;font-weight:700;color:#33404F;margin-top:2px">지금은 진행 중인 수업이 없어요 · 시작하면 여기가 빨갛게 바뀌어요</small></span><span style="font-size:22px;font-weight:900">›</span></button>' : "";
   return '<button data-lvgo="1" data-lv="1" style="all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:14px;width:100%;margin:0 0 14px;padding:20px 18px;border-radius:18px;background:linear-gradient(125deg,#C81E1E,#F04438);color:#fff;box-shadow:0 8px 22px rgba(200,30,30,.28)">' +
     '<span style="flex:none;background:#fff;color:#C81E1E;font-size:14px;font-weight:900;border-radius:999px;padding:6px 12px"><span class="lv-dot"></span>LIVE</span>' +
-    '<span style="flex:1;min-width:0"><b style="display:block;font-size:19px;line-height:1.35">실시간 수업 중 · 지금 입장하기</b><small style="display:block;font-size:14px;font-weight:700;margin-top:3px;opacity:.95">' + esc(L.t || "MAKE TOEIC 실시간 수업") + " · " + lvAgo(L.at) + '</small></span><span style="font-size:24px;font-weight:900">›</span></button>';
+    '<span style="flex:1;min-width:0"><b style="display:block;font-size:19px;line-height:1.35">실시간 수업 중 · 줌으로 입장하기</b><small style="display:block;font-size:14px;font-weight:700;margin-top:3px;opacity:.95">' + esc(L.t || "MAKE TOEIC 실시간 수업") + " · " + lvAgo(L.at) + '</small></span><span style="font-size:24px;font-weight:900">›</span></button>';
 }
 function lvCss() {
   if (document.getElementById("lv-css")) return;
@@ -89,6 +89,16 @@ function viewLive() {
     render(topbar("실시간 수업") + '<div class="card hero"><span class="kicker">MAKE TOEIC · LIVE</span><h1>📡 실시간 수업</h1><p>' + (lvCan() ? "지금은 진행 중인 실시간 수업이 없어요.<br>수업이 시작되면 학습실 첫 화면 맨 위에 빨간 LIVE 카드가 떠요." : "실시간 수업은 이번 달 수업에 등록한 수강생만 볼 수 있어요.") + '</p></div>' +
       '<button class="btn" data-go="#/">학습실 첫 화면으로</button>');
     bindCommon(); if (lvCan()) lvPoll(); return;
+  }
+  if (L.z) {
+    render(topbar("실시간 수업") +
+      '<div class="card hero"><span class="kicker">MAKE TOEIC · LIVE</span><h1>🔴 줌 실시간 수업 중</h1><p>' + esc(L.t || "MAKE TOEIC 실시간 수업") + " · " + lvAgo(L.at) + '</p>' +
+      (L.zp ? '<div style="margin-top:12px;padding:14px;border-radius:14px;background:#fff;color:#172844;text-align:center"><small style="display:block;font-size:13px;font-weight:800;color:#5B6573">줌 회의 암호</small><b style="display:block;font-size:34px;font-weight:900;letter-spacing:8px;color:#C81E1E">' + esc(String(L.zp)) + '</b></div>' : "") + '</div>' +
+      '<a class="btn" id="lv-zj" href="' + esc(L.z) + '" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;background:#2D8CFF;font-size:18px;padding:16px">🎥 줌 수업 입장하기</a>' +
+      '<div data-lvatt style="display:none;margin:10px 0;padding:10px 12px;border-radius:12px;background:#E9F7EF;color:#1E6B45;font-weight:800;font-size:14px">✔ 오늘 출석 도장이 자동으로 찍혔어요</div>' +
+      '<div class="card"><b style="font-size:16px">📌 입장 안내</b><p style="margin:8px 0 0;line-height:1.65;color:#1F2937;font-weight:600">· 휴대폰에 <b>Zoom 앱</b>이 없으면 먼저 설치해 주세요.<br>· 줌에서 이름은 <b>실명</b>으로 넣어 주세요. 선생님이 확인 후 입장시켜 드려요.<br>' + (L.zp ? "· 암호를 물으면 위 숫자를 넣어 주세요.<br>" : "") + '· 수업 중 질문은 줌 채팅이나 손들기로 해 주세요.</p></div>' +
+      '<button class="btn ghost" data-go="#/">학습실 첫 화면으로</button>');
+    bindCommon(); lvAtt(); lvPoll(); return;
   }
   var own = typeof isOwner === "function" && isOwner(), ck = "lvok:" + L.id;
   if (L.c && !own && (function () { try { return localStorage.getItem(ck) !== String(L.c); } catch (e) { return S[ck] !== String(L.c); } })()) {
