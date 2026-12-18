@@ -25,9 +25,9 @@ html,body{margin:0;background:#F5F7FB}
 .mk-top .q{transition:transform 160ms cubic-bezier(.23,1,.32,1),border-color 200ms ease;-webkit-tap-highlight-color:transparent}.mk-top .q:active{transform:scale(.96)}.mk-top a{letter-spacing:-.025em}
 #mk-load{max-width:760px;margin:60px auto;text-align:center;color:#5B6573;font-family:"Pretendard Variable",Pretendard,sans-serif}
 </style>
-<link rel="stylesheet" href="theme.css?v=202612181602">
-<link rel="stylesheet" href="mint.css?v=202612181602">
-<script src="mint.js?v=202612181602"></script>
+<link rel="stylesheet" href="theme.css?v=202612181609">
+<link rel="stylesheet" href="mint.css?v=202612181609">
+<script src="mint.js?v=202612181609"></script>
 </head>
 <body>
 <header class="mk-top"><div><a href="/"><small>MAKE TOEIC ONLINE</small>메이크토익 학습실</a><span class="mk-btns"><a class="q mk-main" href="/">메인</a><a class="q" href="https://open.kakao.com/o/su9VbJTi" target="_blank" rel="noopener">문의</a></span></div></header>
@@ -37,7 +37,7 @@ html,body{margin:0;background:#F5F7FB}
 window.MKST_PATCH_READY=Promise.all(F.map(function(f){return fetch(f+"?t="+t,{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).catch(function(){return ""})})).then(function(ts){ts.forEach(function(x){try{(0,eval)(x)}catch(e){}})});
 window.addEventListener("pageshow",function(e){if(e.persisted)location.reload();});
 /* 새 버전이 올라가면(ver.txt) 열려 있던 화면도 자동으로 새로 받기 */
-var BUILD="202612181602";window.MKST_BUILD=BUILD;function chk(){fetch("ver.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(!v||v===BUILD)return;try{if(sessionStorage.getItem("mkst:rl")===v)return;sessionStorage.setItem("mkst:rl",v)}catch(e){}location.replace(location.pathname+"?v="+v+location.hash)}).catch(function(){})}
+var BUILD="202612181609";window.MKST_BUILD=BUILD;function chk(){fetch("ver.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(!v||v===BUILD)return;try{if(sessionStorage.getItem("mkst:rl")===v)return;sessionStorage.setItem("mkst:rl",v)}catch(e){}location.replace(location.pathname+"?v="+v+location.hash)}).catch(function(){})}
 chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});window.addEventListener("hashchange",chk);})();
 </script>
 <div id="mk-host"><p id="mk-load">학습실을 불러오는 중…</p></div>

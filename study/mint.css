@@ -329,3 +329,7 @@ html.mint .mkst .mt-btn:not(.back):not(.eb-inkf):not(.eb-camf):not(.eb-audf){whi
  html.mint .mkst .dc-row{flex-wrap:wrap}
  html.mint .mkst .dc-row .mi-inline{flex:1 1 105px}
 }
+
+html.mint body .mkst .wrap button.row.mi-extra:is([data-go="#/learn"],[data-go="#/tbl"],[data-go="#/stats"],[data-go="#/bm"],[data-go="#/mock"],[data-go="#/game"])>.pill{color:#1f3864!important;background:#e9effa!important}
+html.mint .mkst .mi-inline > svg{flex-shrink:0}
+html.mint .mkst button.mi-inline:focus-visible{outline:3px solid #f0562a;outline-offset:2px}

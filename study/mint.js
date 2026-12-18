@@ -131,10 +131,15 @@
   P.hint="M9 18v-2a7 7 0 1 1 6 0v2zM10 21h4";
   P.repeat="M4 11V8a2 2 0 0 1 2-2h14l-3-3m3 3-3 3M20 13v3a2 2 0 0 1-2 2H4l3 3m-3-3 3-3";
   P.layers="M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5";
+  P.stats="M3 3v18h18M8 16v-4m5 4V5m5 11V9";
+  P.target="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0Z";
+  P.game="M8 6h8c3 0 4 2 5 6l1 5c0 3-3 3-5 1l-2-2H9l-2 2c-2 2-5 2-5-1l1-5c1-4 2-6 5-6ZM6 11h4m-2-2v4m7-1h.2m2-2h.2";
+  P.race="M4 10l2-6h12l2 6M3 10h18v8H3zM5 18v2m14-2v2M6 14h2m8 0h2";
+  var roomIcons={'#/a':'task','#/learn':'book','#/mock':'clock','#/weak':'target','#/wrong':'pen','#/bm':'star','#/stats':'stats','#/game':'game','#/race':'race'};
   function stripPrefix(el){
     var t=el&&el.firstChild;
     if(!t||t.nodeType!==3)return;
-    var s=t.data.replace(/^[\s\u2600-\u27ff\uFE0F\u200d\u{1F300}-\u{1FAFF}▶■‹]+/u,'');
+    var s=t.data.replace(/^[\s\u2600-\u27ff\uFE0F\u200d\u{1F300}-\u{1FAFF}▶■‹⭐]+/u,'');
     if(s!==t.data)t.data=s;
   }
   function inlineIcon(el,k){
@@ -168,11 +173,13 @@
       if(row.hasAttribute('data-pick'))kind='layers';
       else if(row.hasAttribute('data-sp')||route==='#/spay')kind='pay';
       else if(row.dataset.mkgo)kind=row.dataset.mkgo==='LC'?'head':'book';
+      else if(roomIcons[route])kind=roomIcons[route];
       else if(route==='#/dict')kind='mic';
       else if(route==='#/tbl'||route==='#/rec')kind='video';
       else if(route==='#/mk')kind='note';
       else if(route==='#/free')kind='gift';
-      else if(row.getAttribute('style')?.includes('linear-gradient') && row.hasAttribute('data-go')){
+      else if(row.hasAttribute('data-go') && /^이어 보기/.test(title))kind='play';
+      else if((row.getAttribute('style')||'').includes('linear-gradient') && row.hasAttribute('data-go') && !/^#\/(tbl|ebv|rec|dict)\//.test(route)){
         kind=/단어|VOCA/.test(title)?'cards':/과제/.test(title)?'task':/오답|필기/.test(title)?'pen':/강의|영상|녹화/.test(title)?'video':/듣기|LC/.test(title)?'head':'book';
       }
       if(!kind){
