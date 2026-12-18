@@ -206,9 +206,13 @@
   var motion=window.matchMedia('(prefers-reduced-motion: reduce)');
   var touches=new WeakMap();
   function press(e) {
-    var b=e.target.closest && e.target.closest('.mkst button,.mkst a.row,.mkst a.btn,.mk-top a.q');
+    var b=e.target.closest && e.target.closest('.mkst button,.mkst a.row,.mkst a.btn,.mk-top a.q,.mkp-b,#mk-fab,#mk-inst button,.mkst .eb-w,.mkst .fxr [data-ti]');
     if(!b||b.disabled||e.button>0||e.isPrimary===false)return;
     if(e.type==='keydown'&&(!['Enter',' '].includes(e.key)||e.repeat))return;
+    if(b.matches('.eb-w,.fxr [data-ti]')) {
+      if(!motion.matches&&b.animate)b.animate([{backgroundColor:'rgba(240,86,42,.26)'},{backgroundColor:'rgba(240,86,42,.09)'}],{duration:200});
+      return;
+    }
     var prev=touches.get(b); if(prev)prev.cancel();
     if(!b.animate)return;
     var a=b.animate([{scale:'1',filter:'brightness(1)'},{scale:motion.matches?'1':b.offsetWidth>180?'.983':'.93',filter:'brightness(.86)',boxShadow:'inset 0 0 0 2px rgba(240,86,42,.6)',offset:.28},{scale:'1',filter:'brightness(1)'}],{duration:245,easing:'ease-out'});
@@ -279,6 +283,63 @@
     }else if(!audio&&open)open.remove();
   }
 
+
+  // Shared by all seasons, including dialogs mounted outside the route wrapper.
+  P.close='M6 6l12 12M18 6L6 18';
+  P.pause='M8 5v14M16 5v14';
+  P.replay='M4 10a8 8 0 1 1 1 7M4 4v6h6';
+  P.save='M6 3h12v18l-6-4-6 4z';
+  P.back10='M11 6l-7 6 7 6zM20 6l-7 6 7 6z';
+  P.fwd10='M4 6l7 6-7 6zM13 6l7 6-7 6z';
+  function controls(root){
+    root.querySelectorAll('.row:not(.mt-entry):not(.mi-tile):not(.ms-entry)').forEach(function(row){
+      var pill=row.querySelector(':scope>.pill'), title=row.querySelector(':scope>.t b');
+      if(!title||!pill||row.querySelector('input,select,video'))return;
+      row.classList.add('ms-entry');
+      if(/^(▶|▷|재생|영상|강의|듣기|PDF|녹화|음원|해설|전자책|교재|오답|필기|단어)$/.test(pill.textContent.trim())){
+        var label=pill.textContent.trim();
+        var key=/PDF/.test(label)?'pdf':/음원|듣기/.test(label)?'head':/교재|전자책/.test(label)?'book':/오답|필기/.test(label)?'pen':/단어/.test(label)?'cards':'play';
+        pill.setAttribute('aria-label',label==='▶'?'재생':label);
+        pill.innerHTML=ic(key,18);
+      }
+      var end=row.lastChild;
+      if(end&&end.nodeType===3&&/^[›❯→]$/.test(end.data.trim())){
+        end.data='';row.insertAdjacentHTML('beforeend',ic('next',17));
+      }
+    });
+    root.querySelectorAll('button.ebv-qb,.eb-ft,.eb-tp,.eb-pop .pl button,.eb-pop>.x,.eb-audh .x,.eb-audt button,.eb-audl button,.eb-side .hd button,.dc-pb,.dc-mini,.mkp-b[data-j],.mkp-b[data-x],.btn,.eb-tt button,.eb-tch button,.eb-tog,.eb-qr .exb,.eb-pr .an,#voc-eb-x,#rcb-pop-x,.eb-inkbar button,.eb-nav button').forEach(function(b){
+      if(b.querySelector('svg,img,input')||b.matches('.row,[data-ic],[data-iw]'))return;
+      var t=b.textContent.trim(),k;
+      if(b.matches('[data-iu],[data-ib]')){
+        k=b.hasAttribute('data-iu')?'replay':'eraser';b.setAttribute('aria-label',k==='replay'?'실행 취소':'마지막 획 지우기');b.textContent='';
+      }else if(b.matches('.eb-tp')){
+        k=b.classList.contains('on')?'stop':'play';
+        b.setAttribute('aria-label',k==='stop'?'재생 멈춤':b.title||'듣기');
+      }else if(b.matches('[data-sv]')){k=b.classList.contains('on')?'check':'save';b.setAttribute('aria-pressed',String(k==='check'));}
+      else if(b.matches('.mkp-b[data-j]'))k=Number(b.dataset.j)<0?'back10':'fwd10';
+      else if(b.matches('.eb-pop>.x,.eb-audh .x,[data-x],#voc-eb-x,#rcb-pop-x')||/^[×✕✖]$/.test(t)){k='close';b.setAttribute('aria-label','닫기');}
+      else if(b.matches('#eb-trep')){k='repeat';b.setAttribute('aria-pressed',String(b.classList.contains('on')));}
+      else if(b.matches('.ebv-qb'))k='play';
+      else if(b.matches('[data-p="1"]'))k='replay';
+      else if(b.matches('.eb-qr .exb,.eb-pr .an'))k='note';
+      else if(/^(?:■|⏹|멈춤|정지)/.test(t))k='stop';
+      else if(/^(?:▶|▷|재생|전체 듣기)/.test(t))k='play';
+      else if(/^(?:❚❚|⏸|일시 정지)/.test(t))k='pause';
+      else if(/^(?:⬇|다운로드)|(?:음원 받기|PDF 받기)$/.test(t))k='download';
+      else if(/^(?:다시 풀기|다시 듣기|다시 도전)/.test(t))k='replay';
+      else if(/^(?:제출하고 채점|채점하기|정답 확인)/.test(t))k='check';
+      else if(/^(?:목차|목록으로|교재 목차)/.test(t))k='list';
+      else if(b.matches('#eb-tog'))k='list';
+      if(!k)return;
+      var first=b.firstChild;
+      if(first&&first.nodeType===3){
+        var label=first.data.replace(/^\s*(?:[▶▷■⏹⏸⬇☆★✕×✖⏪⏩🔁📋]|❚❚)\ufe0f?\s*/u,'').replace(/\s*⏩\s*$/u,'');
+        if(label!==first.data)first.data=label;
+      }
+      if(!b.textContent.trim()&&!b.hasAttribute('aria-label'))b.setAttribute('aria-label',b.title||(k==='stop'?'멈춤':'재생'));
+      b.classList.add('ms-icon');b.insertAdjacentHTML('afterbegin',ic(k,17));
+    });
+  }
   function decoAll() {
     var w = document.querySelector(".mkst .wrap"); if (!w) return;
     icons(w);libraryUI(w);
@@ -346,7 +407,7 @@
     if(next!==raw)t.data=next;
   }
   function flushUI(){dirty.forEach(tidyUI);dirty.clear();}
-  function decoSoon() { if (decoQ) return; decoQ = requestAnimationFrame(function () { decoQ = 0; try { var menu=document.querySelector(".mkst .wrap"); if(menu)seasonMenu(menu); decoAll(); } catch (e) { } flushUI(); }); }
+  function decoSoon() { if (decoQ) return; decoQ = requestAnimationFrame(function () { decoQ = 0; try { var menu=document.querySelector(".mkst .wrap"); if(menu)seasonMenu(menu); decoAll(); } catch (e) { } try { controls(document); } catch(e) { } flushUI(); }); }
 
   /* ---------- 전자책 진행 막대 (몇 쪽 / 전체) ---------- */
   function ebProg(w) { var s = w.querySelector && w.querySelector("#eb-sel"); if (s && s.options.length) w.style.setProperty("--ebp", ((s.selectedIndex + 1) / s.options.length * 100).toFixed(1) + "%"); }

@@ -39,7 +39,7 @@ function ebRowsPre(Q, st, d) {
     return `<div class="eb-qr"><div class="hd"><span class="no">${esc(q.n)}</span><span class="ch">${LT.slice(0, q.k || 4).split("").map(function (L, j) { return `<button data-qi="${i}" data-qj="${j}" class="${p === j ? "on" : ""}">${L}</button>`; }).join("")}</span></div></div>`;
   }).join("");
   var vids = Q.map(function (q, i) { var v = ebvAfterQ(q, i); return v ? `<div style="border-top:1px solid var(--line);padding:8px 0"><b style="font-size:15px;color:#172844">${esc(q.n)}번</b>${v}</div>` : ""; }).join("");
-  return rows + (vids ? `<details class="eb-cat" style="margin-top:10px;border:2px solid #E95721;border-radius:14px;padding:10px 12px;background:#FFF8F3"><summary style="font-weight:900;font-size:16px;cursor:pointer">🎬 해설강의 모아 보기 <small style="font-weight:700;color:#33404F">누르면 열려요</small></summary>${vids}</details>` : "");
+  return rows + (vids ? `<details class="eb-cat ms-videos" style="margin-top:10px;border:2px solid #E95721;border-radius:14px;padding:10px 12px;background:#FFF8F3"><summary style="font-weight:900;font-size:16px;cursor:pointer">문항별 해설강의 <small style="font-weight:700;color:#33404F">펼치기</small></summary>${vids}</details>` : "");
 }
 // 채점 뒤: 해설 카테고리 (문제마다 누르면 해설 · 해석 · 해설강의)
 function ebExCat(Q, st) {
@@ -90,8 +90,6 @@ window.MKST_PATCHES = (window.MKST_PATCHES || []).concat([
   "box.querySelectorAll(\"[data-ebp]\").forEach(function (b) { b.onclick = function () { ebPractice(id, n, +b.dataset.ebp, Q, st); }; });\n    box.querySelectorAll(\"[data-ebnote]\").forEach(function (b) { b.onclick = function () { ebNoteOpen(id, n, d, st); }; });"],
  // 아래 답 칸 · 해설 줄을 없애고(쪽 위 OMR로만 답 고르기) 해설 카테고리로 정리
  [ROWS, "      (st.g ? \"\" : ebRowsPre(Q, st, d)) +\n"],
- // 쪽 위 OMR 옆 주황 '해설 · 추가설명' 버튼 없앰
- ["ebPage(id, n).then(function (d) { ebDraw(m, d); ebPs(d); ebQuiz(id, n, d); ebAudFloat(); ebvPg(d); });", "ebPage(id, n).then(function (d) { ebDraw(m, d); ebPs(d); ebQuiz(id, n, d); ebAudFloat(); });"],
  ["\"정답을 맞춰 봤어요. 해설 버튼을 누르면 정답 해설이 나와요.\" : \"문제를 풀고 답을 고른 뒤", "\"채점했어요. 아래 오답 분석 · 오답노트 · 해설에서 확인하세요.\" : \"쪽 위 문제 옆 OMR 버튼으로 답을 고른 뒤"],
  ["문제 옆 <b>해설</b>을 눌러 틀린 이유를 확인하세요.", "아래 <b>📘 해설</b>에서 문제 번호를 누르면 틀린 이유가 나와요."],
  ["function ebPartOf(q) { var n = +String(q.n).replace(/\\D/g, \"\") || 0; return n >= 147 ? 7 : n >= 131 ? 6 : n >= 101 ? 5 : 0; }", "function ebPartOf(q) { if (q._pt != null) return q._pt; var n = +String(q.n).replace(/\\D/g, \"\") || 0; return n >= 147 ? 7 : n >= 131 ? 6 : n >= 101 ? 5 : 0; }"],
