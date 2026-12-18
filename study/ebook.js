@@ -1205,10 +1205,9 @@ function ebExampleAnswers(box,id,n,first) {
   draw();
 }
 function ebQuiz(id, n, d) {
-  var box = app.querySelector("#eb-qbox"), Q = d.q || [];
   var first=ebExampleStart(id,n,d);
-  if(box && first) return ebExampleAnswers(box,id,n,first);
-  if (!box || !Q.length) return;
+  if(first){var panel=app.querySelector("#eb-qbox");if(panel)return ebExampleAnswers(panel,id,n,first);}
+  var box = app.querySelector("#eb-qbox"), Q = d.q || []; if (!box || !Q.length) return;
   var key = "ebq:" + id + ":" + n, st; try { st = JSON.parse(ls(key) || "{}"); } catch (e) { st = {}; } st.p = st.p || {};
   if(d.omrRev){
     key+=":sheet"+d.omrRev;
