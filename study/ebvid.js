@@ -227,6 +227,11 @@ function ebvShortcuts(id,n,d,meta) {
           });
           catalog('연습문제 · '+l.t,list);
         });
+        var ex=cats.find(function(c){return c.c==='PART 2 교재 예문 해설강의';});   // 교재 예문 해설강의(본인 목소리, 2026-12-19)
+        if(ex)ex.l.forEach(function(l){
+          var nm=normalize(l.t);if(!nm||normalize(topic).indexOf(nm)<0)return;
+          catalog('교재 예문 해설강의 · '+l.t,(l.qs||[]).map(function(v){return [v.lab,'PART 2 교재 예문 해설강의 · '+v.lab,source(v.k)];}));
+        });
       }else if(!/실전/.test(topic)){
         var rn=/^(\d+)회/.exec(topic);
         cats.filter(function(c){return /PART 3/.test(c.c)&&!/실전/.test(c.c);}).forEach(function(c){
