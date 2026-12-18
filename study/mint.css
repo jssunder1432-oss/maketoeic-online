@@ -611,27 +611,37 @@ html.mint .mkst :is(.eb-pop,.eb-side,.eb-inkbar,.eb-auds) button{touch-action:ma
 html.mint .mkst .eb-pop .pl button svg{width:16px;height:16px}
 html.mint .mkst .eb-tog>svg{margin:0}
 
-/* Links sit outside the printed question and reuse the book's zoom coordinate space. */
-html.mint .mkst .ql-panel{background:white;border:1px solid #dce4ef;border-radius:14px;padding:10px 12px;margin:8px 0 12px;box-sizing:border-box;max-width:100%;min-width:0;color:#14264a}
-html.mint .mkst .ql-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:5px;font-size:15px}
-html.mint .mkst .ql-head button,html.mint .mkst .ql-pick>button:last-child{background:transparent;border:0;padding:6px;color:#36527a;font:inherit;font-weight:650;font-size:13px}
-html.mint .mkst .ql-row{display:flex;align-items:center;overflow-x:auto;gap:6px;scrollbar-width:thin;overscroll-behavior-x:contain;padding:2px 0 4px}
-html.mint .mkst .ql-row:empty{display:none}
-html.mint .mkst .ql-row.expanded,html.mint .mkst .ql-panel details>div{display:flex;flex-wrap:wrap;gap:6px;max-height:38dvh;overflow:auto}
-html.mint .mkst .ql-panel summary{color:#40577b;cursor:pointer;font-size:14px;font-weight:650;line-height:1.4;padding:10px 0;border-top:1px solid #e5eaf2;margin-top:4px}
-html.mint .mkst .ql-panel .ql-link,html.mint .mkst .ql-voca{display:inline-flex;min-height:40px;align-items:center;justify-content:center;gap:6px;flex:0 0 auto;max-width:100%;padding:9px 12px;line-height:1.38;white-space:normal;font-size:14px;font-weight:690;background:#eff3fa;color:#14264a;border-radius:10px;border:1px solid #dfe6f2;word-break:keep-all;overflow-wrap:anywhere}
-html.mint .mkst .ql-link svg{color:#d74415;flex:none;pointer-events:none}
-html.mint .mkst .ql-panel .ql-link:active{background:#ffe8dd;border-color:#f0562a}
-html.mint .mkst .ql-pick{background:#fff;max-width:min(90vw,400px);padding:18px;border:0;border-radius:18px;color:#14264a}
-html.mint .mkst .ql-pick::backdrop{background:#0e1f3c88}
-html.mint .mkst .ql-pick>*{display:block;margin:6px 0;width:100%}
-html.mint .mkst #eb-sc.ql-gutter{--rail:clamp(20px,5vw,30px);padding-inline:var(--rail);background:#f2f5fa;box-sizing:border-box;width:100%}
-html.mint .mkst #eb-pg>.ql-pin{position:absolute;z-index:5;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1px;padding:0;min-width:0;min-height:0;margin:0;transform:translateY(-50%);width:calc(var(--rail) - 2px);height:clamp(18px,4.2cqw,30px);border-radius:6px;border:0;background:#1f3864;color:white;font-size:clamp(9px,1.55cqw,12px);line-height:1;font-weight:720;font-variant-numeric:tabular-nums;box-shadow:none}
-html.mint .mkst #eb-pg>.ql-pin::before{content:"";width:6px;height:6px;background:#ff996d;clip-path:polygon(0 0,100% 50%,0 100%)}
-html.mint .mkst #eb-pg>.ql-left{right:calc(100% + 1px)}
-html.mint .mkst #eb-pg>.ql-right{left:calc(100% + 1px)}
-html.mint .mkst .ebv-md{z-index:2147483500}
-html.mint .mkst .ql-voca{background:#ff986a;min-height:35px;padding:7px 10px}
 
-html.mint .mkst .ql-panel .ql-row .ql-link{max-width:85%}
-html.mint .mkst .ql-panel .ql-pick .ql-link{display:flex;margin:8px 0}
+/* One video folder per page. The original lists remain available as fallbacks. */
+html.mint .mkst .ebv-md{z-index:2147483500}
+html.mint .mkst .ql-folder{box-sizing:border-box;background:white;border:1px solid #dbe3ee;color:#14264a;border-radius:14px;min-width:0;margin:10px 0 12px;box-shadow:0 2px 6px #14264a06;overflow:hidden}
+html.mint .mkst .ql-folder summary{cursor:pointer;list-style:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+html.mint .mkst .ql-folder summary::-webkit-details-marker{display:none}
+html.mint .mkst .ql-folder>summary{display:flex;align-items:center;gap:11px;min-height:54px;padding:0 16px;transition:background .16s}
+html.mint .mkst .ql-folder>summary b{font-size:16px;letter-spacing:-.025em;font-weight:750}
+html.mint .mkst .ql-folder>summary small{font-size:13px;color:#b53912;background:#fff0e8;border-radius:7px;font-weight:700;line-height:1.4;padding:3px 8px}
+html.mint .mkst .ql-folder>summary i,html.mint .mkst .ql-folder details>summary:after{content:"";width:8px;height:8px;border:solid #526380;border-width:0 1.8px 1.8px 0;margin:-4px 4px 0 auto;transform:rotate(45deg);transition:transform .2s;flex:none}
+html.mint .mkst .ql-folder[open]>summary i,html.mint .mkst .ql-folder details[open]>summary:after{margin-top:4px;transform:rotate(225deg)}
+html.mint .mkst .ql-folder[open]>summary{background:#f4f7fc}
+html.mint .mkst .ql-folder summary:active,html.mint .mkst .ql-folder button:active{background:#fff0e8!important}
+html.mint .mkst .ql-folder :is(summary,button):focus-visible{outline:2px solid #f0562a;outline-offset:-3px}
+html.mint .mkst .ql-folder details>summary{display:flex;align-items:center;font-size:14px;font-weight:660;padding:13px 17px;border-top:1px solid #e1e7f0}
+html.mint .mkst .ql-folder :is(.ql-list,details>div){max-height:min(42dvh,390px);overflow-y:auto;scrollbar-color:#c2cfe0 transparent;scrollbar-width:thin}
+html.mint .mkst .ql-folder .ql-link{width:100%;min-width:0;display:flex;align-items:center;gap:12px;min-height:54px;padding:12px 16px;text-align:left;background:#fff;border:0;border-top:1px solid #e6ebf3;border-radius:0;color:#14264a;font-size:15px;line-height:1.42;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
+html.mint .mkst .ql-folder .ql-link strong{font-weight:640;min-width:0}
+html.mint .mkst .ql-folder .ql-link span{min-width:48px;max-width:40%;flex:none;font-size:13px;font-weight:720;color:#345079;font-variant-numeric:tabular-nums}
+html.mint .mkst .ql-folder .ql-link svg{margin-left:auto;flex:none}
+html.mint .mkst .ql-folder .ql-link[aria-current]{background:#fff7f2;box-shadow:inset 3px 0 #ed5525}
+html.mint .mkst #voc-eb>.ql-folder{margin:0;flex:none;border:0;border-radius:0;border-bottom:1px solid #dbe3ee}
+html.mint .mkst #voc-eb>iframe{min-height:0}
+html.mint .mkst .wrap:has(>.ql-folder) :is(#ebv-pgc,#rcb-thvp,.ql-lc-fallback,.ms-videos,#rcb-ebv .card>b,#rcb-ebv [data-rcbp]){display:none!important}
+html.mint .mkst .wrap:has(>.ql-folder) #rcb-ebv .card{background:none;padding:0;border:0!important;box-shadow:none}
+@media(max-width:480px){
+ html.mint .mkst .ql-folder>summary,html.mint .mkst .ql-folder .ql-link{padding-inline:12px;gap:9px}
+ html.mint .mkst .ql-folder .ql-link span{max-width:36%}
+}
+@media(hover:hover){html.mint .mkst .ql-folder :is(summary,button):hover{background:#f4f7fc}}
+@media(prefers-reduced-motion:no-preference){
+ html.mint .mkst .ql-folder[open]>.ql-list{animation:ql-unfold .19s ease-out}
+ @keyframes ql-unfold{from{transform:translateY(-4px)}to{transform:translateY(0)}}
+}

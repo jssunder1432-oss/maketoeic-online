@@ -27,7 +27,7 @@ function viewRcm(r) {
   if (!r) {
     var ks = Object.keys(R).map(Number).sort(function (a, b) { return a - b; });
     render(topbar("RC 모의고사 해설강의") + `<div class="card hero"><span class="kicker">RC 기출모의고사 시즌${ser}</span><h1>🎬 RC 모의고사 해설강의</h1><p>회차를 고른 뒤 문제를 누르면 그 문제 강의만 바로 볼 수 있어요.</p></div>` +
-      `<button class="row" data-rcmeb="1" style="background:linear-gradient(125deg,#E95721,#FF8A3D);color:#fff;border:0"><span class="pill" style="background:#fff;color:#E95721">전자책</span><span class="t"><b style="color:#fff">📖 모의고사 전자책으로 풀기</b><small style="color:#fff">교재 아래 문항별 해설강의 · 단어 뜻 · 정답 매기기</small></span>›</button>` +
+      `<button class="row" data-rcmeb="1" style="background:linear-gradient(125deg,#E95721,#FF8A3D);color:#fff;border:0"><span class="pill" style="background:#fff;color:#E95721">전자책</span><span class="t"><b style="color:#fff">📖 모의고사 전자책으로 풀기</b><small style="color:#fff">교재 위 해설 영상 폴더 · 단어 뜻 · 정답 매기기</small></span>›</button>` +
       (ks.length ? ks.map(function (k) { return `<button class="row" data-go="#/rcm/${k}"><span class="pill n">${k}회</span><span class="t"><b>RC 기출모의고사 시즌${ser} · ${k}회</b><small>${R[k].length}문제 해설강의</small></span>›</button>`; }).join("") : '<div class="empty">영상을 올리는 중이에요 — 곧 열려요.</div>'));
     bindCommon(); app.querySelectorAll("[data-rcmeb]").forEach(function (b) { b.onclick = function () { ls("ebtab", "2"); go("#/eb/all/" + ser); }; }); return;
   }

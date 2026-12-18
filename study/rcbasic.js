@@ -111,7 +111,7 @@ document.addEventListener("click", function (e) { var b = e.target.closest && e.
     if (!h1 || !/기초 RC 입문 전자책/.test(h1.textContent) || document.getElementById("rcb-ebl")) return;
     var b = document.createElement("button"); b.id = "rcb-ebl"; b.className = "row";
     b.style.cssText = "padding:20px 18px;background:linear-gradient(125deg,#E95721,#FF8A3D);color:#fff;border:0";
-    b.innerHTML = '<span class="pill" style="background:#fff;color:#E95721">영상</span><span class="t"><b style="color:#fff;font-size:18px">🎬 기초 RC 해설강의 955개</b><small style="color:#fff">문법 Unit 02~18 · 독해 Unit 01~18 · 교재 아래에서 문항별 해설강의를 선택하세요</small></span><span style="font-size:22px;color:#fff">›</span>';
+    b.innerHTML = '<span class="pill" style="background:#fff;color:#E95721">영상</span><span class="t"><b style="color:#fff;font-size:18px">🎬 기초 RC 해설강의 955개</b><small style="color:#fff">문법 Unit 02~18 · 독해 Unit 01~18 · 교재 위 해설 영상 폴더에서 강의를 선택하세요</small></span><span style="font-size:22px;color:#fff">›</span>';
     b.onclick = function () { location.hash = "#/rcb"; };
     h1.closest(".card").insertAdjacentElement("afterend", b);
   }
@@ -143,6 +143,7 @@ document.addEventListener("click", function (e) { var b = e.target.closest && e.
   }
   // 교재1·2·3 전자책: PART 5 어휘 · PART 7 시작 쪽 위 이론 강의 / RC 모의고사 상단 이론 강의 모음 (2026-12-11)
   var THV_PG = { b1: { 85: "vt", 108: "pt" }, b2: { 91: "vt", 112: "pt" }, b3: { 77: "vt", 98: "pt" } };
+  window.MKST_THV_PAGES=THV_PG;
   var THV_NM = { p5b: ["📘 파트5 문법 이론 강의", "#E95721", "#FFF4EC"], vt: ["📗 파트5 어휘 이론 강의", "#1F7A4D", "#EEF8F1"], pt: ["📙 파트7 독해 이론 강의", "#1F3864", "#EEF3FB"] };
   function thvList(k) { if (k === "p5b") return p5bList().map(function (l) { return { h: l.h || l.t, u: l.u, d: l.d }; }); return ((window.MKST_THV || {})[k]) || []; }
   function thvHtml(k, open) {

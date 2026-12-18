@@ -8,7 +8,7 @@ function T(f) { var s = f.toString(); return s.slice(s.indexOf("/*") + 2, s.last
 var FN = T(function () {/*// LC 모의고사 전자책 — study/lc5eb.js
 function lc5EbVids(n) {
   var E = window.MKST_LC5EB || {}, L = (E.pq || {})[n] || []; if (!L.length) return "";
-  return '<div class="card" style="padding:10px 12px;margin:0 0 10px"><b style="font-size:15px;color:#5B2A86">🎬 이 쪽 문제 해설강의</b><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">' +
+  return '<div class="card ql-lc-fallback" style="padding:10px 12px;margin:0 0 10px"><b style="font-size:15px;color:#5B2A86">🎬 이 쪽 문제 해설강의</b><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">' +
     L.map(function (x) { return '<button class="btn sm ghost" data-go="#/lc5/' + x[0] + '/' + x[2] + '" style="padding:7px 10px;font-size:13.5px;color:#5B2A86;border-color:#5B2A86">▶ ' + x[0] + '회 ' + esc(x[1]) + '</button>'; }).join("") + '</div></div>';
 }
 function viewLearn() {
