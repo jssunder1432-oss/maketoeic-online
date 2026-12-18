@@ -289,3 +289,6 @@ html.mint .mkst .bar i,html.mint .mkst .pbar i{background:#F0562A}
 html.mint body .mkst .wrap .mt-course>div:first-child b{border-left:4px solid #f0562a;padding-left:10px}
 html.mint body .mkst .wrap .mt-course>div:first-child small{padding-left:14px}
 html.mint .mkst .mt-week-toggle{color:#14264A}
+
+html.mint body .mkst .wrap button.row.mt-entry>.t+span:has(+svg.mt-ic){display:none!important}
+html.mint body .mkst .wrap button.row[data-sp]:not(.mt-entry)>.pill{background:#1f3864!important;color:#fff!important}
