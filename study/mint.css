@@ -333,3 +333,110 @@ html.mint .mkst .mt-btn:not(.back):not(.eb-inkf):not(.eb-camf):not(.eb-audf){whi
 html.mint body .mkst .wrap button.row.mi-extra:is([data-go="#/learn"],[data-go="#/tbl"],[data-go="#/stats"],[data-go="#/bm"],[data-go="#/mock"],[data-go="#/game"])>.pill{color:#1f3864!important;background:#e9effa!important}
 html.mint .mkst .mi-inline > svg{flex-shrink:0}
 html.mint .mkst button.mi-inline:focus-visible{outline:3px solid #f0562a;outline-offset:2px}
+
+/* Study controls and responsive reading layout */
+html.mint .mkst{--navy-ink:#14264a;--orange-ink:#ad3918;--hairline:#e2e8f1}
+html.mint .mkst .wrap{min-width:0;box-sizing:border-box;overflow-wrap:break-word}
+html.mint .mkst :is(.card,.top,.eb-bar,.eb-scroll,.row,.btn){box-sizing:border-box;max-width:100%}
+html.mint .mkst .btn{min-height:44px;border-radius:13px;font-weight:700;letter-spacing:-.02em;line-height:1.4;white-space:normal;word-break:keep-all}
+html.mint .mkst .btn.ghost{background:#fff;border:1px solid #dce3ed;color:#20385d}
+html.mint .mkst :is(button,a.btn,a.row),html.mint .mk-top a.q{-webkit-tap-highlight-color:transparent;cursor:pointer}
+html.mint .mkst button:disabled{cursor:default}
+html.mint .mkst button:enabled:active,html.mint .mkst a.btn:active,html.mint .mk-top a.q:active{filter:brightness(.89);box-shadow:inset 0 0 0 2px #f0562a85}
+html.mint .mkst button:focus-visible{outline:2px solid #ed602f;outline-offset:2px}
+html.mint .mkst .top .tt{min-width:0;line-height:1.4;overflow-wrap:anywhere}
+html.mint body .mkst .wrap .hero{border-radius:20px;padding:24px 22px;box-shadow:0 5px 14px #14264a0d}
+html.mint .mkst .hero p{line-height:1.6;font-size:15px}
+html.mint .mkst .hero h1{line-height:1.26;letter-spacing:-.04em}
+html.mint .mkst .wrap.mr-vocab .hero{background:linear-gradient(112deg,#14264a,#213f6c);padding:22px 24px}
+html.mint .mkst .wrap.mr-vocab .hero:after{display:none}
+html.mint .mkst .wrap.mr-vocab .hero :is(h1,p,.kicker){max-width:100%}
+html.mint .mkst .wrap.mr-vocab .hero h1{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:25px}
+html.mint .mkst .mr-count{color:#ffba98;background:#ffffff12;font-size:15px;font-weight:700;letter-spacing:0;padding:4px 10px;border-radius:18px}
+html.mint .mkst .wrap.mr-vocab .hero p{margin:0;color:#e1e9f6;font-size:14px}
+html.mint .mkst .wrap.mr-vocab .btn{font-size:15px;padding:12px 7px}
+html.mint .mkst .wrap.mr-vocab #eb-vsend{background:#1f3864;color:white}
+html.mint .mkst .wrap.mr-vocab #eb-vclr{color:#a0342c;background:transparent;border-color:transparent;font-size:14px}
+html.mint .mkst .card:has(>.eb-vt){padding:0 18px!important;border-radius:18px;overflow:hidden}
+html.mint .mkst .eb-vt,html.mint .mkst .eb-vt tbody{width:100%;display:block}
+html.mint .mkst .eb-vt tr{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"word action" "meaning action" "source action";padding:17px 0;gap:6px 14px;align-items:center}
+html.mint .mkst .eb-vt tr+tr{border-top:1px solid #e4eaf2}
+html.mint .mkst .eb-vt tr td{border:0;padding:0;white-space:normal;font-family:inherit;overflow-wrap:anywhere;min-width:0}
+html.mint .mkst .eb-vt tr td.w{grid-area:word;font-family:inherit;font-size:20px;line-height:1.26;font-weight:750;letter-spacing:-.02em;color:#14264a}
+html.mint .mkst .eb-vt td:nth-child(2){grid-area:meaning;font-size:16px;line-height:1.6;word-break:keep-all;color:#263d58}
+html.mint .mkst .eb-vt td:nth-child(2)>b:not(:empty){display:inline-block;vertical-align:middle;padding:2px 7px;margin-right:4px;font-size:13px;color:#a23917!important;background:#fff0e8;border-radius:6px}
+html.mint .mkst .eb-vt tr td.s{grid-area:source;font-size:13px;color:#5b6b80}
+html.mint .mkst .eb-vt td.s br{display:none}
+html.mint .mkst .eb-vt td:last-child{grid-area:action}
+html.mint .mkst .eb-vt button[data-vd]{display:inline-flex;align-items:center;gap:5px;min-height:40px;padding:8px;color:#8f3a37;border:0;border-radius:10px;background:#fff6f4;font-weight:600}
+html.mint .mkst .eb-vt button[data-vd] svg{width:16px;margin:0}
+/* Chapters and lectures */
+html.mint body .mkst .wrap .eb-ch.mr-unit{border:1px solid #dde5ef!important;border-radius:18px;background:white;box-shadow:0 3px 12px #10254d06;margin-bottom:16px}
+html.mint body .mkst .mr-unit.eb-ch>b{background:white!important;color:#14264a;padding:17px 16px 14px;line-height:1.48;letter-spacing:-.025em;border-bottom:1px solid #e4eaf2;font-size:17px;word-break:keep-all}
+html.mint .mr-unit>b svg{color:#d54b20}
+html.mint .mkst .mr-unit.eb-ch>b small{font-size:13px;color:#576780!important;font-weight:500!important}
+html.mint .mkst .mr-unit.mr-lessons>b small{display:block;margin-top:5px}
+html.mint .mkst .mr-unit .eb-sub{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:0 14px;gap:0 18px}
+html.mint .mkst .eb-ch.mr-unit .eb-sub button{display:flex;align-items:center;justify-content:space-between;gap:7px;margin:0;min-height:52px;min-width:0;padding:10px 3px;border:0;border-bottom:1px solid #edf1f6;border-radius:0;background:white;font-size:15px;font-weight:650;text-align:left;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.02em;color:#14264a}
+html.mint .mkst .eb-ch.mr-unit .eb-sub button small{flex:none;display:block;margin:0;font-size:13px;color:#526480;font-weight:500;font-variant-numeric:tabular-nums}
+html.mint .mkst .eb-ch.mr-lessons .eb-sub{grid-template-columns:1fr;margin-bottom:9px}
+html.mint .mkst .eb-ch.mr-lessons .eb-sub button{display:grid;grid-template-columns:38px minmax(0,1fr) auto 32px;gap:10px;min-height:60px}
+html.mint .mkst .mr-number{color:#385475;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+html.mint .mkst .mr-topic{min-width:0;font-weight:700}
+html.mint .mkst .mr-lessons .eb-sub button>.mt-ic{box-sizing:border-box;padding:9px;color:#c34114;background:#fff1e9;border-radius:50%;width:32px;height:32px;pointer-events:none}
+html.mint .mkst .mr-lessons .eb-sub button:disabled>.mt-ic{background:#eff2f6;color:#526480}
+@media(hover:hover){html.mint .mkst .eb-ch.mr-unit .eb-sub button:enabled:hover{background:#f4f7fc;color:#163e72}}
+html.mint .mkst .eb-ch.mr-unit .eb-sub button:active{background:#ffece1!important}
+/* The original controls remain in document order */
+html.mint body .mkst .wrap .eb-bar.mr-ready{display:grid;grid-template-columns:42px 38px minmax(102px,1fr) 38px 38px 38px auto auto;align-items:center;gap:4px;top:var(--mr-top,55px);padding:7px;border-radius:0 0 16px 16px;box-shadow:0 5px 14px #172d5310;max-width:100%}
+html.mint body .mkst .wrap .eb-bar.mr-ready:has(.mr-audio){grid-template-columns:42px 36px minmax(102px,1fr) 36px 36px 36px auto auto auto}
+html.mint body .mkst .wrap .eb-bar.mr-ready :is(button,#eb-sel){margin:0!important;box-sizing:border-box;width:100%!important;min-width:0!important;min-height:40px;padding:6px!important;box-shadow:none;border-radius:10px;font-size:14px;line-height:1.2;border:0;background:#f1f4fa;color:#1f3864;transform:none}
+html.mint body .mkst .wrap .eb-bar.mr-ready #eb-sel{font-size:14px;text-align:center;text-align-last:center;font-weight:650;font-variant-numeric:tabular-nums;appearance:none;padding:0 2px!important}
+html.mint body .mkst .wrap .eb-bar.mr-ready :is(#eb-cap,#eb-inkb,.mr-audio){background:#fff1e9;color:#ac3811;font-size:14px;font-weight:650}
+html.mint body .mkst .wrap .eb-bar.mr-ready #eb-inkb.on{background:#14264a!important;color:white!important;box-shadow:none}
+html.mint .mkst .eb-bar.mr-ready .mt-ic{width:18px;height:18px}
+html.mint .mkst .eb-bar.mr-ready #eb-cap .mt-lb,html.mint .mkst .eb-bar.mr-ready #eb-inkb .mt-lb{display:inline}
+html.mint:not(.mr-zoom) .mkst:has(.mr-ready #eb-cap) .eb-camf,html.mint:not(.mr-zoom) .mkst:has(.mr-ready #eb-inkb) .eb-inkf,html.mint:not(.mr-zoom) .mkst:has(.mr-audio) .eb-audf{display:none!important}
+html.mint .mkst .eb-scroll{max-width:100%;min-width:0;max-height:calc(100dvh - 180px)}
+html.mint .mkst .eb-qo{align-items:center;gap:3%}
+html.mint .mkst .eb-qo button[data-oi]{box-sizing:border-box;display:grid;place-items:center;flex:1 1 0;min-width:0;min-height:0;aspect-ratio:1;line-height:1;font-size:clamp(7px,1.5cqw,18px);font-weight:650;font-family:inherit;letter-spacing:0;border:0;border-radius:26%;color:#233f67;background:#e9eff8;box-shadow:inset 0 0 0 .08cqw #cbd7e8;padding:0}
+html.mint .mkst .eb-qo button[data-oi].on{background:#14264a;color:white;box-shadow:inset 0 -.28cqw #f0562a}
+html.mint .mkst .eb-qo button[data-oi].ok{background:#087653;color:white;box-shadow:none}
+html.mint .mkst .eb-qo button[data-oi].bad{background:#b63339;color:white;box-shadow:none}
+@media(prefers-reduced-motion:no-preference){html.mint .mkst .eb-qo button.on{animation:mr-choice .23s ease-out}@keyframes mr-choice{0%{scale:.86}70%{scale:1.08}100%{scale:1}}}
+@media(max-width:660px){
+ html.mint body .mkst .wrap .eb-bar.mr-ready,html.mint body .mkst .wrap .eb-bar.mr-ready:has(.mr-audio){grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;padding:6px}
+ html.mint body .mkst .wrap .eb-bar.mr-ready>*{grid-column:span 2}
+ html.mint body .mkst .wrap .eb-bar.mr-ready #eb-sel{grid-column:span 6;font-size:15px}
+ html.mint body .mkst .wrap .eb-bar.mr-ready :is(#eb-zo,#eb-zi){grid-column:span 2}
+ html.mint body .mkst .wrap .eb-bar.mr-ready :is(#eb-cap,#eb-inkb){grid-column:span 4}
+ html.mint body .mkst .wrap .eb-bar.mr-ready:has(.mr-audio) :is(#eb-cap,#eb-inkb,.mr-audio){grid-column:span 3}
+ html.mint body .mkst .wrap .eb-bar.mr-ready:has(.mr-audio) .mr-audio{grid-column:span 2}
+ html.mint .mkst .mr-audio span{display:none}
+ html.mint body .mkst .wrap .hero{padding:19px 17px;border-radius:17px}
+ html.mint body .mkst .wrap .hero h1{font-size:22px;line-height:1.32;max-width:100%}
+ html.mint body .mkst .wrap .hero p{font-size:14px;max-width:100%;line-height:1.55}
+ html.mint body .mkst .wrap .hero::after{opacity:.09}
+ html.mint .mkst .card:has(>.eb-vt){padding:0 13px!important}
+ html.mint .mkst .mr-unit .eb-sub{padding:0 12px;gap:0 12px}
+ html.mint .mkst .eb-ch.mr-lessons .eb-sub button{grid-template-columns:31px minmax(0,1fr) auto 29px;gap:7px;padding:12px 0;font-size:15px}
+ html.mint .mkst .mr-lessons .eb-sub button>.mt-ic{width:29px;height:29px;padding:8px}
+ html.mint .mkst .eb-vt button[data-vd]{font-size:13px;padding:7px}
+ html.mint .mkst .eb-vt tr{gap:5px 8px}
+}
+@media(max-width:370px){
+ html.mint .mkst .mr-unit .eb-sub{grid-template-columns:1fr}
+ html.mint .mkst .eb-ch.mr-lessons .eb-sub button{grid-template-columns:31px minmax(0,1fr) 30px;grid-template-areas:"no topic play" "no duration play";row-gap:2px}
+ html.mint .mr-number{grid-area:no} html.mint .mr-topic{grid-area:topic}
+ html.mint .mr-lessons button small{grid-area:duration} html.mint .mr-lessons button>.mt-ic{grid-area:play}
+ html.mint .mkst .eb-bar.mr-ready .mt-btn{gap:3px}
+}
+
+html.mint body .mkst .wrap .eb-bar.mr-ready #eb-sel{cursor:pointer;background:#edf2fa url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath stroke='%2314264a' stroke-width='1.5' fill='none' d='M2 4l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 6px center;padding-right:15px!important}
+html.mint .mkst .eb-qz h3{display:flex;align-items:center;gap:4px;line-height:1.4}
+html.mint .mkst .eb-qz h3 svg{color:#c34114}
+html.mint .mkst .eb-qz .eb-tip{font-size:14px;line-height:1.55}
+html.mint .mkst .mr-lessons button>*{pointer-events:none}
+html.mint .mkst .wrap.mr-vocab .mi-inline>svg{margin-right:5px}
+html.mint .mkst .eb-vt td.w{white-space:normal!important}
+html.mint .mkst .eb-vt td.s{white-space:normal!important}

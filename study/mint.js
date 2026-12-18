@@ -199,9 +199,89 @@
     Object.keys(buttons).forEach(function(sel){w.querySelectorAll(sel).forEach(function(b){inlineIcon(b,buttons[sel])})});
   }
 
+
+  P.send="M21 3 3 10l8 3 3 8 7-18ZM11 13 21 3";
+  P.trash="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7";
+  P.openBook="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14";
+  var motion=window.matchMedia('(prefers-reduced-motion: reduce)');
+  var touches=new WeakMap();
+  function press(e) {
+    var b=e.target.closest && e.target.closest('.mkst button,.mkst a.row,.mkst a.btn,.mk-top a.q');
+    if(!b||b.disabled||e.button>0||e.isPrimary===false)return;
+    if(e.type==='keydown'&&(!['Enter',' '].includes(e.key)||e.repeat))return;
+    var prev=touches.get(b); if(prev)prev.cancel();
+    if(!b.animate)return;
+    var a=b.animate([{scale:'1',filter:'brightness(1)'},{scale:motion.matches?'1':b.offsetWidth>180?'.983':'.93',filter:'brightness(.86)',boxShadow:'inset 0 0 0 2px rgba(240,86,42,.6)',offset:.28},{scale:'1',filter:'brightness(1)'}],{duration:245,easing:'ease-out'});
+    touches.set(b,a);
+  }
+  document.addEventListener('pointerdown',press,{capture:true,passive:true});
+  document.addEventListener('keydown',press,true);
+  function viewport(){
+    document.documentElement.classList.toggle('mr-zoom',!!(window.visualViewport&&visualViewport.scale>1.02));
+    var header=document.querySelector('.mk-top');
+    if(header){
+      var px=header.offsetHeight+'px';
+      if(document.documentElement.style.getPropertyValue('--mr-top')!==px)document.documentElement.style.setProperty('--mr-top',px);
+    }
+  }
+  if(window.visualViewport)visualViewport.addEventListener('resize',viewport);
+  window.addEventListener('resize',viewport);
+  window.addEventListener('load',viewport);
+  function libraryUI(w){
+    var hero=w.querySelector('.hero h1');
+    if(hero)stripPrefix(hero);
+    var voc=location.hash.split('?')[0]==='#/eb/voc';
+    w.classList.toggle('mr-vocab',voc);
+    if(voc&&hero&&!hero.querySelector('.mr-count')){
+      var match=hero.textContent.trim().match(/^내 단어장\s*(\d+)개$/);
+      if(match){
+        hero.textContent='내 단어장 ';
+        hero.insertAdjacentHTML('beforeend','<span class="mr-count">'+match[1]+'개</span>');
+        var hint=hero.parentElement.querySelector('p');
+        if(hint)hint.textContent='교재에서 단어를 눌러 저장하세요. 모은 단어는 PDF로 저장하거나 공유할 수 있어요.';
+      }
+    }
+    var acts={'#eb-vsend,[data-np][data-sh]':'send','#eb-vsave,[data-np]:not([data-sh])':'download','#eb-vclr,[data-vd]':'trash','.mr-vocab .btn[data-go]':'openBook','.eb-qz h3':'task'};
+    Object.keys(acts).forEach(function(sel){
+      (sel.indexOf('.mr-vocab')===0?document:w).querySelectorAll(sel).forEach(function(el){inlineIcon(el,acts[sel])});
+    });
+    w.querySelectorAll('.eb-ch:not(.mr-unit)').forEach(function(unit){
+      var lessons=unit.querySelector('[data-p5b],[data-thv]');
+      unit.classList.add('mr-unit');
+      if(!lessons)return;
+      unit.classList.add('mr-lessons');
+      var title=unit.querySelector('b');inlineIcon(title,'video');
+      unit.querySelectorAll('[data-p5b],[data-thv]').forEach(function(b,i){
+        var time=b.querySelector('small'),name=b.firstChild;
+        if(!time||!name||name.nodeType!==3)return;
+        var text=name.data.trim(),m=text.match(/^(\d+)\s*강\s*[·.:\-]?\s*(.+)$/);
+        var label=document.createElement('span');label.className='mr-topic';label.textContent=m?m[2]:text;
+        name.replaceWith(label);
+        var number=document.createElement('span');number.className='mr-number';number.textContent=(m?m[1]:i+1)+'강';b.prepend(number);
+        stripPrefix(time);
+        b.insertAdjacentHTML('beforeend',ic(b.disabled?'clock':'play',16));
+      });
+    });
+    w.querySelectorAll('.eb-vt td.s br').forEach(function(br){br.replaceWith(document.createTextNode(' · '))});
+    var bar=w.querySelector('.eb-bar');
+    if(!bar)return;
+    if(!bar.classList.contains('mr-ready')){
+      bar.classList.add('mr-ready');viewport();
+      var select=bar.querySelector('select');if(select)select.setAttribute('aria-label','교재 쪽 선택');
+      ['eb-zo','eb-zi'].forEach(function(id){var b=document.getElementById(id);if(b)b.title=id==='eb-zo'?'축소':'확대'});
+    }
+    var audio=document.querySelector('.mkst .eb-audf'),open=bar.querySelector('.mr-audio');
+    if(audio&&!open){
+      var a=document.createElement('button');a.type='button';a.className='mr-audio mt-btn';a.setAttribute('aria-label','음원');
+      a.innerHTML=ic('head',19)+'<span>음원</span>';
+      a.onclick=function(){var src=document.querySelector('.mkst .eb-audf');if(src)src.click()};
+      bar.appendChild(a);
+    }else if(!audio&&open)open.remove();
+  }
+
   function decoAll() {
     var w = document.querySelector(".mkst .wrap"); if (!w) return;
-    icons(w);
+    icons(w);libraryUI(w);
     [].forEach.call(w.querySelectorAll(".top .back"), function (b) { if (b.querySelector(".mt-ic")) return; var k = keyOf(b.textContent); if (k) deco(b, k); });
     if (!w.querySelector("#eb-sc")) return;
     var bar = w.querySelector(".eb-bar");
