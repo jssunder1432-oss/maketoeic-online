@@ -219,7 +219,7 @@ function viewEbPage(id, n) {
     (function () {
       var sw=app.querySelector("#eb-sc"), start=null;
       if(!sw)return;
-      function blocked(){return EBI.on || (window.visualViewport && window.visualViewport.scale>1.05) || document.querySelector(".mkst .eb-pop,.mkst .eb-side,.mkst .eb-auds,.mkst .ebv-md");}
+      function blocked(){return sw.classList.contains("eb-magnified") || EBI.on || (window.visualViewport && window.visualViewport.scale>1.05) || document.querySelector(".mkst .eb-pop,.mkst .eb-side,.mkst .eb-auds,.mkst .ebv-md");}
       function cancel(){start=null;}
       function vertical(a,dy){
         return (z<=1.01 || sw.classList.contains("eb-fitted")) && Math.abs(sw.scrollTop-a.top)<6 &&
@@ -267,7 +267,7 @@ function viewEbPage(id, n) {
       if(sc.isConnected)window.MKFitSheet(sc,pg,n,m,goP,function(){if(EBI.on)ebInkToggle(false);ebHide();ebSideClose();});
     });
     EB.cur = { nm: bk.nm, n: n, id: id };
-    ebPage(id, n).then(function (d) { ebDraw(m, d); ebPs(d); ebQuiz(id, n, d); ebAudFloat(); ebvShortcuts(id,n,d,m); });
+    ebPage(id, n).then(function (d) { if(!sc.isConnected)return; ebDraw(m, d); ebPs(d); ebQuiz(id, n, d); ebAudFloat(); ebvShortcuts(id,n,d,m); });
   }).catch(function () { render(topbar("교재 전자책") + '<div class="empty">전자책을 불러오지 못했어요. 새로고침해 주세요.</div>'); bindCommon(); });
 }
 var EBP = { stop: 0, cur: null };
@@ -1173,6 +1173,23 @@ function ebVocPdf(share, btn) {
 function ebQuiz(id, n, d) {
   var box = app.querySelector("#eb-qbox"), Q = d.q || []; if (!box || !Q.length) return;
   var key = "ebq:" + id + ":" + n, st; try { st = JSON.parse(ls(key) || "{}"); } catch (e) { st = {}; } st.p = st.p || {};
+  if(d.omrRev){
+    key+=":sheet"+d.omrRev;
+    var previous={};
+    function readState(k){try{return JSON.parse(ls(k)||"null");}catch(e){return null;}}
+    st=readState(key);
+    if(!st){
+      st={p:{},splitSets:1};
+      Q.forEach(function(q,i){
+        if(!q.prev)return;
+        var k="ebq:"+id+":"+q.prev[0];
+        var prior=previous[k]||(previous[k]=readState(k)||{});
+        var pick=(prior.p||{})[q.prev[1]];
+        if(pick!=null)st.p[i]=pick;
+      });
+    }
+    st.p=st.p||{};
+  }
   if (Q.some(function(q){return q.uid;}) && !st.splitSets) { st.g = 0; st.splitSets = 1; }
   var LT = "ABCD";
   function save() { st.splitSets=1; ls(key, JSON.stringify(st)); }
@@ -1196,6 +1213,8 @@ function ebQuiz(id, n, d) {
     box.querySelectorAll("[data-ebp]").forEach(function (b) { b.onclick = function () { ebPractice(id, n, +b.dataset.ebp, Q, st); }; });
     var re = box.querySelector("#eb-qre"); if (re) re.onclick = function () { st = { p: {} }; save(); draw(); };
     // 쪽 위 문제 옆 정답 칸 (같은 답과 연결)
+    var sheet=app.querySelector("#eb-sc");
+    if(sheet)window.MKSheetAnswers(sheet,Q,st,save,draw);
     var ov = app.querySelector("#eb-ov"), QP = d.qp || [];
     if (ov) {
       ov.querySelectorAll(".eb-qo,.eb-qc").forEach(function (x) { x.remove(); });
@@ -1205,7 +1224,7 @@ function ebQuiz(id, n, d) {
         if (P.c) {
           P.c.forEach(function (c, j) {
             var b = document.createElement("button"), cls = g ? (j === q.a ? "ok" : (p === j ? "bad" : "")) : (p === j ? "on" : "");
-            b.className = "eb-qc " + cls; b.textContent = LT[j];
+            b.setAttribute("aria-label",(q.label||q.n)+"번 "+LT[j]); b.className = "eb-qc " + cls; b.textContent = LT[j];
             b.style.left = c[0] * 100 + "%"; b.style.top = c[1] * 100 + "%"; b.style.width = (P.s || 0.014) * 100 + "%";
             b.onclick = function (e) { e.stopPropagation(); if (st.g) return; st.p[i] = st.p[i] === j ? null : j; save(); draw(); };
             ov.appendChild(b);
@@ -1215,6 +1234,7 @@ function ebQuiz(id, n, d) {
         el = document.createElement("div"); el.className = "eb-qo"; el.setAttribute("role","group"); el.setAttribute("aria-label",(q.label || q.n)+"번");
         el.style.left = P[0] * 100 + "%"; el.style.top = P[1] * 100 + "%"; el.style.width = Math.min(k * 3.1 + (P[3] ? 7 : 0), (P[2] - P[0] - 0.006) * 100) + "%";
         if (P[3]) el.classList.add("lbd");
+        else if(P[2]-P[0]<.102)el.classList.add("eb-tight");
         el.innerHTML = (P[3] ? `<span class="lb">${esc(q.n)}</span>` : "") + LT.slice(0, k).split("").map(function (L, j) {
           var c = g ? (j === q.a ? "ok" : (p === j ? "bad" : "")) : (p === j ? "on" : "");
           return `<button data-oi="${i}" data-oj="${j}" class="${c}">${L}</button>`; }).join("");
@@ -1290,19 +1310,72 @@ window.MKFitSheet=function(sc,pg,n,m,goP,disableInk){
       nav.innerHTML='<button type="button" aria-label="이전 쪽" '+(n<=1?'disabled':'')+'>‹ 이전</button><span>'+n+' / '+m.n+'쪽</span><button type="button" aria-label="다음 쪽" '+(n>=m.n?'disabled':'')+'>다음 ›</button><button type="button" aria-label="전체화면 닫기">닫기</button>';
       sc.appendChild(nav);
       var buttons=nav.querySelectorAll("button"), ro, saved, native=false;
+      // Scale the complete sheet as one layer. The bottom controls stay fixed.
+      var scale=1,px=0,py=0,gesture=null,shield=false;
+      var reset=document.createElement("button");
+      reset.type="button";reset.className="eb-actual";reset.setAttribute("aria-label","한 쪽 맞춤");
+      reset.title="한 쪽 맞춤";nav.insertBefore(reset,buttons[2]);
+      function bound(v,m){return Math.max(-m,Math.min(m,v));}
+      function paint(){
+        var x=Math.max(0,(scale*pg.offsetWidth-sc.clientWidth)/2);
+        var y=Math.max(0,(scale*pg.offsetHeight-nav.offsetTop)/2);
+        px=bound(px,x);py=bound(py,y);
+        pg.style.transform=scale>1?"translate3d("+px+"px,"+py+"px,0) scale("+scale+")":"";
+        sc.classList.toggle("eb-magnified",scale>1);
+        var label=scale>1?"맞춤":"2×";
+        if(reset.textContent!==label)reset.textContent=label;
+      }
+      function normal(){scale=1;px=py=0;gesture=null;paint();}
+      reset.onclick=function(){if(scale>1)normal();else{scale=2;paint();}};
+      function point(t){
+        var a=t[0],b=t[1]||a;
+        return {x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2,dist:Math.max(1,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY))};
+      }
+      function begin(e){
+        if(!saved||e.target.closest(".eb-fit-nav"))return;
+        if(e.touches.length===1)shield=false;
+        if(e.touches.length>2){gesture=null;return;}
+        if(e.touches.length<2&&scale===1)return;
+        var p=point(e.touches),r=pg.getBoundingClientRect();
+        gesture={p:p,count:e.touches.length,s:scale,x:px,y:py,dx:p.x-r.left-r.width/2,dy:p.y-r.top-r.height/2};
+        if(e.touches.length===2){shield=true;if(e.cancelable)e.preventDefault();}
+      }
+      sc.addEventListener("touchstart",begin,{passive:false});
+      sc.addEventListener("touchmove",function(e){
+        var g=gesture;if(!saved||!g||e.touches.length!==g.count)return;
+        var p=point(e.touches);
+        if(g.count===1&&!shield&&Math.hypot(p.x-g.p.x,p.y-g.p.y)<5)return;
+        if(e.cancelable)e.preventDefault();shield=true;
+        scale=Math.max(1,Math.min(6,g.s*p.dist/g.p.dist));
+        px=g.x+p.x-g.p.x+g.dx*(1-scale/g.s);
+        py=g.y+p.y-g.p.y+g.dy*(1-scale/g.s);
+        paint();
+      },{passive:false});
+      sc.addEventListener("touchend",function(e){
+        if(!saved||!gesture)return;
+        gesture=null;
+        if(shield&&e.cancelable)e.preventDefault();
+        if(scale<=1.025)normal();
+        if(e.touches.length&&scale>1){begin(e);shield=true;}
+      },{passive:false});
+      sc.addEventListener("touchcancel",function(){gesture=null;shield=false;});
+      sc.addEventListener("click",function(e){
+        if(saved&&shield&&!nav.contains(e.target)&&e.detail){shield=false;e.preventDefault();e.stopImmediatePropagation();}
+      },true);
       function fit(){
         if(!saved || !img.naturalWidth || !sc.isConnected)return;
         var css=getComputedStyle(sc), h=sc.clientHeight-parseFloat(css.paddingTop)-parseFloat(css.paddingBottom);
         var width=Math.floor(h*img.naturalWidth/img.naturalHeight);
         if(width>0)pg.style.setProperty("--fit-width",width+"px");
+        paint();
       }
       function fs(){if(native&&!document.fullscreenElement)closeFit();}
       function key(e){
-        if(e.key==="Escape"&&!document.querySelector(".eb-pop"))closeFit();
+        if(e.key==="Escape"&&!document.querySelector(".eb-pop,dialog[open]"))closeFit();
       }
       function leave(){
         if(!saved)return;
-        var state=saved; saved=null;
+        var state=saved; normal();shield=false;saved=null;
         if(ro)ro.disconnect();
         window.removeEventListener("resize",fit);
         document.removeEventListener("fullscreenchange",fs);
@@ -1365,3 +1438,51 @@ window.MKFitSheet=function(sc,pg,n,m,goP,disableInk){
       }
 };
 })();
+
+
+// One answer list for the normal and full-screen layouts. Use the same answer state as the printed sheet.
+window.MKSheetAnswers=function(sc,questions,st,save,draw){
+  var wrap=sc.parentElement,head=wrap.querySelector(".eb-fit-head"),nav=sc.querySelector(".eb-fit-nav");
+  if(!head||!nav){requestAnimationFrame(function(){if(sc.isConnected&&sc.querySelector(".eb-fit-nav"))window.MKSheetAnswers(sc,questions,st,save,draw);});return;}
+  var panel=wrap.querySelector(".eb-all-answers");
+  if(!panel){
+    panel=document.createElement("dialog");
+    panel.className="eb-all-answers";
+    panel.setAttribute("aria-label","이 쪽 답안");
+    panel.innerHTML='<div class="eb-answer-head"><b>답안</b><button type="button">닫기</button></div><div class="eb-answer-list"></div>';
+    wrap.appendChild(panel);
+    panel.querySelector("button").onclick=function(){panel.close();};
+    function trigger(container,before){
+      var b=document.createElement("button");
+      b.className="eb-answers-trigger";b.type="button";b.textContent="답안";
+      b.setAttribute("aria-haspopup","dialog");
+      b.onclick=function(){panel.showModal();};
+      container.insertBefore(b,before);
+    }
+    trigger(head,head.querySelector("#eb-fit"));
+    trigger(nav,nav.lastElementChild);
+    var list=panel.querySelector(".eb-answer-list");
+    questions.forEach(function(q,i){
+      var row=document.createElement("div"),label=document.createElement("b");
+      label.textContent=q.label||q.n;
+      row.appendChild(label);
+      "ABCD".slice(0,q.k||4).split("").forEach(function(letter,j){
+        var btn=document.createElement("button");btn.type="button";btn.textContent=letter;
+        btn.setAttribute("aria-label",label.textContent+"번 "+letter);
+        btn.onclick=function(){if(!st.g){st.p[i]=st.p[i]===j?null:j;save();draw();}};
+        row.appendChild(btn);
+      });
+      list.appendChild(row);
+    });
+  }
+  var done=0;
+  Array.from(panel.querySelector(".eb-answer-list").children).forEach(function(row,i){
+    var p=st.p[i],q=questions[i];if(p!=null)done++;
+    row.querySelectorAll("button").forEach(function(b,j){
+      b.disabled=!!st.g;
+      b.className=st.g?(j===q.a?"correct":p===j?"wrong":""):(p===j?"picked":"");
+      b.setAttribute("aria-pressed",String(p===j));
+    });
+  });
+  panel.querySelector(".eb-answer-head b").textContent="답안 · "+done+" / "+questions.length;
+};

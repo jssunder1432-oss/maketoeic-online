@@ -263,7 +263,7 @@
     var pt = ch.area === "LC" ? 0 : /PART 6/.test(t) ? 6 : /PART 7|독해/.test(t) ? 7 : /PART 5|문법|어휘|KEY POINT/.test(t) ? 5 : 0;
     (d.q || []).forEach(function (q) {
       var k = +String(q.n).replace(/\D/g, "") || 0;
-      q._pt = k >= 101 ? (k >= 147 ? 7 : k >= 131 ? 6 : 5) : pt;
+      q._pt = q.part===5 ? 5 : k >= 101 ? (k >= 147 ? 7 : k >= 131 ? 6 : 5) : pt;
       if (q._pt === 5 && EB_T5.indexOf(q.y) < 0) q.y = ebGuessY(q, t);
       if (q._pt && !q.y) q.y = "PART " + q._pt + " · 독해";
     });

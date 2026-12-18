@@ -2,7 +2,7 @@
    - 제출 기록을 서버에 저장 → 관리자 수강생 진도 화면 '📖 전자책 오답노트'에서 다시 열어 블로그용으로 사용
      문항: save_progress p_item "eb:<책>:<쪽>:<문제번호>" (p_chosen 고른 답, 안 풀면 -1)
      제출: save_progress p_item "ebs:<책>:<쪽>:<YYYYMMDD>" (p_chosen = 맞은 수 × 1000 + 문항 수) */
-window.MKST_EB_VER = "20261218c";
+window.MKST_EB_VER = "20261218d";
 (function () {
 function T(f) { var s = f.toString(); return s.slice(s.indexOf("/*") + 2, s.lastIndexOf("*/")); }
 var FN = T(function () {/*// 전자책 오답노트 · 제출 기록 — study/ebnote.js
@@ -72,7 +72,7 @@ function ebFill(id, n, d) {
   var pt = ch.area === "LC" ? 0 : /PART 6/.test(t) ? 6 : /PART 7|독해/.test(t) ? 7 : /PART 5|문법|어휘|KEY POINT/.test(t) ? 5 : 0;
   (d.q || []).forEach(function (q) {
     var k = +String(q.n).replace(/\D/g, "") || 0;
-    q._pt = k >= 101 ? (k >= 147 ? 7 : k >= 131 ? 6 : 5) : pt;
+    q._pt = q.part===5 ? 5 : k >= 101 ? (k >= 147 ? 7 : k >= 131 ? 6 : 5) : pt;
     if (q._pt === 5 && EB_T5.indexOf(q.y) < 0) q.y = ebGuessY(q, t);
     if (q._pt && !q.y) q.y = "PART " + q._pt + " · 독해";
   });
