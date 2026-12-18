@@ -666,7 +666,7 @@ function ebDraw(m, d) {
     tk.querySelector("#eb-tog").onclick = function () { var g = tk.querySelector("#eb-tch"), on = g.style.display === "none"; g.style.display = on ? "grid" : "none"; ls("ebtog", on ? "1" : "0"); this.querySelector("b").textContent = on ? "▲ 접기" : "▼ 펼치기"; };
     function once(a) { return new Promise(function (res) { ebPlay(m, a, res); }); }
     function gap(ms, r) { return new Promise(function (res, rej) { setTimeout(function () { r === run ? res() : rej(); }, ms); }); }
-    function mark(i) { ov.querySelectorAll(".eb-tp").forEach(function (x) { var on = +x.dataset.tp === i; x.classList.toggle("on", on); x.textContent = on ? "■" : "▶"; }); tk.querySelectorAll("[data-tk]").forEach(function (x) { var on = +x.dataset.tk === i; x.classList.toggle("on", on); x.textContent = (on ? "■ " : "▶ ") + T2[+x.dataset.tk][0]; }); if (i >= 0) { var c = tk.querySelector('[data-tk="' + i + '"]'); if (c && c.offsetParent && c.scrollIntoView) c.scrollIntoView({ block: "nearest", behavior: "smooth" }); } }
+    function mark(i) { tk.querySelectorAll("[data-tk]").forEach(function (x) { var on = +x.dataset.tk === i; x.classList.toggle("on", on); x.textContent = (on ? "■ " : "▶ ") + T2[+x.dataset.tk][0]; }); if (i >= 0) { var c = tk.querySelector('[data-tk="' + i + '"]'); if (c && c.offsetParent && c.scrollIntoView) c.scrollIntoView({ block: "nearest", behavior: "smooth" }); } }
     function stopAll() { run++; EBP.stop++; stopPlay(); mark(-1); }
     function playOneTrack(i, r) {
       var t = T2[i]; mark(i);
@@ -688,50 +688,7 @@ function ebDraw(m, d) {
         var r = run; (rep && T2[i][2] ? loopRep(i, r) : playOneTrack(i, r)).then(function () { if (r === run) mark(-1); }).catch(function () { });
       };
     });
-    // 쪽 위 문제 자리마다 ▶ 버튼 (그 문제 음원) — 마킹 시트는 번호 옆, 집중훈련은 문제 번호 앞, 실전은 Questions 머리띠 끝
-    function tws(t) { var ai = t[2] ? t[2][0] : t[1], a0 = A[ai], ws = W.filter(function (w) { return w[5] === ai; }); if (!ws.length && a0) ws = W.filter(function (w) { var b = A[w[5]]; return w[5] >= 0 && b && b[0] === a0[0] && b[1] >= a0[1] - 0.05 && b[2] <= a0[2] + 0.05; }); return ws; }
-    var anyW = T2.some(function (t) { return tws(t).length; });
-    var QP = anyW ? [] : (d.qp || []).map(function (q) { return q && q.c && q.c[0] ? { x: q.c[0][0] - (q.s || 0.014) * 1.7, y: q.c[0][1] } : q && q.length > 1 ? { x: q[0] - 0.024, y: q[1] + 0.007 } : null; }).filter(Boolean), used = {}, SETS = [], HD = W.filter(function (w) { return w[6] === "Questions" || w[6] === "Question"; });
-    QP.forEach(function (q, k) { var p = QP[k - 1]; if (!p || Math.abs(p.x - q.x) > 0.02 || q.y - p.y > 0.06 || q.y < p.y) SETS.push([]); SETS[SETS.length - 1].push(q); });
-    var gi = -1, gp = null, rowH = 1;
-    QP.forEach(function (q, k) { if (k && Math.abs(q.x - QP[k - 1].x) < 0.02 && q.y > QP[k - 1].y) rowH = Math.min(rowH, q.y - QP[k - 1].y); });
-    T2.forEach(function (t, i) {
-      var x = -1, y = -1, mode = "l", ws = tws(t);
-      var pre = String(t[0]).replace(/\s*\d+\s*번.*$/, ""); if (pre !== gp) { gp = pre; gi++; }
-      // 실전 '1–3번 대화' 같은 묶음: 그 묶음 첫 문제 번호 왼쪽에 ▶ (2026-12-18 — 단어 위치로 찾다가 묶음 일부만 버튼이 뜨던 문제 수정)
-      var rg = !d.tp && /(\d+)\s*[–-]\s*\d+\s*번/.exec(t[0]), qi = rg ? (d.q || []).findIndex(function (z) { return new RegExp("^P\\d-" + rg[1] + "$").test(z.n); }) : -1, qa = qi >= 0 && d.qp && d.qp[qi];
-      if (qa && qa.length > 2) {
-        var rows = {};
-        W.forEach(function (w) { if (w[1] < qa[1] - 0.003 && w[1] > qa[1] - 0.045 && w[0] < qa[0] && w[0] > qa[0] - 0.3) { var ky = Math.round(w[1] * 400); (rows[ky] = rows[ky] || []).push(w); } });
-        Object.keys(rows).forEach(function (ky) { if (rows[ky].length < 3 || rows[ky].some(function (w) { return /^Questions?$/.test(w[6]); })) delete rows[ky]; });
-        var best = null;
-        Object.keys(rows).forEach(function (ky) { var r = rows[ky], mx = Math.min.apply(null, r.map(function (w) { return w[0]; })); if (!best || mx < best.x - 0.004 || (Math.abs(mx - best.x) <= 0.004 && r[0][1] < best.y)) best = { x: mx, y: r[0][1], h: r[0][3] }; });
-        if (best) { x = Math.max(0.035, best.x - 0.013); y = best.y + best.h / 2; mode = "l"; }
-      }
-      if (x >= 0) { }
-      else if (d.tp) {
-        var tq = d.tp.filter(function (z) { return z[0] === i; })[0]; if (!tq) return; x = tq[1]; y = tq[2]; mode = "m"; rowH = d.tph || rowH;
-      } else if (QP.length) {
-        var nm = /(\d+)\s*번/.exec(t[0]), st = SETS.length === 1 ? QP : SETS[gi], q = st && nm ? st[+nm[1] - 1] : null;
-        if (q) { x = q.x; y = q.y; mode = "m"; }
-      } else {
-        if (ws.length) {
-          var f = ws.slice().sort(function (p, q) { return Math.abs(p[1] - q[1]) > 0.006 ? p[1] - q[1] : p[0] - q[0]; })[0];
-          var h = HD.filter(function (w) { return w[1] < f[1] && f[1] - w[1] < 0.4 && w[0] <= f[0] + 0.01 && f[0] - w[0] < 0.3; }).sort(function (p, q) { return q[1] - p[1]; })[0];
-          if (h) { var hx = HD.filter(function (w) { return w !== h && w[0] > h[0] + 0.05 && Math.abs(w[1] - h[1]) < 0.5; }).map(function (w) { return w[0]; }).sort(function (p, q) { return p - q; })[0] || 1, col = W.filter(function (w) { return w[0] >= h[0] - 0.01 && w[0] + w[2] < hx - 0.005 && Math.abs(w[1] - h[1]) < 0.45; }); x = Math.max.apply(null, col.map(function (w) { return w[0] + w[2]; }).concat([h[0] + 0.2])); y = h[1] + h[3] / 2; mode = "r"; }
-          else { x = f[0] - 0.028; y = f[1] + f[3] / 2; }
-        }
-      }
-      if (x < 0) return;
-      var k = Math.round(y * 120) + ":" + Math.round(x * 30); if (used[k]) return; used[k] = 1;
-      var b = document.createElement("button"); b.className = "eb-tp " + mode; b.dataset.tp = i; b.textContent = "▶"; b.title = t[0] + " 듣기";
-      if (mode === "m") { var im0 = app.querySelector("#eb-img"), asp = im0 && im0.naturalWidth ? im0.naturalHeight / im0.naturalWidth : 0.707, sz = Math.min(3.4, rowH * 100 * asp * 0.9); b.style.width = sz + "cqw"; b.style.fontSize = sz * 0.48 + "cqw"; }
-      b.style.left = Math.max(mode === "r" ? 0 : 0.03, x) * 100 + "%"; b.style.top = y * 100 + "%"; ov.appendChild(b);
-      b.onclick = function (e) {
-        e.stopPropagation(); var on = b.classList.contains("on"); stopAll(); if (on) return;
-        var r = run; (rep && t[2] ? loopRep(i, r) : playOneTrack(i, r)).then(function () { if (r === run) mark(-1); }).catch(function () { });
-      };
-    });
+    // Use the existing track list and audio panel without covering the printed questions.
   }
   // RC 문장 구조: 단어를 누르면 그 문장의 주어·동사·목적어를 네모로 채우고 선으로 연결, 한 번 더 누르면 사라짐
   var SVM = {}, svOn = -1, SVD = d.sv || [];
