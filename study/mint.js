@@ -1,20 +1,13 @@
-/* 메이크토익 학습실 민트 디자인 (2026-12-18)
-   - 기능 코드는 건드리지 않고 화면 색만 바꿉니다: 앱·패치가 만드는 <style>과 인라인 색(주황 계열)을 민트 계열로 바꿔 줍니다.
+/* 메이크토익 학습실 로고 색상 디자인 (2026-12-18)
+   - 기능 코드는 건드리지 않고 화면 색만 바꿉니다: 앱·패치가 만드는 <style>과 인라인 색(주황 계열)을 로고 색상로 바꿔 줍니다.
    - 화면 전환: 주소(#)가 바뀔 때만 본문을 살짝 올려 보여 줍니다(투명도 변화 없음 → 깜빡임 없음).
      같은 화면에서 버튼을 눌러 다시 그릴 때는 움직이지 않습니다.
    - 팝업: 어두운 배경 팝업이 뜨면 배경이 부드럽게 들어오고 뒤 화면이 살짝 올라갑니다.
    - 이 파일과 mint.css를 빼면 예전 디자인으로 돌아갑니다. */
 (function () {
   if (window.MKST_MINT) return; window.MKST_MINT = 1;
-  var MAP = {
-    "E95721": "00796B", "FF581F": "00897B", "F26B1D": "00897B", "FF8A3D": "26A69A", "E8702A": "00796B", "F28C28": "26A69A",
-    "C2410C": "00695C", "FF713E": "2BB39B", "FF9A6B": "4DB6A5", "FFB27A": "80CBC0", "7A2A0C": "0B4F45",
-    "FFF4EC": "EBFAF4", "FF8257": "90F6D9", "FFF1E6": "ECFAF5", "FFF9F5": "F2FBF8", "FFF8F3": "F2FBF8", "FFF8F2": "F2FBF8", "FFF3EC": "ECFAF5", "FFF1E3": "ECFAF5",
-    "FFFBF7": "F5FCFA", "FFF6F0": "EEFAF6", "FFF6EF": "EEFAF6", "FFF3EA": "ECFAF5", "FFF5EF": "EEFAF6", "FFF0E8": "E9F8F3", "FFF2EA": "ECFAF5",
-    "FFE3D6": "D7F5EA", "FFE9DC": "D7F5EA", "FFE8DA": "D7F5EA",
-    "FFD2B8": "BFE9DC", "FFD3BC": "BFE9DC", "FFC9AE": "BFE9DC", "F6D3BC": "BFE9DC", "F3DACD": "BFE9DC", "FFD6C7": "BFE9DC"
-  };
-  var RGBA = { "233,87,33": "0,121,107", "255,88,31": "0,137,123", "255,145,60": "38,166,154", "242,107,29": "0,137,123" };
+  var MAP = {"E95721":"F0562A","FF581F":"F0562A","FFF4EC":"EFF3FA"};
+  var RGBA = {"233,87,33":"240,86,42","255,88,31":"240,86,42","255,145,60":"255,142,96","242,107,29":"240,86,42"};
   var HEX = new RegExp("#(" + Object.keys(MAP).join("|") + ")\\b", "gi");
   var RG = /rgba?\(\s*(233\s*,\s*87\s*,\s*33|255\s*,\s*88\s*,\s*31|255\s*,\s*145\s*,\s*60|242\s*,\s*107\s*,\s*29)/g;
   function swap(s) {
@@ -97,7 +90,7 @@
     var shelf=course.querySelector('[data-ebt0]');
     function trimIcon(el){
       if(el && el.firstChild && el.firstChild.nodeType===3){
-        var t=el.firstChild, s=t.data.replace(/^[\s🎧📖📘📚📁📂🎁📅📆📝💳🎥🎬🎦🎞📹🗂️]+/u,'');
+        var t=el.firstChild, s=t.data.replace(/^[\s🎧📖📘📚📁📂🎁📅📆📝💳🎥🎬🎦🎞🎥📹📼🎬🗂️]+/u,'');
         if(s!==t.data)t.data=s;
       }
     }
