@@ -122,8 +122,79 @@
     });
   }
 
+
+  P.bell="M5 10a7 7 0 0 1 14 0v5l2 3H3l2-3zM10 21h4";
+  P.chat="M21 11a9 8 0 0 1-12 7.6L4 21l1.4-5A9 8 0 1 1 21 11ZM8 10h8m-8 4h5";
+  P.cal="M4 5h16v16H4zM8 3v4m8-4v4M4 10h16M9 15l2 2 4-4";
+  P.mic="M9 5a3 3 0 1 1 6 0v7a3 3 0 1 1-6 0zM5 11a7 7 0 0 0 14 0M12 18v4M9 22h6";
+  P.clock="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l4 2";
+  P.hint="M9 18v-2a7 7 0 1 1 6 0v2zM10 21h4";
+  P.repeat="M4 11V8a2 2 0 0 1 2-2h14l-3-3m3 3-3 3M20 13v3a2 2 0 0 1-2 2H4l3 3m-3-3 3-3";
+  P.layers="M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5";
+  function stripPrefix(el){
+    var t=el&&el.firstChild;
+    if(!t||t.nodeType!==3)return;
+    var s=t.data.replace(/^[\s\u2600-\u27ff\uFE0F\u200d\u{1F300}-\u{1FAFF}▶■‹]+/u,'');
+    if(s!==t.data)t.data=s;
+  }
+  function inlineIcon(el,k){
+    if(!el||el.querySelector('svg'))return;
+    stripPrefix(el);
+    el.classList.add('mi-inline');
+    el.insertAdjacentHTML('afterbegin',ic(k,19));
+  }
+  function icons(w){
+    inlineIcon(document.querySelector('.mk-top .mk-main'),'home');
+    inlineIcon(document.querySelector('.mk-top .q:not(.mk-main)'),'chat');
+    inlineIcon(w.querySelector('[data-nt] > div:first-child b'),'bell');
+    inlineIcon(w.querySelector('[data-att] > div:first-child b'),'cal');
+    inlineIcon(w.querySelector('.mt-week-toggle'),'cal');
+    w.querySelectorAll('[data-mybox] button:not(.mi-tile)').forEach(function(b){
+      b.classList.add('mi-tile');
+      stripPrefix(b.querySelector('b'));
+      b.insertAdjacentHTML('afterbegin',ic(b.dataset.go==='#/eb/voc'?'star':'note',24));
+    });
+    stripPrefix(w.querySelector('[data-mynote]'));
+    w.querySelectorAll('[data-lvgo]:not(.mi-live)').forEach(function(b){
+      if(b.querySelector('.lv-dot')||!b.firstElementChild)return;
+      b.classList.add('mi-live');stripPrefix(b.querySelector('b'));
+      b.firstElementChild.insertAdjacentHTML('afterbegin',ic('video',23));
+    });
+    w.querySelectorAll('.serbar button').forEach(function(b){inlineIcon(b,'repeat')});
+    w.querySelectorAll('button.row:not(.mt-entry):not(.mi-tile)').forEach(function(row){
+      var b=row.querySelector(':scope > .t b'),pill=row.querySelector(':scope > .pill');
+      if(!b||!pill)return;
+      var title=b.textContent,route=row.dataset.go||'',kind;
+      if(row.hasAttribute('data-pick'))kind='layers';
+      else if(row.hasAttribute('data-sp')||route==='#/spay')kind='pay';
+      else if(row.dataset.mkgo)kind=row.dataset.mkgo==='LC'?'head':'book';
+      else if(route==='#/dict')kind='mic';
+      else if(route==='#/tbl'||route==='#/rec')kind='video';
+      else if(route==='#/mk')kind='note';
+      else if(route==='#/free')kind='gift';
+      else if(row.getAttribute('style')?.includes('linear-gradient') && row.hasAttribute('data-go')){
+        kind=/단어|VOCA/.test(title)?'cards':/과제/.test(title)?'task':/오답|필기/.test(title)?'pen':/강의|영상|녹화/.test(title)?'video':/듣기|LC/.test(title)?'head':'book';
+      }
+      if(!kind){
+        if(/^[📖📚📂📘🎧🎥📝✍️📑📁📒🎬📅🎯🔊⭐]/u.test(title))inlineIcon(b,keyOf(title)||(/✍|📝/.test(title)?'pen':/🎥|🎬/.test(title)?'video':'book'));
+        return;
+      }
+      row.classList.add('mt-entry','mi-extra');
+      if(row.hasAttribute('data-pick')&&row.querySelector('.t').textContent.includes('이번 달'))row.classList.add('mi-current');
+      stripPrefix(b);
+      pill.insertAdjacentHTML('afterbegin',ic(kind,24));
+      var tail=row.lastChild;
+      if(tail.nodeType===3&&tail.data.trim()==='›')tail.data='';
+      row.insertAdjacentHTML('beforeend',ic('next',19));
+    });
+    w.querySelectorAll('.dc-tab').forEach(function(b){inlineIcon(b,b.textContent.includes('교재')?'book':'task')});
+    var buttons={'[data-dcsh]':'mic','[data-dcall],[data-dcpl],[data-dcorg]':'play','[data-dcslow]':'clock','[data-dchint]':'hint','[data-dcans]':'note','[data-dcchk]':'check','[data-dcctx]':'book','#eb-trep':'repeat','#eb-tog':'head','#eb-pdf':'pdf','#tb-all':'play'};
+    Object.keys(buttons).forEach(function(sel){w.querySelectorAll(sel).forEach(function(b){inlineIcon(b,buttons[sel])})});
+  }
+
   function decoAll() {
     var w = document.querySelector(".mkst .wrap"); if (!w) return;
+    icons(w);
     [].forEach.call(w.querySelectorAll(".top .back"), function (b) { if (b.querySelector(".mt-ic")) return; var k = keyOf(b.textContent); if (k) deco(b, k); });
     if (!w.querySelector("#eb-sc")) return;
     var bar = w.querySelector(".eb-bar");
