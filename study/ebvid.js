@@ -98,9 +98,9 @@ function ebvAfterQ(q, i) {
 
 // A single, initially closed folder for each reader page.
 function ebvFolder(){
-  var wrap=document.createElement('details');
+  var wrap=document.createElement('section');
   wrap.className='ql-folder';
-  wrap.innerHTML='<summary><svg aria-hidden="true" viewBox="0 0 32 28" width="30" height="27" fill="none"><path d="M2 6a3 3 0 0 1 3-3h8l3 4h11a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3Z" fill="#1f3864"/><path d="M3 10h26" stroke="#879cbd" stroke-width="1.5"/><path d="M14 13.5V22l7-4.25Z" fill="#ff986a"/></svg><b>해설 영상</b><small></small><i aria-hidden="true"></i></summary><div class="ql-list"></div>';
+  wrap.innerHTML='<button class="ql-toggle" type="button" aria-expanded="false"><svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" fill="none"><rect x="2" y="4" width="20" height="16" rx="4" stroke="currentColor" stroke-width="1.7"/><path d="M10 8l6 4-6 4z" fill="#ff986a"/></svg><b>해설강의</b><small></small><span>열기</span><i aria-hidden="true"></i></button><div class="ql-list"></div>';
   function button(parent,label,title,src) {
     if(!src)return;
     var b=document.createElement('button');b.type='button';b.className='ql-link';
@@ -135,7 +135,19 @@ function ebvFolder(){
   function mount(before){
     var count=rail.childElementCount;
     if(!count&&wrap.children.length===2)return;
-    wrap.querySelector('summary small').textContent=count?count+'개':'목록';
+    var toggle=wrap.querySelector('.ql-toggle'), panel=document.createElement('div');
+    panel.id='lecture-panel-'+(ebvFolder.seq=(ebvFolder.seq||0)+1);
+    panel.className='ql-panel-body';panel.hidden=true;
+    toggle.setAttribute('aria-controls',panel.id);
+    toggle.querySelector('small').textContent=count?count+'개':'목록';
+    while(toggle.nextSibling)panel.appendChild(toggle.nextSibling);
+    wrap.appendChild(panel);
+    toggle.onclick=function(){
+      var open=panel.hidden;
+      panel.hidden=!open;
+      toggle.setAttribute('aria-expanded',String(open));
+      toggle.querySelector('span').textContent=open?'접기':'열기';
+    };
     before.before(wrap);
   }
   return {offer:offer,catalog:catalog,mount:mount,linkCount:function(){return used.size;},append:function(b){wrap.appendChild(b);}};
