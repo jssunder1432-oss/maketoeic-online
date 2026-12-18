@@ -1340,7 +1340,7 @@ window.MKFitSheet=function(sc,pg,n,m,goP,disableInk){
         window.addEventListener("resize",fit);
         img.addEventListener("load",fit);
         if(window.ResizeObserver){ro=new ResizeObserver(fit);ro.observe(sc);}
-        fit();buttons[3].focus({preventScroll:true});
+        fit();buttons[2].focus({preventScroll:true});
         if(request&&root.requestFullscreen&&!document.fullscreenElement){
           try{root.requestFullscreen().then(function(){
             if(!root.classList.contains("eb-full")){if(document.fullscreenElement===root)document.exitFullscreen().catch(function(){});return;}
@@ -1349,8 +1349,8 @@ window.MKFitSheet=function(sc,pg,n,m,goP,disableInk){
         }
       }
       buttons[0].onclick=function(){goP(n-1);};
-      buttons[2].onclick=function(){goP(n+1);};
-      buttons[3].onclick=closeFit;
+      buttons[1].onclick=function(){goP(n+1);};
+      buttons[2].onclick=closeFit;
       open.onclick=function(){show(true);};
       if(root.classList.contains("eb-full"))show(false);
       if(!EB.fitWatch){
