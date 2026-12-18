@@ -115,16 +115,43 @@ function wpIntro(part, pick, back, start) {
   pick.forEach(function (x) { var s = part === 5 ? (x.q && x.q.sub) || wpSub({ q: x.q, type: x.q && x.q.qtype }) : (x.q && x.q.qtype) || ""; cnt[s] = (cnt[s] || 0) + 1; });
   var mx = Math.max.apply(null, A.subs.map(function (o) { return o.n; }).concat([1]));
   var rows = A.subs.map(function (o, i) {
-    return `<div style="padding:9px 0;border-bottom:1px solid #EEF1F5"><div style="display:flex;align-items:center;gap:8px;font-size:15px"><b style="flex:1;color:${i === 0 ? "#C8202B" : "#172844"}">${i + 1}. ${esc(String(o.s).replace(/^PART \d · /, ""))}</b><span style="font-weight:800;color:#A13A2C">틀림 ${o.n}</span><span style="font-weight:800;color:#1F4E8C">→ ${cnt[o.s] || o.got || 0}문제</span></div>` +
+    return `<div style="padding:9px 0;border-bottom:1px solid #EEF1F5"><div style="display:flex;align-items:center;gap:8px;font-size:15px"><b style="flex:1;color:${i === 0 ? "#C8202B" : "#172844"}">${i + 1}. ${esc(String(o.s).replace(/^PART \d · /, ""))}</b><span style="font-weight:800;color:#A13A2C">틀림 ${o.n}</span><span style="font-weight:800;color:#1F4E8C"></span></div>` +
       `<div style="height:8px;background:#EEF1F5;border-radius:6px;margin-top:6px;overflow:hidden"><i style="display:block;height:100%;width:${Math.round(o.n / mx * 100)}%;background:${i === 0 ? "#E95721" : "#F2B33D"}"></i></div>` +
       (part === 5 && o.t && o.t !== o.s ? `<div style="font-size:12.5px;color:#5B6573;margin-top:4px">${esc(o.t)}${o.nos.length ? " · 틀린 번호 " + esc(o.nos.join(", ")) : ""}</div>` : "") + `</div>`;
   }).join("");
   render(topbar("유형별 강화 추가문제") +
-    `<div class="card hero"><span class="kicker">PART ${part} · 취약 유형 분석</span><h1>틀린 ${A.tot}문제 분석 결과</h1><p>틀린 문제의 유형을 나눠서, 많이 틀린 유형일수록 문제를 더 많이 넣었어요. ${part === 5 ? "2022~2026 정기토익 기출에서 같은 유형만 골랐어요." : ""}</p></div>` +
+    `<div class="card hero"><span class="kicker">PART ${part} · 취약 유형 분석</span><h1>틀린 ${A.tot}문제 분석 결과</h1><p>틀린 문제의 유형을 나눠서, 많이 틀린 유형일수록 문제를 더 많이 넣어요. ${part === 5 ? "2022~2026 정기토익 기출에서 같은 유형만 골랐어요." : ""}</p></div>` +
     `<div class="card"><b style="font-size:16px">📊 취약 유형</b>${rows}</div>` +
-    `<button class="btn" id="wp-go" style="padding:15px;font-size:16px">🎯 맞춤 ${pick.length}문제 풀기 시작</button><button class="btn ghost" data-go="${back}">돌아가기</button>`);
+    `<div class="card"><b style="font-size:16px">✏️ 몇 문제 풀까요?</b><p style="margin:4px 0 8px;font-size:13.5px;color:#33404F">고른 개수 안에서도 많이 틀린 유형이 더 많이 나와요.</p><div id="wp-n" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">` +
+      WP_NS.filter(function (n, i) { return n <= pick.length || i === 0; }).concat(pick.length > 10 && WP_NS.indexOf(pick.length) < 0 ? [pick.length] : []).map(function (n) { n = Math.min(n, pick.length); return `<button class="btn ghost" data-wpn="${n}" style="padding:12px 0;font-size:16px;font-weight:900">${n}문제</button>`; }).join("") + `</div></div>` +
+    `<button class="btn" id="wp-go" style="padding:15px;font-size:16px">🎯 맞춤 문제 풀기 시작</button><button class="btn ghost" data-go="${back}">돌아가기</button>`);
   bindCommon();
-  var g = document.getElementById("wp-go"); if (g) g.onclick = start;
+  var sel = Math.min(WP_DEF, pick.length), g = document.getElementById("wp-go");
+  function mark() {
+    app.querySelectorAll("[data-wpn]").forEach(function (b) { var on = +b.dataset.wpn === sel; b.style.background = on ? "#172844" : ""; b.style.color = on ? "#fff" : ""; });
+    if (g) g.textContent = "🎯 맞춤 " + sel + "문제 풀기 시작";
+  }
+  app.querySelectorAll("[data-wpn]").forEach(function (b) { b.onclick = function () { sel = +b.dataset.wpn; try { ls("wpn", String(sel)); } catch (e) { } mark(); }; });
+  if (!app.querySelector('[data-wpn="' + sel + '"]')) { var f = app.querySelector("[data-wpn]"); if (f) sel = +f.dataset.wpn; }
+  mark();
+  if (g) g.onclick = function () { start(wpCut(part, pick, sel)); };
+}
+// 고른 개수만큼: 세부 유형 비율을 지키며 줄인다
+var WP_NS = [10, 20, 30, 50], WP_DEF = 20;
+try { var _wn = +ls("wpn"); if (_wn) WP_DEF = _wn; } catch (e) { }
+function wpCut(part, pick, n) {
+  if (n >= pick.length) return pick;
+  var by = {}, order = [];
+  pick.forEach(function (x) { var s = part === 5 ? (x.q && x.q.sub) || wpSub({ q: x.q, type: x.q && x.q.qtype }) : (x.q && x.q.qtype) || ""; if (!by[s]) { by[s] = []; order.push(s); } by[s].push(x); });
+  var A = WP_AN[part], w = {}; (A ? A.subs : []).forEach(function (o) { w[o.s] = o.n; });
+  order.sort(function (a, b) { return (w[b] || 0) - (w[a] || 0) || by[b].length - by[a].length; });
+  var out = [], i = 0;
+  while (out.length < n && order.some(function (s) { return by[s].length; })) {
+    // 많이 틀린 유형부터 돌아가며, 틀린 개수만큼 가중치를 줘서 뽑는다
+    order.forEach(function (s) { var k = Math.max(1, w[s] || 1); while (k-- > 0 && by[s].length && out.length < n) out.push(by[s].shift()); });
+    if (++i > 200) break;
+  }
+  return shuffle(out);
 }
 function onPickNew0(part, wrongTypes) {
 */});
@@ -137,7 +164,7 @@ window.MKST_PATCHES = (window.MKST_PATCHES || []).concat([
  ["function onSetKey(part) { return \"onset2:\" + (ON_SID[part] || ON_CTX) + \":\" + part; }", "function onSetKey(part) { return \"onset3:\" + (ON_SID[part] || ON_CTX) + \":\" + part + \":\" + (ON_SIG[part] || \"\"); }"],
  ["function onPick(part, wrongTypes) {\n  return onSetLoad(part)", "function onPick(part, wrongTypes) {\n  ON_SIG[part] = wpSig(part, wrongTypes); wpAnalyze(part, wrongTypes);\n  return onSetLoad(part)"],
  // 분석 화면을 먼저 보여 주고 시작
- ["    mixQuiz(\"PART \" + part + \" 유형별 강화 추가문제 \" + pick.length + \"문제\", \"RC\", pick, back);", "    wpIntro(part, pick, back, function () { mixQuiz(\"PART \" + part + \" 유형별 강화 추가문제 \" + pick.length + \"문제\", \"RC\", wpNum(pick), back); });"],
+ ["    mixQuiz(\"PART \" + part + \" 유형별 강화 추가문제 \" + pick.length + \"문제\", \"RC\", pick, back);", "    wpIntro(part, pick, back, function (sub) { mixQuiz(\"PART \" + part + \" 유형별 강화 추가문제 \" + sub.length + \"문제\", \"RC\", wpNum(sub), back); });"],
  // 교재 전자책: 틀린 문제 내용(해설·보기)을 넘겨 세부 유형을 판정
  ["list.push({ key: \"eb:\" + id + \":\" + n + \":\" + (q.uid || q.n), ok: st.p[i] === q.a, type: q.y });", "list.push({ key: \"eb:\" + id + \":\" + n + \":\" + (q.uid || q.n), ok: st.p[i] === q.a, type: q.y, q: q });"]
 ]);
