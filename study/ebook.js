@@ -672,7 +672,18 @@ function ebDraw(m, d) {
     T2.forEach(function (t, i) {
       var x = -1, y = -1, mode = "l", ws = tws(t);
       var pre = String(t[0]).replace(/\s*\d+\s*번.*$/, ""); if (pre !== gp) { gp = pre; gi++; }
-      if (d.tp) {
+      // 실전 '1–3번 대화' 같은 묶음: 그 묶음 첫 문제 번호 왼쪽에 ▶ (2026-12-18 — 단어 위치로 찾다가 묶음 일부만 버튼이 뜨던 문제 수정)
+      var rg = !d.tp && /(\d+)\s*[–-]\s*\d+\s*번/.exec(t[0]), qi = rg ? (d.q || []).findIndex(function (z) { return new RegExp("^P\\d-" + rg[1] + "$").test(z.n); }) : -1, qa = qi >= 0 && d.qp && d.qp[qi];
+      if (qa && qa.length > 2) {
+        var rows = {};
+        W.forEach(function (w) { if (w[1] < qa[1] - 0.003 && w[1] > qa[1] - 0.045 && w[0] < qa[2] && w[0] > qa[2] - 0.34) { var ky = Math.round(w[1] * 400); (rows[ky] = rows[ky] || []).push(w); } });
+        Object.keys(rows).forEach(function (ky) { if (rows[ky].length < 3 || rows[ky].some(function (w) { return /^Questions?$/.test(w[6]); })) delete rows[ky]; });
+        var best = null;
+        Object.keys(rows).forEach(function (ky) { var r = rows[ky], mx = Math.min.apply(null, r.map(function (w) { return w[0]; })); if (!best || mx < best.x - 0.004 || (Math.abs(mx - best.x) <= 0.004 && r[0][1] < best.y)) best = { x: mx, y: r[0][1], h: r[0][3] }; });
+        if (best) { x = Math.max(0.035, best.x - 0.013); y = best.y + best.h / 2; mode = "l"; }
+      }
+      if (x >= 0) { }
+      else if (d.tp) {
         var tq = d.tp.filter(function (z) { return z[0] === i; })[0]; if (!tq) return; x = tq[1]; y = tq[2]; mode = "m"; rowH = d.tph || rowH;
       } else if (QP.length) {
         var nm = /(\d+)\s*번/.exec(t[0]), st = SETS.length === 1 ? QP : SETS[gi], q = st && nm ? st[+nm[1] - 1] : null;
