@@ -51,6 +51,60 @@
       try { c.animate([{ translate: "0 10px" }, { translate: "0 0" }], { duration: 220, easing: "cubic-bezier(.2,.7,.25,1)" }); } catch (e) { }
     });
   }
+
+  /* ---------- 아이콘 버튼 (시안의 선 아이콘 + 글자) ----------
+     버튼 자체(아이디·클릭 동작)는 그대로 두고 안의 그림 글자(이모지·화살표)만 선 아이콘으로 바꿉니다.
+     앱이 버튼 글자를 다시 쓰면(예: 필기 ↔ 필기 중) 바뀐 글자로 다시 꾸밉니다. */
+  var P = {
+    list: "M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1", prev: "M15 5l-7 7 7 7", next: "M9 5l7 7-7 7",
+    minus: "M5 12h14", plus: "M5 12h14M12 5v14", stop: "M6 6h12v12H6z", play: "M7 4l13 8-13 8Z",
+    download: "M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5", home: "M3 10l9-8 9 8v11h-6v-7H9v7H3z",
+    camera: "M3 7h4l2-3h6l2 3h4a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1ZM16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z",
+    pen: "M4 15L17 2l5 5L9 20l-6 1zM14 5l5 5", head: "M3 15v-3a9 9 0 0 1 18 0v3M3 14q0-2 4-2v8q-4 0-4-2zM21 14q0-2-4-2v8q4 0 4-2z",
+    book: "M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14", note: "M5 3h10l4 4v14H5zM9 11h6M9 15h4", star: "M12 2l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1Z",
+    check: "M5 12l5 5 9-10", pdf: "M5 3h10l4 4v14H5zM9 13h6M9 17h4M14 3v5h5"
+  };
+  function ic(k, w) { return '<svg class="mt-ic" aria-hidden="true" width="' + (w || 19) + '" height="' + (w || 19) + '" viewBox="0 0 24 24" fill="' + (k === "play" || k === "stop" ? "currentColor" : "none") + '" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="' + P[k] + '"/></svg>'; }
+  var STRIP = /^[\s\u2190-\u21FF\u2300-\u23FF\u2460-\u27BF\u2B00-\u2BFF\uFE0F\u200D\u2039\u203A\uFF0B\uFF0D\u2713\u2714]+|[\s\u2190-\u21FF\u25A0-\u25FF\u2039\u203A\uFE0F]+$|[\uD83C-\uDBFF][\uDC00-\uDFFF]\uFE0F?/g;
+  function clean(t) { return String(t || "").replace(STRIP, "").replace(STRIP, "").replace(/\s+/g, " ").trim(); }
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function deco(b, k, fixed, small) {
+    if (!b || b.querySelector(".mt-ic")) return;
+    var sm = b.querySelector("small"), raw = sm ? sm.textContent : b.textContent, lb = fixed != null ? fixed : clean(raw);
+    if (!b.getAttribute("aria-label") && lb) b.setAttribute("aria-label", lb);
+    b.innerHTML = ic(k, small ? 22 : 19) + (lb ? (small ? "<small>" : '<span class="mt-lb">') + esc(lb) + (small ? "</small>" : "</span>") : "");
+    b.classList.add("mt-btn");
+  }
+  function keyOf(t) {
+    if (/^\s*◀/.test(t)) return "prev"; if (/▶\s*$/.test(t) && !/^\s*▶/.test(t)) return "next";
+    if (/^\s*(▶|⏵)/.test(t)) return "play"; if (/^\s*(■|⏹)/.test(t)) return "stop"; if (/^\s*⬇/.test(t)) return "download";
+    if (/^\s*📑/.test(t)) return "list"; if (/^\s*📸/.test(t)) return "camera"; if (/^\s*✏️?/.test(t)) return "pen";
+    if (/^\s*🎧/.test(t)) return "head"; if (/^\s*🏠/.test(t)) return "home"; if (/^\s*‹/.test(t)) return "prev";
+    if (/^\s*📒/.test(t)) return "note"; if (/^\s*⭐/.test(t)) return "star"; if (/^\s*📄/.test(t)) return "pdf"; if (/^\s*✅/.test(t)) return "check";
+    return null;
+  }
+  function decoAll() {
+    var w = document.querySelector(".mkst .wrap"); if (!w) return;
+    [].forEach.call(w.querySelectorAll(".top .back"), function (b) { if (b.querySelector(".mt-ic")) return; var k = keyOf(b.textContent); if (k) deco(b, k); });
+    if (!w.querySelector("#eb-sc")) return;
+    var bar = w.querySelector(".eb-bar");
+    if (bar) [].forEach.call(bar.children, function (b) {
+      if (b.tagName !== "BUTTON" || b.querySelector(".mt-ic")) return;
+      if (b.id === "eb-zo") return deco(b, "minus", "축소"); if (b.id === "eb-zi") return deco(b, "plus", "확대");
+      if (b.id === "eb-cap") return deco(b, "camera", "캡처"); if (b.id === "eb-inkb") return deco(b, "pen", "필기");
+      var t = b.textContent.trim(); if (t === "◀") return deco(b, "prev", "이전 쪽"); if (t === "▶") return deco(b, "next", "다음 쪽");
+      if (/📑/.test(t)) return deco(b, "list", "목차");
+    });
+    [].forEach.call(w.querySelectorAll(".eb-tt button, .eb-tch button, .eb-nav button, #eb-qgo, .wrap > div > .btn.ghost"), function (b) {
+      if (b.querySelector(".mt-ic")) return; var k = keyOf(b.textContent); if (k) deco(b, k);
+    });
+    [].forEach.call(document.querySelectorAll(".mkst .eb-camf, .mkst .eb-audf, .mkst .eb-inkf"), function (b) {
+      if (b.querySelector(".mt-ic")) return; deco(b, b.classList.contains("eb-camf") ? "camera" : b.classList.contains("eb-audf") ? "head" : "pen", null, true);
+    });
+  }
+  var decoQ = 0;
+  function decoSoon() { if (decoQ) return; decoQ = requestAnimationFrame(function () { decoQ = 0; try { decoAll(); } catch (e) { } }); }
+
   /* ---------- 전자책 진행 막대 (몇 쪽 / 전체) ---------- */
   function ebProg(w) { var s = w.querySelector && w.querySelector("#eb-sel"); if (s && s.options.length) w.style.setProperty("--ebp", ((s.selectedIndex + 1) / s.options.length * 100).toFixed(1) + "%"); }
   /* ---------- 팝업 배경 ---------- */
@@ -65,10 +119,10 @@
     var w = document.querySelector(".mkst .wrap"); if (w) [].forEach.call(w.children, function (c) { if (!c.classList.contains("mt-fx") && fixedish(c)) c.classList.add("mt-fx"); }); document.documentElement.classList.toggle("mt-pop", !!document.querySelector(".mt-ov")); }
   function markOverlay(el) { if (isOverlay(el)) { el.classList.add("mt-ov"); popState(); } }
   var mo = new MutationObserver(function (muts) {
-    var wrapChanged = null, removed = false;
+    var wrapChanged = null, removed = false, kids = false;
     muts.forEach(function (m) {
       if (m.type === "attributes") { var s = m.target.getAttribute("style"); if (hit(s)) m.target.setAttribute("style", swap(s)); return; }
-      if (m.removedNodes.length) removed = true;
+      kids = true; if (m.removedNodes.length) removed = true;
       [].forEach.call(m.addedNodes, function (n) {
         if (n.nodeType === 3 && m.target.tagName === "STYLE") return fixStyleEl(m.target);
         fixEl(n);
@@ -78,6 +132,7 @@
     });
     if (wrapChanged) { ebProg(wrapChanged); [].forEach.call(wrapChanged.children, function (c) { if (fixedish(c)) c.classList.add("mt-fx"); if (/fixed/.test(c.getAttribute("style") || "")) markOverlay(c); }); enter(wrapChanged); }
     if (removed) popState();
+    if (kids) decoSoon();
   });
   mo.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["style"] });
 })();

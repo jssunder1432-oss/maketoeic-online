@@ -197,3 +197,25 @@ html.mint .mkst .eb-ch .eb-sub button small{color:var(--m-sea2)}
   html.mint .mkst .eb-bar button{padding:9px 7px;min-height:39px;border-radius:10px}
   html.mint .mkst .eb-tt button{min-height:40px;padding:0 10px!important;font-size:13.5px!important}
 }
+
+/* ---------- 아이콘 버튼 (mint.js가 이모지를 선 아이콘으로 바꿈) ---------- */
+html.mint .mkst .mt-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+html.mint .mkst .mt-btn .mt-ic{flex:none}
+html.mint .mkst .btn.mt-btn{display:flex}
+html.mint .mkst .eb-nav .mt-btn:last-child{flex-direction:row-reverse}
+/* 쪽 이동 묶음: ◀ [쪽] ▶ 가 한 덩어리 */
+html.mint .mkst .eb-bar{align-items:stretch}
+html.mint .mkst .eb-bar .mt-btn[aria-label="이전 쪽"]{border-radius:12px 0 0 12px;margin-right:-5px}
+html.mint .mkst .eb-bar .mt-btn[aria-label="다음 쪽"]{border-radius:0 12px 12px 0;margin-left:-5px}
+html.mint .mkst .eb-bar #eb-sel{border-radius:0;box-shadow:none;background:#F0F6F5}
+html.mint .mkst .eb-bar #eb-zo{border-radius:12px 0 0 12px;margin-right:-5px}
+html.mint .mkst .eb-bar #eb-zi{border-radius:0 12px 12px 0;box-shadow:inset 1px 0 0 #C2E7DD}
+html.mint .mkst .eb-bar #eb-zo .mt-lb,html.mint .mkst .eb-bar #eb-zi .mt-lb,html.mint .mkst .eb-bar .mt-btn[aria-label="이전 쪽"] .mt-lb,html.mint .mkst .eb-bar .mt-btn[aria-label="다음 쪽"] .mt-lb,html.mint .mkst .eb-bar .mt-btn[aria-label="목차"] .mt-lb{display:none}
+html.mint .mkst .eb-bar #eb-cap{margin-left:6px}
+/* 떠 있는 버튼: 아이콘 + 작은 글자 */
+html.mint .mkst .eb-camf.mt-btn,html.mint .mkst .eb-audf.mt-btn,html.mint .mkst .eb-inkf.mt-btn{flex-direction:column;gap:1px;color:#fff}
+html.mint .mkst .eb-camf small,html.mint .mkst .eb-audf small,html.mint .mkst .eb-inkf small{font-size:10.5px;font-weight:800;line-height:1}
+@media (max-width:480px){html.mint .mkst .eb-bar .mt-lb{display:none}html.mint .mkst .eb-bar #eb-cap{margin-left:2px}html.mint .mkst .eb-bar .mt-btn{padding:9px 9px}}
+/* 뒤로·홈 버튼 */
+html.mint .mkst .top .back.mt-btn{gap:4px;padding-left:10px}
+html.mint .mkst .mt-btn > *{pointer-events:none}
