@@ -14,7 +14,7 @@ body .mkst{
   interpolate-size:allow-keywords;
 }
 html{scrollbar-color:#B8C1D1 transparent}
-body .mkst ::selection{background:#FFD6C7;color:var(--navy)}
+body .mkst ::selection{background:#BFE9DC;color:var(--navy)}
 
 /* 제목: 줄바꿈 균형, 자간 */
 body .mkst h1,body .mkst h2{text-wrap:balance}
@@ -93,7 +93,7 @@ body .mkst .wrap{padding-top:20px}
 /* 공통 카드: 굵은 색 테두리 대신 얇은 선, 넉넉한 둥근 모서리 */
 body .mkst .card{border:1px solid #E3E7EE!important;border-radius:22px;padding:22px 20px}
 body .mkst .card.hero{border:0!important;padding:30px 24px 28px;border-radius:24px}
-body .mkst .hero .kicker{letter-spacing:.14em;font-size:11.5px;color:#FF8257}
+body .mkst .hero .kicker{letter-spacing:.14em;font-size:11.5px;color:#90F6D9}
 body .mkst .hero h1{font-size:27px;margin-top:12px}
 body .mkst .hero p b{color:#fff}
 
@@ -104,13 +104,13 @@ body .mkst .card[data-nt] > div:first-child b{font-size:17px!important;letter-sp
 /* 출석 도장 카드 */
 body .mkst .card[data-att]{background:#fff!important}
 body .mkst .card[data-att] > div:first-child b{font-size:17px!important;letter-spacing:-.03em}
-body .mkst .card[data-att] > div:nth-child(2){border:0!important;background:#FFF3EC!important;border-radius:16px!important;padding:16px!important}
+body .mkst .card[data-att] > div:nth-child(2){border:0!important;background:#ECFAF5!important;border-radius:16px!important;padding:16px!important}
 body .mkst .card[data-att] > div:nth-child(2) > b{font-size:16px!important}
 body .mkst .card[data-att] .btn.sm{border-radius:12px;padding:12px 6px;font-size:14px;line-height:1.3}
 body .mkst button[data-attd]{border:0!important;background:#F1F3F7!important;transition:transform 160ms var(--ease-out),background-color 200ms ease}
 body .mkst button[data-attd]:active:not([disabled]){transform:scale(.94)}
 body .mkst button[data-attd][disabled]{opacity:.45!important}
-body .mkst button[data-attd][style*="solid #E95721"]{background:#fff!important;box-shadow:inset 0 0 0 2px var(--orange)}
+body .mkst button[data-attd][style*="solid #00796B"]{background:#fff!important;box-shadow:inset 0 0 0 2px var(--orange)}
 body .mkst button[data-attd][style*="solid #E0322B"]{background:#FFE7E3!important;box-shadow:inset 0 0 0 2px #E0322B}
 body .mkst button[data-attd] span:first-child{font-size:11.5px!important}
 
@@ -126,10 +126,10 @@ body .mkst .row{border-radius:20px;border-color:#E3E7EE}
 body .mkst .row[data-pick]{padding:22px 20px!important;background:#fff!important;border:1px solid #E3E7EE!important;font-size:20px;color:#9AA4B5}
 body .mkst .row[data-pick] .pill{background:#EEF1F6;color:var(--navy);font-weight:850}
 body .mkst .row[data-pick] .t b{font-size:18px!important;letter-spacing:-.03em;color:var(--ink)}
-body .mkst .row[data-pick][style*="#FFF4EC"]{background:#14233E!important;border-color:#14233E!important;color:#fff}
-body .mkst .row[data-pick][style*="#FFF4EC"] .t b{color:#fff}
-body .mkst .row[data-pick][style*="#FFF4EC"] .t small{color:#B9C5D8}
-body .mkst .row[data-pick][style*="#FFF4EC"] .pill{background:var(--orange);color:#fff}
+body .mkst .row[data-pick][style*="#EBFAF4"]{background:#14233E!important;border-color:#14233E!important;color:#fff}
+body .mkst .row[data-pick][style*="#EBFAF4"] .t b{color:#fff}
+body .mkst .row[data-pick][style*="#EBFAF4"] .t small{color:#B9C5D8}
+body .mkst .row[data-pick][style*="#EBFAF4"] .pill{background:var(--orange);color:#fff}
 
 /* 수업 결제: 그라데이션 대신 단색 */
 body .mkst .row[data-sp]{background:#fff!important;border:1px solid #E3E7EE!important;color:var(--ink)!important}

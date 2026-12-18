@@ -1,0 +1,101 @@
+/* 메이크토익 학습실 민트 디자인 (2026-12-18, 'MakeTOEIC mint UI 1218' 시안 기준)
+   기능 코드는 그대로 두고 화면만 바꿉니다. 이 파일과 mint.js를 빼면 예전 디자인으로 돌아갑니다. */
+
+html.mint{--m-deep:#0A2033;--m-deep2:#123551;--m-sea:#00796B;--m-sea2:#006355;--m-mint:#74F1CD;--m-tint:#E3F7F0;--m-tint2:#D8F8EF;--m-line:#E2EBE9;--m-bg:#F2F6F5;--m-ink:#102637;--m-sub:#4F6470;--m-ease:cubic-bezier(.2,.7,.25,1)}
+html.mint,html.mint body{background:var(--m-bg)}
+
+/* ---------- 상단 머리줄 ---------- */
+html.mint .mk-top{background:var(--m-deep);border-bottom:1px solid rgba(255,255,255,.08);backdrop-filter:none;-webkit-backdrop-filter:none}
+html.mint .mk-top a{color:#fff}
+html.mint .mk-top a small{color:var(--m-mint)}
+html.mint .mk-top .q{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14);color:#CEFFF4}
+html.mint .mk-top .mk-main{background:var(--m-mint);border-color:var(--m-mint);color:#0A3540}
+
+/* ---------- 기본 색 바꾸기 (앱 변수) ---------- */
+html.mint body .mkst{--navy:#0F2A3B;--orange:#00897B;--orange2:#00796B;--peach:#EEFAF6;--peachline:#BFE9DC;--bg:var(--m-bg);--line:var(--m-line);--sub:var(--m-sub);--ok:#0E8A5F;
+  background:transparent;color:var(--m-ink)}
+html.mint body .mkst ::selection{background:#BFF3E2;color:var(--m-ink)}
+html.mint body .mkst :focus-visible{outline-color:#18BA94}
+html.mint body .mkst{caret-color:var(--m-sea)}
+html.mint .mkst .wrap{position:relative}
+
+/* ---------- 상단 뒤로/제목 줄 ---------- */
+html.mint .mkst .top{background:#fff;border:1px solid var(--m-line);border-radius:18px;padding:8px;box-shadow:0 3px 10px rgba(18,52,51,.04)}
+html.mint .mkst .top .tt{color:var(--m-ink);font-weight:800;letter-spacing:-.02em}
+html.mint .mkst .top .back{background:#ECFBF5;border:1px solid #CDEFE3;color:#0F4A43;border-radius:999px}
+html.mint .mkst .top .back.mk-home{background:var(--m-deep2);border-color:var(--m-deep2);color:#CFFFF1}
+@media (hover:hover){html.mint .mkst .top .back:hover{border-color:var(--m-sea)}}
+
+/* ---------- 대표 카드(히어로) ---------- */
+html.mint .mkst .hero,html.mint body .mkst .hero{background:radial-gradient(ellipse at 88% 15%,#137A7B,transparent 64%),linear-gradient(115deg,var(--m-deep2),#104555);border:1px solid rgba(255,255,255,.12);border-radius:24px;box-shadow:0 12px 25px rgba(11,42,57,.12);isolation:isolate}
+html.mint .mkst .hero::after{content:"";position:absolute;right:-8px;top:10px;bottom:0;width:40%;max-width:230px;background:url(mint-art.svg) right center/contain no-repeat;pointer-events:none;z-index:-1;opacity:.95}
+html.mint .mkst .hero h1,html.mint .mkst .hero p,html.mint .mkst .hero .kicker{position:relative;max-width:68%}
+html.mint .mkst .hero .kicker{color:#90F6D9;letter-spacing:.11em}
+html.mint .mkst .hero p{color:#C2DFED}
+html.mint .mkst .hero .dday{background:rgba(116,241,205,.12);border-color:rgba(116,241,205,.35);color:#CFFFF1}
+html.mint .mkst .hero .btn:not(.ghost),html.mint .mkst .hero .btn.navy{background:var(--m-mint);color:#0A3540}
+@media (max-width:480px){html.mint body .mkst .hero::after{width:38%;top:auto;height:62%;opacity:.35}html.mint body .mkst .hero h1,html.mint body .mkst .hero p,html.mint body .mkst .hero .kicker{max-width:82%}}
+
+/* ---------- 카드 · 목록 ---------- */
+html.mint .mkst .card{border-color:var(--m-line);border-radius:20px;box-shadow:0 5px 16px rgba(18,52,51,.04)}
+html.mint .mkst .row{border-color:var(--m-line);border-radius:18px;padding:15px 16px;box-shadow:0 3px 10px rgba(18,52,51,.03)}
+html.mint .mkst .row .t b{font-weight:750;color:var(--m-ink)}
+html.mint .mkst .row .t small{color:var(--m-sub)}
+html.mint .mkst .row .pill,html.mint .mkst .pill{background:var(--m-tint2);color:#006353;border-radius:999px;font-weight:800}
+html.mint .mkst .row > .pill:first-child,html.mint .mkst .row > span.pill:first-child{min-width:52px;text-align:center;border-radius:14px;padding:7px 8px}
+@media (hover:hover){html.mint .mkst .row:hover{border-color:#9FDCCB;background:#FBFFFD;box-shadow:0 8px 20px -12px rgba(0,105,93,.35);transform:translateY(-1px)}}
+html.mint .mkst .row:active{transform:scale(.985)}
+html.mint .mkst .peach{background:#EEFAF6;border-color:#BFE9DC}
+html.mint .mkst h2{color:var(--m-ink)}
+html.mint .mkst .grp{color:var(--m-sea)}
+html.mint .mkst .sea b{background:var(--m-deep2)}
+html.mint .mkst .empty{color:var(--m-sub)}
+
+/* ---------- 버튼 ---------- */
+html.mint .mkst .btn{border-radius:14px;background:var(--m-sea);transition:transform 160ms var(--m-ease),background-color 200ms ease,color 200ms ease,border-color 200ms ease,filter 200ms ease}
+html.mint .mkst .btn.navy{background:var(--m-deep2)}
+html.mint .mkst .btn.ghost{background:#fff;color:#0F3D3A;border:1px solid var(--m-line)}
+html.mint .mkst .btn.kakao{background:#FEE500;color:#191919}
+@media (hover:hover){html.mint .mkst .btn:not([disabled]):not(.ghost):hover{filter:none;background:var(--m-sea2)}html.mint .mkst .btn.navy:not([disabled]):hover{background:#0B2A40}html.mint .mkst .btn.ghost:not([disabled]):hover{background:#ECFBF5;border-color:#9FDCCB}}
+html.mint .mkst .btn:not([disabled]):active{transform:scale(.97)}
+html.mint .mkst .seg{border-color:var(--m-line);border-radius:16px}
+html.mint .mkst .seg button{border-radius:12px}
+html.mint .mkst .seg button.on{background:var(--m-deep2);color:#fff}
+html.mint .mkst .seg.lv button.on,html.mint .mkst .seg.ar button.on.rc{background:var(--m-sea)}
+html.mint .mkst .seg.ar button.on.lc{background:var(--m-deep2)}
+html.mint .mkst .serbar{border-color:#9FDCCB;border-radius:16px}
+html.mint .mkst .serbar b{color:var(--m-sea)}
+html.mint .mkst input.in{border-radius:14px}
+html.mint .mkst input.in:focus{border-color:var(--m-sea);box-shadow:0 0 0 4px rgba(0,137,123,.14)}
+html.mint .mkst .pbar i,html.mint .mkst .bar i{background:var(--m-sea)}
+
+/* ---------- 단어 뜻 · 선택지 ---------- */
+html.mint .mkst .gw.on{background:#CFF3E6;color:var(--m-ink)}
+html.mint .mkst .gw.ph{text-decoration-color:#4DB6A5;background:#ECFAF5}
+html.mint .mkst .gpop{background:var(--m-deep2)}
+html.mint .mkst .gpop .gpp{background:var(--m-mint);color:#0A3540}
+
+/* ---------- 딕테이션관 ---------- */
+html.mint .mkst .dc-tab.on{background:var(--m-deep2);border-color:var(--m-deep2)}
+html.mint .mkst .dc-mode button.on{border-color:var(--m-sea);background:#ECFAF5;color:var(--m-sea2)}
+html.mint .mkst .dc-ln .spk{background:var(--m-deep2)}
+html.mint .mkst .dc-ln .spk.a{background:var(--m-sea)}
+html.mint .mkst .dc-in{color:var(--m-sea2);border-bottom-color:var(--m-sea);background:#EEFAF6}
+html.mint .mkst .dc-in:focus{background:#D7F5EA}
+html.mint .mkst .dc-sh{border-color:var(--m-deep2);border-radius:20px}
+html.mint .mkst .dc-pb,html.mint .mkst .dc-mini{background:var(--m-deep2)}
+html.mint .mkst .dc-mini.o{background:var(--m-sea)}
+
+/* ---------- 팝업: 배경이 들어오고 뒤 화면이 살짝 올라감 ---------- */
+@media (prefers-reduced-motion:no-preference){
+  html.mint .mkst .wrap > :not(.mt-fx){transition:translate 240ms var(--m-ease)}
+  html.mint.mt-pop .mkst .wrap > :not(.mt-ov):not(.mt-fx){translate:0 -6px}
+  html.mint .mt-ov{animation:mtFade 220ms ease-out}
+  html.mint .mt-ov > *{animation:mtRise 260ms var(--m-ease)}
+  html.mint .mkst .eb-auds,html.mint .mkst .eb-inkbar,html.mint .mkst .eb-pop{animation:mtRise 260ms var(--m-ease)}
+  @keyframes mtFade{from{background-color:rgba(10,32,51,0)}}
+  @keyframes mtRise{from{translate:0 18px}}
+}
+html.mint .mt-ov{backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+/* 깜빡임 방지: 누를 때 화면 전체가 하얗게 번쩍이지 않게 */
+html.mint,html.mint body{-webkit-tap-highlight-color:transparent}
