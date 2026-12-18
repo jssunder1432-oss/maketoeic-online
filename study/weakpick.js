@@ -104,6 +104,11 @@ function onPickNew(part, wrongTypes) {
     return pick;
   });
 }
+// 추가문제 번호는 원본 번호 대신 1번부터 순서대로 (원본 문항은 건드리지 않고 복사본에만)
+function wpNum(pick) {
+  var n = 0;
+  return pick.map(function (x) { if (x.set) return x; n++; var y = {}; for (var k in x) y[k] = x[k]; y.q = {}; for (var j in x.q) y.q[j] = x.q[j]; y.q.no = n; y.q.label = String(n); return y; });
+}
 // 취약 유형 분석 화면 → 시작
 function wpIntro(part, pick, back, start) {
   var A = WP_AN[part] || wpAnalyze(part, null), cnt = {};
@@ -132,7 +137,7 @@ window.MKST_PATCHES = (window.MKST_PATCHES || []).concat([
  ["function onSetKey(part) { return \"onset2:\" + (ON_SID[part] || ON_CTX) + \":\" + part; }", "function onSetKey(part) { return \"onset3:\" + (ON_SID[part] || ON_CTX) + \":\" + part + \":\" + (ON_SIG[part] || \"\"); }"],
  ["function onPick(part, wrongTypes) {\n  return onSetLoad(part)", "function onPick(part, wrongTypes) {\n  ON_SIG[part] = wpSig(part, wrongTypes); wpAnalyze(part, wrongTypes);\n  return onSetLoad(part)"],
  // 분석 화면을 먼저 보여 주고 시작
- ["    mixQuiz(\"PART \" + part + \" 유형별 강화 추가문제 \" + pick.length + \"문제\", \"RC\", pick, back);", "    wpIntro(part, pick, back, function () { mixQuiz(\"PART \" + part + \" 유형별 강화 추가문제 \" + pick.length + \"문제\", \"RC\", pick, back); });"],
+ ["    mixQuiz(\"PART \" + part + \" 유형별 강화 추가문제 \" + pick.length + \"문제\", \"RC\", pick, back);", "    wpIntro(part, pick, back, function () { mixQuiz(\"PART \" + part + \" 유형별 강화 추가문제 \" + pick.length + \"문제\", \"RC\", wpNum(pick), back); });"],
  // 교재 전자책: 틀린 문제 내용(해설·보기)을 넘겨 세부 유형을 판정
  ["list.push({ key: \"eb:\" + id + \":\" + n + \":\" + (q.uid || q.n), ok: st.p[i] === q.a, type: q.y });", "list.push({ key: \"eb:\" + id + \":\" + n + \":\" + (q.uid || q.n), ok: st.p[i] === q.a, type: q.y, q: q });"]
 ]);

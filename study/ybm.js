@@ -1,4 +1,4 @@
-/* 유형별 강화 추가문제 화면 = YBM(기출 TEST 흑백) 디자인 + 'MAKE TOEIC' 흐린 워터마크 (2026-11-08)
+/* 유형별 강화 추가문제 화면 = YBM(기출 TEST 흑백) 디자인 (2026-11-08) — 워터마크는 2026-12-19 삭제
    - 문항 · 선택지 Helvetica, 번호만 왼쪽에 거는 hanging indent, (A)~(D) 괄호 표기, 흑백
    - PART 6 지문 Helvetica / PART 7 지문 Times, 검정 테두리 상자
    - 화면 위 '유형별 강화 추가문제'일 때만 적용 */
@@ -6,7 +6,7 @@
   var css = document.createElement("style");
   css.textContent = [
     ".mk-ybm .twocol .card,.mk-ybm .twocol .passage{position:relative;overflow:hidden;background:#fff!important;border:1px solid #111!important;border-radius:3px!important;color:#000;box-shadow:none!important}",
-    ".mk-ybm .twocol .card::after,.mk-ybm .twocol .passage::after{content:'MAKE TOEIC';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-28deg);font:900 clamp(40px,12vw,72px)/1 Helvetica,Arial,sans-serif;letter-spacing:.06em;color:rgba(0,0,0,.07);pointer-events:none;white-space:nowrap;z-index:0}",
+    ".mk-ybm .twocol .card::after,.mk-ybm .twocol .passage::after{content:none!important;display:none!important}",
     ".mk-ybm .qb{position:relative;z-index:1;padding-left:2.5em}",
     ".mk-ybm .qb .qno{position:absolute;left:0;top:0;color:#000;font:700 16.5px/1.55 Helvetica,Arial,sans-serif}",
     ".mk-ybm .qb .sent,.mk-ybm .qb .qt{display:inline;font:400 16.5px/1.55 Helvetica,Arial,'Liberation Sans',sans-serif;color:#000;margin:0}",
