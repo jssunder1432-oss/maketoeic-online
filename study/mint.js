@@ -300,7 +300,53 @@
     });
   }
   var decoQ = 0;
-  function decoSoon() { if (decoQ) return; decoQ = requestAnimationFrame(function () { decoQ = 0; try { var menu=document.querySelector(".mkst .wrap"); if(menu)seasonMenu(menu); decoAll(); } catch (e) { } }); }
+  // Clean new UI text only after route-specific icons have been installed.
+  P.eraser='M3 13l10-10 8 8-10 10H8l-5-5zM7 9l8 8M11 21h10';
+  P.type='M4 7V4h16v3M12 4v16m-4 0h8';
+  P.ruler='M2 16L16 2l6 6L8 22zM6 12l3 3m1-7 3 3m1-7 3 3';
+  P.lock='M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3m-4 4v3';
+  P.sound='M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q6 7 0 14';
+  var marks = /(?:[0-9#*]\ufe0f?\u20e3|[\u{1F000}-\u{1FAFF}\u2600-\u2604\u260e\u2611\u2614\u2615\u261d\u263a\u2699\u26a0\u26a1\u26bd\u2702\u2705\u2708-\u270f\u2712\u2714\u2716\u2728\u274c\u274e\u2753-\u2757\u2764\u2795\u2796\u27a1\u2b05-\u2b07\u2b50\u2b55\u23f0-\u23f3\u23f8-\u23fa]|[✏✍⬇▶◀⏱]\ufe0f)\ufe0f?[\u{1f3fb}-\u{1f3ff}]?(?:\u200d\p{Extended_Pictographic}\ufe0f?)*/gu;
+  var uiIcons={'📚':'book','📖':'book','📘':'book','📁':'layers','📂':'layers','🔒':'lock','📸':'camera','📏':'ruler','🧽':'eraser','🔤':'type','📝':'note','🖊':'pen','🖍':'pen','✍':'pen','✏':'pen','🗑':'trash','📄':'pdf','📤':'send','🔁':'repeat','🔊':'sound','🎧':'head','🎤':'mic','📢':'bell','🎥':'video','🎬':'video','📊':'stats','📅':'cal','💳':'pay','⭐':'star','💡':'hint','📋':'task','🎯':'target','⬇':'download','🏠':'home','✅':'check'};
+  var plain={'✅':'✓','✔':'✓','❎':'×','❌':'×','✖':'×','🔴':'●','🟢':'●','🟠':'●','🔵':'●','⚠':'주의','🔒':'잠금','📌':'고정','⭐':'★','❓':'?','❗':'!','➕':'+','➖':'−','➡':'→','⬅':'←','⬇':'↓','⬆':'↑','▶':'▶','◀':'◀','⏸':'Ⅱ','⏹':'■','⏱':'시간'};
+  var dirty=new Set();
+  function collectUI(n){
+    if(n.nodeType===3){ if(n.data.search(marks)>=0)dirty.add(n); return; }
+    if(n.nodeType!==1||n.matches('script,style,svg,textarea,[contenteditable],.eb-pg'))return;
+    var walk=document.createTreeWalker(n,NodeFilter.SHOW_TEXT),t;
+    while((t=walk.nextNode()))if(t.data.search(marks)>=0)dirty.add(t);
+  }
+  function tidyUI(t){
+    var el=t.parentElement;
+    if(!el||!t.isConnected||el.isContentEditable||el.closest('script,style,svg,textarea,pre,code,noscript,.eb-pg,[data-word],.passage,.question,.stem,.choices,[translate=no]'))return;
+    var btn=el.closest('button,a,[role=button]'),raw=t.data,found=raw.match(marks);
+    if(!found)return;
+    var sign=found[0].replace(/\ufe0f/g,''),key=uiIcons[sign],rest=raw.replace(marks,'').trim();
+    var heading=el.closest('h1,h2,h3,h4,h5,h6,.kicker,b,strong');
+    var lead=raw.trimStart().startsWith(found[0]);
+    var icon=btn&&key&&lead&&!btn.querySelector('svg')&&!btn.classList.contains('row')&&!el.closest('option');
+    if(icon){
+      var holder=document.createElement('span');
+      holder.innerHTML=ic(key,btn.hasAttribute('data-it')?21:17);
+      var svg=holder.firstChild;
+      svg.style.cssText='vertical-align:middle;pointer-events:none;flex:none';
+      if(!btn.textContent.replace(marks,'').trim()&&!btn.hasAttribute('aria-label'))
+        btn.setAttribute('aria-label',btn.title||({'lock':'잠금','sound':'듣기','star':'즐겨찾기','trash':'삭제','download':'다운로드','camera':'캡처','pen':'필기','send':'보내기','repeat':'반복','home':'홈','check':'확인'}[key]||key));
+      el.insertBefore(svg,t);
+    }
+    var next=raw.replace(marks,function(m,i){
+      var c=m.replace(/\ufe0f/g,'');
+      if(m.endsWith('\u20e3'))return m[0];
+      if(icon&&i===raw.indexOf(found[0]))return '';
+      if((heading||el.closest(".hero"))&&rest&&lead&&i===raw.indexOf(found[0])&&!/^[🔒✅❌]/u.test(c))return '';
+      if(plain[c])return plain[c];
+      return rest||icon||el.querySelector('svg')||el.children.length?'':(btn?'›':'');
+    });
+    if(lead&&!icon&&next.trim())next=next.replace(/^[ \t]+/,'');
+    if(next!==raw)t.data=next;
+  }
+  function flushUI(){dirty.forEach(tidyUI);dirty.clear();}
+  function decoSoon() { if (decoQ) return; decoQ = requestAnimationFrame(function () { decoQ = 0; try { var menu=document.querySelector(".mkst .wrap"); if(menu)seasonMenu(menu); decoAll(); } catch (e) { } flushUI(); }); }
 
   /* ---------- 전자책 진행 막대 (몇 쪽 / 전체) ---------- */
   function ebProg(w) { var s = w.querySelector && w.querySelector("#eb-sel"); if (s && s.options.length) w.style.setProperty("--ebp", ((s.selectedIndex + 1) / s.options.length * 100).toFixed(1) + "%"); }
@@ -344,10 +390,11 @@
     var wrapChanged = null, removed = false, kids = false;
     muts.forEach(function (m) {
       if (m.type === "attributes") { var s = m.target.getAttribute("style"); if (hit(s)) m.target.setAttribute("style", swap(s)); return; }
+      if(m.type==='characterData'){collectUI(m.target);if(dirty.size)decoSoon();return;}
       kids = true; if (m.removedNodes.length) removed = true;
       [].forEach.call(m.addedNodes, function (n) {
         if (n.nodeType === 3 && m.target.tagName === "STYLE") return fixStyleEl(m.target);
-        fixEl(n);
+        collectUI(n);fixEl(n);
         if (n.nodeType === 1 && (n.parentNode === document.body || (n.parentNode && n.parentNode.classList && n.parentNode.classList.contains("mkst")) || /position:\s*fixed/.test(n.getAttribute("style") || ""))) markOverlay(n);
       });
       if (m.target.classList && m.target.classList.contains("wrap") && m.target.parentNode && m.target.parentNode.classList.contains("mkst")) wrapChanged = m.target;
@@ -356,5 +403,6 @@
     if (removed) popState();
     if (kids) { decoSoon(); weekCard(); }
   });
-  mo.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["style"] });
+  if(document.body){collectUI(document.body);decoSoon();}
+  mo.observe(document.documentElement, { childList: true, characterData:true, subtree: true, attributes: true, attributeFilter: ["style"] });
 })();
