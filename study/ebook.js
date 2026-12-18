@@ -12,7 +12,7 @@ var EB_PDF = { 1: [["s1_book", "시즌1 수업교재 PDF", "메이크토익_시�
 function ebPdfFolder(ser) {
   if (ls("ebtab") === "1" || ls("ebtab") === "2") return ""; // 기초 RC 입문·풀패키지 전자책에는 시즌 교재 PDF 안 보임 (2026-12-11)
   var F = EB_PDF[ser] || []; if (!F.length) return "";
-  return `<div class="eb-fd"><b>📁 원본 PDF 받기 <small>Season ${ser}</small></b>${F.map(function (f) { return `<a class="row" href="${EB_BASE}files/${f[0]}.pdf?v=1217d" download="${esc(f[2])}" target="_blank" rel="noopener"><span class="pill" style="background:${/ans/.test(f[0]) ? "#1E8E5A" : "#172844"};color:#fff">${/ans/.test(f[0]) ? "해설" : "교재"}</span><span class="t"><b>${esc(f[1])}</b><small>${f[3]} · 누르면 내려받아요</small></span>⬇</a>`; }).join("")}</div>`;
+  return `<div class="eb-fd"><b>📁 원본 PDF 받기 <small>Season ${ser}</small></b>${F.map(function (f) { return `<a class="row" href="${EB_BASE}files/${f[0]}.pdf?v=1217d" download="${esc(f[2])}"><span class="pill" style="background:${/ans/.test(f[0]) ? "#1E8E5A" : "#172844"};color:#fff">${/ans/.test(f[0]) ? "해설" : "교재"}</span><span class="t"><b>${esc(f[1])}</b><small>${f[3]} · 누르면 내려받아요</small></span>⬇</a>`; }).join("")}</div>`;
 }
 var EB_BOOKS = { 1: [{ id: "b1", nm: "교재1", sub: "문제 교재" }, { id: "bb", nm: "기초 RC 입문", sub: "기초 교재 · 평생 무료" }, { id: "r1", nm: "풀패키지 RC 모의고사", sub: "기출 Season 1 · 10회" }], 2: [{ id: "b2", nm: "교재2", sub: "문제 교재" }, { id: "bb", nm: "기초 RC 입문", sub: "기초 교재 · 평생 무료" }, { id: "r2", nm: "풀패키지 RC 모의고사", sub: "기출 Season 2 · 10회" }], 3: [{ id: "b3", nm: "통합 교재", sub: "문제 교재" }, { id: "bb", nm: "기초 RC 입문", sub: "기초 교재 · 평생 무료" }, { id: "r3", nm: "풀패키지 RC 모의고사", sub: "기출 Season 3 · 10회" }] };
 var EB = { meta: {}, page: {} };
@@ -147,7 +147,7 @@ function ebFreePdf() {
   return "";   // 2026-11-06: 비회원 교재 PDF는 10,000원 추가 비용 — 무료 내려받기 없앰
   if (typeof payPart !== "function" || !payPart()) return "";
   var n = curSer(), F = EB_PDF[n] || []; if (!F.length) return "";
-  return `<div class="card" style="border:2px solid #1E8E5A;background:#F1FBF5"><b style="font-size:17px">📘 교재 PDF 무료 제공 <small style="font-weight:700;color:#33404F">Season ${n}</small></b><p style="margin:4px 0 10px;font-size:14px;color:#33404F">수강권에 포함된 교재예요. 눌러서 내려받으세요.</p>${F.map(function (f) { return `<a class="row" href="${EB_BASE}files/${f[0]}.pdf?v=1217d" download="${esc(f[2])}" target="_blank" rel="noopener"><span class="pill" style="background:${/ans/.test(f[0]) ? "#1E8E5A" : "#172844"};color:#fff">PDF</span><span class="t"><b>⬇ ${esc(f[1])}</b><small>${esc(f[2])} · ${esc(f[3])}</small></span>›</a>`; }).join("")}</div>`;
+  return `<div class="card" style="border:2px solid #1E8E5A;background:#F1FBF5"><b style="font-size:17px">📘 교재 PDF 무료 제공 <small style="font-weight:700;color:#33404F">Season ${n}</small></b><p style="margin:4px 0 10px;font-size:14px;color:#33404F">수강권에 포함된 교재예요. 눌러서 내려받으세요.</p>${F.map(function (f) { return `<a class="row" href="${EB_BASE}files/${f[0]}.pdf?v=1217d" download="${esc(f[2])}"><span class="pill" style="background:${/ans/.test(f[0]) ? "#1E8E5A" : "#172844"};color:#fff">PDF</span><span class="t"><b>⬇ ${esc(f[1])}</b><small>${esc(f[2])} · ${esc(f[3])}</small></span>›</a>`; }).join("")}</div>`;
 }
 function ebRoomBox() {
   var al = allowedSeries().slice().sort(), cur = curSer(), rows = [];
@@ -155,7 +155,10 @@ function ebRoomBox() {
     ebBooks(n).filter(function (b) { return b.id !== "bb"; }).forEach(function (b) {
       rows.push(`<button class="row" data-ebt0="1" data-go="#/eb/all/${n}" style="${n === cur ? "background:linear-gradient(125deg,#5B2A86,#8E4FD1);color:#fff;border:0" : ""}"><span class="pill" style="background:${n === cur ? "#fff" : "#5B2A86"};color:${n === cur ? "#5B2A86" : "#fff"}">S${n}</span><span class="t"><b style="${n === cur ? "color:#fff" : ""}">📖 ${esc(b.nm)}</b><small style="${n === cur ? "color:#fff" : ""}">Season ${n} 교재 · LC · RC 전체${n === cur ? " · 지금 Season" : ""}</small></span>›</button>`);
     });
-    if ((EB_PDF[n] || []).length) rows.push(`<button class="row" data-ebt0="1" data-go="#/eb/all/${n}" style="border:1.5px dashed #172844"><span class="pill" style="background:#172844;color:#fff">PDF</span><span class="t"><b>📁 원본 PDF 받기</b><small>교재 PDF · 해설지 PDF 내려받기 (목차 맨 아래)</small></span>›</button>`);
+    (EB_PDF[n] || []).forEach(function(f){
+      var title=/ans/.test(f[0])?"해설지 PDF 받기":"교재 PDF 받기";
+      rows.push(`<a class="row" href="${EB_BASE}files/${f[0]}.pdf?v=1217d" download="${esc(f[2])}" style="text-decoration:none;display:flex;align-items:center;gap:12px;color:#14264a"><span style="display:grid;place-items:center;background:#eef2fb;color:#1f3864;width:42px;height:42px;border-radius:12px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></span><span class="t"><b>${title}</b><small>Season ${n} · ${f[3]}</small></span></a>`);
+    });
   });
   if (!rows.length) return "";
   return `<div style="border:2px solid #5B2A86;border-radius:18px;padding:12px 12px 2px;margin:0 0 14px;background:#fff"><div style="display:flex;align-items:baseline;flex-wrap:wrap;gap:8px;margin:2px 4px 10px"><b style="font-size:17px;color:#172844">📚 교재 전자책</b><small style="color:#33404F;font-size:13px">단어 누르면 품사·뜻 · LC 지문 누르면 원본 음원 · 정답 매기기</small></div>${rows.join("")}</div>`;
@@ -197,7 +200,7 @@ function viewEbPage(id, n) {
     var z = +(ls("ebz2") || 1);
     var ch = (m.toc || []).filter(function (c) { return n >= c.p && n <= c.e; })[0];
     var opts = []; for (var i = 1; i <= m.n; i++) opts.push(i);
-    render(topbar(bk.nm + " · " + n + "쪽") + `<div class="eb-tip eb-fit-head"><b>${ch ? esc(ch.t) : esc(bk.nm)}</b><button type="button" id="eb-fit" title="문제지 한 쪽 전체 보기"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg>전체화면</button></div>` +
+    render(topbar(bk.nm + " · " + n + "쪽") + (ch ? `<p class="eb-tip" style="margin-top:-6px"><b>${esc(ch.t)}</b></p>` : "") +
       `<div class="eb-bar"><button data-ebtoc="1" title="목차로 나가기" aria-label="목차" style="padding:0;width:34px;min-width:34px;flex:0 0 34px">📑</button><button data-ebn="${n - 1}" ${n <= 1 ? "disabled" : ""}>◀</button><select id="eb-sel" style="min-width:64px;flex:1 1 64px">${opts.map(function (i) { return `<option value="${i}" ${i === n ? "selected" : ""}>${i} / ${m.n}쪽</option>`; }).join("")}</select><button data-ebn="${n + 1}" ${n >= m.n ? "disabled" : ""}>▶</button><button id="eb-zo">－</button><button id="eb-zi">＋</button><button id="eb-cap" title="화면 캡처 → 필기 노트" style="background:#FFF4EC;border-color:#E95721">📸</button><button class="eb-inkb" id="eb-inkb" title="필기" style="background:#EEF4FF;border-color:#1F5FD6">✏️</button></div>
       <div id="eb-trk" class="eb-trk" style="display:none"></div>
       <div class="eb-scroll" id="eb-sc"><div class="eb-pg" id="eb-pg" style="width:${z * 100}%"><img id="eb-img" alt="${n}쪽" src="${EB_BASE + id}/i/${n}.webp?v=${m.v || 1}"><div id="eb-ov"></div></div></div>
@@ -260,89 +263,9 @@ function viewEbPage(id, n) {
     app.querySelector("#eb-cap").onclick = function () { ebCapture(bk, n, sc, pg); };
     ebCamFloat(function () { ebCapture(bk, n, sc, pg); });
     ebInk(id, n, sc, pg); app.querySelector("#eb-inkb").onclick = function () { ebInkToggle(); };
-    // Fit the live page, including its answer and word layers, without changing the saved zoom.
-    (function(){
-      var root=document.documentElement, open=app.querySelector("#eb-fit"), img=pg.querySelector("img");
-      var nav=document.createElement("div");
-      nav.className="eb-fit-nav";
-      nav.innerHTML='<button type="button" aria-label="이전 쪽" '+(n<=1?'disabled':'')+'>‹ 이전</button><span>'+n+' / '+m.n+'쪽</span><button type="button" aria-label="다음 쪽" '+(n>=m.n?'disabled':'')+'>다음 ›</button><button type="button" aria-label="전체화면 닫기">닫기</button>';
-      sc.appendChild(nav);
-      var buttons=nav.querySelectorAll("button"), ro, saved, native=false;
-      function fit(){
-        if(!saved || !img.naturalWidth || !sc.isConnected)return;
-        var css=getComputedStyle(sc), h=sc.clientHeight-parseFloat(css.paddingTop)-parseFloat(css.paddingBottom);
-        var width=Math.floor(h*img.naturalWidth/img.naturalHeight);
-        if(width>0)pg.style.setProperty("--fit-width",width+"px");
-      }
-      function fs(){if(native&&!document.fullscreenElement)closeFit();}
-      function key(e){
-        if(e.key==="Escape"&&!document.querySelector(".eb-pop"))closeFit();
-      }
-      function leave(){
-        if(!saved)return;
-        var state=saved; saved=null;
-        if(ro)ro.disconnect();
-        window.removeEventListener("resize",fit);
-        document.removeEventListener("fullscreenchange",fs);
-        document.removeEventListener("keydown",key);
-        img.removeEventListener("load",fit);
-        sc.classList.remove("eb-fitted");
-        pg.style.removeProperty("--fit-width");
-        sc.scrollLeft=state.x;sc.scrollTop=state.y;
-        if(EB.leaveFit===leave)EB.leaveFit=null;
-      }
-      function closeFit(){
-        if(!saved)return;
-        var pos=saved;
-        root.classList.remove("eb-full");
-        leave();
-        if(EB.fitNative&&document.fullscreenElement===root&&document.exitFullscreen)document.exitFullscreen().catch(function(){});
-        EB.fitNative=false;
-        if(open.isConnected){
-          open.focus({preventScroll:true});
-          window.scrollTo(pos.wx,pos.wy);
-          requestAnimationFrame(function(){if(sc.isConnected&&!saved){sc.scrollLeft=pos.x;sc.scrollTop=pos.y;}});
-        }
-      }
-      function show(request){
-        if(saved)return;
-        if(EB.leaveFit)EB.leaveFit();
-        if(EBI.on)ebInkToggle(false);
-        ebHide();ebSideClose();
-        saved={x:sc.scrollLeft,y:sc.scrollTop,wx:window.scrollX,wy:window.scrollY};
-        EB.leaveFit=leave;
-        root.classList.add("eb-full");sc.classList.add("eb-fitted");
-        sc.scrollTop=sc.scrollLeft=0;
-        native=!!(EB.fitNative&&document.fullscreenElement===root);
-        document.addEventListener("fullscreenchange",fs);
-        document.addEventListener("keydown",key);
-        window.addEventListener("resize",fit);
-        img.addEventListener("load",fit);
-        if(window.ResizeObserver){ro=new ResizeObserver(fit);ro.observe(sc);}
-        fit();buttons[3].focus({preventScroll:true});
-        if(request&&root.requestFullscreen&&!document.fullscreenElement){
-          try{root.requestFullscreen().then(function(){
-            if(!root.classList.contains("eb-full")){if(document.fullscreenElement===root)document.exitFullscreen().catch(function(){});return;}
-            native=EB.fitNative=true;fit();
-          }).catch(fit);}catch(e){fit();}
-        }
-      }
-      buttons[0].onclick=function(){goP(n-1);};
-      buttons[2].onclick=function(){goP(n+1);};
-      buttons[3].onclick=closeFit;
-      open.onclick=function(){show(true);};
-      if(root.classList.contains("eb-full"))show(false);
-      if(!EB.fitWatch){
-        EB.fitWatch=true;
-        window.addEventListener("hashchange",function(){
-          if(/^#\/eb\/[^/]+\/\d+$/.test(location.hash))return;
-          if(EB.leaveFit)EB.leaveFit();
-          root.classList.remove("eb-full");
-          if(EB.fitNative&&document.fullscreenElement===root)document.exitFullscreen().catch(function(){});
-          EB.fitNative=false;
-        });
-      }
-    })();
+    requestAnimationFrame(function(){
+      if(sc.isConnected)window.MKFitSheet(sc,pg,n,m,goP,function(){if(EBI.on)ebInkToggle(false);ebHide();ebSideClose();});
+    });
     EB.cur = { nm: bk.nm, n: n, id: id };
     ebPage(id, n).then(function (d) { ebDraw(m, d); ebPs(d); ebQuiz(id, n, d); ebAudFloat(); ebvShortcuts(id,n,d,m); });
   }).catch(function () { render(topbar("교재 전자책") + '<div class="empty">전자책을 불러오지 못했어요. 새로고침해 주세요.</div>'); bindCommon(); });
@@ -1347,4 +1270,98 @@ window.MKST_PATCHES = (window.MKST_PATCHES || []).concat([
 // 5) 주소 연결
 ["  if (h[0] === \"pick\") return viewPick();\n", "  if (h[0] === \"pick\") return viewPick();\n  if (h[0] === \"eb\" && h[1] === \"all\") { if (h[2] && allowedSeries().indexOf(+h[2]) >= 0) ls(\"ser\", h[2]); return viewEb(true); }\n  if (h[0] === \"eb\" && h[1] === \"voc\") return viewEbVoc();\n  if (h[0] === \"eb\" && h[1] === \"note\") return viewEbNote();\n  if (h[0] === \"eb\" && h[1]) return viewEbPage(h[1], +h[2] || 1);\n  if (h[0] === \"eb\") return viewEb();\n"]
 ]);
+})();
+
+(function(){var EB={};
+    // Fit the live page, including its answer and word layers, without changing the saved zoom.
+window.MKFitSheet=function(sc,pg,n,m,goP,disableInk){
+      if(!sc||!pg||!sc.isConnected)return;
+      var root=document.documentElement,img=pg.querySelector("img");
+      var bar=sc.parentNode.querySelector(".eb-bar");
+      var head=bar.previousElementSibling;
+      if(!head||!head.classList.contains("eb-tip")){
+        head=document.createElement("div");bar.before(head);
+      }
+      head.classList.add("eb-fit-head");
+      var open=document.createElement("button");open.id="eb-fit";open.type="button";
+      open.innerHTML='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg>전체화면';head.appendChild(open);
+      var nav=document.createElement("div");
+      nav.className="eb-fit-nav";
+      nav.innerHTML='<button type="button" aria-label="이전 쪽" '+(n<=1?'disabled':'')+'>‹ 이전</button><span>'+n+' / '+m.n+'쪽</span><button type="button" aria-label="다음 쪽" '+(n>=m.n?'disabled':'')+'>다음 ›</button><button type="button" aria-label="전체화면 닫기">닫기</button>';
+      sc.appendChild(nav);
+      var buttons=nav.querySelectorAll("button"), ro, saved, native=false;
+      function fit(){
+        if(!saved || !img.naturalWidth || !sc.isConnected)return;
+        var css=getComputedStyle(sc), h=sc.clientHeight-parseFloat(css.paddingTop)-parseFloat(css.paddingBottom);
+        var width=Math.floor(h*img.naturalWidth/img.naturalHeight);
+        if(width>0)pg.style.setProperty("--fit-width",width+"px");
+      }
+      function fs(){if(native&&!document.fullscreenElement)closeFit();}
+      function key(e){
+        if(e.key==="Escape"&&!document.querySelector(".eb-pop"))closeFit();
+      }
+      function leave(){
+        if(!saved)return;
+        var state=saved; saved=null;
+        if(ro)ro.disconnect();
+        window.removeEventListener("resize",fit);
+        document.removeEventListener("fullscreenchange",fs);
+        document.removeEventListener("keydown",key);
+        img.removeEventListener("load",fit);
+        sc.classList.remove("eb-fitted");
+        pg.style.removeProperty("--fit-width");
+        sc.scrollLeft=state.x;sc.scrollTop=state.y;
+        if(EB.leaveFit===leave)EB.leaveFit=null;
+      }
+      function closeFit(){
+        if(!saved)return;
+        var pos=saved;
+        root.classList.remove("eb-full");
+        leave();
+        if(EB.fitNative&&document.fullscreenElement===root&&document.exitFullscreen)document.exitFullscreen().catch(function(){});
+        EB.fitNative=false;
+        if(open.isConnected){
+          open.focus({preventScroll:true});
+          window.scrollTo(pos.wx,pos.wy);
+          requestAnimationFrame(function(){if(sc.isConnected&&!saved){sc.scrollLeft=pos.x;sc.scrollTop=pos.y;}});
+        }
+      }
+      function show(request){
+        if(saved)return;
+        if(EB.leaveFit)EB.leaveFit();
+        disableInk();
+        saved={x:sc.scrollLeft,y:sc.scrollTop,wx:window.scrollX,wy:window.scrollY};
+        EB.leaveFit=leave;
+        root.classList.add("eb-full");sc.classList.add("eb-fitted");
+        sc.scrollTop=sc.scrollLeft=0;
+        native=!!(EB.fitNative&&document.fullscreenElement===root);
+        document.addEventListener("fullscreenchange",fs);
+        document.addEventListener("keydown",key);
+        window.addEventListener("resize",fit);
+        img.addEventListener("load",fit);
+        if(window.ResizeObserver){ro=new ResizeObserver(fit);ro.observe(sc);}
+        fit();buttons[3].focus({preventScroll:true});
+        if(request&&root.requestFullscreen&&!document.fullscreenElement){
+          try{root.requestFullscreen().then(function(){
+            if(!root.classList.contains("eb-full")){if(document.fullscreenElement===root)document.exitFullscreen().catch(function(){});return;}
+            native=EB.fitNative=true;fit();
+          }).catch(fit);}catch(e){fit();}
+        }
+      }
+      buttons[0].onclick=function(){goP(n-1);};
+      buttons[2].onclick=function(){goP(n+1);};
+      buttons[3].onclick=closeFit;
+      open.onclick=function(){show(true);};
+      if(root.classList.contains("eb-full"))show(false);
+      if(!EB.fitWatch){
+        EB.fitWatch=true;
+        window.addEventListener("hashchange",function(){
+          if(/^#\/eb\/[^/]+\/\d+$/.test(location.hash))return;
+          if(EB.leaveFit)EB.leaveFit();
+          root.classList.remove("eb-full");
+          if(EB.fitNative&&document.fullscreenElement===root)document.exitFullscreen().catch(function(){});
+          EB.fitNative=false;
+        });
+      }
+};
 })();
