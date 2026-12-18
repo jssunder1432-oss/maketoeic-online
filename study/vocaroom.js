@@ -26,6 +26,11 @@ function vocEb(n, t) {
   d.style.cssText = "position:fixed;inset:0;z-index:9999;background:#fff;display:flex;flex-direction:column";
   d.innerHTML = '<div style="display:flex;align-items:center;gap:8px;padding:10px 12px;background:#14264a;color:#fff;font-weight:800;font-size:15px"><span style="flex:1;min-width:0;word-break:keep-all">' + esc(t) + '</span><a href="' + esc(src) + '" target="_blank" rel="noopener" style="color:#fff;font-size:13px;text-decoration:underline">새 창</a><button id="voc-eb-x" style="border:0;background:#fff;color:#1D4E89;border-radius:10px;padding:7px 12px;font-weight:900">✕ 닫기</button></div><iframe title="VOCA 교재" src="' + esc(src) + '" style="flex:1;width:100%;border:0" allow="autoplay"></iframe>';
   (document.querySelector(".mkst") || document.body).appendChild(d);
+  if (window.MKST_VOCA30_ON && vocL().some(function(x){return +x.n===+n;})) {
+    var lesson=document.createElement("button");lesson.type="button";lesson.className="ql-voca";lesson.textContent="강의";
+    lesson.onclick=function(){ebvModal("VOCA "+n+"회 해설강의",vocBase()+"v/"+n+".mp4");};
+    d.querySelector("a").before(lesson);
+  }
   d.querySelector("#voc-eb-x").onclick = function () { d.remove(); };
 }
 function vocView(p) {

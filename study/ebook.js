@@ -235,7 +235,7 @@ function viewEbPage(id, n) {
     ebCamFloat(function () { ebCapture(bk, n, sc, pg); });
     ebInk(id, n, sc, pg); app.querySelector("#eb-inkb").onclick = function () { ebInkToggle(); };
     EB.cur = { nm: bk.nm, n: n, id: id };
-    ebPage(id, n).then(function (d) { ebDraw(m, d); ebPs(d); ebQuiz(id, n, d); ebAudFloat(); });
+    ebPage(id, n).then(function (d) { ebDraw(m, d); ebPs(d); ebQuiz(id, n, d); ebAudFloat(); ebvShortcuts(id,n,d,m); });
   }).catch(function () { render(topbar("교재 전자책") + '<div class="empty">전자책을 불러오지 못했어요. 새로고침해 주세요.</div>'); bindCommon(); });
 }
 var EBP = { stop: 0, cur: null };

@@ -610,3 +610,28 @@ html.mint .mkst .eb-tch button.mt-btn{justify-content:flex-start}
 html.mint .mkst :is(.eb-pop,.eb-side,.eb-inkbar,.eb-auds) button{touch-action:manipulation}
 html.mint .mkst .eb-pop .pl button svg{width:16px;height:16px}
 html.mint .mkst .eb-tog>svg{margin:0}
+
+/* Links sit outside the printed question and reuse the book's zoom coordinate space. */
+html.mint .mkst .ql-panel{background:white;border:1px solid #dce4ef;border-radius:14px;padding:10px 12px;margin:8px 0 12px;box-sizing:border-box;max-width:100%;min-width:0;color:#14264a}
+html.mint .mkst .ql-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:5px;font-size:15px}
+html.mint .mkst .ql-head button,html.mint .mkst .ql-pick>button:last-child{background:transparent;border:0;padding:6px;color:#36527a;font:inherit;font-weight:650;font-size:13px}
+html.mint .mkst .ql-row{display:flex;align-items:center;overflow-x:auto;gap:6px;scrollbar-width:thin;overscroll-behavior-x:contain;padding:2px 0 4px}
+html.mint .mkst .ql-row:empty{display:none}
+html.mint .mkst .ql-row.expanded,html.mint .mkst .ql-panel details>div{display:flex;flex-wrap:wrap;gap:6px;max-height:38dvh;overflow:auto}
+html.mint .mkst .ql-panel summary{color:#40577b;cursor:pointer;font-size:14px;font-weight:650;line-height:1.4;padding:10px 0;border-top:1px solid #e5eaf2;margin-top:4px}
+html.mint .mkst .ql-panel .ql-link,html.mint .mkst .ql-voca{display:inline-flex;min-height:40px;align-items:center;justify-content:center;gap:6px;flex:0 0 auto;max-width:100%;padding:9px 12px;line-height:1.38;white-space:normal;font-size:14px;font-weight:690;background:#eff3fa;color:#14264a;border-radius:10px;border:1px solid #dfe6f2;word-break:keep-all;overflow-wrap:anywhere}
+html.mint .mkst .ql-link svg{color:#d74415;flex:none;pointer-events:none}
+html.mint .mkst .ql-panel .ql-link:active{background:#ffe8dd;border-color:#f0562a}
+html.mint .mkst .ql-pick{background:#fff;max-width:min(90vw,400px);padding:18px;border:0;border-radius:18px;color:#14264a}
+html.mint .mkst .ql-pick::backdrop{background:#0e1f3c88}
+html.mint .mkst .ql-pick>*{display:block;margin:6px 0;width:100%}
+html.mint .mkst #eb-sc.ql-gutter{--rail:clamp(20px,5vw,30px);padding-inline:var(--rail);background:#f2f5fa;box-sizing:border-box;width:100%}
+html.mint .mkst #eb-pg>.ql-pin{position:absolute;z-index:5;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1px;padding:0;min-width:0;min-height:0;margin:0;transform:translateY(-50%);width:calc(var(--rail) - 2px);height:clamp(18px,4.2cqw,30px);border-radius:6px;border:0;background:#1f3864;color:white;font-size:clamp(9px,1.55cqw,12px);line-height:1;font-weight:720;font-variant-numeric:tabular-nums;box-shadow:none}
+html.mint .mkst #eb-pg>.ql-pin::before{content:"";width:6px;height:6px;background:#ff996d;clip-path:polygon(0 0,100% 50%,0 100%)}
+html.mint .mkst #eb-pg>.ql-left{right:calc(100% + 1px)}
+html.mint .mkst #eb-pg>.ql-right{left:calc(100% + 1px)}
+html.mint .mkst .ebv-md{z-index:2147483500}
+html.mint .mkst .ql-voca{background:#ff986a;min-height:35px;padding:7px 10px}
+
+html.mint .mkst .ql-panel .ql-row .ql-link{max-width:85%}
+html.mint .mkst .ql-panel .ql-pick .ql-link{display:flex;margin:8px 0}
