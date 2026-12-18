@@ -212,19 +212,45 @@ function viewEbPage(id, n) {
     // ‹ 뒤로 = 쪽 넘긴 기록을 되짚지 않고 바로 목차로 (쪽을 넘겨도 한 번에 나가기)
     app.querySelectorAll("[data-back],[data-ebtoc]").forEach(function (b) { if (b.dataset.back != null) b.textContent = "‹ 목차"; b.onclick = function () { ebHide(); ebSideClose(); go(ls("eball") === "1" ? "#/eb/all/" + ser : "#/eb"); }; });
     app.querySelectorAll("[data-ebn]").forEach(function (b) { b.onclick = function () { goP(+b.dataset.ebn); }; });
-    // 옆으로 밀어서 쪽 넘기기 (확대해서 옆으로 움직일 땐 가장자리에 닿은 뒤 한 번 더 밀면 넘어감, 필기 중엔 안 넘어감)
+    // One gesture per page. Only claim a vertical flick that starts at the relevant edge.
     (function () {
-      var sw = app.querySelector("#eb-sc"); if (!sw) return; var x0 = 0, y0 = 0, t0 = 0, sl0 = 0, multi = false;
-      sw.addEventListener("touchstart", function (e) { multi = e.touches.length > 1; if (multi) return; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; t0 = Date.now(); sl0 = sw.scrollLeft; }, { passive: true });
-      sw.addEventListener("touchend", function (e) {
-        if (multi || EBI.on || (window.visualViewport && window.visualViewport.scale > 1.05)) return;
-        var t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
-        if (Date.now() - t0 > 700 || Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 2) return;
-        var max = sw.scrollWidth - sw.clientWidth, moved = Math.abs(sw.scrollLeft - sl0) > 6;
-        if (moved) return;   // 확대해서 옆으로 움직인 것이면 넘기지 않음
-        if (dx < 0 && (max <= 4 || sl0 >= max - 4)) goP(n + 1);
-        else if (dx > 0 && sl0 <= 4) goP(n - 1);
-      }, { passive: true });
+      var sw=app.querySelector("#eb-sc"), start=null;
+      if(!sw)return;
+      function blocked(){return EBI.on || (window.visualViewport && window.visualViewport.scale>1.05) || document.querySelector(".mkst .eb-pop,.mkst .eb-side,.mkst .eb-auds,.mkst .ebv-md");}
+      function cancel(){start=null;}
+      function vertical(a,dy){
+        return z<=1.01 && Math.abs(sw.scrollTop-a.top)<6 &&
+          (dy<0 ? a.bottom<=4 && n<m.n : a.top<=4 && n>1);
+      }
+      sw.addEventListener("touchstart",function(e){
+        cancel();
+        if(e.touches.length!==1 || blocked() || e.target.closest("button,a,select,input,textarea,[contenteditable=true]"))return;
+        var t=e.touches[0];
+        start={id:t.identifier,x:t.clientX,y:t.clientY,time:Date.now(),left:sw.scrollLeft,top:sw.scrollTop,bottom:sw.scrollHeight-sw.clientHeight-sw.scrollTop};
+      },{passive:true});
+      sw.addEventListener("touchcancel",cancel,{passive:true});
+      sw.addEventListener("touchmove",function(e){
+        if(!start)return;
+        if(e.touches.length!==1||blocked())return cancel();
+        var t=e.touches[0],dx=t.clientX-start.x,dy=t.clientY-start.y;
+        if(Math.abs(dy)<7||Math.abs(dy)<1.7*Math.abs(dx))return;
+        if(!vertical(start,dy)||(!start.locked&&Date.now()-start.time>190))return cancel();
+        if(e.cancelable){e.preventDefault();start.locked=true;}
+      },{passive:false});
+      sw.addEventListener("touchend",function(e){
+        var a=start;cancel();
+        if(!a||e.touches.length||blocked()||!e.changedTouches.length)return;
+        var t=e.changedTouches[0],dx=t.clientX-a.x,dy=t.clientY-a.y,elapsed=Date.now()-a.time;
+        if(t.identifier!==a.id||elapsed>700||Math.abs(sw.scrollLeft-a.left)>6)return;
+        if(Math.abs(dy)>=68 && Math.abs(dy)>=1.7*Math.abs(dx) && elapsed<=550 && vertical(a,dy)){
+          if(e.cancelable)e.preventDefault();
+          goP(n+(dy<0?1:-1));return;
+        }
+        if(a.locked||Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*2)return;
+        var max=sw.scrollWidth-sw.clientWidth;
+        if(dx<0&&(max<=4||a.left>=max-4))goP(n+1);
+        else if(dx>0&&a.left<=4&&a.x>28)goP(n-1);
+      },{passive:false});
     })();
     app.querySelector("#eb-sel").onchange = function () { goP(+this.value); };
     var pg = app.querySelector("#eb-pg"), sc = app.querySelector("#eb-sc");
