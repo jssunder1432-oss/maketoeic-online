@@ -83,6 +83,52 @@
     if (/^\s*📒/.test(t)) return "note"; if (/^\s*⭐/.test(t)) return "star"; if (/^\s*📄/.test(t)) return "pdf"; if (/^\s*✅/.test(t)) return "check";
     return null;
   }
+
+  P.video="M2 5h13v14H2zM15 10l7-4v12l-7-4";
+  P.cards="M7 6h14v15H7zM3 16V2h13M11 16l3-6 3 6M12 14h4";
+  P.task="M8 5H4v16h16V5h-4M8 3h8v4H8zM8 14l3 3 5-6";
+  P.pay="M3 5h18v14H3zM3 10h18M7 15h4";
+  P.gift="M3 8h18v4H3zM5 12v9h14v-9M12 8v13M12 8C1 8 6 -2 12 8C18 -2 23 8 12 8";
+  function seasonMenu(w) {
+    var lc=w.querySelector('button[data-room="LC"]');
+    if(!lc)return;
+    var course=lc.parentElement;
+    if(course===w || !course.querySelector('[data-room="RC"]'))return;
+    var shelf=course.querySelector('[data-ebt0]');
+    function trimIcon(el){
+      if(el && el.firstChild && el.firstChild.nodeType===3){
+        var t=el.firstChild, s=t.data.replace(/^[\s🎧📖📘📚📁📂🎁📅📆📝💳🎥🎬🎦🎞📹🗂️]+/u,'');
+        if(s!==t.data)t.data=s;
+      }
+    }
+    course.classList.add('mt-course');
+    trimIcon(course.querySelector('div:first-child b'));
+    if(shelf){
+      var books=shelf.parentElement;
+      books.classList.add('mt-books');
+      var title=books.querySelector('div:first-child b');
+      if(title&&!title.querySelector('svg')){trimIcon(title);title.insertAdjacentHTML('afterbegin',ic('book',21));}
+    }
+    var bar=w.querySelector('.serbar');if(bar)bar.classList.add('mt-season');
+    w.querySelectorAll('button.row:not(.mt-entry)').forEach(function(row){
+      var pill=row.querySelector(':scope > .pill'),b=row.querySelector(':scope > .t b');
+      if(!pill||!b)return;
+      var name=b.textContent;
+      var k=row.dataset.room==='LC'?'head':row.dataset.room==='RC'?'book':
+        /무료강의/.test(name)?'gift':/VOCA/.test(name)?'cards':/PDF/.test(name)?'pdf':
+        /모의고사/.test(name)?'note':/녹화|다시보기/.test(name)?'video':
+        /오답노트/.test(name)?'pen':/매일 과제/.test(name)?'task':/결제/.test(name)?'pay':
+        /교재/.test(name)?'book':null;
+      if(!k)return;
+      row.classList.add('mt-entry');
+      trimIcon(b);
+      pill.insertAdjacentHTML('afterbegin',ic(k,24));
+      var tail=row.lastChild;
+      if(tail.nodeType===3 && tail.data.trim()==='›')tail.data='';
+      row.insertAdjacentHTML('beforeend',ic('next',19));
+    });
+  }
+
   function decoAll() {
     var w = document.querySelector(".mkst .wrap"); if (!w) return;
     [].forEach.call(w.querySelectorAll(".top .back"), function (b) { if (b.querySelector(".mt-ic")) return; var k = keyOf(b.textContent); if (k) deco(b, k); });
@@ -103,7 +149,7 @@
     });
   }
   var decoQ = 0;
-  function decoSoon() { if (decoQ) return; decoQ = requestAnimationFrame(function () { decoQ = 0; try { decoAll(); } catch (e) { } }); }
+  function decoSoon() { if (decoQ) return; decoQ = requestAnimationFrame(function () { decoQ = 0; try { var menu=document.querySelector(".mkst .wrap"); if(menu)seasonMenu(menu); decoAll(); } catch (e) { } }); }
 
   /* ---------- 전자책 진행 막대 (몇 쪽 / 전체) ---------- */
   function ebProg(w) { var s = w.querySelector && w.querySelector("#eb-sel"); if (s && s.options.length) w.style.setProperty("--ebp", ((s.selectedIndex + 1) / s.options.length * 100).toFixed(1) + "%"); }
@@ -155,7 +201,7 @@
       });
       if (m.target.classList && m.target.classList.contains("wrap") && m.target.parentNode && m.target.parentNode.classList.contains("mkst")) wrapChanged = m.target;
     });
-    if (wrapChanged) { ebProg(wrapChanged); [].forEach.call(wrapChanged.children, function (c) { if (fixedish(c)) c.classList.add("mt-fx"); if (/fixed/.test(c.getAttribute("style") || "")) markOverlay(c); }); enter(wrapChanged); }
+    if (wrapChanged) { try { seasonMenu(wrapChanged); } catch(e) {} ebProg(wrapChanged); [].forEach.call(wrapChanged.children, function (c) { if (fixedish(c)) c.classList.add("mt-fx"); if (/fixed/.test(c.getAttribute("style") || "")) markOverlay(c); }); enter(wrapChanged); }
     if (removed) popState();
     if (kids) { decoSoon(); weekCard(); }
   });

@@ -234,3 +234,46 @@ html.mint .mkst .row[data-pick][style*="#EBFAF4"] .t small{color:#cbe3e5}
 html.mint .mkst .row[data-pick][style*="#EBFAF4"] .pill{background:#74f1cd;color:#103c3c}
 html.mint .mkst .mt-btn > *{pointer-events:none}
 @media(max-width:540px){html.mint .mkst [data-att] .mt-week{grid-template-columns:repeat(auto-fit,minmax(52px,1fr))!important;gap:4px!important}}
+
+/* Season menu — same card and book list layout as the mint study room */
+html.mint body .mkst .wrap .mt-course{
+  background:#e4eeec!important;border:1px solid #d9e8e4!important;border-radius:23px!important;
+  padding:16px!important;margin:0 0 14px!important;box-sizing:border-box}
+html.mint body .mkst .wrap .mt-course>div:first-child{margin:4px 4px 16px!important}
+html.mint body .mkst .wrap .mt-course>div:first-child>.pill{display:none}
+html.mint body .mkst .wrap .mt-course>div:first-child b{font-size:20px!important;letter-spacing:-.04em;color:#102637!important}
+html.mint body .mkst .wrap .mt-course>div:first-child small,
+html.mint body .mkst .wrap .mt-books>div:first-child small{display:block;font-size:14px!important;line-height:1.5;color:#516871!important;font-weight:500!important;margin-top:4px}
+html.mint body .mkst .wrap .mt-course .mt-books{background:white!important;padding:16px 16px 4px!important;border-radius:18px!important;border:1px solid #e2ebe9!important;margin:0 0 12px!important}
+html.mint body .mkst .mt-books>div:first-child{display:block!important;margin:0 0 12px!important}
+html.mint body .mkst .mt-books>div:first-child b{display:flex;align-items:center;gap:8px;color:#00796b!important;font-size:17px!important}
+html.mint body .mkst .wrap .mt-season{background:#fff;border:1px solid #e2ebe9;border-radius:16px;padding:12px 16px}
+html.mint body .mkst .wrap .mt-season button{background:#d8f8ef;color:#006353;border:0;border-radius:12px;padding:10px 14px}
+html.mint body .mkst .wrap button.row.mt-entry{
+  background:#fff!important;border:1px solid #e2ebe9!important;border-radius:18px!important;
+  display:flex;align-items:center;gap:16px;min-height:82px;width:100%;padding:17px 19px!important;
+  box-shadow:0 5px 16px #12343306;color:#71879b!important;box-sizing:border-box;margin:0 0 12px!important;text-align:left}
+html.mint body .mkst .wrap .mt-course>button.row.mt-entry:last-child{margin-bottom:0!important}
+html.mint body .mkst .wrap .mt-books button.row.mt-entry{
+  padding:12px 2px!important;min-height:70px;border:0!important;border-top:1px solid #e2ebe9!important;border-radius:0!important;margin:0!important;box-shadow:none}
+html.mint body .mkst .wrap button.row.mt-entry>.pill{
+  display:grid;place-items:center;flex:0 0 46px;min-width:0;width:46px;height:46px;
+  background:#d8f8ef!important;color:#006353!important;border-radius:13px!important;
+  font-size:0!important;line-height:0;padding:0!important;gap:0;border:0!important}
+html.mint body .mkst .wrap button.row.mt-entry>.pill svg{grid-area:1/1}
+html.mint body .mkst .wrap button.row.mt-entry>.t{flex:1;min-width:0;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
+html.mint body .mkst .wrap button.row.mt-entry>.t b{display:block;color:#102637!important;font-size:18px!important;font-weight:750;line-height:1.35;letter-spacing:-.035em}
+html.mint body .mkst .wrap button.row.mt-entry>.t small{display:block;color:#536b76!important;font-size:14px!important;line-height:1.48;font-weight:450!important;margin-top:4px;white-space:normal}
+html.mint body .mkst .wrap button.row.mt-entry>.mt-ic{margin-left:auto;color:#67847e!important;flex:none}
+html.mint body .mkst .wrap button.row.mt-entry>*{pointer-events:none}
+@media(hover:hover){html.mint body .mkst .wrap button.row.mt-entry:enabled:hover{background:#f4fcf9!important;border-color:#abddce!important}}
+@media(max-width:540px){
+ html.mint body .mkst .wrap .mt-course{padding:9px!important}
+ html.mint body .mkst .wrap .mt-course>div:first-child{margin:8px 5px 12px!important}
+ html.mint body .mkst .wrap .mt-course>div:first-child b{font-size:17px!important}
+ html.mint body .mkst .wrap .mt-course .mt-books{padding:13px 11px 2px!important}
+ html.mint body .mkst .wrap button.row.mt-entry{gap:10px;min-height:74px;padding:14px 12px!important}
+ html.mint body .mkst .wrap button.row.mt-entry>.t b{font-size:16px!important}
+ html.mint body .mkst .wrap button.row.mt-entry>.pill{flex-basis:40px;width:40px;height:40px}
+ html.mint body .mkst .wrap button.row.mt-entry>.mt-ic{width:15px}
+}
