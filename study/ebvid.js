@@ -169,6 +169,7 @@ function ebvModal(title, src) {
 if (!window.__agvClick) { window.__agvClick = 1; document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-agv]"); if (!b) return; e.preventDefault(); e.stopPropagation(); ebvModal("▶ " + esc(b.dataset.agt || "해설영상"), b.dataset.agv); }, true); }
 if (!window.__ebvClick) { window.__ebvClick = 1; document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-ebvq]"); if (!b) return; e.preventDefault(); e.stopPropagation(); var a = b.dataset.ebvq.split(":"); ebvOpen(+a[0], +a[1]); }, true); document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-ebal]"); if (!b) return; e.preventDefault(); e.stopPropagation(); var a = b.dataset.ebal.split(":").map(Number); ebvModal(`▶ A급 과제 ${a[1]}회 PART ${a[2]} 해설강의 ${a[3]}부`, ebvAlSrc(a[0], a[1], a[2], a[3])); }, true); }
 if (!document.getElementById("ebv-css")) { var ebvS = document.createElement("style"); ebvS.id = "ebv-css"; ebvS.textContent = ".mkst #eb-ov.rbk .eb-qo{transform:translateY(-6%) scale(.82);transform-origin:left top}.mkst .ebv-pb{position:absolute;z-index:5;display:flex;gap:.4cqw;flex-wrap:wrap;transform:translateY(-4%)}.mkst .ebv-pb button{border:0;border-radius:99px;background:rgba(233,87,33,.62);color:#fff;font-weight:900;font-size:max(7px,.82cqw);line-height:1;padding:.42cqw .75cqw;white-space:nowrap;box-shadow:none;cursor:pointer;margin:0;min-height:0;width:auto}.ebv-qb{display:flex;align-items:center;gap:8px;width:100%;margin:8px 0 4px;padding:11px 14px;border:2px solid #E95721;border-radius:12px;background:#FFF4EC;color:#C2410C;font-weight:800;font-size:15px;cursor:pointer;text-align:left}.ebv-qb small{margin-left:auto;color:#33404F;font-weight:700;font-size:12px}.ebv-qb.off{border-style:dashed;color:#5B6573;background:#fff;cursor:default}.eb-pr .ebv-qb{width:auto;margin:0 0 0 6px;padding:6px 10px;font-size:13px}.eb-pr .ebv-qb small{display:none}.ebv-md{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:10px}.ebv-md .bx{width:min(960px,100%);background:#000;border-radius:14px;overflow:hidden}.ebv-md .hd{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#172844;color:#fff}.ebv-md .hd b{flex:1;font-size:15px}.ebv-md .hd button{border:0;background:#fff;color:#172844;border-radius:8px;width:34px;height:34px;font-size:17px;font-weight:800;cursor:pointer}"; document.head.appendChild(ebvS); }
+window.__ebv = { here: ebvHere, onPage: ebvOnPage, btn: ebvBtn };
 function lecturesOf(sec) {
 */});
 window.MKST_PATCHES = (window.MKST_PATCHES || []).concat([
@@ -184,6 +185,8 @@ window.MKST_PATCHES = (window.MKST_PATCHES || []).concat([
 // 교재 전자책 'PART 5 기초 문법 이론' 쪽: 그 쪽 강의(파트5 기초 해설강의) 버튼을 쪽 아래에 (2026-12-17)
 (function () {
   function run() {
+    var E = window.__ebv; if (!E) return;
+    var ebvHere = E.here, ebvOnPage = E.onPage, ebvBtn = E.btn;
     var old = document.getElementById("ebv-pgc"), h = ebvHere(), sc = document.getElementById("eb-sc");
     var L = h && sc ? ebvOnPage().filter(function (l) { return !l.qs; }) : [];
     var key = h ? h.id + ":" + h.n : "";
