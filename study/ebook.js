@@ -1170,8 +1170,45 @@ function ebVocPdf(share, btn) {
   }).catch(function () { alert("PDF를 만들지 못했어요. 인터넷 연결을 확인해 주세요."); }).then(function () { btn.disabled = false; btn.textContent = old; });
 }
 // 이 쪽 문제 풀기 → 제출하고 채점하기 → 정답·해설 + 오답 분석 + 유형별 강화 추가문제
+// Printed LC examples have answers on the page but no machine-readable answer key.
+function ebExampleStart(id,n,d) {
+  if (!d.p34t || (d.q && d.q.length)) return 0;
+  var starts = {b1:[33,37,41,45,49,53,58], b2:[32,37,42,47,52,57,62], b3:[27,31,35,39,43,47,51]}[id];
+  if (!starts) return 0;
+  return starts.includes(+n) ? 1 : starts.includes(n-1) ? 7 : 0;
+}
+function ebExampleAnswers(box,id,n,first) {
+  var key="eb-example:"+id+":"+n, st={p:{}}, sheet=app.querySelector("#eb-sc");
+  try { st.p=JSON.parse(ls(key)||"{}")||{}; } catch(e) {}
+  var rows=Array.from({length:6},function(_,i){return {n:first+i,k:4};});
+  function save(){ls(key,JSON.stringify(st.p));}
+  box.innerHTML='<div class="card eb-qz"><h3>기출예문 · 답안 기록</h3><p class="eb-tip">선택한 답은 자동 저장됩니다. 정답은 교재에 표시된 보기와 비교해 보세요.</p>'+
+    rows.map(function(q,i){
+      return '<div class="eb-qr"><div class="hd"><span class="no">'+q.n+'번</span><span class="ch">'+
+        "ABCD".split("").map(function(l,j){return '<button type="button" data-example="'+i+'" data-choice="'+j+'" aria-label="'+q.n+'번 '+l+'">'+l+'</button>';}).join("")+
+        '</span></div></div>';
+    }).join("")+'</div>';
+  var buttons=box.querySelectorAll("[data-example]");
+  function draw(){
+    buttons.forEach(function(b){
+      var on=st.p[b.dataset.example]===+b.dataset.choice;
+      b.classList.toggle("on",on);
+      b.setAttribute("aria-pressed",String(on));
+    });
+    if(sheet)window.MKSheetAnswers(sheet,rows,st,save,draw);
+  }
+  buttons.forEach(function(b){b.onclick=function(){
+    var i=b.dataset.example,j=+b.dataset.choice;
+    st.p[i]=st.p[i]===j?null:j;
+    save();draw();
+  };});
+  draw();
+}
 function ebQuiz(id, n, d) {
-  var box = app.querySelector("#eb-qbox"), Q = d.q || []; if (!box || !Q.length) return;
+  var box = app.querySelector("#eb-qbox"), Q = d.q || [];
+  var first=ebExampleStart(id,n,d);
+  if(box && first) return ebExampleAnswers(box,id,n,first);
+  if (!box || !Q.length) return;
   var key = "ebq:" + id + ":" + n, st; try { st = JSON.parse(ls(key) || "{}"); } catch (e) { st = {}; } st.p = st.p || {};
   if(d.omrRev){
     key+=":sheet"+d.omrRev;
