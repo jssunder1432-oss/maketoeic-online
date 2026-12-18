@@ -676,7 +676,7 @@ function ebDraw(m, d) {
       var rg = !d.tp && /(\d+)\s*[–-]\s*\d+\s*번/.exec(t[0]), qi = rg ? (d.q || []).findIndex(function (z) { return new RegExp("^P\\d-" + rg[1] + "$").test(z.n); }) : -1, qa = qi >= 0 && d.qp && d.qp[qi];
       if (qa && qa.length > 2) {
         var rows = {};
-        W.forEach(function (w) { if (w[1] < qa[1] - 0.003 && w[1] > qa[1] - 0.045 && w[0] < qa[2] && w[0] > qa[2] - 0.34) { var ky = Math.round(w[1] * 400); (rows[ky] = rows[ky] || []).push(w); } });
+        W.forEach(function (w) { if (w[1] < qa[1] - 0.003 && w[1] > qa[1] - 0.045 && w[0] < qa[0] && w[0] > qa[0] - 0.3) { var ky = Math.round(w[1] * 400); (rows[ky] = rows[ky] || []).push(w); } });
         Object.keys(rows).forEach(function (ky) { if (rows[ky].length < 3 || rows[ky].some(function (w) { return /^Questions?$/.test(w[6]); })) delete rows[ky]; });
         var best = null;
         Object.keys(rows).forEach(function (ky) { var r = rows[ky], mx = Math.min.apply(null, r.map(function (w) { return w[0]; })); if (!best || mx < best.x - 0.004 || (Math.abs(mx - best.x) <= 0.004 && r[0][1] < best.y)) best = { x: mx, y: r[0][1], h: r[0][3] }; });
