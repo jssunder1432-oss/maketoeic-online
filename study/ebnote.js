@@ -38,19 +38,18 @@ function ebRowsPre(Q, st, d) {
     var q = Q[i], p = st.p[i];
     return `<div class="eb-qr"><div class="hd"><span class="no">${esc(q.n)}</span><span class="ch">${LT.slice(0, q.k || 4).split("").map(function (L, j) { return `<button data-qi="${i}" data-qj="${j}" class="${p === j ? "on" : ""}">${L}</button>`; }).join("")}</span></div></div>`;
   }).join("");
-  var vids = Q.map(function (q, i) { var v = ebvAfterQ(q, i); return v ? `<div style="border-top:1px solid var(--line);padding:8px 0"><b style="font-size:15px;color:#172844">${esc(q.n)}번</b>${v}</div>` : ""; }).join("");
-  return rows + (vids ? `<details class="eb-cat ms-videos" style="margin-top:10px;border:2px solid #E95721;border-radius:14px;padding:10px 12px;background:#FFF8F3"><summary style="font-weight:900;font-size:16px;cursor:pointer">문항별 해설강의 <small style="font-weight:700;color:#33404F">펼치기</small></summary>${vids}</details>` : "");
+  return rows;
 }
 // 채점 뒤: 해설 카테고리 (문제마다 누르면 해설 · 해석 · 해설강의)
 function ebExCat(Q, st) {
   var LT = "ABCD";
   var rows = Q.map(function (q, i) {
-    var p = st.p[i], ok = p === q.a, v = ebvAfterQ(q, i);
+    var p = st.p[i], ok = p === q.a;
     var hd = p == null ? `<span style="color:#C8202B">✘ 안 풂 · 정답 ${LT[q.a]}</span>` : ok ? `<span style="color:#1E8E5A">✔ 정답 ${LT[q.a]}</span>` : `<span style="color:#C8202B">✘ 내 답 ${LT[p]} → 정답 ${LT[q.a]}</span>`;
     return `<details style="border-top:1px solid var(--line);padding:9px 0"><summary style="cursor:pointer;font-weight:900;font-size:15px;display:flex;gap:10px;align-items:center"><span style="min-width:46px;color:#172844">${esc(q.n)}</span>${hd}${q.y ? `<small style="margin-left:auto;font-weight:700;color:#33404F">${esc(String(q.y).replace(/^PART \d · /, ""))}</small>` : ""}</summary>` +
-      (q.ex || q.tr ? `<div style="white-space:pre-wrap;font-size:14px;line-height:1.6;margin-top:8px;background:#F6F8FB;border-radius:10px;padding:10px 12px">${esc(q.ex || "")}${q.tr ? "\n\n해석  " + esc(q.tr) : ""}</div>` : "") + (v ? `<div style="margin-top:6px">${v}</div>` : "") + `</details>`;
+      (q.ex || q.tr ? `<div style="white-space:pre-wrap;font-size:14px;line-height:1.6;margin-top:8px;background:#F6F8FB;border-radius:10px;padding:10px 12px">${esc(q.ex || "")}${q.tr ? "\n\n해석  " + esc(q.tr) : ""}</div>` : "") + `</details>`;
   }).join("");
-  return `<div style="margin-top:12px;border:2px solid #172844;border-radius:14px;padding:10px 12px;background:#fff"><b style="font-size:16px">📘 해설 · 해설강의</b><p style="margin:2px 0 4px;font-size:13px;color:#33404F">문제 번호를 누르면 해설 · 해석 · 해설강의가 열려요.</p>${rows}</div>`;
+  return `<div style="margin-top:12px;border:2px solid #172844;border-radius:14px;padding:10px 12px;background:#fff"><b style="font-size:16px">해설 · 해석</b><p style="margin:2px 0 4px;font-size:13px;color:#33404F">문제 번호를 누르면 해설과 해석이 열려요.</p>${rows}</div>`;
 }
 // 교재 PART 5·7 단원(문제 번호 1~)도 PART·유형을 정해 오답 분석 · 추가문제가 나오게 (2026-12-16)
 var EB_T5 = ["어휘 · 명사", "어휘 · 동사", "어휘 · 형용사", "어휘 · 부사", "품사 자리", "동사 태", "동사 시제·수일치", "준동사", "대명사", "전치사 선택", "전치사 vs 접속사 vs 접속부사", "관계사 · 명사절", "비교 · 수량 · 한정사"];

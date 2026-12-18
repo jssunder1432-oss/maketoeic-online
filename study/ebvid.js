@@ -138,7 +138,7 @@ function ebvFolder(){
     wrap.querySelector('summary small').textContent=count?count+'개':'목록';
     before.before(wrap);
   }
-  return {offer:offer,catalog:catalog,mount:mount};
+  return {offer:offer,catalog:catalog,mount:mount,linkCount:function(){return used.size;},append:function(b){wrap.appendChild(b);}};
 }
 function ebvShortcuts(id,n,d,meta) {
   var sc=app.querySelector('#eb-sc');
@@ -227,6 +227,11 @@ function ebvShortcuts(id,n,d,meta) {
       }
     }
   }
+  if(id==='bb'&&folder.linkCount()){
+    var allButton=document.createElement('button');
+    allButton.type='button';allButton.className='ql-link';allButton.textContent='RC 기초강의 전체 목록';
+    allButton.onclick=function(){location.hash='#/rcb';};folder.append(allButton);
+  }
   folder.mount(sc);
 }
 function ebvAlSrc(ser, r, part, k) { return (window.MKST_ALEC_BASE || "") + "set" + ({ 3: 1, 2: 2, 1: 3 })[ser] + "/r" + (r < 10 ? "0" : "") + r + "_p" + part + "_" + k + ".mp4"; }
@@ -257,23 +262,6 @@ window.MKST_PATCHES = (window.MKST_PATCHES || []).concat([
 ["${ebPdfFolder(ser)}", "${ebPdfFolder(ser)}${ebVidFolder(ser)}"],
 ["  if (h[0] === \"pick\") return viewPick();\n", "  if (h[0] === \"pick\") return viewPick();\n  if (h[0] === \"ebv\" && h[1]) return viewEbVid(+h[1]);\n"],
 ["esc(q.tr) : \"\"}</div></div>`;", "esc(q.tr) : \"\"}</div>${ebvAfterQ(q, i)}</div>`;"],
-["<div class=\"eb-pr\"><span class=\"no\">${esc(p.h)}</span>", "<div class=\"eb-pr\"><span class=\"no\">${esc(p.h)}</span>${ebvAfterPs(p)}"]
 ]);
 })();
 
-// 교재 전자책 'PART 5 기초 문법 이론' 쪽: 그 쪽 강의(파트5 기초 해설강의) 버튼을 쪽 아래에 (2026-12-17)
-(function () {
-  function run() {
-    var E = window.__ebv; if (!E) return;
-    var ebvHere = E.here, ebvOnPage = E.onPage, ebvBtn = E.btn;
-    var old = document.getElementById("ebv-pgc"), h = ebvHere(), sc = document.getElementById("eb-sc");
-    var L = h && sc ? ebvOnPage().filter(function (l) { return !l.qs; }) : [];
-    var key = h ? h.id + ":" + h.n : "";
-    if (!L.length) { if (old) old.remove(); return; }
-    if (old && old.dataset.k === key) return; if (old) old.remove();
-    var d = document.createElement("div"); d.id = "ebv-pgc"; d.dataset.k = key; d.className = "card"; d.style.cssText = "border:2px solid #E95721;margin:10px 0";
-    d.innerHTML = '<b style="font-size:17px">🎬 이 쪽 해설강의</b><div style="display:grid;gap:8px;margin-top:8px">' + L.map(function (l) { return ebvBtn(Object.assign({ lb: l.h || l.t }, l), true); }).join("") + "</div>";
-    sc.insertAdjacentElement("afterend", d);
-  }
-  setInterval(run, 700);
-})();

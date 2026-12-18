@@ -20,7 +20,5 @@ window.MKST_PATCHES = (window.MKST_PATCHES || []).concat([
  'var ser = curSer(), bk = (id === "l5" ? [{ id: "l5", nm: "LC 모의고사", sub: "1~5회 정답·해설" }] : ebBooks(ser)).filter(function (b) { return b.id === id; })[0];'],
 // 목차·뒤로 → LC 모의고사 화면
 ['go(ls("eball") === "1" ? "#/eb/all/" + ser : "#/eb"); }; });', 'go(id === "l5" ? "#/lc5" : ls("eball") === "1" ? "#/eb/all/" + ser : "#/eb"); }; });'],
-// 쪽 아래: 그 쪽 문제 해설강의
-['<div id="eb-psbox"></div>', '<div id="eb-psbox"></div>${id === "l5" ? lc5EbVids(n) : ""}']
 ]);
 })();

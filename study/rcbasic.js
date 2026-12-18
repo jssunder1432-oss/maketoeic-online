@@ -184,11 +184,12 @@ document.addEventListener("click", function (e) { var b = e.target.closest && e.
   }
   function tick() {
     if (/^#\/eb/.test(location.hash)) { listBtn(); p5bBox(); }
-    p5bRoom(); thvPage(); thvMock();
+    p5bRoom(); thvMock();
     var m = /^#\/eb\/bb\/(\d+)/.exec(location.hash), qb = document.getElementById("eb-qbox") || document.getElementById("eb-psbox");
     var old = document.getElementById("rcb-ebv");
     if (!m || !qb) { if (old && !m) old.remove(); return; }
     var n = +m[1], L = (window.MKST_RCBP || {})[n] || [];
+    if (L.length) { if(old)old.remove();return; }
     if (old && old.dataset.n === String(n)) return;
     if (old) old.remove();
     var box = document.createElement("div"); box.id = "rcb-ebv"; box.dataset.n = n;
