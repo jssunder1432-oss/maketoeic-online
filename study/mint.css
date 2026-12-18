@@ -99,3 +99,101 @@ html.mint .mkst .dc-mini.o{background:var(--m-sea)}
 html.mint .mt-ov{backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
 /* 깜빡임 방지: 누를 때 화면 전체가 하얗게 번쩍이지 않게 */
 html.mint,html.mint body{-webkit-tap-highlight-color:transparent}
+
+/* =====================================================================
+   교재 전자책 (2026-12-18) — 시안 'reader' 스타일: 짙은 머리줄 + 진행 막대, 도구 막대 묶음, 민트 버튼
+   ===================================================================== */
+/* 머리줄: 전자책 화면에서만 짙게, 아래에 진행 막대 */
+html.mint .mkst .wrap:has(#eb-sc) > .top{position:relative;background:linear-gradient(115deg,var(--m-deep2),#0E3B4C);border:0;border-radius:20px 20px 0 0;margin-bottom:0;padding:8px 8px 12px;box-shadow:none;overflow:hidden}
+html.mint .mkst .wrap:has(#eb-sc) > .top .tt{color:#fff;text-align:center}
+html.mint .mkst .wrap:has(#eb-sc) > .top .back{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.16);color:#E6FFF8}
+html.mint .mkst .wrap:has(#eb-sc) > .top .back.mk-home{background:var(--m-mint);border-color:var(--m-mint);color:#0A3540}
+html.mint .mkst .wrap:has(#eb-sc) > .top::after{content:"";position:absolute;left:0;bottom:0;height:4px;width:100%;background:linear-gradient(90deg,var(--m-mint) var(--ebp,0%),rgba(255,255,255,.12) var(--ebp,0%))}
+html.mint .mkst .wrap:has(#eb-sc) > .eb-tip:first-of-type{background:#fff;border:1px solid var(--m-line);border-top:0;margin:0;padding:8px 14px;font-size:12.5px;color:var(--m-sub)}
+html.mint .mkst .wrap:has(#eb-sc) > .eb-tip:first-of-type b{color:var(--m-sea2)}
+
+/* 도구 막대: 흰 판 위에 쪽 이동·확대 묶음, 캡처·필기 */
+html.mint .mkst .eb-bar{background:rgba(255,255,255,.97);border:1px solid var(--m-line);border-top:0;border-radius:0 0 20px 20px;padding:8px;margin:0 0 12px;gap:5px;box-shadow:0 6px 18px rgba(13,62,72,.05)}
+html.mint .mkst .eb-bar button,html.mint .mkst .eb-bar select{border:0;background:#F0F6F5;color:var(--m-ink);border-radius:12px;min-height:42px;font-weight:700;transition:transform 150ms var(--m-ease),background-color 180ms ease}
+html.mint .mkst .eb-bar #eb-sel{background:#fff;box-shadow:inset 0 0 0 1px #C3DFDC;font-variant-numeric:tabular-nums;font-weight:800;text-align:center;text-align-last:center}
+html.mint .mkst .eb-bar #eb-zo,html.mint .mkst .eb-bar #eb-zi{background:#E3F8F1;color:#085C52}
+html.mint .mkst .eb-bar #eb-cap,html.mint .mkst .eb-bar #eb-inkb{background:#E3F8F1;color:#085C52;box-shadow:inset 0 0 0 1px #C2E7DD}
+html.mint .mkst .eb-bar .eb-inkb.on,html.mint .mkst .eb-bar #eb-inkb.on{background:var(--m-mint)!important;color:#0A2835!important;box-shadow:inset 0 0 0 1px #41C9AD}
+html.mint .mkst .eb-bar button:active,html.mint .mkst .eb-bar select:active{transform:scale(.93)}
+@media (hover:hover){html.mint .mkst .eb-bar button:hover{background:var(--m-deep2);color:var(--m-mint)}}
+
+/* 듣기 줄 */
+html.mint .mkst .eb-trk{background:#fff;border:1px solid var(--m-line);border-radius:18px;padding:12px;margin:0 0 12px}
+html.mint .mkst .eb-tt{justify-content:center;gap:8px}
+html.mint .mkst .eb-tt button{border:0!important;border-radius:13px!important;background:#E3F8F1!important;color:#085C52!important;font-weight:750!important;min-height:43px;padding:0 14px!important;box-shadow:none!important}
+html.mint .mkst .eb-tt #eb-tall,html.mint .mkst .eb-tt #eb-xall{background:#00695D!important;color:#fff!important}
+html.mint .mkst .eb-tt button[aria-pressed=true],html.mint .mkst .eb-tt button.on{background:var(--m-mint)!important;color:#0A2835!important}
+html.mint .mkst .eb-trk .eb-tip{text-align:center;color:var(--m-sub);margin:8px 0}
+html.mint .mkst .eb-tog{border:0;background:#F0F6F5;border-radius:14px;color:var(--m-ink)}
+html.mint .mkst .eb-tog b{color:var(--m-sea2)}
+html.mint .mkst .eb-tch button{background:var(--m-deep2);border-radius:12px}
+@media (hover:hover){html.mint .mkst .eb-tch button:hover{background:var(--m-sea2)}}
+
+/* 쪽 그림 */
+html.mint .mkst .eb-scroll{border:1px solid var(--m-line);border-radius:18px;box-shadow:0 3px 16px rgba(7,44,51,.07);background:#fff}
+html.mint .mkst .eb-qc{border-color:rgba(0,121,107,.55)}
+html.mint .mkst .eb-qc.on{background:#0E3B4C;border-color:#0E3B4C}
+html.mint .mkst .eb-qo button{border-color:#00796B;color:#00695D;box-shadow:0 1px 4px rgba(0,105,93,.22)}
+html.mint .mkst .eb-qo button.on{background:var(--m-deep2);border-color:var(--m-deep2);color:var(--m-mint)}
+html.mint .mkst .eb-qo button.ok{background:#1E8E5A;border-color:#1E8E5A;color:#fff}
+html.mint .mkst .eb-qo button.bad{background:#D2453B;border-color:#D2453B;color:#fff}
+html.mint .mkst .eb-qo .lb{color:#00695D}
+html.mint .mkst .eb-qo.lbd{background:rgba(236,250,245,.96);border-color:#BFE9DC}
+html.mint .mkst .eb-tp{box-shadow:0 2px 6px rgba(0,105,93,.3)}
+
+/* 문제 풀기 · 아래 버튼 */
+html.mint .mkst .eb-qz{border-radius:20px}
+html.mint .mkst .eb-qz h3{color:var(--m-ink)}
+html.mint .mkst #eb-qgo{background:#00695D;border-radius:16px}
+html.mint .mkst .eb-score{background:#ECFAF5;color:#00695C;border-radius:14px}
+html.mint .mkst .eb-nav .btn{border-radius:16px;min-height:50px}
+html.mint .mkst .eb-fd{border-color:var(--m-deep2);border-radius:20px}
+
+/* 떠 있는 버튼(캡처·음원·필기·위치): 민트 계열 원형 */
+html.mint .mkst .eb-camf,html.mint .mkst .eb-audf,html.mint .mkst .eb-inkf,html.mint .mkst .eb-posf{border:2px solid rgba(255,255,255,.9);box-shadow:0 8px 20px rgba(9,35,54,.22);transition:transform 160ms var(--m-ease)}
+html.mint .mkst .eb-camf{background:#00796B!important}
+html.mint .mkst .eb-audf{background:var(--m-deep2)!important}
+html.mint .mkst .eb-inkf{background:#4A52B6!important}
+html.mint .mkst .eb-posf{background:#0E8A5F!important}
+html.mint .mkst .eb-camf:active,html.mint .mkst .eb-audf:active,html.mint .mkst .eb-inkf:active,html.mint .mkst .eb-posf:active{transform:scale(.92)}
+
+/* 단어 뜻 팝업 · 아래에서 올라오는 판 */
+html.mint .mkst .eb-pop{border:1px solid #CFE6E0;border-radius:22px;box-shadow:0 18px 50px rgba(0,22,50,.2)}
+html.mint .mkst .eb-pop .wd{color:var(--m-ink)}
+html.mint .mkst .eb-pop .ps{background:#D8F8EF;color:#006353}
+html.mint .mkst .eb-pop .pl button{background:var(--m-deep2);border-radius:12px}
+html.mint .mkst .eb-pop .pl button.g{background:#fff;color:var(--m-ink);border-color:var(--m-line)}
+html.mint .mkst .eb-auds,html.mint .mkst .eb-inkbar{border-radius:24px 24px 0 0;box-shadow:0 -10px 34px rgba(0,22,50,.18)}
+html.mint .mkst .eb-auds::before,html.mint .mkst .eb-inkbar::before{content:"";display:block;width:42px;height:4px;border-radius:9px;background:#CFDCDA;margin:0 auto 8px}
+html.mint .mkst .eb-audh{color:var(--m-ink)}
+html.mint .mkst .eb-inkbar .r1 button{border-color:#D6E7E4;background:#F0F6F5;border-radius:14px}
+html.mint .mkst .eb-inkbar .r1 button small{color:var(--m-ink)}
+html.mint .mkst .eb-inkbar .r1 button.on{background:var(--m-deep2);border-color:var(--m-deep2)}
+html.mint .mkst .eb-inkbar .dot.on{box-shadow:0 0 0 3px var(--m-sea)}
+html.mint .mkst .eb-inkbar .wd.on{border-color:var(--m-sea);background:#E3F8F1}
+html.mint .mkst .eb-inkbar .r2 .done{background:#00695D!important;border-color:#00695D!important}
+html.mint .mkst .eb-side{border-left:0;box-shadow:-12px 0 36px rgba(0,22,50,.2);border-radius:22px 0 0 22px}
+html.mint .mkst .eb-side .hd button.on{background:var(--m-deep2);border-color:var(--m-deep2)}
+html.mint .mkst .eb-side .bd .sh{color:var(--m-sea2)}
+html.mint .mkst .eb-toast{background:var(--m-deep2);border-radius:16px}
+
+/* 전자책 목차 */
+html.mint .mkst .eb-tabs button{border-color:var(--m-line);border-radius:14px}
+html.mint .mkst .eb-tabs button.on{background:var(--m-deep2);border-color:var(--m-deep2)}
+html.mint .mkst .eb-ch{border-color:var(--m-line);border-radius:20px;box-shadow:0 3px 10px rgba(18,52,51,.03)}
+html.mint .mkst .eb-ch>b{background:#F0F6F5;border-bottom-color:var(--m-line);color:var(--m-ink)}
+html.mint .mkst .eb-ch .eb-sub button{border:0;background:#F0F6F5;border-radius:12px;color:#173C47}
+html.mint .mkst .eb-ch .eb-sub button small{color:var(--m-sea2)}
+@media (hover:hover){html.mint .mkst .eb-ch .eb-sub button:hover{background:#D8F8EF}}
+
+@media (max-width:640px){
+  html.mint .mkst .wrap:has(#eb-sc) > .top{border-radius:18px 18px 0 0}
+  html.mint .mkst .eb-bar{padding:6px;gap:3px}
+  html.mint .mkst .eb-bar button{padding:9px 7px;min-height:39px;border-radius:10px}
+  html.mint .mkst .eb-tt button{min-height:40px;padding:0 10px!important;font-size:13.5px!important}
+}

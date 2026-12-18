@@ -51,6 +51,8 @@
       try { c.animate([{ translate: "0 10px" }, { translate: "0 0" }], { duration: 220, easing: "cubic-bezier(.2,.7,.25,1)" }); } catch (e) { }
     });
   }
+  /* ---------- 전자책 진행 막대 (몇 쪽 / 전체) ---------- */
+  function ebProg(w) { var s = w.querySelector && w.querySelector("#eb-sel"); if (s && s.options.length) w.style.setProperty("--ebp", ((s.selectedIndex + 1) / s.options.length * 100).toFixed(1) + "%"); }
   /* ---------- 팝업 배경 ---------- */
   function isOverlay(el) {
     if (el.nodeType !== 1 || el.closest && el.closest(".mt-ov")) return false;
@@ -74,7 +76,7 @@
       });
       if (m.target.classList && m.target.classList.contains("wrap") && m.target.parentNode && m.target.parentNode.classList.contains("mkst")) wrapChanged = m.target;
     });
-    if (wrapChanged) { [].forEach.call(wrapChanged.children, function (c) { if (fixedish(c)) c.classList.add("mt-fx"); if (/fixed/.test(c.getAttribute("style") || "")) markOverlay(c); }); enter(wrapChanged); }
+    if (wrapChanged) { ebProg(wrapChanged); [].forEach.call(wrapChanged.children, function (c) { if (fixedish(c)) c.classList.add("mt-fx"); if (/fixed/.test(c.getAttribute("style") || "")) markOverlay(c); }); enter(wrapChanged); }
     if (removed) popState();
   });
   mo.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["style"] });
