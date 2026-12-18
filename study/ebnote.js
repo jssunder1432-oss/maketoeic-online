@@ -2,7 +2,7 @@
    - 제출 기록을 서버에 저장 → 관리자 수강생 진도 화면 '📖 전자책 오답노트'에서 다시 열어 블로그용으로 사용
      문항: save_progress p_item "eb:<책>:<쪽>:<문제번호>" (p_chosen 고른 답, 안 풀면 -1)
      제출: save_progress p_item "ebs:<책>:<쪽>:<YYYYMMDD>" (p_chosen = 맞은 수 × 1000 + 문항 수) */
-window.MKST_EB_VER = "20261218b";
+window.MKST_EB_VER = "20261218c";
 (function () {
 function T(f) { var s = f.toString(); return s.slice(s.indexOf("/*") + 2, s.lastIndexOf("*/")); }
 var FN = T(function () {/*// 전자책 오답노트 · 제출 기록 — study/ebnote.js
@@ -22,7 +22,7 @@ function ebNoteSave(id, n, Q, st) {
   Q.forEach(function (q, i) {
     if (!ebPartOf(q)) return; tot++;
     var p = st.p[i] == null ? -1 : +st.p[i], c = p === q.a; if (c) ok++;
-    var k = "eb:" + id + ":" + n + ":" + q.n; S.prog[k] = [p, c, 1];
+    var k = "eb:" + id + ":" + n + ":" + (q.uid || q.n); S.prog[k] = [p, c, 1];
     jobs.push(api("save_progress", { p_token: S.token, p_item: k, p_chosen: p, p_correct: c }).catch(function () { }));
   });
   if (!tot) return;
@@ -36,7 +36,7 @@ function ebRowsPre(Q, st, d) {
   var LT = "ABCD", miss = Q.map(function (q, i) { return i; }).filter(function (i) { return !ebHasPos(d, i); });
   var rows = miss.map(function (i) {
     var q = Q[i], p = st.p[i];
-    return `<div class="eb-qr"><div class="hd"><span class="no">${esc(q.n)}</span><span class="ch">${LT.slice(0, q.k || 4).split("").map(function (L, j) { return `<button data-qi="${i}" data-qj="${j}" class="${p === j ? "on" : ""}">${L}</button>`; }).join("")}</span></div></div>`;
+    return `<div class="eb-qr"><div class="hd"><span class="no">${esc(q.label || q.n)}</span><span class="ch">${LT.slice(0, q.k || 4).split("").map(function (L, j) { return `<button data-qi="${i}" data-qj="${j}" class="${p === j ? "on" : ""}">${L}</button>`; }).join("")}</span></div></div>`;
   }).join("");
   return rows;
 }
@@ -46,7 +46,7 @@ function ebExCat(Q, st) {
   var rows = Q.map(function (q, i) {
     var p = st.p[i], ok = p === q.a;
     var hd = p == null ? `<span style="color:#C8202B">✘ 안 풂 · 정답 ${LT[q.a]}</span>` : ok ? `<span style="color:#1E8E5A">✔ 정답 ${LT[q.a]}</span>` : `<span style="color:#C8202B">✘ 내 답 ${LT[p]} → 정답 ${LT[q.a]}</span>`;
-    return `<details style="border-top:1px solid var(--line);padding:9px 0"><summary style="cursor:pointer;font-weight:900;font-size:15px;display:flex;gap:10px;align-items:center"><span style="min-width:46px;color:#172844">${esc(q.n)}</span>${hd}${q.y ? `<small style="margin-left:auto;font-weight:700;color:#33404F">${esc(String(q.y).replace(/^PART \d · /, ""))}</small>` : ""}</summary>` +
+    return `<details style="border-top:1px solid var(--line);padding:9px 0"><summary style="cursor:pointer;font-weight:900;font-size:15px;display:flex;gap:10px;align-items:center"><span style="min-width:46px;color:#172844">${esc(q.label || q.n)}</span>${hd}${q.y ? `<small style="margin-left:auto;font-weight:700;color:#33404F">${esc(String(q.y).replace(/^PART \d · /, ""))}</small>` : ""}</summary>` +
       (q.ex || q.tr ? `<div style="white-space:pre-wrap;font-size:14px;line-height:1.6;margin-top:8px;background:#F6F8FB;border-radius:10px;padding:10px 12px">${esc(q.ex || "")}${q.tr ? "\n\n해석  " + esc(q.tr) : ""}</div>` : "") + `</details>`;
   }).join("");
   return `<div style="margin-top:12px;border:2px solid #172844;border-radius:14px;padding:10px 12px;background:#fff"><b style="font-size:16px">해설 · 해석</b><p style="margin:2px 0 4px;font-size:13px;color:#33404F">문제 번호를 누르면 해설과 해석이 열려요.</p>${rows}</div>`;

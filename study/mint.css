@@ -649,3 +649,18 @@ html.mint .mkst .wrap:has(>.ql-folder) #rcb-ebv .card{background:none;padding:0;
  html.mint .mkst .ql-folder>.ql-panel-body:not([hidden]){animation:ql-unfold .19s ease-out}
  @keyframes ql-unfold{from{transform:translateY(-4px)}to{transform:translateY(0)}}
 }
+
+/* Whole sheet mode */
+.mkst .eb-fit-head{display:flex;align-items:center;justify-content:space-between;gap:8px;background:white;margin:0!important;padding:6px 10px!important}
+.mkst #eb-fit,.mkst .eb-fit-nav button{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;border:0;border-radius:10px;padding:0 12px;min-height:38px;font:inherit;font-size:14px;font-weight:700;color:white;background:#192f55;transition:transform .14s}
+.mkst #eb-fit svg{color:#ff986c}
+.mkst #eb-fit:active,.mkst .eb-fit-nav button:active{transform:scale(.94)}
+.mkst .eb-fit-nav{display:none}
+html.eb-full,html.eb-full body{overflow:hidden!important;overscroll-behavior:none}
+html.eb-full .mkst :is(.eb-camf,.eb-inkf,.eb-audf){display:none!important}
+html.eb-full .mkst #eb-sc.eb-fitted{position:fixed!important;inset:0;z-index:2147480000;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);place-items:center;box-sizing:border-box;width:100%;height:100%;max-height:none!important;overflow:hidden;border:0;border-radius:0;margin:0;background:#0e1c33;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) calc(50px + env(safe-area-inset-bottom,0px)) env(safe-area-inset-left,0px)}
+html.eb-full .mkst #eb-sc.eb-fitted #eb-pg{width:min(100%,var(--fit-width,100%))!important;max-width:100%;background:white;min-width:0}
+.mkst #eb-sc.eb-fitted .eb-fit-nav{position:absolute;bottom:env(safe-area-inset-bottom,0px);left:0;right:0;display:flex;align-items:center;justify-content:center;gap:clamp(4px,2vw,16px);height:50px;background:#0e1c33;color:white;font-size:13px;font-weight:650;font-variant-numeric:tabular-nums}
+.mkst .eb-fit-nav button{background:#243b60;padding:0 clamp(7px,2vw,15px)}
+.mkst .eb-fit-nav button:last-child{color:#14264a;background:#ff996b}
+.mkst .eb-fit-nav button:disabled{opacity:.4}

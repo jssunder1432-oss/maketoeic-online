@@ -273,11 +273,11 @@
     var P = {};
     (d.q || []).forEach(function (q, i) {
       var pt = q._pt != null ? q._pt : ebPartOf(q.n); if (!pt) return;
-      var mine = ans[i] == null ? -1 : +ans[i], r = pt === 5 ? ebRec(d, i) : null, op = r ? r.o : ebOpts(q.ex, q.k);
+      var mine = ans[i] == null ? -1 : +ans[i], r = pt === 5 ? ebRec(d, i) : null, op = q.options || (r ? r.o : ebOpts(q.ex, q.k));
       if (op[q.a] === "" ) { var mm = String(q.ex || "").match(/의식의 흐름[^\n]*?([A-Za-z][A-Za-z' -]*)\.\s*$/m); if (mm) op[q.a] = mm[1].trim(); }
       if (op.filter(Boolean).length < 2) op = [];
-      (P[pt] = P[pt] || []).push({ key: key + ":" + q.n, mine: mine, ok: mine === q.a, type: q.y || "",
-        q: { no: q.n, q: q.s || (r ? r.q : ""), options: op, answer: q.a, explain: q.ex || "", translation: q.tr || "" } });
+      (P[pt] = P[pt] || []).push({ key: key + ":" + (q.uid || q.n), mine: mine, ok: mine === q.a, type: q.y || "",
+        q: { no: q.label || q.n, q: q.s || (r ? r.q : ""), options: op, answer: q.a, explain: q.ex || "", translation: q.tr || "" } });
     });
     return Object.keys(P).sort().map(function (p) { return { part: +p, title: "", list: P[p] }; });
   }

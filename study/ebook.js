@@ -197,7 +197,7 @@ function viewEbPage(id, n) {
     var z = +(ls("ebz2") || 1);
     var ch = (m.toc || []).filter(function (c) { return n >= c.p && n <= c.e; })[0];
     var opts = []; for (var i = 1; i <= m.n; i++) opts.push(i);
-    render(topbar(bk.nm + " · " + n + "쪽") + (ch ? `<p class="eb-tip" style="margin-top:-6px"><b>${esc(ch.t)}</b></p>` : "") +
+    render(topbar(bk.nm + " · " + n + "쪽") + `<div class="eb-tip eb-fit-head"><b>${ch ? esc(ch.t) : esc(bk.nm)}</b><button type="button" id="eb-fit" title="문제지 한 쪽 전체 보기"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg>전체화면</button></div>` +
       `<div class="eb-bar"><button data-ebtoc="1" title="목차로 나가기" aria-label="목차" style="padding:0;width:34px;min-width:34px;flex:0 0 34px">📑</button><button data-ebn="${n - 1}" ${n <= 1 ? "disabled" : ""}>◀</button><select id="eb-sel" style="min-width:64px;flex:1 1 64px">${opts.map(function (i) { return `<option value="${i}" ${i === n ? "selected" : ""}>${i} / ${m.n}쪽</option>`; }).join("")}</select><button data-ebn="${n + 1}" ${n >= m.n ? "disabled" : ""}>▶</button><button id="eb-zo">－</button><button id="eb-zi">＋</button><button id="eb-cap" title="화면 캡처 → 필기 노트" style="background:#FFF4EC;border-color:#E95721">📸</button><button class="eb-inkb" id="eb-inkb" title="필기" style="background:#EEF4FF;border-color:#1F5FD6">✏️</button></div>
       <div id="eb-trk" class="eb-trk" style="display:none"></div>
       <div class="eb-scroll" id="eb-sc"><div class="eb-pg" id="eb-pg" style="width:${z * 100}%"><img id="eb-img" alt="${n}쪽" src="${EB_BASE + id}/i/${n}.webp?v=${m.v || 1}"><div id="eb-ov"></div></div></div>
@@ -219,7 +219,7 @@ function viewEbPage(id, n) {
       function blocked(){return EBI.on || (window.visualViewport && window.visualViewport.scale>1.05) || document.querySelector(".mkst .eb-pop,.mkst .eb-side,.mkst .eb-auds,.mkst .ebv-md");}
       function cancel(){start=null;}
       function vertical(a,dy){
-        return z<=1.01 && Math.abs(sw.scrollTop-a.top)<6 &&
+        return (z<=1.01 || sw.classList.contains("eb-fitted")) && Math.abs(sw.scrollTop-a.top)<6 &&
           (dy<0 ? a.bottom<=4 && n<m.n : a.top<=4 && n>1);
       }
       sw.addEventListener("touchstart",function(e){
@@ -260,6 +260,89 @@ function viewEbPage(id, n) {
     app.querySelector("#eb-cap").onclick = function () { ebCapture(bk, n, sc, pg); };
     ebCamFloat(function () { ebCapture(bk, n, sc, pg); });
     ebInk(id, n, sc, pg); app.querySelector("#eb-inkb").onclick = function () { ebInkToggle(); };
+    // Fit the live page, including its answer and word layers, without changing the saved zoom.
+    (function(){
+      var root=document.documentElement, open=app.querySelector("#eb-fit"), img=pg.querySelector("img");
+      var nav=document.createElement("div");
+      nav.className="eb-fit-nav";
+      nav.innerHTML='<button type="button" aria-label="이전 쪽" '+(n<=1?'disabled':'')+'>‹ 이전</button><span>'+n+' / '+m.n+'쪽</span><button type="button" aria-label="다음 쪽" '+(n>=m.n?'disabled':'')+'>다음 ›</button><button type="button" aria-label="전체화면 닫기">닫기</button>';
+      sc.appendChild(nav);
+      var buttons=nav.querySelectorAll("button"), ro, saved, native=false;
+      function fit(){
+        if(!saved || !img.naturalWidth || !sc.isConnected)return;
+        var css=getComputedStyle(sc), h=sc.clientHeight-parseFloat(css.paddingTop)-parseFloat(css.paddingBottom);
+        var width=Math.floor(h*img.naturalWidth/img.naturalHeight);
+        if(width>0)pg.style.setProperty("--fit-width",width+"px");
+      }
+      function fs(){if(native&&!document.fullscreenElement)closeFit();}
+      function key(e){
+        if(e.key==="Escape"&&!document.querySelector(".eb-pop"))closeFit();
+      }
+      function leave(){
+        if(!saved)return;
+        var state=saved; saved=null;
+        if(ro)ro.disconnect();
+        window.removeEventListener("resize",fit);
+        document.removeEventListener("fullscreenchange",fs);
+        document.removeEventListener("keydown",key);
+        img.removeEventListener("load",fit);
+        sc.classList.remove("eb-fitted");
+        pg.style.removeProperty("--fit-width");
+        sc.scrollLeft=state.x;sc.scrollTop=state.y;
+        if(EB.leaveFit===leave)EB.leaveFit=null;
+      }
+      function closeFit(){
+        if(!saved)return;
+        var pos=saved;
+        root.classList.remove("eb-full");
+        leave();
+        if(EB.fitNative&&document.fullscreenElement===root&&document.exitFullscreen)document.exitFullscreen().catch(function(){});
+        EB.fitNative=false;
+        if(open.isConnected){
+          open.focus({preventScroll:true});
+          window.scrollTo(pos.wx,pos.wy);
+          requestAnimationFrame(function(){if(sc.isConnected&&!saved){sc.scrollLeft=pos.x;sc.scrollTop=pos.y;}});
+        }
+      }
+      function show(request){
+        if(saved)return;
+        if(EB.leaveFit)EB.leaveFit();
+        if(EBI.on)ebInkToggle(false);
+        ebHide();ebSideClose();
+        saved={x:sc.scrollLeft,y:sc.scrollTop,wx:window.scrollX,wy:window.scrollY};
+        EB.leaveFit=leave;
+        root.classList.add("eb-full");sc.classList.add("eb-fitted");
+        sc.scrollTop=sc.scrollLeft=0;
+        native=!!(EB.fitNative&&document.fullscreenElement===root);
+        document.addEventListener("fullscreenchange",fs);
+        document.addEventListener("keydown",key);
+        window.addEventListener("resize",fit);
+        img.addEventListener("load",fit);
+        if(window.ResizeObserver){ro=new ResizeObserver(fit);ro.observe(sc);}
+        fit();buttons[3].focus({preventScroll:true});
+        if(request&&root.requestFullscreen&&!document.fullscreenElement){
+          try{root.requestFullscreen().then(function(){
+            if(!root.classList.contains("eb-full")){if(document.fullscreenElement===root)document.exitFullscreen().catch(function(){});return;}
+            native=EB.fitNative=true;fit();
+          }).catch(fit);}catch(e){fit();}
+        }
+      }
+      buttons[0].onclick=function(){goP(n-1);};
+      buttons[2].onclick=function(){goP(n+1);};
+      buttons[3].onclick=closeFit;
+      open.onclick=function(){show(true);};
+      if(root.classList.contains("eb-full"))show(false);
+      if(!EB.fitWatch){
+        EB.fitWatch=true;
+        window.addEventListener("hashchange",function(){
+          if(/^#\/eb\/[^/]+\/\d+$/.test(location.hash))return;
+          if(EB.leaveFit)EB.leaveFit();
+          root.classList.remove("eb-full");
+          if(EB.fitNative&&document.fullscreenElement===root)document.exitFullscreen().catch(function(){});
+          EB.fitNative=false;
+        });
+      }
+    })();
     EB.cur = { nm: bk.nm, n: n, id: id };
     ebPage(id, n).then(function (d) { ebDraw(m, d); ebPs(d); ebQuiz(id, n, d); ebAudFloat(); ebvShortcuts(id,n,d,m); });
   }).catch(function () { render(topbar("교재 전자책") + '<div class="empty">전자책을 불러오지 못했어요. 새로고침해 주세요.</div>'); bindCommon(); });
@@ -1167,8 +1250,9 @@ function ebVocPdf(share, btn) {
 function ebQuiz(id, n, d) {
   var box = app.querySelector("#eb-qbox"), Q = d.q || []; if (!box || !Q.length) return;
   var key = "ebq:" + id + ":" + n, st; try { st = JSON.parse(ls(key) || "{}"); } catch (e) { st = {}; } st.p = st.p || {};
+  if (Q.some(function(q){return q.uid;}) && !st.splitSets) { st.g = 0; st.splitSets = 1; }
   var LT = "ABCD";
-  function save() { ls(key, JSON.stringify(st)); }
+  function save() { st.splitSets=1; ls(key, JSON.stringify(st)); }
   function draw() {
     var ok = 0, done = 0;
     Q.forEach(function (q, i) { var p = st.p[i]; if (p != null) { done++; if (p === q.a) ok++; } });
@@ -1205,7 +1289,7 @@ function ebQuiz(id, n, d) {
           });
           return;
         }
-        el = document.createElement("div"); el.className = "eb-qo";
+        el = document.createElement("div"); el.className = "eb-qo"; el.setAttribute("role","group"); el.setAttribute("aria-label",(q.label || q.n)+"번");
         el.style.left = P[0] * 100 + "%"; el.style.top = P[1] * 100 + "%"; el.style.width = Math.min(k * 3.1 + (P[3] ? 7 : 0), (P[2] - P[0] - 0.006) * 100) + "%";
         if (P[3]) el.classList.add("lbd");
         el.innerHTML = (P[3] ? `<span class="lb">${esc(q.n)}</span>` : "") + LT.slice(0, k).split("").map(function (L, j) {
@@ -1224,7 +1308,7 @@ function ebQuiz(id, n, d) {
 // 제출 → 오답 분석 → 유형별 강화 추가문제 (2026-11-08, 수업 교재 RC · 전 시즌)
 function ebPartOf(q) { var n = +String(q.n).replace(/\D/g, "") || 0; return n >= 147 ? 7 : n >= 131 ? 6 : n >= 101 ? 5 : 0; }
 function ebWrong(Q, st) {
-  var W = {}; Q.forEach(function (q, i) { var pt = ebPartOf(q); if (!pt || !q.y) return; var p = st.p[i]; if (p === q.a) return; var w = W[pt] = W[pt] || {}; (w[q.y] = w[q.y] || []).push(q.n); }); return W;
+  var W = {}; Q.forEach(function (q, i) { var pt = ebPartOf(q); if (!pt || !q.y) return; var p = st.p[i]; if (p === q.a) return; var w = W[pt] = W[pt] || {}; (w[q.y] = w[q.y] || []).push(q.label || q.n); }); return W;
 }
 function ebAnal(Q, st) {
   var rc = Q.filter(function (q) { return ebPartOf(q) && q.y; }); if (!rc.length) return "";
@@ -1247,7 +1331,7 @@ function ebAnal(Q, st) {
 function ebPractice(id, n, part, Q, st) {
   var W = ebWrong(Q, st)[part]; if (!W) return;
   var wt = {}, cnt = 0, list = []; for (var t in W) { wt[t] = W[t].length; cnt += W[t].length; }
-  Q.forEach(function (q, i) { if (ebPartOf(q) === part && q.y) list.push({ key: "eb:" + id + ":" + n + ":" + q.n, ok: st.p[i] === q.a, type: q.y }); });
+  Q.forEach(function (q, i) { if (ebPartOf(q) === part && q.y) list.push({ key: "eb:" + id + ":" + n + ":" + (q.uid || q.n), ok: st.p[i] === q.a, type: q.y }); });
   if (typeof onPractice !== "function") { alert("추가문제를 준비 중이에요."); return; }
   ON_N = Math.min(50, Math.max(10, cnt * 10)); ON_CTX = "eb" + id + "-" + n; ON_SID[part] = "eb" + id + "-" + n + "-" + Object.keys(wt).sort().join(",").replace(/[^가-힣A-Za-z0-9,]/g, "");
   ON_PL[part] = list;
