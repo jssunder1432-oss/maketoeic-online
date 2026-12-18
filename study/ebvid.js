@@ -212,7 +212,7 @@ function ebvShortcuts(id,n,d,meta) {
       var topic=section?section.t:'', cats=tblOf(s);
       var source=function(k){return tbSrc(window.MKST_TBL_BASE,k);};
       if(/PART 2/.test(chapter.t)){
-        var practice=cats.find(function(c){return c.c==='PART 2 연습문제';});
+        var practice=cats.find(function(c){return c.c==='PART 2 교재 예문 해설강의';});   // 새 예문 해설강의로 교체(2026-12-19)
         var normalize=function(v){return String(v).toUpperCase().replace(/[\s·.]+|기출|의문문|간접/g,'');};
         var track=(d.t||[]).map(function(t){return normalize(t[0]);});
         if(practice)practice.l.forEach(function(l){
@@ -222,19 +222,14 @@ function ebvShortcuts(id,n,d,meta) {
             var key=normalize(lab),name=key.replace(/\d+번$/,'');
             if(!name||(!normalize(topic).includes(name)&&!track.includes(key)))return;
             var src=source(v.k);
-            if(track.includes(key)||track.includes(key.slice(name.length)))offer(lab,'PART 2 연습문제 · '+lab,src);
-            else list.push([lab,'PART 2 연습문제 · '+lab,src]);
+            if(track.includes(key)||track.includes(key.slice(name.length)))offer(lab,'PART 2 교재 예문 해설강의 · '+lab,src);
+            else list.push([lab,'PART 2 교재 예문 해설강의 · '+lab,src]);
           });
-          catalog('연습문제 · '+l.t,list);
-        });
-        var ex=cats.find(function(c){return c.c==='PART 2 교재 예문 해설강의';});   // 교재 예문 해설강의(본인 목소리, 2026-12-19)
-        if(ex)ex.l.forEach(function(l){
-          var nm=normalize(l.t);if(!nm||normalize(topic).indexOf(nm)<0)return;
-          catalog('교재 예문 해설강의 · '+l.t,(l.qs||[]).map(function(v){return [v.lab,'PART 2 교재 예문 해설강의 · '+v.lab,source(v.k)];}));
+          catalog('교재 예문 해설강의 · '+l.t,list);
         });
       }else if(!/실전/.test(topic)){
         var rn=/^(\d+)회/.exec(topic);
-        cats.filter(function(c){return /PART 3/.test(c.c)&&!/실전/.test(c.c);}).forEach(function(c){
+        cats.filter(function(c){return /PART 3/.test(c.c)&&/기출예문 해설강의/.test(c.c);}).forEach(function(c){
           c.l.forEach(function(l){
             if(!rn||l.t.indexOf(rn[0])!==0)return;
             (l.qs||[]).forEach(function(v){offer(v.lab,c.c+' '+l.t+' '+v.lab,source(v.k));});
