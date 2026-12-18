@@ -219,3 +219,18 @@ html.mint .mkst .eb-camf small,html.mint .mkst .eb-audf small,html.mint .mkst .e
 /* 뒤로·홈 버튼 */
 html.mint .mkst .top .back.mt-btn{gap:4px;padding-left:10px}
 html.mint .mkst .mt-btn > *{pointer-events:none}
+
+html.mint{scrollbar-gutter:stable}
+html.mint .mkst .mt-week-toggle{width:100%;margin-top:12px;min-height:42px}
+html.mint .mkst [data-att] .mt-other-day{display:none!important}
+html.mint .mkst [data-att] .mt-week{grid-template-columns:repeat(auto-fit,minmax(min(68px,100%),1fr))!important;background:white!important;padding:0!important}
+html.mint .mkst [data-att] button[data-attd]{aspect-ratio:auto!important;min-height:76px;border-radius:15px!important}
+html.mint .mkst [data-att] button[data-attd]:has(span:nth-child(3)){background:#d8f8ef!important;box-shadow:inset 0 0 0 1px #9bdeca}
+html.mint .mkst [data-att] button[data-attd] span{color:#006353!important;transform:none!important}
+html.mint .mkst [data-att] button[data-attd] span:nth-child(2){font-size:16px!important}
+html.mint .mkst [data-att] button[data-attd] span:nth-child(3){font-size:12px!important}
+html.mint .mkst .row[data-pick][style*="#EBFAF4"] .t b{color:#fff}
+html.mint .mkst .row[data-pick][style*="#EBFAF4"] .t small{color:#cbe3e5}
+html.mint .mkst .row[data-pick][style*="#EBFAF4"] .pill{background:#74f1cd;color:#103c3c}
+html.mint .mkst .mt-btn > *{pointer-events:none}
+@media(max-width:540px){html.mint .mkst [data-att] .mt-week{grid-template-columns:repeat(auto-fit,minmax(52px,1fr))!important;gap:4px!important}}

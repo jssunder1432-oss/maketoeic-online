@@ -118,6 +118,31 @@
   function popState() {
     var w = document.querySelector(".mkst .wrap"); if (w) [].forEach.call(w.children, function (c) { if (!c.classList.contains("mt-fx") && fixedish(c)) c.classList.add("mt-fx"); }); document.documentElement.classList.toggle("mt-pop", !!document.querySelector(".mt-ov")); }
   function markOverlay(el) { if (isOverlay(el)) { el.classList.add("mt-ov"); popState(); } }
+  var monthOpen = false;
+  function weekCard() {
+    var card = document.querySelector(".mkst [data-att]");
+    if (!card || card.querySelector(".mt-week-toggle")) return;
+    var days = Array.from(card.querySelectorAll("button[data-attd]"));
+    if (!days.length) return;
+    var now = new Date(), monday = new Date(now.getFullYear(),now.getMonth(),now.getDate() - (now.getDay()+6)%7);
+    var end = new Date(monday); end.setDate(end.getDate()+7);
+    var week = days.filter(function(b){
+      var day = new Date(b.dataset.attd+"T00:00:00");
+      return day >= monday && day < end;
+    });
+    if (!week.length || week.length === days.length) return;
+    var grid = days[0].parentElement;
+    var toggle = document.createElement("button");
+    toggle.type = "button"; toggle.className = "btn ghost sm mt-week-toggle";
+    function display() {
+      days.forEach(function(b){ b.classList.toggle("mt-other-day", !monthOpen && week.indexOf(b)<0); });
+      grid.classList.toggle("mt-week", !monthOpen);
+      toggle.textContent = monthOpen ? "이번 주만 보기" : "월간 출석표 보기";
+      toggle.setAttribute("aria-expanded", String(monthOpen));
+    }
+    toggle.onclick = function(){monthOpen = !monthOpen;display();};
+    grid.after(toggle); display();
+  }
   var mo = new MutationObserver(function (muts) {
     var wrapChanged = null, removed = false, kids = false;
     muts.forEach(function (m) {
@@ -132,7 +157,7 @@
     });
     if (wrapChanged) { ebProg(wrapChanged); [].forEach.call(wrapChanged.children, function (c) { if (fixedish(c)) c.classList.add("mt-fx"); if (/fixed/.test(c.getAttribute("style") || "")) markOverlay(c); }); enter(wrapChanged); }
     if (removed) popState();
-    if (kids) decoSoon();
+    if (kids) { decoSoon(); weekCard(); }
   });
   mo.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["style"] });
 })();
