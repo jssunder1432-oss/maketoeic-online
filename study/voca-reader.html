@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>메이크토익 VOCA 전자책</title>
+<style>
+body{margin:0;background:#f5f7fb;color:#14264a;font:16px system-ui}
+p{padding:1rem}iframe{position:fixed;inset:0;width:100%;height:100%;border:none}
+</style>
+<template id="layout"><style>
+@media screen {
+  body {word-break:keep-all;overflow-wrap:anywhere}
+  header {padding:12px 16px}
+  header h1 {margin:3px 0 0;line-height:1.35;font-size:21px}
+  .exp .pr,.wl .wr {display:grid;grid-template-columns:minmax(0,40%) minmax(0,1fr);align-items:center;gap:14px;padding:10px 0;margin:0;border-bottom:1px solid #e4e9f1}
+  .exp .pr>*,.wl .wr>* {box-sizing:border-box;width:auto;max-width:none;min-width:0;margin:0;padding:0;text-align:left;line-height:1.6}
+  .exp .nt {padding:10px 0 2px;line-height:1.6}
+  .exp .ko,.wl .wm,.ex .exk {color:#293951;font-size:15px;word-break:keep-all;overflow-wrap:anywhere}
+  .wl {display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+  .wl .wr {width:100%;box-sizing:border-box;min-width:0}
+  button.say {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;box-sizing:border-box;width:100%;max-width:100%;height:auto;min-height:44px;margin:0;padding:10px 12px;border:1px solid #dce3ef;border-radius:10px;background:#f4f7fc;color:#172e53;font-size:16px;font-weight:650;text-align:left;line-height:1.42;white-space:normal;word-break:normal;overflow-wrap:anywhere;touch-action:manipulation;transition:background-color .14s,transform .14s}
+  button.say>i {position:static;grid-column:2;grid-row:1;justify-self:end;white-space:nowrap;margin:0;padding:4px 7px;border-radius:6px;line-height:1.2;font-size:11px;font-style:normal;background:#203861!important;color:#fff!important;pointer-events:none}
+  button.say:active,button.say.on,button.say.playing {background:#fff0e9;border-color:#ef592c;color:#9c330d}
+  button.say:active {transform:scale(.985)}
+  .ex .exk {margin-top:7px}
+  @media(max-width:560px){
+    .exp .pr,.wl .wr {grid-template-columns:minmax(0,1fr);gap:6px;padding:12px 0}
+    .exp .pr>.ko,.wl .wr>.wm,.ex .exk {padding-inline:12px}
+    .exp .nt {padding:10px 0 0}
+    header h1 {font-size:18px}
+  }
+}
+</style></template>
+<p role="status">교재를 여는 중…</p>
+<script>
+(async function(){
+  const lesson=Number(new URLSearchParams(location.search).get('lesson'));
+  const status=document.querySelector('p');
+  if(!Number.isInteger(lesson)||lesson<1||lesson>30){status.textContent='교재 회차를 확인해 주세요.';return}
+  const src='https://pub-461f2400791f4f4ea5c7a14ea96c96cf.r2.dev/voca30/e/'+lesson+'.html';
+  const frame=document.createElement('iframe');
+  frame.title=document.title='VOCA '+lesson+'회 전자책';
+  frame.allow='autoplay';
+  try{
+    const response=await fetch(src,{credentials:'omit',signal:AbortSignal.timeout(15000)});
+    if(!response.ok)throw Error();
+    const html=await response.text();
+    if(!/<\/head>/i.test(html))throw Error();
+    frame.setAttribute('sandbox','allow-scripts allow-modals');
+    frame.srcdoc=html.replace(/<\/head>/i,()=>'<base href="'+src+'">'+document.querySelector('#layout').innerHTML+'</head>');
+  }catch(e){
+    frame.removeAttribute('sandbox');
+    frame.src=src;
+  }
+  status.replaceWith(frame);
+})();
+</script>
+</html>

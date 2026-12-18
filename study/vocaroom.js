@@ -21,10 +21,10 @@ function vocTop(t, back) {
 }
 function vocEb(n, t) {
   var old = document.getElementById("voc-eb"); if (old) old.remove();
-  var src = vocBase() + "e/" + n + ".html";
+  var src = "/study/voca-reader.html?v=202612181742&lesson=" + n;
   var d = document.createElement("div"); d.id = "voc-eb";
   d.style.cssText = "position:fixed;inset:0;z-index:9999;background:#fff;display:flex;flex-direction:column";
-  d.innerHTML = '<div style="display:flex;align-items:center;gap:8px;padding:10px 12px;background:#1D4E89;color:#fff;font-weight:800;font-size:15px"><span style="flex:1;min-width:0">📖 ' + esc(t) + '</span><a href="' + esc(src) + '" target="_blank" rel="noopener" style="color:#fff;font-size:13px;text-decoration:underline">새 창</a><button id="voc-eb-x" style="border:0;background:#fff;color:#1D4E89;border-radius:10px;padding:7px 12px;font-weight:900">✕ 닫기</button></div><iframe src="' + esc(src) + '" style="flex:1;width:100%;border:0" allow="autoplay"></iframe>';
+  d.innerHTML = '<div style="display:flex;align-items:center;gap:8px;padding:10px 12px;background:#14264a;color:#fff;font-weight:800;font-size:15px"><span style="flex:1;min-width:0;word-break:keep-all">' + esc(t) + '</span><a href="' + esc(src) + '" target="_blank" rel="noopener" style="color:#fff;font-size:13px;text-decoration:underline">새 창</a><button id="voc-eb-x" style="border:0;background:#fff;color:#1D4E89;border-radius:10px;padding:7px 12px;font-weight:900">✕ 닫기</button></div><iframe title="VOCA 교재" src="' + esc(src) + '" style="flex:1;width:100%;border:0" allow="autoplay"></iframe>';
   (document.querySelector(".mkst") || document.body).appendChild(d);
   d.querySelector("#voc-eb-x").onclick = function () { d.remove(); };
 }
