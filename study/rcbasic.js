@@ -138,7 +138,7 @@ document.addEventListener("click", function (e) { var b = e.target.closest && e.
     var d = document.createElement("div"); d.className = "eb-ch"; d.id = id; d.style.borderColor = "#1F3864";
     d.innerHTML = '<b style="background:#EEF3FB">' + ttl + ' <small style="color:#5B6573;font-weight:700">' + L.length + '강 · ' + sub + '</small></b><div class="eb-sub">' +
       L.map(function (l, i) { return '<button data-thv="' + i + '">' + esc2(l.h) + '<small>▶ ' + Math.max(1, Math.round(l.d / 60)) + "분</small></button>"; }).join("") + "</div>";
-    t.parentNode.insertBefore(d, t);
+    t.parentNode.insertBefore(d, t); lecFold(d, id);
     d.querySelectorAll("[data-thv]").forEach(function (b) { b.onclick = function () { var l = L[+b.dataset.thv]; playU(base + l.u, l.h); }; });
   }
   // 교재1·2·3 전자책: PART 5 어휘 · PART 7 시작 쪽 위 이론 강의 / RC 모의고사 상단 이론 강의 모음 (2026-12-11)
@@ -169,6 +169,17 @@ document.addEventListener("click", function (e) { var b = e.target.closest && e.
     if (v) at.parentNode.insertBefore(d, at); else at.insertAdjacentElement("afterend", d);
     thvBind(d);
   }
+  // 강의 목록 박스 펼치기/접기 (2026-12-20) — 기본은 접힘, 상태 기억
+  function lecFold(d, key) {
+    var b = d.querySelector("b"); if (!b) return;
+    var k = "mkst:fold:" + key, on = false; try { on = localStorage.getItem(k) === "1"; } catch (x) { }
+    var bt = document.createElement("button"); bt.type = "button"; bt.className = "rcb-fold";
+    bt.style.cssText = "display:block;margin-top:8px;width:100%;border:1.5px solid #172844;background:#fff;color:#172844;border-radius:10px;padding:9px 0;font-size:14px;font-weight:900";
+    b.appendChild(bt); b.style.cursor = "pointer";
+    function set(v) { on = v; [].forEach.call(d.children, function (c) { if (c !== b) c.style.display = on ? "" : "none"; }); bt.textContent = on ? "▲ 접기" : "▼ 강의 목록 펼치기"; try { localStorage.setItem(k, on ? "1" : "0"); } catch (x) { } }
+    b.onclick = function (e) { e.preventDefault(); set(!on); };
+    set(on);
+  }
   function p5bBox() {
     if (document.getElementById("rcb-p5b")) return;
     var bbOn = false; try { bbOn = localStorage.getItem("mkst:ebtab") === "1"; } catch (x) { } if (typeof ls === "function") bbOn = ls("ebtab") === "1"; var h1b = document.querySelector(".mkst .card.hero h1"); if (bbOn || (h1b && /기초 RC 입문/.test(h1b.textContent)) || /^#\/eb\/bb\//.test(location.hash)) return; // 기초 RC 입문에는 안 넣음 (2026-12-11)
@@ -179,7 +190,7 @@ document.addEventListener("click", function (e) { var b = e.target.closest && e.
     var d = document.createElement("div"); d.className = "eb-ch"; d.id = "rcb-p5b"; d.style.borderColor = "#E95721";
     d.innerHTML = '<b style="background:#FFF4EC">📘 파트5 기초 해설강의 <small style="color:#5B6573;font-weight:700">' + L.length + '강 · PART 5 문법 들어가기 전에</small></b><div class="eb-sub">' +
       L.map(function (l, i) { return '<button data-p5b="' + i + '"' + (l.d ? "" : " disabled") + '>' + esc2(l.h || l.t || (i + 1) + "강") + (l.d ? '<small>▶ ' + Math.floor(l.d / 60) + "분</small>" : "<small>곧 열려요</small>") + "</button>"; }).join("") + "</div>" + '<div style="padding:0 10px 10px">' + p5bPdfBtn() + "</div>";
-    t.parentNode.insertBefore(d, t);
+    t.parentNode.insertBefore(d, t); lecFold(d, "p5b");
     d.querySelectorAll("[data-p5b]").forEach(function (b) { b.onclick = function () { var l = L[+b.dataset.p5b]; playU(base + l.u, l.h || l.t); }; });
   }
   function tick() {
