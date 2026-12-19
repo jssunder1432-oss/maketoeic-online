@@ -92,13 +92,40 @@ function dcTbGroups(ser, part) {
   D.forEach(function (x, i) { var g = x.g || "기타"; if (!(g in idx)) { idx[g] = G.length; G.push({ t: g, l: [] }); } G[idx[g]].l.push(dcTbItem(x, part, ser + ":" + (part === 2 ? "p2" : "p34") + ":" + (x.id || i))); });
   return G;
 }
+// 정답 포인트 분석 (2026-12-19): 해설 Key point(예: "pick up Pablo → pick him up (Who → A driver)")의 영어 표현을
+// 질문·정답 문장에서 찾아 그 자리를 빈칸으로 — 질문은 의문사 + 포인트 표현, 정답은 포인트 표현(여러 칸 가능)
+function dcKeyFrags(key) {
+  var out = [];
+  String(key || "").replace(/[A-Za-z0-9$][A-Za-z0-9$'’.\-]{0,}(?:\s+[A-Za-z0-9$'’.\-]+){0,}/g, function (m) {
+    m = m.replace(/[.\s]+$/, ""); if (m && !/^(VP|[A-D])$/.test(m)) out.push(m); return m;
+  });
+  return out;
+}
+function dcKeyBlanks(text, key, base) {
+  var T = dcToks(text), R = (base || []).slice();
+  function hit(r) { return R.some(function (o) { return !(r[1] < o[0] || r[0] > o[1]); }); }
+  dcKeyFrags(key).sort(function (a, b) { return dcToks(b).length - dcToks(a).length; }).forEach(function (f) {
+    var r = dcFind(text, f); if (!r) return;
+    if (dcToks(f).every(dcIsFn)) return;   // for·to 같은 기능어만 있는 표현은 빈칸으로 안 만듦
+    var a = r[0], b = r[1]; while (a < b && dcIsFn(T[a]) && b - a >= 2) a++;   // 앞 기능어 정리(짧은 표현은 그대로)
+    r = dcCap(text, [a, b]); if (!hit(r)) R.push(r);
+  });
+  R.sort(function (a, b) { return a[0] - b[0]; });
+  R = R.reduce(function (o, r) { var l = o[o.length - 1]; if (l && r[0] <= l[1] + 1) l[1] = Math.max(l[1], r[1]); else o.push(r.slice()); return o; }, []);   // 붙은 칸은 한 칸으로
+  // 문장이 거의 다 빈칸이 되지 않게: 빈칸 단어가 70%를 넘으면 뒤쪽 칸부터 뺌(첫 칸은 남김)
+  function cnt() { return R.reduce(function (n, r) { return n + r[1] - r[0] + 1; }, 0); }
+  while (R.length > 1 && T.length > 3 && cnt() / T.length > 0.7) R.pop();
+  return R;
+}
 function dcTbItem(x, part, id) {
   if (part === 2) {
-    var qb = dcQBlank(x.q), ab = x.kb ? [x.kb] : dcABlank(x.a);
+    var qb = dcKeyBlanks(x.q, x.key, dcQBlank(x.q)), ab0 = x.kb ? [x.kb] : [], ab = dcKeyBlanks(x.a, x.key, ab0);
+    if (!ab.length) ab = dcABlank(x.a);
     return { id: "tb" + id, part: 2, lab: x.lab, lines: [{ spk: "Q", t: x.q, k: x.qk, au: x.qa, bl: qb }, { spk: "A", t: x.a, k: x.ak, au: x.aa, bl: ab }], note: x.key };
   }
   var qp = String(x.qt || "").split(" → ");
-  return { id: "tb" + id, part: 34, lab: x.lab, ask: qp[0], ans: qp.slice(1).join(" → "), lines: [{ spk: x.spk || "", t: x.t, k: x.k, au: x.au, bl: x.kb ? [x.kb] : dcABlank(x.t) }], note: x.note, ctx: x.ctx };
+  var b34 = dcKeyBlanks(x.t, x.note, x.kb ? [x.kb] : []); if (!b34.length) b34 = dcABlank(x.t);
+  return { id: "tb" + id, part: 34, lab: x.lab, ask: qp[0], ans: qp.slice(1).join(" → "), lines: [{ spk: x.spk || "", t: x.t, k: x.k, au: x.au, bl: b34 }], note: x.note, ctx: x.ctx };
 }
 function dcMockGroups(ser, part) {
   var gs = typeof fullGroups === "function" ? fullGroups(ser) : [];
@@ -333,6 +360,7 @@ function dcItem(src, gi, g, list, k) {
   var cb = box.querySelector("[data-dcctx]"); if (cb) cb.onclick = function () { box.querySelector(".dc-ctx").classList.toggle("on"); };
   box.querySelectorAll("[data-dccl]").forEach(function (d) { d.onclick = function () { var c = it.ctx[+d.dataset.dccl]; if (c && c.au) { dcStop(); dcPlay(c.au, 1); } }; });
   var ins = [].slice.call(box.querySelectorAll(".dc-in"));
+  ins.forEach(function (x, i) { x.setAttribute("type", "text"); x.setAttribute("inputmode", "text"); x.readOnly = false; x.disabled = false; x.addEventListener("pointerup", function (e) { e.stopPropagation(); if (document.activeElement !== x) { try { x.focus({ preventScroll: true }); } catch (er) { x.focus(); } } }); x.addEventListener("click", function (e) { e.stopPropagation(); }); });
   ins.forEach(function (x, i) { x.onkeydown = function (e) { if (e.key === "Enter") { e.preventDefault(); if (ins[i + 1]) ins[i + 1].focus(); else dcCheck(it, box); } }; });
   box.querySelector("[data-dcchk]").onclick = function () { dcCheck(it, box); };
   box.querySelector("[data-dchint]").onclick = function () {
