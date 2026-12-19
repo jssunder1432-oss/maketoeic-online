@@ -10,32 +10,44 @@ function ebvCats(ser) { return (window.MKST_EBV || {})[ser] || []; }
 function ebvAll(ser) { var o = []; ebvCats(ser).forEach(function (c, ci) { (c.l || []).forEach(function (l) { o.push(Object.assign({ ci: ci }, l)); }); }); return o; }
 function ebvNm(l) { return l.h ? esc(l.h) : l.r + "번 · " + esc(l.t); }
 function ebvSrc(ser, l) { var q = l.v ? "?v=" + l.v : ""; return ebvSrc0(ser, l) + q; }
-function ebvSrc0(ser, l) { if (l.u) return (window.MKST_EBV_BASE || "") + l.u; if (l.f) return (window.MKST_EBV_BASE || "") + "s" + ser + "/" + l.f; return (window.MKST_EBV_BASE || "") + "s" + ser + "/p7_" + (l.n < 10 ? "0" : "") + l.n + ".mp4"; }
+function ebvSrc0(ser, l) { if (l.src) return l.src; if (l.u) return (window.MKST_EBV_BASE || "") + l.u; if (l.f) return (window.MKST_EBV_BASE || "") + "s" + ser + "/" + l.f; return (window.MKST_EBV_BASE || "") + "s" + ser + "/p7_" + (l.n < 10 ? "0" : "") + l.n + ".mp4"; }
 function ebVidFolder(ser) {
   if (ls("ebtab") === "1" || ls("ebtab") === "2") return ""; // 기초 RC 입문·풀패키지 전자책에는 시즌 수업 영상 안 보임 (2026-12-11)
   var BX = "파트5 기초 해설강의"; // 목차 위 주황 칸에 이미 있어서 수업 영상 폴더에선 뺌 (중복 제거, 2026-12-12)
   var L = ebvAll(ser).filter(function (l) { return (ebvCats(ser)[l.ci] || {}).c !== BX; }); if (!L.length) return "";
-  var on = L.filter(function (l) { return l.d; }).length;
+  var on = L.filter(function (l) { return l.d; }).length; (typeof tblOf === "function" ? tblOf(ser) : []).forEach(function (tc) { if (tc.c === "PART 2 교재 예문 해설강의" || tc.c === "PART 3·4 기출예문 해설강의") tc.l.forEach(function (tl) { on += (tl.qs || []).length; }); });
   var nc = ebvCats(ser).filter(function (c) { return c.c !== BX && (c.l || []).some(function (l) { return l.d; }); }).length;
-  return `<div class="eb-fd"><b>🎬 수업영상 골라보기 <small>Season ${ser}</small></b><button class="row" data-go="#/ebv/${ser}"><span class="pill" style="background:#E95721;color:#fff">영상</span><span class="t"><b>카테고리별로 골라 보기</b><small>${on ? nc + "개 카테고리 · " + on + "개 영상 · 누르면 열려요" : "영상 올리는 중 — 곧 열려요"}</small></span>›</button></div>`;
+  return `<div class="eb-fd"><b>🎬 수업영상 골라보기 <small>Season ${ser}</small></b><button class="row" data-go="#/ebv/${ser}"><span class="pill" style="background:#E95721;color:#fff">영상</span><span class="t"><b>카테고리별로 골라 보기</b><small>${on ? "PART 2 · 3·4 · 5 · 7 · " + on + "개 영상 · 누르면 열려요" : "영상 올리는 중 — 곧 열려요"}</small></span>›</button></div>`;
 }
 function viewEbVid(ser) {
   ebStyle();
   if (allowedSeries().indexOf(ser) < 0) { render(topbar("수업 영상") + '<div class="empty">이 Season은 수강 기간에 포함되지 않았어요.</div>'); bindCommon(); return; }
   var C = ebvCats(ser), L = ebvAll(ser), cur = -1;
   if (typeof bc === "undefined" || !bc) L = L.filter(function (l) { return (C[l.ci] || {}).c !== "파트5 기초 해설강의"; });
+  if (typeof bc === "undefined" || !bc) {   // 교재 LC 새 예문 해설강의(PART 2 · PART 3·4)도 골라보기에 (2026-12-20)
+    C = C.slice(); var TB = typeof tblOf === "function" ? tblOf(ser) : [], tsrc = function (k) { return typeof tbSrc === "function" ? tbSrc(window.MKST_TBL_BASE || "", k) : (window.MKST_TBL_BASE || "") + k + ".mp4"; }, nn = 90000;
+    TB.forEach(function (tc) {
+      var g = tc.c === "PART 2 교재 예문 해설강의" ? "PART 2" : tc.c === "PART 3·4 기출예문 해설강의" ? "PART 3·4" : ""; if (!g) return;
+      tc.l.forEach(function (tl) {
+        var ci = C.length; C.push({ c: tc.c + " · " + tl.t, g: g, nm: g === "PART 2" ? tl.t + " 예문 해설" : "기출예문 " + tl.t, l: [] });
+        (tl.qs || []).forEach(function (q, qi) { L.push({ ci: ci, n: nn++, pn: qi + 1, h: (g === "PART 2" ? "" : tl.t + " ") + q.lab, t: q.lab, k: g === "PART 2" ? "PART 2 예문 해설강의" : "PART 3·4 기출예문 해설강의", d: q.d, src: tsrc(q.k) }); });
+      });
+    });
+  }
   if (!L.length) { render(topbar("수업 영상") + '<div class="empty">Season ' + ser + ' 수업 영상은 곧 열려요.</div>'); bindCommon(); return; }
   render(topbar("수업 영상") +
     `<div style="position:sticky;top:0;z-index:5;border-radius:14px;overflow:hidden;background:#000;margin-bottom:8px"><video id="ebv-v" controls playsinline preload="none" style="display:block;width:100%;aspect-ratio:16/9;background:#000"></video></div>` +
     `<p id="ebv-now" style="margin:0 2px 10px;color:#33404F;font-size:14px">아래에서 영상을 고르면 바로 재생돼요.</p>` +
     (function () {
       var G = [], gi = {};
-      function gOf(q) { return /^RC PART 5 문법/.test(q) ? "PART 5 문법" : /^RC PART 5 기출어휘/.test(q) ? "PART 5 어휘" : /PART 7/.test(q) ? "PART 7 독해" : /^LC/.test(q) ? "LC PART 3·4" : /기초/.test(q) ? "기초 해설강의" : q; }
-      C.forEach(function (c, ci) { var n = L.filter(function (l) { return l.ci === ci; }).length; if (!n) return; var g = gOf(c.c); if (!(g in gi)) { gi[g] = G.length; G.push({ g: g, c: [], n: 0 }); } G[gi[g]].c.push(ci); G[gi[g]].n += n; });
+      function gOf(q, c) { if (c && c.g) return c.g; return /^LC/.test(q) ? "PART 3·4" : /^RC PART 5 (기출)?문법/.test(q) ? "PART 5 문법" : /^RC PART 5 기출어휘/.test(q) ? "PART 5 어휘" : /PART 7/.test(q) ? "PART 7 독해" : /^LC/.test(q) ? "LC PART 3·4" : /기초/.test(q) ? "기초 해설강의" : q; }
+      C.forEach(function (c, ci) { var n = L.filter(function (l) { return l.ci === ci; }).length; if (!n) return; var g = gOf(c.c, c); if (!(g in gi)) { gi[g] = G.length; G.push({ g: g, c: [], n: 0 }); } G[gi[g]].c.push(ci); G[gi[g]].n += n; });
+      var ORD = ["PART 2", "PART 3·4", "PART 5 문법", "PART 5 어휘", "PART 7 독해"]; G.sort(function (a, b) { var x = ORD.indexOf(a.g), y = ORD.indexOf(b.g); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y); });
+      G.forEach(function (G1) { G1.c.sort(function (a, b) { return (C[a].g ? 0 : 1) - (C[b].g ? 0 : 1) || a - b; }); });
       return G.map(function (G1) {
         var one = G1.c.length === 1;
         return `<details class="ebv-cat" style="border:1.5px solid #172844;border-radius:14px;background:#fff;margin:0 0 10px;overflow:hidden"><summary style="list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:15px 16px;font-weight:900;font-size:16px;color:#172844"><span style="flex:1">📁 ${esc(G1.g)}</span><small style="color:#5B6573;font-weight:700">${G1.n}개</small><span class="ebv-ar" style="color:#E95721">▼</span></summary><div style="display:grid;gap:6px;padding:0 10px 12px">` +
-          G1.c.map(function (ci) { var nm = C[ci].c.replace(/^RC PART 5 문법 /, "").replace(/^RC PART 5 기출어휘 /, "기출어휘 "); return (one ? "" : `<div class="grp" style="margin:8px 2px 2px">${esc(nm)}</div>`) + L.map(function (l, i) {
+          G1.c.map(function (ci) { var nm = C[ci].nm || C[ci].c.replace(/^LC PART 3·4 /, "").replace(/^RC PART 5 문법 /, "").replace(/^RC PART 5 기출문법 /, "기출문법 ").replace(/^RC PART 5 기출어휘 /, "기출어휘 "); return (one ? "" : `<div class="grp" style="margin:8px 2px 2px">${esc(nm)}</div>`) + L.map(function (l, i) {
         if (l.ci !== ci) return "";
         var t = `<b>${ebvNm(l)}</b>`;
         if (!l.d) return `<div class="row" style="cursor:default"><span class="pill n">${l.pn || l.n}</span><span class="t">${t}<small>영상 올리는 중 — 곧 열려요</small></span></div>`;
