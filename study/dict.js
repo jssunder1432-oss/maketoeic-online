@@ -141,7 +141,7 @@ function dcMockLoad(ser, gname, part) {
   if (DC.cache[ck]) return Promise.resolve(DC.cache[ck]);
   var secs = fullSecs(ser, gname);
   return Promise.all(secs.map(function (m) { return load("sec:" + m.id).catch(function () { return null; }); })).then(function (full) {
-    var out = [];
+    var out = [], sets = [];
     full.forEach(function (sec) {
       if (!sec) return;
       itemsOf(sec).forEach(function (x) {
@@ -156,12 +156,27 @@ function dcMockLoad(ser, gname, part) {
           out.push({ id: "mk" + x.key, part: 2, lab: (q.no ? q.no + "번" : ""), lines: [{ spk: "Q", t: ql.en, k: ql.ko, au: qau, bl: dcQBlank(ql.en) }, { spk: "A", t: al.en.replace(/^\([A-D]\)\s{0,4}/, ""), k: al.ko, au: aau, bl: kb ? [dcCap(al.en, kb)] : dcABlank(al.en.replace(/^\([A-D]\)\s{0,4}/, "")) }] });
         } else if (part === 34 && x.set && q.options && q.options.length === 4) {
           var ev = dcEvidence(x.set, q); if (!ev) return;
-          var lines = (x.set.script || []).filter(function (l) { return l && l.en; }), ln = lines[ev.li];
-          out.push({ id: "mk" + x.key, part: 34, lab: (q.no ? q.no + "번" : ""), ask: q.q, ans: "(" + L[q.answer] + ") " + (q.options[q.answer] || ""),
-            lines: [{ spk: ln.spk || "", t: ln.en, k: ln.ko, au: dcSeg(x.set.audio, x.set.script.indexOf(ln)) || (ln.audio ? [ln.audio] : null), bl: ev.bl }],
-            ctx: lines.map(function (l) { return { spk: l.spk || "", t: l.en, au: dcSeg(x.set.audio, x.set.script.indexOf(l)) || (l.audio ? [l.audio] : null) }; }), ci: ev.li });
+          var G = sets.filter(function (z) { return z.set === x.set; })[0];
+          if (!G) { G = { set: x.set, key: x.key, qs: [] }; sets.push(G); }
+          G.qs.push({ q: q, ev: ev });
         }
       });
+    });
+    sets.forEach(function (G) {
+      var st = G.set, lines = (st.script || []).filter(function (l) { return l && l.en; }), by = {};
+      G.qs.forEach(function (o) { (by[o.ev.li] = by[o.ev.li] || []).push.apply(by[o.ev.li], o.ev.bl); });
+      var cis = Object.keys(by).map(Number).sort(function (a, b) { return a - b; }), map = {};
+      var evl = cis.map(function (ci, j) {
+        map[ci] = j; var sp = by[ci].slice().sort(function (a, b) { return a[0] - b[0]; }), m = [];
+        sp.forEach(function (r) { var l = m[m.length - 1]; if (l && r[0] <= l[1] + 1) l[1] = Math.max(l[1], r[1]); else m.push([r[0], r[1]]); });
+        var ln = lines[ci];
+        return { spk: ln.spk || "", t: ln.en, k: ln.ko, au: dcSeg(st.audio, st.script.indexOf(ln)) || (ln.audio ? [ln.audio] : null), bl: m };
+      });
+      var ns = G.qs.map(function (o) { return o.q.no; }).filter(function (n) { return n != null; });
+      out.push({ id: "mk" + G.key + "set", part: 34, lab: ns.length ? (ns[0] + (ns.length > 1 ? "~" + ns[ns.length - 1] : "") + "번") : "",
+        asks: G.qs.map(function (o) { return { n: o.q.no, q: o.q.q, ans: "(" + L[o.q.answer] + ") " + (o.q.options[o.q.answer] || "") }; }),
+        lines: evl, cmap: map,
+        ctx: lines.map(function (l) { return { spk: l.spk || "", t: l.en, au: dcSeg(st.audio, st.script.indexOf(l)) || (l.audio ? [l.audio] : null) }; }) });
     });
     out.sort(function (a, b) { return (parseInt(a.lab) || 0) - (parseInt(b.lab) || 0); });
     DC.cache[ck] = out; return out;
@@ -342,9 +357,12 @@ function dcLineHtml(l, li, mode) {
 }
 function dcItem(src, gi, g, list, k) {
   var it = list[k], mode = dcMode(), tb = src.indexOf("tb") === 0;
-  var ask = it.ask ? '<div class="dc-ask">Q. ' + esc(it.ask) + (it.ans ? '<div class="dc-ko" style="color:#1E6B45;font-weight:800">정답 ' + esc(it.ans) + "</div>" : "") + "</div>" : "";
+  var ask = it.asks ? '<div class="dc-ask">' + it.asks.map(function (a) { return '<div style="margin:0 0 6px">Q' + (a.n != null ? a.n : "") + ". " + esc(a.q) + '<div class="dc-ko" style="color:#1E6B45;font-weight:800">정답 ' + esc(a.ans) + "</div></div>"; }).join("") + "</div>" : it.ask ? '<div class="dc-ask">Q. ' + esc(it.ask) + (it.ans ? '<div class="dc-ko" style="color:#1E6B45;font-weight:800">정답 ' + esc(it.ans) + "</div>" : "") + "</div>" : "";
   var psg = "";
-  if (it.ctx && it.ctx.length > 1 && it.ci != null) {
+  if (it.ctx && it.cmap) {
+    var pl2 = function (c, i) { return '<div class="dc-pl" data-dccl="' + i + '">' + (c.au ? '<span style="color:#E95721">▶</span> ' : "") + '<b style="font-size:12px;color:#E95721">' + esc(c.spk || "") + "</b> " + esc(c.t) + "</div>"; };
+    psg = '<div class="dc-psg card"><div class="dc-pt">📜 지문 · 문제 ' + it.asks.length + '개 정답 표현을 받아써요</div>' + it.ctx.map(function (c, i) { var j = it.cmap[i]; return j != null ? '<div class="dc-evl">' + dcLineHtml(it.lines[j], j, mode) + "</div>" : pl2(c, i); }).join("") + "</div>";
+  } else if (it.ctx && it.ctx.length > 1 && it.ci != null) {
     var pl = function (c, i) { return '<div class="dc-pl" data-dccl="' + i + '">' + (c.au ? '<span style="color:#E95721">▶</span> ' : "") + '<b style="font-size:12px;color:#E95721">' + esc(c.spk || "") + "</b> " + esc(c.t) + "</div>"; };
     psg = '<div class="dc-psg card"><div class="dc-pt">📜 지문 · 정답 표현 부분을 받아써요</div>' + it.ctx.map(function (c, i) { return i === it.ci ? '<div class="dc-evl">' + it.lines.map(function (l, j) { return dcLineHtml(l, j, mode); }).join("") + "</div>" : pl(c, i); }).join("") + "</div>";
   }
