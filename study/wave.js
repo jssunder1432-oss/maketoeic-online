@@ -1,7 +1,8 @@
 /* LC 문제 풀기: 듣기 음원 음파 보기 + 구간 골라 듣기 (2026-11-06)
    - 음성 듣기 줄(.audio) 빈 공간 아래에 음파를 그린다
    - 실전 모드(자동 넘김) · 실전 모의고사 회차 전체 풀기도 남은 시간 아래에 음파를 그린다
-   - 음파를 드래그 → 그 구간만 재생(반복 켜면 계속), 짧게 누르면 그 위치부터 재생 */
+   - [구간 설정] 버튼 → 시작점 탭 → 끝점 탭 → 그 구간 반복 재생 (2026-12-19, 드래그·길게 누르기 대신)
+   - 구간 설정 중이 아닐 때 음파를 짧게 누르면 그 위치부터 재생, A·B 막대는 끌어서 조절 */
 window.MKST_PATCHES = (window.MKST_PATCHES || []).concat([
   ["var PL = { audio: null, run: 0, playing: false };", "var PL = { audio: null, run: 0, playing: false }; window.MKST_PL = PL;"]
 ]);
@@ -10,7 +11,7 @@ if (window.MKST_WAVE) return; window.MKST_WAVE = 1;
 var PK = {}, SEL = {}, AC = null, H = 76;
 var css = ".mkw{flex:0 0 100%;width:100%;margin-top:10px}.mkw.tm{margin:0 0 12px;background:#fff;border-radius:14px;padding:12px;box-sizing:border-box}.mkw canvas{display:block;width:100%;height:" + H + "px;border-radius:10px;background:#F1F4F9;touch-action:none;cursor:crosshair}" +
   ".mkw .r{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px}.mkw .r b{font-size:13px;color:#172844}.mkw .r small{font-size:12px;color:#5B6573}" +
-  ".mkw button{font:700 13px inherit;border:1px solid #D5DBE5;background:#fff;color:#172844;border-radius:999px;padding:6px 12px;cursor:pointer}.mkw button.on{background:#FF581F;border-color:#FF581F;color:#fff}.mkw button.rp{background:#FF581F;border-color:#FF581F;color:#fff;font-size:14px;padding:8px 16px}.mkw button.rp.on{background:#172844;border-color:#172844}.mkw button:disabled{opacity:.4}";
+  ".mkw button{font:700 13px inherit;border:1px solid #D5DBE5;background:#fff;color:#172844;border-radius:999px;padding:6px 12px;cursor:pointer}.mkw button.on{background:#FF581F;border-color:#FF581F;color:#fff}.mkw button.rp{background:#FF581F;border-color:#FF581F;color:#fff;font-size:14px;padding:8px 16px}.mkw button.rp.on{background:#172844;border-color:#172844}.mkw button:disabled{opacity:.4}.mkw button.sb{background:#fff;border:2px solid #FF581F;color:#FF581F;font-size:14px;padding:7px 14px}.mkw button.sb.on{background:#FFF1EA;animation:mkwbl 1s infinite}@keyframes mkwbl{50%{border-color:#FFB89C}}.mkw.pk canvas{outline:2px dashed #FF581F;outline-offset:-2px}";
 var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 
 function peaks(src) {
@@ -31,17 +32,17 @@ function fmt(t) { return (Math.round(t * 10) / 10).toFixed(1) + "초"; }
 // host 안에 음파를 붙인다. getA() = 지금 재생에 쓰는 audio, plBtn() = 그 화면의 재생 버튼(없으면 null)
 function build(host, getA, plBtn, cls) {
   var w = document.createElement("div"); w.className = "mkw" + (cls ? " " + cls : "");
-  w.innerHTML = '<canvas></canvas><div class="r"><b class="lab">음파를 드래그해서 듣고 싶은 부분을 고르세요</b><small class="tip">짧게 누르면 그 위치부터 재생</small></div>' +
-    '<div class="r"><button class="lp rp" disabled>▶ 이 구간 반복 듣기</button><button class="pr" disabled>한 번만 듣기</button><button class="cl" disabled>✕ 선택 해제</button></div>';
+  w.innerHTML = '<canvas></canvas><div class="r"><b class="lab">구간 설정을 누르고 시작점·끝점을 차례로 누르세요</b><small class="tip">짧게 누르면 그 위치부터 재생</small></div>' +
+    '<div class="r"><button class="sb">✂ 구간 설정</button><button class="lp rp" disabled>▶ 이 구간 반복 듣기</button><button class="pr" disabled>한 번만 듣기</button><button class="cl" disabled>✕ 선택 해제</button></div>';
   host.appendChild(w);
   var cv = w.querySelector("canvas"), g = cv.getContext("2d"), lab = w.querySelector(".lab"), tip = w.querySelector(".tip");
-  var bPr = w.querySelector(".pr"), bLp = w.querySelector(".lp"), bCl = w.querySelector(".cl");
-  var src = "", S = { a: null, b: null, loop: false }, data = null, drag = null, range = false, wait = 0;
+  var bPr = w.querySelector(".pr"), bLp = w.querySelector(".lp"), bCl = w.querySelector(".cl"), bSb = w.querySelector(".sb");
+  var src = "", S = { a: null, b: null, loop: false }, data = null, drag = null, range = false, wait = 0, pick = 0, pa = null; // pick: 0 꺼짐, 1 시작점 기다림, 2 끝점 기다림
   function au() { return getA(); }
   function dur() { var x = au(); return data ? data.dur : (x && x.duration) || 0; }
   function load() {
     var x = au(), s = x && x.src; if (!s || s === src) return;
-    src = s; w.dataset.src = s; data = null; S = SEL[s] = SEL[s] || { a: null, b: null, loop: false }; range = false; ui();
+    src = s; w.dataset.src = s; data = null; pick = 0; pa = null; S = SEL[s] = SEL[s] || { a: null, b: null, loop: false }; range = false; ui();
     peaks(s).then(function (r) { if (src === s) { data = r; draw(); } }).catch(function () { if (src === s) lab.textContent = "음파를 불러오지 못했어요 · 음성 듣기는 그대로 돼요"; });
   }
   function draw() {
@@ -61,14 +62,20 @@ function build(host, getA, plBtn, cls) {
       g.fillStyle = "#FF581F"; g.font = "bold 11px sans-serif";
       [[S.a, "A"], [S.b, "B"]].forEach(function (m) { var X = m[0] / D * W; g.fillRect(X - 1, 0, 2.5, H); g.fillRect(X - 5, H / 2 - 9, 10, 18); g.fillText(m[1], m[1] === "A" ? X + 4 : X - 11, 12); });
     }
+    if (pick === 2 && pa != null && D) { var XA = pa / D * W; g.fillStyle = "#FF581F"; g.fillRect(XA - 1, 0, 2.5, H); g.font = "bold 11px sans-serif"; g.fillText("A", XA + 4, 12); }
     if (D && ct) { g.fillStyle = "#172844"; g.fillRect(ct / D * W - 1, 0, 2, H); }
   }
   function ui() {
     var has = S.a != null;
     if (cls === "tm") window.MKST_WHOLD = has;
     bPr.disabled = !has; bCl.disabled = !has; bLp.disabled = !has; bLp.className = "lp rp" + (S.loop ? " on" : ""); bLp.textContent = S.loop ? "■ 반복 멈추기" : "▶ 이 구간 반복 듣기";
-    lab.textContent = has ? "A " + fmt(S.a) + " ~ B " + fmt(S.b) + " (" + fmt(S.b - S.a) + ")" : "안 들리는 부분을 음파에서 드래그해 A~B 구간을 고르세요";
-    tip.textContent = has ? "A·B 막대를 끌어 구간 조절" : "짧게 누르면 그 위치부터 재생";
+    w.classList.toggle("pk", !!pick); bSb.className = "sb" + (pick ? " on" : "");
+    bSb.textContent = pick === 1 ? "① 시작점 누르기 · 취소" : pick === 2 ? "② 끝점 누르기 · 취소" : has ? "✂ 구간 다시 설정" : "✂ 구간 설정";
+    if (pick) { lab.textContent = pick === 1 ? "음파에서 시작점(A)을 누르세요" : "A " + fmt(pa) + " · 이제 끝점(B)을 누르세요"; tip.textContent = pick === 1 ? "" : "시작점부터 재생 중 — 끝날 곳에서 누르세요"; }
+    else {
+      lab.textContent = has ? "A " + fmt(S.a) + " ~ B " + fmt(S.b) + " (" + fmt(S.b - S.a) + ")" : "구간 설정을 누르고 시작점·끝점을 차례로 누르세요";
+      tip.textContent = has ? "A·B 막대를 끌어 구간 조절" : "음파를 누르면 그 위치부터 재생";
+    }
     draw();
   }
   (function loop() {
@@ -96,21 +103,34 @@ function build(host, getA, plBtn, cls) {
     var da = Math.abs(px - S.a / D * r.width), db = Math.abs(px - S.b / D * r.width);
     if (Math.min(da, db) > 16) return null; return da <= db ? "a" : "b";
   }
-  cv.addEventListener("pointerdown", function (ev) { if (!dur()) return; try { cv.setPointerCapture(ev.pointerId); } catch (e) { } drag = { x: ev.clientX, t: tAt(ev), e: edge(ev) }; ev.preventDefault(); });
+  cv.addEventListener("pointerdown", function (ev) { if (!dur()) return;
+    if (pick) { drag = { x: ev.clientX, t: tAt(ev), pk: 1 }; ev.preventDefault(); return; } try { cv.setPointerCapture(ev.pointerId); } catch (e) { } drag = { x: ev.clientX, t: tAt(ev), e: edge(ev) }; ev.preventDefault(); });
   cv.addEventListener("pointermove", function (ev) {
-    if (!drag || Math.abs(ev.clientX - drag.x) < 6) return;
+    if (!drag || drag.pk || !drag.e || Math.abs(ev.clientX - drag.x) < 6) return; // 빈 곳 드래그로는 구간을 만들지 않음 (A·B 막대만 끌기)
     var t = tAt(ev);
     if (drag.e) { if (drag.e === "a") S.a = Math.min(t, S.b - 0.15); else S.b = Math.max(t, S.a + 0.15); }
-    else { S.a = Math.min(drag.t, t); S.b = Math.max(drag.t, t); }
     drag.moved = true; ui();
   });
   cv.addEventListener("pointerup", function () {
     if (!drag) return; var d = drag; drag = null;
+    if (d.pk) {
+      if (pick === 1) { pa = d.t; pick = 2; S.loop = false; ui(); playFrom(pa, false); return; }
+      if (pick === 2) {
+        var a = Math.min(pa, d.t), b = Math.max(pa, d.t); if (b - a < 0.15) b = Math.min(dur(), a + 0.15);
+        S.a = a; S.b = b; S.loop = true; pick = 0; pa = null; ui(); playFrom(S.a, true); return;
+      }
+    }
     if (!d.moved) { if (d.e) return; S.a = S.b = null; S.loop = false; ui(); playFrom(d.t, false); return; }
     if (S.b - S.a < 0.15) S.b = Math.min(dur(), S.a + 0.15);
     ui(); playFrom(S.a, true);
   });
   cv.addEventListener("pointercancel", function () { drag = null; });
+  bSb.onclick = function () {
+    if (!dur()) return;
+    if (pick) { pick = 0; pa = null; ui(); return; } // 취소
+    var x = au(); S.loop = false; range = false; clearTimeout(wait); if (x && S.a != null) { x.pause(); setPl("▶"); }
+    pick = 1; pa = null; ui();
+  };
   bPr.onclick = function () { if (S.a != null) { S.loop = false; ui(); playFrom(S.a, true); } };
   bLp.onclick = function () {
     if (S.a == null) return; var x = au();
@@ -120,7 +140,7 @@ function build(host, getA, plBtn, cls) {
   bCl.onclick = function () {
     // 선택 해제: 반복하던 자리에서 그대로 이어서 재생 (다음 문제로 넘어가지 않음)
     var x = au(), act = S.loop || range, pb = document.getElementById("lc-pause"), userPaused = pb && /계속/.test(pb.textContent || "");
-    S.a = S.b = null; S.loop = false; range = false; clearTimeout(wait); ui();
+    S.a = S.b = null; S.loop = false; range = false; pick = 0; pa = null; clearTimeout(wait); ui();
     if (cls === "tm") window.MKST_WSYNC = 1;
     if (act && x && x.paused && !userPaused && x.currentTime < (x.duration || 1e9) - 0.05) x.play().then(function () { setPl("❚❚"); }).catch(function () { });
   };
