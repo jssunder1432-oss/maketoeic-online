@@ -155,10 +155,7 @@ function ebRoomBox() {
     ebBooks(n).filter(function (b) { return b.id !== "bb"; }).forEach(function (b) {
       rows.push(`<button class="row" data-ebt0="1" data-go="#/eb/all/${n}" style="${n === cur ? "background:linear-gradient(125deg,#5B2A86,#8E4FD1);color:#fff;border:0" : ""}"><span class="pill" style="background:${n === cur ? "#fff" : "#5B2A86"};color:${n === cur ? "#5B2A86" : "#fff"}">S${n}</span><span class="t"><b style="${n === cur ? "color:#fff" : ""}">📖 ${esc(b.nm)}</b><small style="${n === cur ? "color:#fff" : ""}">Season ${n} 교재 · LC · RC 전체${n === cur ? " · 지금 Season" : ""}</small></span>›</button>`);
     });
-    (EB_PDF[n] || []).forEach(function(f){
-      var title=/ans/.test(f[0])?"해설지 PDF 받기":"교재 PDF 받기";
-      rows.push(`<a class="row" href="${EB_BASE}files/${f[0]}.pdf?v=1217d" download="${esc(f[2])}" style="text-decoration:none;display:flex;align-items:center;gap:12px;color:#14264a"><span style="display:grid;place-items:center;background:#eef2fb;color:#1f3864;width:42px;height:42px;border-radius:12px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></span><span class="t"><b>${title}</b><small>Season ${n} · ${f[3]}</small></span></a>`);
-    });
+    // 교재·해설지 PDF는 통합 교재(전자책) 안 '원본 PDF 받기'에서만 (2026-12-20)
   });
   if (!rows.length) return "";
   return `<div style="border:2px solid #5B2A86;border-radius:18px;padding:12px 12px 2px;margin:0 0 14px;background:#fff"><div style="display:flex;align-items:baseline;flex-wrap:wrap;gap:8px;margin:2px 4px 10px"><b style="font-size:17px;color:#172844">📚 교재 전자책</b><small style="color:#33404F;font-size:13px">단어 누르면 품사·뜻 · LC 지문 누르면 원본 음원 · 정답 매기기</small></div>${rows.join("")}</div>`;
