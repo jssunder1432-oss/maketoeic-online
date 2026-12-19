@@ -215,6 +215,9 @@ function dcCss() {
   if (document.getElementById("dc-css")) return;
   var s = document.createElement("style"); s.id = "dc-css";
   s.textContent = [
+    ".mkst .dc-psg{padding:12px 12px 4px;margin:0 0 10px}.mkst .dc-pt{font-weight:800;font-size:13px;color:#5B6573;margin:0 0 8px}",
+    ".mkst .dc-pl{font-size:15px;line-height:1.7;color:#33404F;padding:5px 4px;border-radius:8px;cursor:pointer}.mkst .dc-pl:active{background:#F3F5F9}",
+    ".mkst .dc-evl .dc-ln{border:2px solid #E95721;background:#FFF8F2;margin:6px 0}",
     ".mkst .dc-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}",
     ".mkst .dc-tab{border:1.5px solid #E7EAF0;background:#fff;border-radius:14px;padding:11px 8px;font-weight:800;font-size:14.5px;text-align:center}",
     ".mkst .dc-tab.on{background:#172844;border-color:#172844;color:#fff}",
@@ -307,10 +310,15 @@ function dcLineHtml(l, li, mode) {
 function dcItem(src, gi, g, list, k) {
   var it = list[k], mode = dcMode(), tb = src.indexOf("tb") === 0;
   var ask = it.ask ? '<div class="dc-ask">Q. ' + esc(it.ask) + (it.ans ? '<div class="dc-ko" style="color:#1E6B45;font-weight:800">정답 ' + esc(it.ans) + "</div>" : "") + "</div>" : "";
-  var ctx = it.ctx && it.ctx.length > 1 ? '<button class="btn ghost sm" data-dcctx style="margin:0 0 8px">📜 지문 전체 보기</button><div class="dc-ctx card">' + it.ctx.map(function (c, i) { return '<div class="l' + (i === it.ci ? " ev" : "") + '" data-dccl="' + i + '">' + (c.au ? '<span style="color:#E95721">▶</span> ' : "") + '<b style="font-size:12px;color:#E95721">' + esc(c.spk || "") + "</b> " + (i === it.ci ? "(받아쓰는 문장)" : esc(c.t)) + "</div>"; }).join("") + "</div>" : "";
+  var psg = "";
+  if (it.ctx && it.ctx.length > 1 && it.ci != null) {
+    var pl = function (c, i) { return '<div class="dc-pl" data-dccl="' + i + '">' + (c.au ? '<span style="color:#E95721">▶</span> ' : "") + '<b style="font-size:12px;color:#E95721">' + esc(c.spk || "") + "</b> " + esc(c.t) + "</div>"; };
+    psg = '<div class="dc-psg card"><div class="dc-pt">📜 지문 · 정답 표현 부분을 받아써요</div>' + it.ctx.map(function (c, i) { return i === it.ci ? '<div class="dc-evl">' + it.lines.map(function (l, j) { return dcLineHtml(l, j, mode); }).join("") + "</div>" : pl(c, i); }).join("") + "</div>";
+  }
+  var ctx = !psg && it.ctx && it.ctx.length > 1 ? '<button class="btn ghost sm" data-dcctx style="margin:0 0 8px">📜 지문 전체 보기</button><div class="dc-ctx card">' + it.ctx.map(function (c, i) { return '<div class="l' + (i === it.ci ? " ev" : "") + '" data-dccl="' + i + '">' + (c.au ? '<span style="color:#E95721">▶</span> ' : "") + '<b style="font-size:12px;color:#E95721">' + esc(c.spk || "") + "</b> " + (i === it.ci ? "(받아쓰는 문장)" : esc(c.t)) + "</div>"; }).join("") + "</div>" : "";
   render(topbar(dcSrcName(src) + " · " + g.t) +
     `<div class="qhead" style="display:flex;justify-content:space-between;align-items:center;margin:0 2px 8px"><b style="font-size:15px">✍️ ${esc(g.t)} · ${esc(it.lab || "")}</b><small style="color:#5B6573;font-weight:700">${k + 1} / ${list.length}${dcDone(it.id) ? " · ✔" : ""}</small></div>` +
-    `<div id="dc-box">${ask}<div data-dcsc></div>${it.lines.map(function (l, i) { return dcLineHtml(l, i, mode); }).join("")}` +
+    `<div id="dc-box">${ask}<div data-dcsc></div>${psg ? psg : it.lines.map(function (l, i) { return dcLineHtml(l, i, mode); }).join("")}` +
     (it.note ? '<div class="dc-note"><b style="color:#E95721">정답 포인트</b> ' + esc(String(it.note).replace(/^\[Key point\]\s{0,4}/, "")) + "</div>" : "") + ctx +
     `<div class="dc-row"><button class="btn navy" data-dcall>🔊 전체 듣기</button><button class="btn" data-dcslow style="background:#5B6573">🐢 천천히 0.8배</button></div>
      <div class="dc-row"><button class="btn" data-dcchk style="background:#E95721">✔ 채점하기</button><button class="btn ghost" data-dchint>💡 첫 글자 힌트</button><button class="btn ghost" data-dcans>정답 보기</button></div>
