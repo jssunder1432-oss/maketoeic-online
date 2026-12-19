@@ -28,9 +28,9 @@ window.MKST_PATCHES = (window.MKST_PATCHES || []).concat([
 ['  if (h[0] === "lc5") return lc5View(', '  if (h[0] === "free") return viewFree();\n  if (h[0] === "lc5") return lc5View('],
 // 첫 화면: 기초·VOCA·LC 모의고사 세 버튼 → 무료강의 폴더 하나
 ['${rcbEbBox()}${vocaBox()}${lc5Box()}', '${freeBox()}'],
-// LC 학습실: PART 2 문제 풀기 빼고 교재 강의만
+// LC 학습실: PART 2 문제 풀기·교재 강의 줄 모두 뺌 (2026-12-19)
 ['      roomRow("#/lcf/p2", "PART 2", "📂 PART 2 문제 풀기 · 교재 강의", "문제 풀기(교재 파트2 추가 유형 연습문제)" + (tblOf(ser).length ? " · 교재 강의" : ""), "linear-gradient(125deg,#14233E,#233C5C)") +\n',
- '      (tblOf(ser).length ? roomRow("#/tbl", "교재", "📘 교재 강의", ({ 1: "교재1", 2: "교재2", 3: "통합 교재" })[ser] + " · PART 2 · PART 3·4 · 강의 " + tblOf(ser).reduce(function (a, c) { return a + c.l.length; }, 0) + "개", "linear-gradient(125deg,#0E6E5C,#1BA37F)") : "") +\n'],
+ ''],  // 교재 강의 줄도 뺌(2026-12-19) — 교재 강의는 전자책 쪽 해설강의로 봄
 ['    ? roomRow("#/learn", "문제", "📝 PART 2 문제 풀기", "교재 파트2 추가 유형 연습문제", "linear-gradient(125deg,#14233E,#233C5C)") +\n      (tblOf(ser).length', '    ? (tblOf(ser).length']
 ]);
 })();
