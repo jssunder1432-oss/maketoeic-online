@@ -248,11 +248,11 @@ function dcCss() {
 }
 function dcDone(id) { return ls("dc:" + id) === "1"; }
 function dcMode() { return ls("dcmode") === "full" ? "full" : "key"; }
-var DC_SRC = { tb2: ["교재", 2], tb34: ["교재", 34], mk2: ["모의고사", 2], mk34: ["모의고사", 34] };
+var DC_SRC = { mk2: ["LC 모의고사", 2], mk34: ["LC 모의고사", 34], tb2: ["교재", 2] };
 function dcSrcName(k) { return DC_SRC[k][0] + " PART " + (DC_SRC[k][1] === 2 ? "2" : "3·4"); }
 function viewDict(src) {
   dcCss(); dcStop();
-  var ser = dcSer(); src = DC_SRC[src] ? src : (ls("dcsrc") || "tb2"); ls("dcsrc", src);
+  var ser = dcSer(); src = DC_SRC[src] ? src : (DC_SRC[ls("dcsrc")] ? ls("dcsrc") : "mk2"); ls("dcsrc", src);
   var tb = src.indexOf("tb") === 0, part = DC_SRC[src][1];
   var G = tb ? dcTbGroups(ser, part) : dcMockGroups(ser, part);
   var tabs = Object.keys(DC_SRC).map(function (k) { return '<button class="dc-tab' + (k === src ? " on" : "") + '" data-dcsrc="' + k + '">' + (DC_SRC[k][0] === "교재" ? "📘 " : "🎯 ") + dcSrcName(k) + "</button>"; }).join("");
