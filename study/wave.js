@@ -1,7 +1,7 @@
 /* LC 문제 풀기: 듣기 음원 음파 보기 + 구간 골라 듣기 (2026-11-06)
    - 음성 듣기 줄(.audio) 빈 공간 아래에 음파를 그린다
    - 실전 모드(자동 넘김) · 실전 모의고사 회차 전체 풀기도 남은 시간 아래에 음파를 그린다
-   - [구간 설정] 버튼 → 시작점 탭 → 끝점 탭 → 그 구간 반복 재생 (2026-12-19, 드래그·길게 누르기 대신)
+   - [구간 설정] 버튼(누르면 소리 멈춤) → 시작점 탭(재생 안 함) → 끝점 탭 → 그 구간 반복 재생 (2026-12-19)
    - 구간 설정 중이 아닐 때 음파를 짧게 누르면 그 위치부터 재생, A·B 막대는 끌어서 조절 */
 window.MKST_PATCHES = (window.MKST_PATCHES || []).concat([
   ["var PL = { audio: null, run: 0, playing: false };", "var PL = { audio: null, run: 0, playing: false }; window.MKST_PL = PL;"]
@@ -71,7 +71,7 @@ function build(host, getA, plBtn, cls) {
     bPr.disabled = !has; bCl.disabled = !has; bLp.disabled = !has; bLp.className = "lp rp" + (S.loop ? " on" : ""); bLp.textContent = S.loop ? "■ 반복 멈추기" : "▶ 이 구간 반복 듣기";
     w.classList.toggle("pk", !!pick); bSb.className = "sb" + (pick ? " on" : "");
     bSb.textContent = pick === 1 ? "① 시작점 누르기 · 취소" : pick === 2 ? "② 끝점 누르기 · 취소" : has ? "✂ 구간 다시 설정" : "✂ 구간 설정";
-    if (pick) { lab.textContent = pick === 1 ? "음파에서 시작점(A)을 누르세요" : "A " + fmt(pa) + " · 이제 끝점(B)을 누르세요"; tip.textContent = pick === 1 ? "" : "시작점부터 재생 중 — 끝날 곳에서 누르세요"; }
+    if (pick) { lab.textContent = pick === 1 ? "음파에서 시작점(A)을 누르세요" : "A " + fmt(pa) + " · 이제 끝점(B)을 누르세요"; tip.textContent = "끝점을 누르면 바로 반복 재생돼요"; }
     else {
       lab.textContent = has ? "A " + fmt(S.a) + " ~ B " + fmt(S.b) + " (" + fmt(S.b - S.a) + ")" : "구간 설정을 누르고 시작점·끝점을 차례로 누르세요";
       tip.textContent = has ? "A·B 막대를 끌어 구간 조절" : "음파를 누르면 그 위치부터 재생";
@@ -114,7 +114,7 @@ function build(host, getA, plBtn, cls) {
   cv.addEventListener("pointerup", function () {
     if (!drag) return; var d = drag; drag = null;
     if (d.pk) {
-      if (pick === 1) { pa = d.t; pick = 2; S.loop = false; ui(); playFrom(pa, false); return; }
+      if (pick === 1) { pa = d.t; pick = 2; S.loop = false; ui(); return; } // 끝점 누르기 전까지는 재생하지 않음
       if (pick === 2) {
         var a = Math.min(pa, d.t), b = Math.max(pa, d.t); if (b - a < 0.15) b = Math.min(dur(), a + 0.15);
         S.a = a; S.b = b; S.loop = true; pick = 0; pa = null; ui(); playFrom(S.a, true); return;
@@ -128,7 +128,7 @@ function build(host, getA, plBtn, cls) {
   bSb.onclick = function () {
     if (!dur()) return;
     if (pick) { pick = 0; pa = null; ui(); return; } // 취소
-    var x = au(); S.loop = false; range = false; clearTimeout(wait); if (x && S.a != null) { x.pause(); setPl("▶"); }
+    var x = au(); S.loop = false; range = false; clearTimeout(wait); if (x && !x.paused) { x.pause(); setPl("▶"); }
     pick = 1; pa = null; ui();
   };
   bPr.onclick = function () { if (S.a != null) { S.loop = false; ui(); playFrom(S.a, true); } };
