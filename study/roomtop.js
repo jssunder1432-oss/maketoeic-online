@@ -19,10 +19,9 @@ window.MKST_PATCHES = (window.MKST_PATCHES || []).concat([
 ["<p>들어간 학습실의 학습만 보여요. 안에서 언제든 학습실을 바꿀 수 있어요.</p></div>\n    ${allowedSeries().length ? serBar() : \"\"}\n    <button class=\"row\" data-room=\"LC\"",
  "<p>들어간 학습실의 학습만 보여요. 안에서 언제든 학습실을 바꿀 수 있어요.</p></div>\n    ${allowedSeries().length ? serBar() : \"\"}${ebFreePdf()}${ebRoomBox()}\n    <button class=\"row\" data-room=\"LC\""],
 // 영상 목록 화면을 기초 강의만 보이게도 쓸 수 있게
-["function viewEbVid(ser) {\n", FN + "\nfunction viewEbVid(ser, bc) {\n  var TT = bc ? \"기초 RC 토익 학습실\" : \"수업 영상\";\n"],
+["function viewEbVid(ser) {\n", FN + "\nfunction viewEbVid(ser, bc) {\n  var TT = bc ? \"기초 RC 토익 학습실\" : \"수업영상 골라보기\";\n"],
 ["  var C = ebvCats(ser), L = ebvAll(ser), cur = -1;\n", "  var C = ebvCats(ser), L = ebvAll(ser), cur = -1;\n  if (bc) L = L.filter(function (l) { return C[l.ci] && /기초/.test(C[l.ci].c); });\n"],
 ["  render(topbar(\"수업 영상\") +\n    `<div style=\"position:sticky", "  render(topbar(TT) +\n    `<div style=\"position:sticky"],
-["      return `<div class=\"grp\">${esc(c.c)}</div>` + L.map(", "      if (!L.some(function (l) { return l.ci === ci; })) return \"\";\n      return `<div class=\"grp\">${esc(c.c)}</div>` + L.map("],
 ["<button class=\"btn ghost\" data-go=\"#/eb\">교재 전자책으로</button>", "${bc ? `<button class=\"btn ghost\" data-go=\"#/\">학습실 첫 화면으로</button>` : `<button class=\"btn ghost\" data-go=\"#/eb\">교재 전자책으로</button>`}"],
 ["  var last = +(ls(\"ebv:\" + ser) || -1), first", "  var last = +(ls(\"ebv:\" + ser + (bc ? \"b\" : \"\")) || -1), first"],
 ["cur = i; mark(); var l = L[i]; ls(\"ebv:\" + ser, String(i));", "cur = i; mark(); var l = L[i]; ls(\"ebv:\" + ser + (bc ? \"b\" : \"\"), String(i));"],
