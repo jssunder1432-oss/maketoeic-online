@@ -131,7 +131,7 @@ function dcMockGroups(ser, part) {
   var gs = typeof fullGroups === "function" ? fullGroups(ser) : [];
   return gs.map(function (g) { return { t: g.replace(/^LC 실전 모의고사\s{0,4}/, "").trim() || g, g: g, l: null }; });
 }
-// 문장별 음원이 없는 모의고사(7~30회): 통음원에서 그 문장 구간 [주소, 시작초, 끝초]을 잘라 들려줌 (lcseg-data.js, 2026-12-19)
+// 모의고사 1~30회 모두: 통음원에서 그 문장 구간 [주소, 시작초, 끝초]을 잘라 들려줌 (lcseg-data.js, 2026-12-19)
 function dcSeg(audio, idx) {
   var seg = (window.MKST_LCSEG || {})[String(audio || "").replace("__AUDIO_BASE__/", "").replace(/\.mp3$/, "")], r = seg && seg[idx];
   return r ? [audio, r[0], r[1]] : null;
@@ -152,14 +152,14 @@ function dcMockLoad(ser, gname, part) {
           if (!ql || !al || !ql.en || !al.en) return;
           var frags = dcFrags(q.explain), kb = dcPickFrag(al.en, frags);
           var qa = ql.audio || (typeof sAu === "function" ? sAu(q, -1) : ""), aa = al.audio || (typeof sAu === "function" ? sAu(q, q.answer) : "");
-          var qau = qa ? [qa] : dcSeg(q.audio, sc.indexOf(ql)), aau = aa ? [aa] : dcSeg(q.audio, sc.indexOf(al));
+          var qau = dcSeg(q.audio, sc.indexOf(ql)) || (qa ? [qa] : null), aau = dcSeg(q.audio, sc.indexOf(al)) || (aa ? [aa] : null);   // 1~30회 모두 통음원 구간 우선
           out.push({ id: "mk" + x.key, part: 2, lab: (q.no ? q.no + "번" : ""), lines: [{ spk: "Q", t: ql.en, k: ql.ko, au: qau, bl: dcQBlank(ql.en) }, { spk: "A", t: al.en.replace(/^\([A-D]\)\s{0,4}/, ""), k: al.ko, au: aau, bl: kb ? [dcCap(al.en, kb)] : dcABlank(al.en.replace(/^\([A-D]\)\s{0,4}/, "")) }] });
         } else if (part === 34 && x.set && q.options && q.options.length === 4) {
           var ev = dcEvidence(x.set, q); if (!ev) return;
           var lines = (x.set.script || []).filter(function (l) { return l && l.en; }), ln = lines[ev.li];
           out.push({ id: "mk" + x.key, part: 34, lab: (q.no ? q.no + "번" : ""), ask: q.q, ans: "(" + L[q.answer] + ") " + (q.options[q.answer] || ""),
-            lines: [{ spk: ln.spk || "", t: ln.en, k: ln.ko, au: ln.audio ? [ln.audio] : dcSeg(x.set.audio, x.set.script.indexOf(ln)), bl: ev.bl }],
-            ctx: lines.map(function (l) { return { spk: l.spk || "", t: l.en, au: l.audio ? [l.audio] : dcSeg(x.set.audio, x.set.script.indexOf(l)) }; }), ci: ev.li });
+            lines: [{ spk: ln.spk || "", t: ln.en, k: ln.ko, au: dcSeg(x.set.audio, x.set.script.indexOf(ln)) || (ln.audio ? [ln.audio] : null), bl: ev.bl }],
+            ctx: lines.map(function (l) { return { spk: l.spk || "", t: l.en, au: dcSeg(x.set.audio, x.set.script.indexOf(l)) || (l.audio ? [l.audio] : null) }; }), ci: ev.li });
         }
       });
     });
