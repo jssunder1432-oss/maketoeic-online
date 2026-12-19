@@ -28,17 +28,21 @@ function viewEbVid(ser) {
   render(topbar("수업 영상") +
     `<div style="position:sticky;top:0;z-index:5;border-radius:14px;overflow:hidden;background:#000;margin-bottom:8px"><video id="ebv-v" controls playsinline preload="none" style="display:block;width:100%;aspect-ratio:16/9;background:#000"></video></div>` +
     `<p id="ebv-now" style="margin:0 2px 10px;color:#33404F;font-size:14px">아래에서 영상을 고르면 바로 재생돼요.</p>` +
-    C.map(function (c, ci) {
-      var n = L.filter(function (l) { return l.ci === ci; }).length; if (!n) return "";
-      var g = /^RC PART 5 문법/.test(c.c) ? "PART 5 문법" : /^RC PART 5 기출어휘/.test(c.c) ? "PART 5 어휘" : /PART 7/.test(c.c) ? "PART 7" : /^LC/.test(c.c) ? "LC" : "기타", pg = ci > 0 ? (function () { for (var k = ci - 1; k >= 0; k--) { if (L.some(function (l) { return l.ci === k; })) { var q = C[k].c; return /^RC PART 5 문법/.test(q) ? "PART 5 문법" : /^RC PART 5 기출어휘/.test(q) ? "PART 5 어휘" : /PART 7/.test(q) ? "PART 7" : /^LC/.test(q) ? "LC" : "기타"; } } return ""; })() : "";
-      var nm = c.c.replace(/^RC PART 5 문법 /, "").replace(/^RC PART 5 기출어휘 /, "기출어휘 ");
-      return (g !== pg && !(typeof bc !== "undefined" && bc) ? `<div class="grp">📁 ${esc(g)}</div>` : "") + `<details class="ebv-cat" data-ci="${ci}" style="border:1px solid var(--line,#D5DAE1);border-radius:14px;background:#fff;margin:0 0 8px;overflow:hidden"><summary style="list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:13px 14px;font-weight:900;font-size:15px;color:#172844"><span style="flex:1">${esc(nm)}</span><small style="color:#5B6573;font-weight:700">${n}개</small><span class="ebv-ar" style="color:#E95721">▼</span></summary><div style="display:grid;gap:6px;padding:0 10px 10px">` + L.map(function (l, i) {
+    (function () {
+      var G = [], gi = {};
+      function gOf(q) { return /^RC PART 5 문법/.test(q) ? "PART 5 문법" : /^RC PART 5 기출어휘/.test(q) ? "PART 5 어휘" : /PART 7/.test(q) ? "PART 7 독해" : /^LC/.test(q) ? "LC PART 3·4" : /기초/.test(q) ? "기초 해설강의" : q; }
+      C.forEach(function (c, ci) { var n = L.filter(function (l) { return l.ci === ci; }).length; if (!n) return; var g = gOf(c.c); if (!(g in gi)) { gi[g] = G.length; G.push({ g: g, c: [], n: 0 }); } G[gi[g]].c.push(ci); G[gi[g]].n += n; });
+      return G.map(function (G1) {
+        var one = G1.c.length === 1;
+        return `<details class="ebv-cat" style="border:1.5px solid #172844;border-radius:14px;background:#fff;margin:0 0 10px;overflow:hidden"><summary style="list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:15px 16px;font-weight:900;font-size:16px;color:#172844"><span style="flex:1">📁 ${esc(G1.g)}</span><small style="color:#5B6573;font-weight:700">${G1.n}개</small><span class="ebv-ar" style="color:#E95721">▼</span></summary><div style="display:grid;gap:6px;padding:0 10px 12px">` +
+          G1.c.map(function (ci) { var nm = C[ci].c.replace(/^RC PART 5 문법 /, "").replace(/^RC PART 5 기출어휘 /, "기출어휘 "); return (one ? "" : `<div class="grp" style="margin:8px 2px 2px">${esc(nm)}</div>`) + L.map(function (l, i) {
         if (l.ci !== ci) return "";
         var t = `<b>${ebvNm(l)}</b>`;
         if (!l.d) return `<div class="row" style="cursor:default"><span class="pill n">${l.pn || l.n}</span><span class="t">${t}<small>영상 올리는 중 — 곧 열려요</small></span></div>`;
         return `<button class="row" data-ebv="${i}"><span class="pill n">${l.pn || l.n}</span><span class="t">${t}<small>${esc(l.k)} · ${Math.floor(l.d / 60)}분 ${Math.round(l.d % 60)}초</small></span>›</button>`;
-      }).join("") + `</div></details>`;
-    }).join("") +
+      }).join(""); }).join("") + `</div></details>`;
+      }).join("");
+    })() +
     `<div style="display:grid;gap:8px;margin-top:12px"><button class="btn ghost" data-go="#/eb">교재 전자책으로</button></div>`);
   bindCommon();
   var v = app.querySelector("#ebv-v"), now = app.querySelector("#ebv-now");
@@ -55,7 +59,7 @@ function viewEbVid(ser) {
   app.querySelectorAll("[data-ebv]").forEach(function (b) { b.onclick = function () { pick(+b.dataset.ebv, true); window.scrollTo({ top: 0, behavior: "smooth" }); }; });
   app.querySelectorAll("details.ebv-cat").forEach(function (d) { var a = d.querySelector(".ebv-ar"); d.addEventListener("toggle", function () { a.textContent = d.open ? "▲" : "▼"; }); });
   var last = +(ls("ebv:" + ser) || -1), first = L[last] && L[last].d ? last : L.findIndex(function (l) { return l.d; });
-  if (first >= 0) { pick(first, false); var fd = app.querySelector('[data-ebv="' + first + '"]'); fd = fd && fd.closest("details"); if (fd) fd.open = true; }
+  if (first >= 0) { pick(first, false); }
 }
 // 전자책 쪽 안: 해당 문제(세트 마지막 문항) 아래 · 지문 해석 줄에 '▶ 해설영상' 버튼 → 그 자리에서 영상 창
 function ebvHere() { var m = /^#\/eb\/([br]\d+)\/(\d+)/.exec(location.hash); return m ? { id: m[1], n: +m[2] } : null; }
