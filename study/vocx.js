@@ -44,19 +44,28 @@ function vxGwBtn(w) {
   } catch (e) { return ""; }
 }
 // ---------- 굿노트 스타일 PDF ----------
-var VX_FONT = null;
-function vxFonts(txt) {
-  if (!VX_FONT) {
-    VX_FONT = new Promise(function (res) {
-      var l = document.createElement("link"); l.rel = "stylesheet";
-      l.href = "https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Dodum&display=swap";
-      l.onload = function () { res(); }; l.onerror = function () { res(); }; document.head.appendChild(l); setTimeout(res, 4000);
-    });
-  }
-  return VX_FONT.then(function () {
+var VX_TH = {
+  hand: { nm: "손글씨", hw: "Gaegu", bd: "'Gowun Dodum'", gf: "family=Gaegu:wght@400;700&family=Gowun+Dodum", hs: 1, bs: 1 },
+  pen: { nm: "펜글씨", hw: "'Nanum Pen Script'", bd: "'Gowun Dodum'", gf: "family=Nanum+Pen+Script&family=Gowun+Dodum", hs: 1.3, bs: 1 },
+  round: { nm: "동글동글", hw: "Jua", bd: "'Gowun Dodum'", gf: "family=Jua&family=Gowun+Dodum", hs: 0.92, bs: 1 },
+  clean: { nm: "깔끔 고딕", hw: "'Noto Sans KR'", bd: "'Noto Sans KR'", gf: "family=Noto+Sans+KR:wght@400;700;900", hs: 0.9, bs: 0.95 },
+  serif: { nm: "명조 (책)", hw: "'Gowun Batang'", bd: "'Gowun Batang'", gf: "family=Gowun+Batang:wght@400;700", hs: 0.92, bs: 0.95 }
+};
+function vxTh(k) { k = k || (function () { try { return ls("vxfont"); } catch (e) { return ""; } })(); return VX_TH[k] ? k : "hand"; }
+var VX_CSS = {};
+function vxCss(k) {
+  var th = VX_TH[k]; if (VX_CSS[k]) return VX_CSS[k];
+  return (VX_CSS[k] = new Promise(function (res) {
+    var l = document.createElement("link"); l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?" + th.gf + "&display=swap";
+    l.onload = function () { res(); }; l.onerror = function () { res(); }; document.head.appendChild(l); setTimeout(res, 4000);
+  }));
+}
+function vxFonts(txt, k) {
+  k = vxTh(k); var th = VX_TH[k];
+  return vxCss(k).then(function () {
     if (!document.fonts || !document.fonts.load) return;
     var t = (txt || "") + "메이크토익 내단어장 오늘의 단어 필기 0123456789 ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz";
-    return Promise.all([document.fonts.load("700 40px Gaegu", t), document.fonts.load("400 30px Gaegu", t), document.fonts.load("400 26px 'Gowun Dodum'", t)]).catch(function () { });
+    return Promise.all([document.fonts.load("700 40px " + th.hw, t), document.fonts.load("400 30px " + th.hw, t), document.fonts.load("400 26px " + th.bd, t), document.fonts.load("700 26px " + th.bd, t)]).catch(function () { });
   }).then(function () { return new Promise(function (r) { setTimeout(r, 150); }); });
 }
 function gnPdf(o) {
@@ -64,9 +73,12 @@ function gnPdf(o) {
   if (!V.length && !N.length) return;
   if (btn) { btn.disabled = true; btn.textContent = "예쁘게 꾸미는 중…"; }
   var allTxt = V.map(function (v) { return [v.w, v.ps, v.mn, v.s, v.b, v.p].join(" "); }).join(" ") + N.map(function (n) { return (n.memo || "") + n.b; }).join(" ") + (o.title || "");
-  Promise.all([ebLoadJsPDF(), vxFonts(allTxt)].concat(N.map(function (n) { return ebLoadImg(n.img); }))).then(function (R) {
+  var TK = vxTh(o.font), TH = VX_TH[TK];
+  Promise.all([ebLoadJsPDF(), vxFonts(allTxt, TK)].concat(N.map(function (n) { return ebLoadImg(n.img); }))).then(function (R) {
     var jsPDF = R[0], IM = R.slice(2), PW = 1240, PH = 1754, M = 96;
-    var HW = "Gaegu,'Gowun Dodum','Noto Sans KR',sans-serif", BD = "'Gowun Dodum','Noto Sans KR','Apple SD Gothic Neo',sans-serif";
+    var HW = TH.hw + ",'Gowun Dodum','Noto Sans KR',sans-serif", BD = TH.bd + ",'Noto Sans KR','Apple SD Gothic Neo',sans-serif";
+    function H(w, px) { return w + " " + Math.round(px * TH.hs) + "px " + HW; }
+    function B(w, px) { return w + " " + Math.round(px * TH.bs) + "px " + BD; }
     var cv, x, y, pno = 0, pages = [];
     var TAB = ["#FFD6D6", "#D6ECFF", "#DFF5D8", "#FFF0C2", "#EAD9FF"], INK = "#26344F";
     var dt = o.day ? new Date(o.day + "T00:00:00") : new Date();
@@ -82,15 +94,15 @@ function gnPdf(o) {
       cv = document.createElement("canvas"); cv.width = PW; cv.height = PH; x = cv.getContext("2d"); pno++; paper();
       if (first) {
         tape(M - 20, 70, 300, "#FFB4A2", -0.06); tape(PW - M - 250, 60, 230, "#A8D8EA", 0.05);
-        x.fillStyle = INK; x.font = "700 72px " + HW; x.fillText(o.title || "My Words", M, 210);
-        x.font = "400 34px " + HW; x.fillStyle = "#33404F"; x.fillText(dateTx + "  ·  " + (V.length ? "단어 " + V.length + "개" : "") + (V.length && N.length ? "  ·  " : "") + (N.length ? "캡처 " + N.length + "장" : ""), M, 262);
+        x.fillStyle = INK; x.font = H(700, 72); x.fillText(o.title || "My Words", M, 210);
+        x.font = H(400, 34); x.fillStyle = "#33404F"; x.fillText(dateTx + "  ·  " + (V.length ? "단어 " + V.length + "개" : "") + (V.length && N.length ? "  ·  " : "") + (N.length ? "캡처 " + N.length + "장" : ""), M, 262);
         x.strokeStyle = "#F2A385"; x.lineWidth = 4; x.lineCap = "round"; x.beginPath(); x.moveTo(M, 290); for (var i = 0; i < 26; i++) x.lineTo(M + i * 22, 290 + (i % 2 ? 6 : -6)); x.stroke();
         y = 350;
       } else {
-        x.fillStyle = "#33404F"; x.font = "400 28px " + HW; x.fillText((o.title || "My Words") + "  ·  " + dateTx, M, 80); y = 130;
+        x.fillStyle = "#33404F"; x.font = H(400, 28); x.fillText((o.title || "My Words") + "  ·  " + dateTx, M, 80); y = 130;
       }
     }
-    function foot() { x.fillStyle = "#5B6573"; x.font = "400 26px " + HW; x.textAlign = "center"; x.fillText("- " + pno + " -   MAKE TOEIC", PW / 2, PH - 40); x.textAlign = "left"; pages.push(cv.toDataURL("image/jpeg", 0.9)); }
+    function foot() { x.fillStyle = "#5B6573"; x.font = H(400, 26); x.textAlign = "center"; x.fillText("- " + pno + " -   MAKE TOEIC", PW / 2, PH - 40); x.textAlign = "left"; pages.push(cv.toDataURL("image/jpeg", 0.9)); }
     function hiWord(line, word, X, Y, font) {
       // 문장 속 그 단어 밑에 형광펜
       if (!word) return; var low = line.toLowerCase(), wl = String(word).toLowerCase(), k = low.indexOf(wl), m = null;
@@ -101,40 +113,40 @@ function gnPdf(o) {
     newPage(true);
     // 1) 단어 카드
     V.forEach(function (v, i) {
-      var cw = PW - 2 * M, mnL = wrapW((v.mn || "") + (v.bs && v.bs !== v.w ? "   (원형 " + v.bs + ")" : ""), cw - 330, "400 30px " + BD);
-      var sL = v.s ? wrapW(v.s, cw - 130, "400 26px " + BD) : [];
+      var cw = PW - 2 * M, mnL = wrapW((v.mn || "") + (v.bs && v.bs !== v.w ? "   (원형 " + v.bs + ")" : ""), cw - 330, B(400, 30));
+      var sL = v.s ? wrapW(v.s, cw - 130, B(400, 26)) : [];
       var h = 70 + Math.max(1, mnL.length) * 40 + (sL.length ? sL.length * 36 + 80 : 0) + 30;
       if (y + h > PH - 90) newPage(false);
       var c = TAB[i % TAB.length];
       x.save(); x.shadowColor = "rgba(38,52,79,.10)"; x.shadowBlur = 14; x.shadowOffsetY = 4; ebRR(x, M, y, cw, h, 26); x.fillStyle = "#fff"; x.fill(); x.restore();
       x.fillStyle = c; ebRR(x, M, y, 18, h, 9); x.fill();
-      x.fillStyle = "#5B6573"; x.font = "700 26px " + HW; x.fillText(String(i + 1).padStart(2, "0"), M + 34, y + 52);
-      x.fillStyle = INK; x.font = "700 46px " + HW; x.fillText(v.w || "", M + 84, y + 56);
+      x.fillStyle = "#5B6573"; x.font = H(700, 26); x.fillText(String(i + 1).padStart(2, "0"), M + 34, y + 52);
+      x.fillStyle = INK; x.font = H(700, 46); x.fillText(v.w || "", M + 84, y + 56);
       var wW = x.measureText(v.w || "").width;
-      if (v.ps) { x.font = "400 24px " + BD; var pw = x.measureText(v.ps).width + 28; x.fillStyle = c; ebRR(x, M + 100 + wW, y + 26, pw, 38, 19); x.fill(); x.fillStyle = INK; x.fillText(v.ps, M + 114 + wW, y + 54); }
-      x.fillStyle = "#33404F"; x.font = "400 22px " + BD; x.textAlign = "right"; x.fillText((v.b || "") + (v.p ? " · " + ebPg(v.p) : ""), M + cw - 28, y + 50); x.textAlign = "left";
-      var yy = y + 104; x.fillStyle = INK; x.font = "400 30px " + BD; mnL.forEach(function (t) { x.fillText(t, M + 84, yy); yy += 40; });
+      if (v.ps) { x.font = B(400, 24); var pw = x.measureText(v.ps).width + 28; x.fillStyle = c; ebRR(x, M + 100 + wW, y + 26, pw, 38, 19); x.fill(); x.fillStyle = INK; x.fillText(v.ps, M + 114 + wW, y + 54); }
+      x.fillStyle = "#33404F"; x.font = B(400, 22); x.textAlign = "right"; x.fillText((v.b || "") + (v.p ? " · " + ebPg(v.p) : ""), M + cw - 28, y + 50); x.textAlign = "left";
+      var yy = y + 104; x.fillStyle = INK; x.font = B(400, 30); mnL.forEach(function (t) { x.fillText(t, M + 84, yy); yy += 40; });
       if (sL.length) {
         yy += 4; x.fillStyle = "#F7F4EC"; ebRR(x, M + 40, yy - 8, cw - 70, sL.length * 36 + 62, 16); x.fill();
-        x.fillStyle = "#D9603B"; x.font = "700 26px " + HW; x.fillText("✎ 단어가 나온 지문", M + 62, yy + 24);
-        var sy = yy + 62; sL.forEach(function (t) { var X0 = M + 62; hiWord(t, v.w, X0, sy, "400 26px " + BD); x.fillStyle = "#26344F"; x.font = "400 26px " + BD; x.fillText(t, X0, sy); sy += 36; });
+        x.fillStyle = "#D9603B"; x.font = H(700, 26); x.fillText("✎ 단어가 나온 지문", M + 62, yy + 24);
+        var sy = yy + 62; sL.forEach(function (t) { var X0 = M + 62; hiWord(t, v.w, X0, sy, B(400, 26)); x.fillStyle = "#26344F"; x.font = B(400, 26); x.fillText(t, X0, sy); sy += 36; });
       }
       y += h + 22;
     });
     // 2) 그날 찍은 쪽 캡처 (필기 노트)
     if (N.length) {
-      if (V.length) { if (y + 760 > PH - 90) newPage(false); tape(M, y + 4, 260, "#C9E4C5", -0.03); x.fillStyle = INK; x.font = "700 40px " + HW; x.fillText("📸 오늘 찍은 쪽", M + 16, y + 40); y += 86; }
+      if (V.length) { if (y + 760 > PH - 90) newPage(false); tape(M, y + 4, 260, "#C9E4C5", -0.03); x.fillStyle = INK; x.font = H(700, 40); x.fillText("📸 오늘 찍은 쪽", M + 16, y + 40); y += 86; }
       N.forEach(function (n, i) {
         var im = IM[i]; if (!im) return;
-        var cw = PW - 2 * M, iw = cw - 40, ih = im.height * iw / im.width, ml = n.memo ? wrapW(n.memo, cw - 110, "400 28px " + HW) : [], mh = ml.length ? ml.length * 38 + 34 : 0;
+        var cw = PW - 2 * M, iw = cw - 40, ih = im.height * iw / im.width, ml = n.memo ? wrapW(n.memo, cw - 110, H(400, 28)) : [], mh = ml.length ? ml.length * 38 + 34 : 0;
         var maxH = PH - 300 - mh; if (ih > maxH) { ih = maxH; iw = im.width * ih / im.height; }
         var h = ih + 92 + mh; if (y + h > PH - 90) { newPage(false); }
         x.save(); x.shadowColor = "rgba(38,52,79,.12)"; x.shadowBlur = 16; x.shadowOffsetY = 5; ebRR(x, M, y, cw, h, 22); x.fillStyle = "#fff"; x.fill(); x.restore();
         tape(M + cw / 2 - 90, y - 18, 180, TAB[i % TAB.length], (i % 2 ? 0.04 : -0.04));
-        x.fillStyle = INK; x.font = "700 30px " + HW; x.fillText((n.b || "") + " · " + ebPg(n.p), M + 26, y + 58);
-        x.textAlign = "right"; x.fillStyle = "#33404F"; x.font = "400 26px " + HW; x.fillText(new Date(n.t).toTimeString().slice(0, 5), M + cw - 26, y + 58); x.textAlign = "left";
+        x.fillStyle = INK; x.font = H(700, 30); x.fillText((n.b || "") + " · " + ebPg(n.p), M + 26, y + 58);
+        x.textAlign = "right"; x.fillStyle = "#33404F"; x.font = H(400, 26); x.fillText(new Date(n.t).toTimeString().slice(0, 5), M + cw - 26, y + 58); x.textAlign = "left";
         x.drawImage(im, M + (cw - iw) / 2, y + 76, iw, ih);
-        if (ml.length) { var my = y + 76 + ih + 14; x.fillStyle = "#FFF6CF"; ebRR(x, M + 20, my, cw - 40, mh - 8, 14); x.fill(); x.fillStyle = "#5A4300"; x.font = "400 28px " + HW; ml.forEach(function (t, k) { x.fillText((k ? "" : "✎ ") + t, M + 44, my + 36 + k * 38); }); }
+        if (ml.length) { var my = y + 76 + ih + 14; x.fillStyle = "#FFF6CF"; ebRR(x, M + 20, my, cw - 40, mh - 8, 14); x.fill(); x.fillStyle = "#5A4300"; x.font = H(400, 28); ml.forEach(function (t, k) { x.fillText((k ? "" : "✎ ") + t, M + 44, my + 36 + k * 38); }); }
         y += h + 30;
       });
     }
@@ -149,6 +161,16 @@ function gnPdf(o) {
 }
 function ebVocPdf(share, btn) { var L = ebVoc(); if (!L.length) return; gnPdf({ words: L, share: share, btn: btn, title: "메이크토익 내 단어장", name: "메이크토익_내단어장_" + vxDay() + ".pdf" }); }
 function ebNotePdf(day, N, V, share, btn) { gnPdf({ day: day, words: V, notes: N, share: share, btn: btn, title: "오늘의 수업 필기", name: "메이크토익_수업필기_" + day + ".pdf" }); }
+// PDF 글꼴 고르기 (이 기기에 저장, 단어장·필기 노트 PDF 모두 적용)
+function vxFontPick() {
+  var cur = vxTh();
+  Object.keys(VX_TH).forEach(vxCss);
+  return `<div class="card" style="padding:10px 12px"><b style="font-size:15px;color:#172844">🖋 PDF 글꼴 고르기</b><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:8px">` +
+    Object.keys(VX_TH).map(function (k) { var th = VX_TH[k], on = k === cur; return `<button data-vxf="${k}" style="border:2px solid ${on ? "#E95721" : "#D5DCE6"};background:${on ? "#FFF4EC" : "#fff"};border-radius:12px;padding:8px 4px;text-align:center"><div style="font-family:${th.hw.replace(/"/g, "'")},sans-serif;font-size:${Math.round(22 * th.hs)}px;font-weight:700;color:#172844;line-height:1.2">Word 단어</div><div style="font-size:12px;font-weight:800;color:#33404F;margin-top:3px">${on ? "✓ " : ""}${th.nm}</div></button>`; }).join("") + `</div></div>`;
+}
+function vxFontBind() {
+  app.querySelectorAll("[data-vxf]").forEach(function (b) { b.onclick = function () { try { ls("vxfont", b.dataset.vxf); } catch (e) { } var y = window.scrollY; viewEbVoc(); setTimeout(function () { window.scrollTo(0, y); }, 60); }; });
+}
 // 단어장 화면: 날짜별로 나눠 보여 주고, 날짜마다 '그날 단어 + 그날 캡처' PDF
 function viewEbVoc() {
   ebStyle(); var L = ebVoc();
@@ -160,7 +182,7 @@ function viewEbVoc() {
     var keys = Object.keys(days).sort().reverse();
     render(topbar("내 단어장") +
       `<div class="card hero"><span class="kicker">교재 전자책 · 학습실 문제 · 모든 교재</span><h1>⭐ 내 단어장 ${L.length}개</h1><p>단어를 누르고 <b>☆ 단어장 저장</b>을 누르면 그 단어가 나온 <b>지문 문장</b>까지 같이 모여요. 날짜마다 <b>그날 단어 + 그날 찍은 쪽 캡처</b>를 한 번에 PDF로 받을 수 있어요.</p></div>` +
-      (L.length ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px"><button class="btn" id="eb-vsend">📤 전체 단어장 PDF 보내기</button><button class="btn ghost" id="eb-vsave">📄 전체 PDF 저장</button></div>` +
+      (L.length ? vxFontPick() + `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px"><button class="btn" id="eb-vsend">📤 전체 단어장 PDF 보내기</button><button class="btn ghost" id="eb-vsave">📄 전체 PDF 저장</button></div>` +
         keys.map(function (k) {
           var D = days[k], d = new Date(k + "T00:00:00");
           return `<div class="card" style="padding:10px 12px"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><b style="font-size:17px;color:#172844">📅 ${d.getMonth() + 1}월 ${d.getDate()}일 (${"일월화수목금토"[d.getDay()]})</b><small style="color:#33404F;font-weight:700">단어 ${D.v.length}개 · 캡처 ${D.n.length}장</small></div>
@@ -177,6 +199,7 @@ function viewEbVoc() {
     var s1 = app.querySelector("#eb-vsave"), s2 = app.querySelector("#eb-vsend");
     if (s1) s1.onclick = function () { ebVocPdf(false, s1); };
     if (s2) s2.onclick = function () { ebVocPdf(true, s2); };
+    vxFontBind();
     app.querySelectorAll("[data-vday]").forEach(function (b) { b.onclick = function () { var D = days[b.dataset.vday]; gnPdf({ day: b.dataset.vday, words: D.v.map(function (o) { return o.v; }), notes: D.n, share: !!b.dataset.sh, btn: b, title: "오늘의 단어 & 필기", name: "메이크토익_단어필기_" + b.dataset.vday + ".pdf" }); }; });
   });
 }
