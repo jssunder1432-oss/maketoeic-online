@@ -18,6 +18,20 @@ function fullRowExtra(ser, g, secs) {
     }).join("") + `</div>` : "");
 }
 function bindFullRows() {
+  // 회차마다 폴더 하나로 묶기: 회차 줄을 누르면 그 안(풀기 3가지·PART별·MP3·PDF·정답 입력)이 펼쳐짐 (2026-12-20)
+  if (!document.getElementById("mk-ff-css")) { var st = document.createElement("style"); st.id = "mk-ff-css"; st.textContent = ".mkst .mk-ff{border:2px solid #D9E1EE;border-radius:18px;background:#fff;margin:0 0 12px;overflow:hidden}.mkst .mk-ff.on{border-color:#172844;box-shadow:0 4px 14px rgba(20,38,74,.10)}.mkst .mk-ff>.row{margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}.mkst .mk-ff .mk-ffb{display:none;padding:10px 10px 2px;border-top:1.5px dashed #D9E1EE}.mkst .mk-ff.on .mk-ffb{display:block}.mkst .mk-ff .mk-ffb>*{margin-top:0!important}.mkst .mk-ff .mk-ffar{margin-left:auto;font-size:14px;font-weight:900;color:#172844;padding-left:8px}"; document.head.appendChild(st); }
+  app.querySelectorAll('button.row[data-go^="#/full/"]').forEach(function (h) {
+    if (h.parentNode.classList && h.parentNode.classList.contains("mk-ff")) return;
+    var g = decodeURIComponent(h.dataset.go.split("/").slice(3).join("/")), key = "ff:" + h.dataset.go, w = document.createElement("div"), body = document.createElement("div");
+    w.className = "mk-ff" + (ls(key) === "1" ? " on" : ""); body.className = "mk-ffb";
+    h.parentNode.insertBefore(w, h); var nx = h.nextElementSibling; w.appendChild(h);
+    while (nx && !(nx.matches && nx.matches('button.row[data-go^="#/full/"]'))) { var t = nx.nextElementSibling; body.appendChild(nx); nx = t; }
+    w.appendChild(body);
+    var tail = h.lastChild; if (tail && tail.nodeType === 3 && tail.data.trim() === "›") tail.data = "";
+    h.insertAdjacentHTML("beforeend", '<span class="mk-ffar">' + (ls(key) === "1" ? "▲ 접기" : "▼ 펼치기") + "</span>");
+    h.removeAttribute("data-go");
+    h.onclick = function (e) { e.preventDefault(); e.stopPropagation(); var on = !w.classList.contains("on"); w.classList.toggle("on", on); ls(key, on ? "1" : "0"); h.querySelector(".mk-ffar").textContent = on ? "▲ 접기" : "▼ 펼치기"; };
+  });
   app.querySelectorAll("[data-fpo]").forEach(function (b) { b.onclick = function () { var k = "fpo:" + b.dataset.fpo; ls(k, ls(k) === "1" ? "0" : "1"); viewFullList(); }; });
 }
 function viewFullQ(ser, g) {
