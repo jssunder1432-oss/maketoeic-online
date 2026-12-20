@@ -707,7 +707,11 @@ function ebChunk(W, G, i) {
   while (s - 1 >= 0 && i - s < 5 && (aux(s - 1) || (adv(s - 1) && s - 2 >= 0 && aux(s - 2)))) s--;
   if (aux(e) || adv(e)) { while (e + 1 < n && e - i < 5 && (aux(e) || adv(e))) { e++; if (!aux(e) && !adv(e)) break; } }
   if (aux(e) && !(e > s)) e = e; // 혼자 있는 조동사
-  var core = []; for (var k = s; k <= e; k++) if (!adv(k)) core.push(k);
+  function pz(j) { var w = W[j]; return w && /[.?!,;:)"\]]$/.test(String(w[6] || "")); }
+  for (var k = s; k < i; k++) if (pz(k)) s = k + 1;
+  for (k = i; k < e; k++) if (pz(k)) { e = k; break; }
+  while (s < e && adv(s)) s++; while (e > s && adv(e)) e--;
+  var core = []; for (k = s; k <= e; k++) if (!adv(k)) core.push(k);
   var auxs = core.filter(aux), main = core[core.length - 1];
   var okOrd = true, st0 = 0; // 순서 검사: 조동사 → have → been/be → being → 본동사
   core.forEach(function (k, ci) { if (!aux(k)) { if (ci !== core.length - 1) okOrd = false; return; } var t = T(k), r = EBC_MD[t] ? 1 : EBC_HV[t] ? 2 : t === "been" ? 3 : t === "be" ? 3 : t === "being" ? 4 : 3.5; if (r === 1 && ci > 0) okOrd = false; if (r <= st0 && !(r === 3.5 && st0 === 0)) okOrd = false; if (r === 3.5 && st0 > 0) okOrd = false; if (r === 3 && t === "be" && st0 !== 1 && st0 !== 0) okOrd = false; if (r === 3 && t === "been" && st0 !== 2) okOrd = false; st0 = r; });
@@ -725,6 +729,8 @@ function ebChunk(W, G, i) {
     else if (isING(main) && hasBe(pl)) lab = pre.indexOf("been") >= 0 ? "완료 진행 (have been -ing)" : "진행형 (be -ing)";
     else if (EBC_MD[pl] && isVB(main) && !isPP(main) && !isING(main)) lab = "조동사 + 동사원형";
     else if (/^(do|does|did)$/.test(pl) && isVB(main)) lab = "조동사 do + 동사원형";
+    if (lab && A[0] === "being" && isPP(main)) lab = "being pp (수동)";
+    if (lab && A[0] === "having") lab = isPP(main) ? (A.indexOf("been") >= 0 ? "having been pp (수동)" : "having pp (완료)") : lab;
     if (lab) {
       var g = W[main][4] >= 0 ? G[W[main][4]] : null, mn = g && /수동/.test(lab) ? String(g[1] || "").replace(/^\([^)]*\)\s{0,9}/, "") : "";
       if (/수동태 \(be pp\)/.test(lab)) { if (/^(was|were)$/.test(pl)) mn = mn.replace(/(되|받)는$/, function (m, a) { return a === "되" ? "되었다" : "받았다"; }); else if (/^(am|is|are|'m|'re|'s)$/.test(pl)) mn = mn.replace(/되는$/, "된다").replace(/받는$/, "받는다"); }
