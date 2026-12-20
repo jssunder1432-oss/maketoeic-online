@@ -84,7 +84,7 @@ th{background:var(--bg);font-size:13px;color:var(--navy)}
 <script src="/study/onote-core.js?v=9"></script>
 <script>
 /* 새 버전(ver.txt)이 올라가면 앱·브라우저에 열려 있던 관리자 화면도 자동으로 새로 받기 */
-(function () { var B = "a1217h"; function chk() { fetch("ver.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) { v = (v || "").trim(); if (!v || v === B) return; try { if (sessionStorage.getItem("mkad:rl") === v) return; sessionStorage.setItem("mkad:rl", v); } catch (e) { } location.replace(location.pathname + "?v=" + v + location.hash); }).catch(function () { }); }
+(function () { var B = "a1220d"; function chk() { fetch("ver.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) { v = (v || "").trim(); if (!v || v === B) return; try { if (sessionStorage.getItem("mkad:rl") === v) return; sessionStorage.setItem("mkad:rl", v); } catch (e) { } location.replace(location.pathname + "?v=" + v + location.hash); }).catch(function () { }); }
   chk(); document.addEventListener("visibilitychange", function () { if (!document.hidden) chk(); }); window.addEventListener("pageshow", function (e) { if (e.persisted) location.reload(); }); })();
 (function () {
 "use strict";
@@ -187,12 +187,12 @@ function pwForm() {
 
 /* ---------- 상단 ---------- */
 function head() {
-  return `<div class="card hero"><span class="kicker">MAKE TOEIC · 학습실 관리자</span><h1>${view === "live" ? "실시간 수업" : view === "use" ? "이용 통계" : view === "att" ? "당일 출석 현황" : view === "notice" ? "수업 공지 게시판" : view === "blog" ? "블로그 이미지" : view === "rec" ? "당일 수업 녹화" : view === "price" ? "상품 가격" : view === "log" ? "등록 · 결제 기록" : view === "hw" ? "A급 과제 제출 현황" : view === "vtyp" ? "VOCA 단어 타자 숙제" : view === "ot" ? "OT 기초 진단 · 매일 공부 가이드" : "수강생 관리"}</h1></div>
-  <div class="tabs"><button class="t ${view === "live" ? "on" : ""}" data-v="live" style="grid-column:1/-1;font-weight:900;color:${view === "live" ? "" : "#C81E1E"}">📡 줌 실시간 수업 (LIVE)</button><button class="t ${view === "list" ? "on" : ""}" data-v="list">👥 수강생 · 진도</button><button class="t ${view === "att" ? "on" : ""}" data-v="att">📅 오늘 출석</button><button class="t ${view === "notice" ? "on" : ""}" data-v="notice">📢 수업 공지</button><button class="t ${view === "hw" ? "on" : ""}" data-v="hw">📮 과제 제출</button><button class="t ${view === "ot" ? "on" : ""}" data-v="ot">📝 OT 진단</button><button class="t ${view === "vtyp" ? "on" : ""}" data-v="vtyp">⌨️ VOCA 숙제</button><button class="t ${view === "blog" ? "on" : ""}" data-v="blog">📰 블로그 이미지</button><button class="t ${view === "rec" ? "on" : ""}" data-v="rec">🎥 수업 녹화</button><button class="t ${view === "log" ? "on" : ""}" data-v="log">🧾 결제 기록</button><button class="t ${view === "price" ? "on" : ""}" data-v="price">💳 상품 가격</button><button class="t ${view === "use" ? "on" : ""}" data-v="use" style="grid-column:1/-1">📊 이용 통계</button></div>
+  return `<div class="card hero"><span class="kicker">MAKE TOEIC · 학습실 관리자</span><h1>${view === "live" ? "실시간 수업" : view === "use" ? "이용 통계" : view === "dct" ? "딕테이션 · 따라 읽기 시간" : view === "att" ? "당일 출석 현황" : view === "notice" ? "수업 공지 게시판" : view === "blog" ? "블로그 이미지" : view === "rec" ? "당일 수업 녹화" : view === "price" ? "상품 가격" : view === "log" ? "등록 · 결제 기록" : view === "hw" ? "A급 과제 제출 현황" : view === "vtyp" ? "VOCA 단어 타자 숙제" : view === "ot" ? "OT 기초 진단 · 매일 공부 가이드" : "수강생 관리"}</h1></div>
+  <div class="tabs"><button class="t ${view === "live" ? "on" : ""}" data-v="live" style="grid-column:1/-1;font-weight:900;color:${view === "live" ? "" : "#C81E1E"}">📡 줌 실시간 수업 (LIVE)</button><button class="t ${view === "list" ? "on" : ""}" data-v="list">👥 수강생 · 진도</button><button class="t ${view === "att" ? "on" : ""}" data-v="att">📅 오늘 출석</button><button class="t ${view === "notice" ? "on" : ""}" data-v="notice">📢 수업 공지</button><button class="t ${view === "hw" ? "on" : ""}" data-v="hw">📮 과제 제출</button><button class="t ${view === "ot" ? "on" : ""}" data-v="ot">📝 OT 진단</button><button class="t ${view === "vtyp" ? "on" : ""}" data-v="vtyp">⌨️ VOCA 숙제</button><button class="t ${view === "blog" ? "on" : ""}" data-v="blog">📰 블로그 이미지</button><button class="t ${view === "rec" ? "on" : ""}" data-v="rec">🎥 수업 녹화</button><button class="t ${view === "log" ? "on" : ""}" data-v="log">🧾 결제 기록</button><button class="t ${view === "price" ? "on" : ""}" data-v="price">💳 상품 가격</button><button class="t ${view === "dct" ? "on" : ""}" data-v="dct">🎧 딕테이션 시간</button><button class="t ${view === "use" ? "on" : ""}" data-v="use">📊 이용 통계</button></div>
   <div class="tabs2"><button class="btn ghost sm" onclick="location.replace(location.pathname+'?v='+Date.now())">🔄 최신으로</button><button class="btn ghost sm" id="ad-chpw">비밀번호</button><button class="btn ghost sm" id="ad-out">로그아웃</button><a class="btn navy sm" href="/" style="text-decoration:none">🏠 나가기</a></div>`;
 }
 function bindHead() {
-  app.querySelectorAll("[data-v]").forEach(function (b) { b.onclick = function () { view = b.dataset.v; view === "live" ? viewLiveAdm() : view === "att" ? viewAtt(today()) : view === "notice" ? viewNotice() : view === "hw" ? viewHw() : view === "vtyp" ? viewVtyp() : view === "ot" ? viewOt() : view === "blog" ? viewBlog() : view === "rec" ? viewRecs() : view === "price" ? viewPrice() : view === "use" ? viewUse() : view === "log" ? viewLog() : draw(); }; });
+  app.querySelectorAll("[data-v]").forEach(function (b) { b.onclick = function () { view = b.dataset.v; view === "live" ? viewLiveAdm() : view === "att" ? viewAtt(today()) : view === "notice" ? viewNotice() : view === "hw" ? viewHw() : view === "vtyp" ? viewVtyp() : view === "ot" ? viewOt() : view === "blog" ? viewBlog() : view === "rec" ? viewRecs() : view === "price" ? viewPrice() : view === "use" ? viewUse() : view === "dct" ? viewDct() : view === "log" ? viewLog() : draw(); }; });
   document.getElementById("ad-out").onclick = function () { sb.auth.signOut().then(function () { viewLogin(); }); };
   document.getElementById("ad-chpw").onclick = pwForm;
 }
@@ -803,6 +803,37 @@ function viewHw(day, quiet) {
     document.getElementById("hw-live").onclick = function () { HW.live = !HW.live; hwTick(); viewHw(day, true); };
     hwTick();
     var hs = app.querySelector("[data-hd]"); if (hs && hs.parentNode) { var on = app.querySelector('[data-hd="' + day + '"]'); hs.parentNode.scrollLeft = on ? on.offsetLeft - 40 : 99999; }
+  }).catch(function (e) { render(head() + '<div class="msg err">' + esc(e.message || e) + "</div>"); bindHead(); });
+}
+
+/* ---------- 🎧 딕테이션 시간 (2026-12-20): dict_time — 학생별 받아쓰기 · 따라 읽기를 날마다 몇 분 했는지 ---------- */
+function dctMin(s) { s = +s || 0; if (!s) return "-"; var m = Math.floor(s / 60), x = s % 60; return m ? m + "분" + (x ? " " + x + "초" : "") : x + "초"; }
+function viewDct(days, open) {
+  days = days || 14;
+  render(head() + '<div class="card">불러오는 중…</div>'); bindHead();
+  rpc("admin_dict_time", { p_days: days }).then(function (R) {
+    R = R || []; var by = {}, td = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+    R.forEach(function (x) {
+      var o = by[x.id] = by[x.id] || { id: x.id, name: x.name, ds: 0, ss: 0, dn: 0, sn: 0, last: "", day: {} };
+      var D = o.day[x.d] = o.day[x.d] || { ds: 0, ss: 0, dn: 0, sn: 0 };
+      if (x.k === "dict") { o.ds += x.s; o.dn += x.n; D.ds += x.s; D.dn += x.n; } else { o.ss += x.s; o.sn += x.n; D.ss += x.s; D.sn += x.n; }
+      if (String(x.d) > o.last) o.last = String(x.d);
+    });
+    var L = Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return (b.ds + b.ss) - (a.ds + a.ss); });
+    var tdL = L.filter(function (o) { return o.day[td]; });
+    var th = '<tr style="text-align:left;border-bottom:2px solid var(--line)"><th style="padding:6px 4px">학생</th><th style="text-align:right">받아쓰기</th><th style="text-align:right">따라 읽기</th><th style="text-align:right">마지막</th></tr>';
+    function row(o) {
+      var on = open === o.id, days2 = Object.keys(o.day).sort().reverse();
+      return '<tr data-dco="' + esc(o.id) + '" style="border-bottom:1px solid var(--line);cursor:pointer"><td style="padding:8px 4px"><b>' + esc(o.name) + '</b> <small style="color:#5B6573">' + (on ? "▲" : "▼") + '</small></td><td style="text-align:right">' + dctMin(o.ds) + '<br><small style="color:#5B6573">채점 ' + o.dn + '번</small></td><td style="text-align:right">' + dctMin(o.ss) + '<br><small style="color:#5B6573">녹음 ' + o.sn + '개</small></td><td style="text-align:right;font-size:13px">' + esc(o.last.slice(5)) + '</td></tr>' +
+        (on ? '<tr><td colspan="4" style="background:#F5F7FB;padding:6px 10px">' + days2.map(function (d) { var D = o.day[d]; return '<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px dashed var(--line);font-size:13.5px"><b>' + d.slice(5) + (d === td ? " (오늘)" : "") + '</b><span>받아쓰기 ' + dctMin(D.ds) + ' · 따라 읽기 ' + dctMin(D.ss) + ' <small style="color:#5B6573">(녹음 ' + D.sn + '개)</small></span></div>'; }).join("") + '</td></tr>' : "");
+    }
+    render(head() + `<div class="card"><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><b style="font-size:17px">🎧 최근 ${days}일 딕테이션 · 따라 읽기</b><span style="flex:1"></span>${[7, 14, 30, 90].map(function (n) { return '<button class="btn ' + (n === days ? "" : "ghost ") + 'sm" data-dcd="' + n + '">' + n + "일</button>"; }).join("")}</div>
+      <p class="note" style="margin:6px 0 0">딕테이션관에서 실제로 공부한 시간만 세요 — 받아쓰기 화면에서 1분 안에 듣거나 치거나 누른 시간, 따라 읽기는 원음 듣기~녹음 3번 하는 시간. 화면만 켜 두고 손 놓은 시간은 빠져요. 2026년 12월 20일부터 쌓여요.</p></div>
+      <div class="card"><p class="sec">오늘 (${td.slice(5)}) · ${tdL.length}명</p>${tdL.length ? '<table style="width:100%;border-collapse:collapse;font-size:14px">' + th.replace("마지막", "") + tdL.map(function (o) { var D = o.day[td]; return '<tr style="border-bottom:1px solid var(--line)"><td style="padding:7px 4px"><b>' + esc(o.name) + '</b></td><td style="text-align:right">' + dctMin(D.ds) + '</td><td style="text-align:right">' + dctMin(D.ss) + '</td><td></td></tr>'; }).join("") + "</table>" : '<p class="note">오늘은 아직 없어요.</p>'}</div>
+      <div class="card"><p class="sec">기간 합계 · 학생을 누르면 날짜별로 보여요</p>${L.length ? '<table style="width:100%;border-collapse:collapse;font-size:14px">' + th + L.map(row).join("") + "</table>" : '<p class="note">아직 기록이 없어요.</p>'}</div>`);
+    bindHead();
+    app.querySelectorAll("[data-dcd]").forEach(function (b) { b.onclick = function () { viewDct(+b.dataset.dcd, open); }; });
+    app.querySelectorAll("[data-dco]").forEach(function (b) { b.onclick = function () { viewDct(days, open === b.dataset.dco ? null : b.dataset.dco); }; });
   }).catch(function (e) { render(head() + '<div class="msg err">' + esc(e.message || e) + "</div>"); bindHead(); });
 }
 

@@ -228,7 +228,7 @@ function dcShadow(it, box) {
   dcStop(); DC.recAbort = false;
   var st = box.querySelector(".dc-shst"), list = box.querySelector(".dc-shl"), btn = box.querySelector("[data-dcsh]"), urls = [], seq = DC.shSeq;
   function say(h) { st.innerHTML = h; }
-  btn.disabled = true; list.innerHTML = "";
+  btn.disabled = true; list.innerHTML = ""; DC.shOn = true; DCT.act = Date.now();
   dcMic().then(function () {
     say("🎧 <b>원음 듣기</b> · 잘 듣고 따라 할 준비!");
     var t0 = Date.now();
@@ -242,13 +242,15 @@ function dcShadow(it, box) {
         n++; dcBeep();
         say('<span class="dc-rdot"></span><b>따라 하기 ' + n + ' / 3</b> · 지금 말하세요 <button class="dc-mini" data-dcrs>■ 끝</button><div class="dc-bar"><i style="animation-duration:' + sec + 's"></i></div>');
         var b = st.querySelector("[data-dcrs]"); if (b) b.onclick = function () { dcRecStop(false); };
-        dcRecOnce(sec).then(function (u) { if (u) { urls.push(u); dcShList(list, urls, lines); } setTimeout(nx, 700); });
+        dcRecOnce(sec).then(function (u) { if (u) { DCT.ns++; urls.push(u); dcShList(list, urls, lines); } setTimeout(nx, 700); });
       })();
     });
   }).then(function () {
+    DC.shOn = false; DCT.act = Date.now();
     btn.disabled = false;
     if (DC.shSeq === seq) say(urls.length ? "✅ 따라 읽기 끝! 아래에서 <b>원음</b>과 <b>내 녹음</b>을 번갈아 들어 보세요." : "녹음이 되지 않았어요. 다시 해 볼까요?");
   }).catch(function (e) {
+    DC.shOn = false;
     btn.disabled = false;
     say(e && e.message === "nomic" ? "이 브라우저는 녹음을 지원하지 않아요. 크롬(아이폰은 사파리) 최신 버전에서 해 주세요." : "🎤 마이크 사용을 허용해 주세요. (주소창 옆 자물쇠 → 마이크 허용)");
   });
@@ -399,6 +401,7 @@ function dcItem(src, gi, g, list, k) {
 }
 function dcGo(src, gi, k) { ls("dcpos:" + src + ":" + dcSer() + ":" + gi, k); viewDictRun(src, gi, k); scrollTop(); }
 function dcCheck(it, box, reveal) {
+  if (!reveal) DCT.nd++;
   var tot = 0, ok = 0;
   box.querySelectorAll(".dc-in").forEach(function (x) {
     tot++; var good = dcNorm(x.value) === dcNorm(x.dataset.ans);
@@ -419,6 +422,30 @@ function dcCheck(it, box, reveal) {
   sc.innerHTML = reveal ? "" : '<div class="dc-score ' + (all ? "ok" : "no") + '">' + (all ? "🎉 다 맞았어요! 🎤 따라 읽기로 입에 붙여 보세요." : "맞힌 칸 " + ok + " / " + tot + " · 빨간 칸은 다시 듣고 고쳐 보세요.") + "</div>";
   if (all && !reveal) ls("dc:" + it.id, "1");
 }
+// ---------- 공부 시간 기록 (2026-12-20): 받아쓰기 · 따라 읽기를 몇 분 했는지 → dict_time (관리자 🎧 딕테이션 시간) ----------
+// 받아쓰기 화면이 켜져 있고 1분 안에 누르거나 치거나 듣고 있을 때만 5초씩 셈 (켜 두고 딴짓한 시간은 빠짐)
+var DCT = { dict: 0, shadow: 0, nd: 0, ns: 0, act: 0 };
+["pointerdown", "keydown", "input", "touchstart"].forEach(function (t) { document.addEventListener(t, function () { if (/^#\/?dict/.test(location.hash)) DCT.act = Date.now(); }, { passive: true, capture: true }); });
+function dcTimeFlush() {
+  try {
+    if (!S || !S.token) return;
+    [["dict", "nd"], ["shadow", "ns"]].forEach(function (k) {
+      var sec = DCT[k[0]], n = DCT[k[1]]; if (!sec && !n) return;
+      DCT[k[0]] = 0; DCT[k[1]] = 0;
+      api("log_dict_time", { p_token: S.token, p_kind: k[0], p_secs: sec, p_cnt: n }).catch(function () { DCT[k[0]] += sec; DCT[k[1]] += n; });
+    });
+  } catch (e) { }
+}
+setInterval(function () {
+  if (document.hidden || !document.getElementById("dc-box")) return;
+  var playing = DC.au && !DC.au.paused, rec = DC.rec && DC.rec.state === "recording";
+  if (DC.shOn || rec) { DCT.shadow += 5; return; }
+  if (playing || Date.now() - DCT.act < 60000) DCT.dict += 5;
+}, 5000);
+setInterval(dcTimeFlush, 30000);
+document.addEventListener("visibilitychange", function () { if (document.hidden) dcTimeFlush(); });
+window.addEventListener("pagehide", dcTimeFlush);
+window.addEventListener("hashchange", function () { if (!/^#\/?dict/.test(location.hash)) dcTimeFlush(); });
 function dcRow() {
   return roomRow("#/dict", "받아쓰기", "✍️ 딕테이션관 · 받아쓰기 + 따라 읽기", "교재 · 모의고사 PART 2 정답 지문 · PART 3·4 정답 근거 문장 · 한 번 듣고 3번 따라 하기", "linear-gradient(125deg,#5B2A86,#8E44C9)");
 }
