@@ -11,6 +11,12 @@
     ".mk-fab b{font-size:22px;line-height:1}.mk-fab small{font-size:10.5px;margin-top:2px}",
     ".mk-fab.open{background:#E95721}",
     ".mk-fab-hide{display:none!important}",
+    "#mk-fab-sh{position:fixed;inset:0;z-index:2147483000}#mk-fab-sh .bg{position:absolute;inset:0;background:rgba(15,25,45,.35)}",
+    "#mk-fab-sh .pn{position:absolute;left:0;right:0;bottom:0;max-height:70vh;overflow:auto;background:#fff;border-radius:20px 20px 0 0;padding:14px 14px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px rgba(0,0,0,.18)}",
+    "#mk-fab-sh .hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}#mk-fab-sh .hd b{font-size:17px;color:#172844}#mk-fab-sh .x{border:0;background:#EEF2F8;color:#172844;font-weight:900;border-radius:10px;padding:8px 12px;font-family:inherit}",
+    "#mk-fab-sh .ls{display:grid;gap:8px}#mk-fab-sh .ls button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1.5px solid #D9E1EE;background:#fff;border-radius:14px;padding:12px;font-family:inherit;font-size:15px;color:#172844}",
+    "#mk-fab-sh .tg{flex:none;background:#172844;color:#fff;border-radius:8px;padding:3px 8px;font-size:12.5px;font-weight:900}#mk-fab-sh strong{flex:1}#mk-fab-sh .pl{flex:none;width:30px;height:30px;border-radius:50%;background:#FFF0E8;color:#CD4017;display:flex;align-items:center;justify-content:center;font-size:13px}",
+
     ".mk-fab-dim{position:fixed;inset:0;z-index:2147482970;background:transparent}",
     ".mk-fab-px{position:fixed;left:16px;z-index:2147482995;width:58px;height:58px;border-radius:50%;border:2px solid #fff;background:#172844;color:#fff;box-shadow:0 6px 18px rgba(20,38,74,.3);padding:0;display:flex;align-items:center;justify-content:center;overflow:hidden;font-family:inherit;cursor:pointer}",
     ".mk-fab-px .ic{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:20px;line-height:1;color:#fff;pointer-events:none}.mk-fab-px .ic small{display:none}.mk-fab-px .ic svg{width:24px;height:24px;stroke:#fff}",
@@ -31,11 +37,26 @@
     return "<b>" + (m ? m[0] : t.slice(0, 1)) + "</b>";
   }
   function lecEl() { return document.querySelector(".mkst .ql-folder"); }
+  function hap() { try { if (navigator.vibrate) navigator.vibrate(12); } catch (_) {} }
+  // 해설강의: 이 쪽에 걸린 강의 버튼들을 아래 창에 바로 보여 줌
   function openLec() {
     var f = lecEl(); if (!f) return;
-    var t = f.querySelector(".ql-toggle"), p = f.querySelector(".ql-panel-body");
-    if (t && p && p.hidden) t.click();
-    f.scrollIntoView({ behavior: "smooth", block: "start" });
+    var its = [].slice.call(f.querySelectorAll(".ql-list > button"));
+    if (!its.length) { var t = f.querySelector(".ql-toggle"), p = f.querySelector(".ql-panel-body"); if (t && p && p.hidden) t.click(); f.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+    var old = document.getElementById("mk-fab-sh"); if (old) old.remove();
+    var sh = document.createElement("div"); sh.id = "mk-fab-sh";
+    sh.innerHTML = '<div class="bg"></div><div class="pn"><div class="hd"><b>🎬 이 쪽 해설강의 · ' + its.length + '개</b><button type="button" class="x">닫기</button></div><div class="ls"></div></div>';
+    var ls = sh.querySelector(".ls");
+    its.forEach(function (b) {
+      var tag = b.querySelector("span"), cap = b.querySelector("strong");
+      var px = document.createElement("button"); px.type = "button";
+      px.innerHTML = (tag ? '<span class="tg">' + tag.textContent + "</span>" : "") + "<strong>" + (cap ? cap.textContent : b.textContent) + '</strong><span class="pl">▶</span>';
+      px.onclick = function () { hap(); sh.remove(); b.click(); };
+      ls.appendChild(px);
+    });
+    function cl() { hap(); sh.remove(); }
+    sh.querySelector(".bg").onclick = cl; sh.querySelector(".x").onclick = cl;
+    document.body.appendChild(sh);
   }
   function layout() {
     busy = true;
@@ -49,7 +70,7 @@
         var px = document.createElement("button"); px.type = "button"; px.className = "mk-fab-px";
         px.innerHTML = '<span class="ic">' + it.html + "</span>";
         px.style.bottom = y + "px";
-        px.onclick = function (e) { e.preventDefault(); e.stopPropagation(); setOpen(false); setTimeout(it.act, 30); };
+        px.onclick = function (e) { e.preventDefault(); e.stopPropagation(); hap(); setOpen(false); setTimeout(it.act, 30); };
         document.body.appendChild(px);
         var lb = document.createElement("div"); lb.className = "mk-fab-lb"; lb.textContent = it.lb; lb.style.bottom = (y + 17) + "px"; lb.style.left = "84px"; document.body.appendChild(lb);
         y += 58 + gap;
@@ -61,7 +82,7 @@
     open = v; if (!fab) return;
     fab.classList.toggle("open", open);
     fab.innerHTML = open ? "<b>✕</b><small>닫기</small>" : "<b>☰</b><small>도구</small>";
-    if (open && !dim) { dim = document.createElement("div"); dim.className = "mk-fab-dim"; dim.onclick = function () { setOpen(false); }; document.body.appendChild(dim); }
+    if (open && !dim) { dim = document.createElement("div"); dim.className = "mk-fab-dim"; dim.onclick = function () { hap(); setOpen(false); }; document.body.appendChild(dim); }
     if (!open && dim) { dim.remove(); dim = null; }
     layout();
   }
@@ -85,11 +106,16 @@
     });
     if (!fab) {
       fab = document.createElement("button"); fab.type = "button"; fab.className = "mk-fab"; fab.setAttribute("aria-label", "도구 열기");
-      fab.onclick = function (e) { e.preventDefault(); e.stopPropagation(); setOpen(!open); };
+      fab.onclick = function (e) { e.preventDefault(); e.stopPropagation(); hap(); setOpen(!open); };
       document.body.appendChild(fab); setOpen(false); return;
     }
     if (changed) layout();
   }
+  // 버튼 누를 때 짧은 진동(햅틱) — 안드로이드 폰에서 동작
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest(".mkst button,.mkst a.row,.mkst a.btn,.mkst .opt,.mk-top a,.mk-landbtn,.mk-fab,.mk-fab-px,#mk-fab-sh button,#mk-fab");
+    if (b && !b.disabled) hap();
+  }, true);
   var q = 0;
   new MutationObserver(function () { if (q) return; q = requestAnimationFrame(function () { q = 0; scan(); }); }).observe(document.body, { childList: true, subtree: true });
   window.addEventListener("hashchange", function () { setOpen(false); });
