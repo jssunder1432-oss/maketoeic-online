@@ -212,8 +212,9 @@ function viewEb(all) {
         if (/^PART\s{0,9}[67]/.test(t)) return ["PART 7 독해", "", "#0E7A8A"];
         if (/^문법 Unit/.test(t)) return ["문법", "Unit 01~18", "#5B2A86"];
         if (/^독해 Unit/.test(t)) return ["독해", "PART 7 유형", "#0E7A8A"];
+        if (/^A급/.test(t)) return ["A급 과제", "1~15회", "#B45309"];
         var m = /^(.+?)\s{0,9}·\s{0,9}\d+회$/.exec(t); if (m) return [m[1], "회차별", "#1D4E89"];
-        return null;
+        return t ? [t.replace(/\s{0,9}·.*$/, ""), "", "#172844"] : null;
       }
       var chs = [].slice.call(app.querySelectorAll(".eb-ch")).filter(function (c) { return !c.id && c.parentNode && !c.parentNode.closest(".eb-grp"); });
       var runs = [], cur = null;
@@ -223,7 +224,6 @@ function viewEb(all) {
         cur = k ? { k: k, items: [c], last: c } : null; if (cur) runs.push(cur);
       });
       runs.forEach(function (r) {
-        if (r.items.length < 2) return;
         var col = r.k[2], g = document.createElement("div"); g.className = "eb-grp"; g.style.setProperty("--gc", col);
         var ps = []; r.items.forEach(function (c) { c.querySelectorAll("[data-go]").forEach(function (x) { var n = +(String(x.dataset.go).split("/").pop()); if (n) ps.push(n); }); c.style.borderLeft = "4px solid " + col; });
         var a = ps.length ? Math.min.apply(null, ps) : 0, z = ps.length ? Math.max.apply(null, ps) : 0;
