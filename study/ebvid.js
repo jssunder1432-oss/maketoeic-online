@@ -169,7 +169,8 @@ function ebvFolder(){
       toggle.setAttribute('aria-expanded',String(open));
       toggle.querySelector('span').textContent=open?'접기':'열기';
     };
-    before.before(wrap);
+    var tk=before.parentNode&&before.parentNode.querySelector('#eb-trk');
+    (tk||before).after(wrap);
   }
   return {offer:offer,catalog:catalog,mount:mount,linkCount:function(){return used.size;},append:function(b){wrap.appendChild(b);}};
 }
