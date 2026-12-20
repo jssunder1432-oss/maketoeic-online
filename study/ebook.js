@@ -95,6 +95,7 @@ var EB_CSS = `
 .mkst .eb-w.on{background:rgba(255,145,60,.38);outline:1.5px solid #E95721}
 .mkst .eb-w.play{background:rgba(23,40,68,.13)}
 .mkst .eb-pop{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));z-index:2147483000;width:min(560px,calc(100vw - 20px));background:#fff;border:1.5px solid #172844;border-radius:16px;box-shadow:0 12px 34px rgba(23,40,68,.25);padding:14px 16px 12px}
+.mkst .eb-pop{touch-action:none;user-select:none;-webkit-user-select:none}.mkst .eb-pop.drag{transition:none!important;animation:none!important;box-shadow:0 18px 44px rgba(23,40,68,.35)}.mkst .eb-pop .eb-grip{display:flex;justify-content:center;margin:-8px 0 4px;padding:4px 0;cursor:grab;touch-action:none}.mkst .eb-pop.drag .eb-grip{cursor:grabbing}.mkst .eb-pop .eb-grip i{display:block;width:44px;height:5px;border-radius:9px;background:#C9D0DA}
 .mkst .eb-pop .x{position:absolute;right:8px;top:6px;border:0;background:none;font-size:22px;color:#5B6573;padding:4px 8px}
 .mkst .eb-pop .wd{font-family:Georgia,'Times New Roman',serif;font-size:22px;font-weight:700;color:#172844;margin-right:8px}
 .mkst .eb-pop .ps{display:inline-block;background:#FFF1E6;color:#C2410C;border-radius:99px;padding:3px 10px;font-size:13px;font-weight:800;vertical-align:4px}
@@ -616,6 +617,40 @@ function ebPopFollow(pop) {
   }
   V.addEventListener("resize", place); V.addEventListener("scroll", place); place();
 }
+// 단어 팝업 드래그로 옮기기 (2026-12-20) — 옮긴 위치는 다음 팝업에도 유지
+var ebPopXY = (function () { try { var v = JSON.parse(localStorage.getItem("ebpopxy") || "null"); return v && isFinite(v.x) && isFinite(v.y) ? v : { x: 0, y: 0 }; } catch (e) { return { x: 0, y: 0 }; } })();
+function ebPopApply(pop) {
+  pop.style.translate = ebPopXY.x + "px " + ebPopXY.y + "px";
+  pop.style.touchAction = pop.scrollHeight > pop.clientHeight + 2 ? "pan-y" : "";
+  var r = pop.getBoundingClientRect(), vw = window.innerWidth, vh = window.innerHeight, dx = 0, dy = 0;
+  if (r.left < 4) dx = 4 - r.left; else if (r.right > vw - 4) dx = vw - 4 - r.right;
+  if (r.top < 4) dy = 4 - r.top; else if (r.bottom > vh - 4) dy = vh - 4 - r.bottom;
+  if (dx || dy) { ebPopXY.x += dx; ebPopXY.y += dy; pop.style.translate = ebPopXY.x + "px " + ebPopXY.y + "px"; }
+}
+function ebPopDrag(pop) {
+  var gr = document.createElement("div"); gr.className = "eb-grip"; gr.title = "끌어서 옮기기"; gr.innerHTML = "<i></i>";
+  pop.insertBefore(gr, pop.firstChild);
+  ebPopApply(pop); setTimeout(function () { if (pop.isConnected) ebPopApply(pop); }, 60);
+  if (window.visualViewport) { var V = window.visualViewport, re = function () { if (!pop.isConnected) { V.removeEventListener("resize", re); V.removeEventListener("scroll", re); return; } requestAnimationFrame(function () { ebPopApply(pop); }); }; V.addEventListener("resize", re); V.addEventListener("scroll", re); }
+  var st = null;
+  pop.addEventListener("pointerdown", function (e) {
+    if (e.button > 0 || e.target.closest("button,a,input,select,textarea,.eb-alt")) return;
+    if (pop.scrollHeight > pop.clientHeight + 2 && !e.target.closest(".eb-grip")) return; // 내용이 길어 스크롤되는 팝업은 손잡이로만
+    st = { id: e.pointerId, x: e.clientX, y: e.clientY, ox: ebPopXY.x, oy: ebPopXY.y };
+    try { pop.setPointerCapture(e.pointerId); } catch (_) {}
+    pop.classList.add("drag"); e.preventDefault();
+  });
+  pop.addEventListener("pointermove", function (e) {
+    if (!st || e.pointerId !== st.id) return;
+    ebPopXY.x = st.ox + e.clientX - st.x; ebPopXY.y = st.oy + e.clientY - st.y; ebPopApply(pop);
+  });
+  function end(e) {
+    if (!st || e.pointerId !== st.id) return; st = null; pop.classList.remove("drag");
+    try { localStorage.setItem("ebpopxy", JSON.stringify(ebPopXY)); } catch (_) {}
+  }
+  pop.addEventListener("pointerup", end); pop.addEventListener("pointercancel", end);
+  gr.ondblclick = function () { ebPopXY = { x: 0, y: 0 }; ebPopApply(pop); try { localStorage.removeItem("ebpopxy"); } catch (_) {} };
+}
 function ebHide() { var p = document.querySelector(".mkst .eb-pop"); if (p) p.remove(); document.querySelectorAll(".mkst .eb-ft.on").forEach(function (x) { x.classList.remove("on"); x.textContent = x.textContent.replace(/^■ /, "▶ ").replace(/ 멈춤$/, ""); }); app.querySelectorAll(".eb-w.on,.eb-w.play").forEach(function (x) { x.classList.remove("on"); x.classList.remove("play"); }); }
 function ebDraw(m, d) {
   var ov = app.querySelector("#eb-ov"); if (!ov) return;
@@ -943,7 +978,7 @@ function ebDraw(m, d) {
     pop.innerHTML = `<button class="x" aria-label="닫기">×</button>` +
       (g ? `<div><span class="wd">${esc(g[4] ? g[3] : word)}</span><span class="ps">${esc(g[0])}</span>${g[2] ? `<span class="bs">원형 ${esc(g[2])}</span>` : ""}</div><div class="mn">${esc(g[1])}</div>${ebRules(+el.dataset.i, g)}` : `<div><span class="wd">${esc(word)}</span></div>`) +
       `<div class="pl">${a ? `<button data-p="1">▶ 이 문장 다시 듣기</button><button class="g" data-p="0">■ 멈춤</button>` : ""}${g ? `<button class="g sv" data-sv="1">☆ 단어장 저장</button>` : ""}</div>`;
-    app.appendChild(pop); ebPopFollow(pop);
+    app.appendChild(pop); ebPopFollow(pop); ebPopDrag(pop);
     if (g && !g[4]) ebAltShow(pop, word, g);
     var vw = g ? { w: g[4] ? (/^(동사\(|5형식)/.test(g[0]) ? g[3] : (g[2] || g[3])) : (w[6] || g[3]), ps: g[0], mn: g[1], bs: g[2] || "", b: (EB.cur || {}).nm || "", p: (EB.cur || {}).n || 0 } : null;
     var svb = pop.querySelector("[data-sv]");
