@@ -40,7 +40,50 @@ function build(host, getA, plBtn, cls) {
   var src = "", S = { a: null, b: null, loop: false }, data = null, drag = null, range = false, wait = 0, pick = 0, pa = null; // pick: 0 꺼짐, 1 시작점 기다림, 2 끝점 기다림
   function au() { return getA(); }
   function dur() { var x = au(); return data ? data.dur : (x && x.duration) || 0; }
+  // 전자책 PART 2처럼 질문·정답이 다른 파일이면 두 음파를 이어 붙여 한 번에 보여 줌 (window.MKST_EBPAIR) (2026-12-21)
+  function abs(u) { try { return new URL(u, location.href).href; } catch (e) { return u; } }
+  function combo() {
+    var p = cls === "eb" && window.MKST_EBPAIR, x = au(); if (!p || !x || !x.src) return null;
+    return (abs(p[0][0]) === x.src || abs(p[1][0]) === x.src) ? p : null;
+  }
+  function part(sr, ct) { if (!data || !data.parts) return null; var m = data.parts.filter(function (q) { return q.src === sr; }); if (m.length > 1 && ct != null) { for (var i = m.length - 1; i >= 0; i--) if (ct >= m[i].st - 0.05) return m[i]; } return m[0] || null; }
+  function now() {
+    var x = au(); if (!x) return 0;
+    if (data && data.parts) { var q = part(x.src, x.currentTime); return q ? q.off + Math.max(0, Math.min(q.len, x.currentTime - q.st)) : 0; }
+    return x.src === src ? x.currentTime : 0;
+  }
+  function seek(t, play) {
+    var x = au(); if (!x) return;
+    if (!(data && data.parts)) { try { x.currentTime = t; } catch (e) { } if (play) x.play().then(function () { setPl("❚❚"); }).catch(function () { }); return; }
+    var P = data.parts, q = P[P.length - 1];
+    for (var i = 0; i < P.length; i++) if (t < P[i].off + P[i].len) { q = P[i]; break; }
+    var at = q.st + Math.max(0, t - q.off);
+    function go() { try { x.currentTime = at; } catch (e) { } if (play) x.play().then(function () { setPl("❚❚"); }).catch(function () { }); }
+    if (x.src !== q.src) { x.pause(); x.dataset.src = q.raw; x.src = q.raw; x.preload = "auto"; x.addEventListener("loadedmetadata", function f() { x.removeEventListener("loadedmetadata", f); go(); }); x.load(); }
+    else go();
+  }
+  var cont = false;
   function load() {
+    var cb = combo();
+    if (cb) {
+      var key = "pair:" + abs(cb[0][0]) + "|" + abs(cb[1][0]) + "|" + cb[0][1] + "|" + cb[1][1];
+      if (key === src) return;
+      src = key; w.dataset.src = key; data = null; pick = 0; pa = null; S = SEL[key] = SEL[key] || { a: null, b: null, loop: false }; range = false; ui();
+      Promise.all([peaks(abs(cb[0][0])), peaks(abs(cb[1][0]))]).then(function (R) {
+        if (src !== key) return;
+        var P = [], off = 0, parts = [], GAP = 0.6;
+        R.forEach(function (r, i) {
+          var st = +cb[i][1] || 0, en = +cb[i][2] || r.dur; if (en > r.dur) en = r.dur; var len = Math.max(0.1, en - st);
+          var n = r.p.length, a = Math.floor(st / r.dur * n), b = Math.ceil(en / r.dur * n);
+          parts.push({ src: abs(cb[i][0]), raw: cb[i][0], st: st, len: len, off: off });
+          P = P.concat(r.p.slice(a, b));
+          off += len;
+          if (i === 0) { var gn = Math.max(4, Math.round(GAP / len * (b - a))); for (var k = 0; k < gn; k++) P.push(0); off += GAP; }
+        });
+        data = { p: P, dur: off, parts: parts }; draw();
+      }).catch(function () { if (src === key) lab.textContent = "음파를 불러오지 못했어요 · 음성 듣기는 그대로 돼요"; });
+      return;
+    }
     var x = au(), s = x && x.src; if (!s || s === src) return;
     src = s; w.dataset.src = s; data = null; pick = 0; pa = null; S = SEL[s] = SEL[s] || { a: null, b: null, loop: false }; range = false; ui();
     peaks(s).then(function (r) { if (src === s) { data = r; draw(); } }).catch(function () { if (src === s) lab.textContent = "음파를 불러오지 못했어요 · 음성 듣기는 그대로 돼요"; });
@@ -48,7 +91,7 @@ function build(host, getA, plBtn, cls) {
   function draw() {
     var dpr = window.devicePixelRatio || 1, W = cv.clientWidth || 300; if (cv.width !== W * dpr) { cv.width = W * dpr; cv.height = H * dpr; }
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
-    var D = dur(), x = au(), ct = x && x.src === src ? x.currentTime : 0;
+    var D = dur(), x = au(), ct = now();
     if (S.a != null && D) { g.fillStyle = "rgba(255,88,31,.16)"; g.fillRect(S.a / D * W, 0, (S.b - S.a) / D * W, H); }
     if (data) {
       var P = data.p, n = P.length, bw = W / n;
@@ -63,6 +106,10 @@ function build(host, getA, plBtn, cls) {
       [[S.a, "A"], [S.b, "B"]].forEach(function (m) { var X = m[0] / D * W; g.fillRect(X - 1, 0, 2.5, H); g.fillRect(X - 5, H / 2 - 9, 10, 18); g.fillText(m[1], m[1] === "A" ? X + 4 : X - 11, 12); });
     }
     if (pick === 2 && pa != null && D) { var XA = pa / D * W; g.fillStyle = "#FF581F"; g.fillRect(XA - 1, 0, 2.5, H); g.font = "bold 11px sans-serif"; g.fillText("A", XA + 4, 12); }
+    if (data && data.parts && D) {
+      var q2 = data.parts[1], gx = (q2.off - 0.3) / D * W; g.fillStyle = "#D5DBE5"; g.fillRect(gx - 0.5, 4, 1, H - 8);
+      g.font = "bold 11px sans-serif"; g.fillStyle = "#172844"; g.fillText("질문", 6, H - 6); g.fillStyle = "#1E8E5A"; g.fillText("정답", q2.off / D * W + 4, H - 6);
+    }
     if (D && ct) { g.fillStyle = "#172844"; g.fillRect(ct / D * W - 1, 0, 2, H); }
   }
   function ui() {
@@ -82,10 +129,13 @@ function build(host, getA, plBtn, cls) {
     if (!document.contains(cv)) { if (cls === "tm") window.MKST_WHOLD = false; return; }
     load();
     var x = au();
-    if (range && x && S.a != null && !x.paused && x.currentTime >= S.b) {
+    if (cont && !range && x && data && data.parts && !x.paused) { var p0 = data.parts[0]; if (x.src === p0.src && x.currentTime >= p0.st + p0.len - 0.03) { cont = false; x.pause(); setTimeout(function () { seek(data.parts[1].off, true); }, 450); } }
+    if (cont && !range && x && data && data.parts && x.ended && x.src === data.parts[0].src) { cont = false; setTimeout(function () { seek(data.parts[1].off, true); }, 450); }
+    if (range && x && S.a != null && !x.paused && data && data.parts && S.b > data.parts[1].off && x.src === data.parts[0].src && x.currentTime >= data.parts[0].st + data.parts[0].len - 0.03) { x.pause(); clearTimeout(wait); wait = setTimeout(function () { if (range) seek(data.parts[1].off, true); }, 450); }
+    if (range && x && S.a != null && !x.paused && now() >= S.b) {
       x.pause(); setPl("▶");
-      if (S.loop) { clearTimeout(wait); wait = setTimeout(function () { if (range && S.loop && document.contains(cv)) { x.currentTime = S.a; x.play().then(function () { setPl("❚❚"); }).catch(function () { }); } }, 400); }
-      else { range = false; x.currentTime = S.a; }
+      if (S.loop) { clearTimeout(wait); wait = setTimeout(function () { if (range && S.loop && document.contains(cv)) { seek(S.a, true); } }, 400); }
+      else { range = false; seek(S.a, false); }
     }
     draw();
     requestAnimationFrame(loop);
@@ -94,6 +144,7 @@ function build(host, getA, plBtn, cls) {
   function playFrom(t, asRange) {
     var x = au(); if (!x) return; range = !!asRange; clearTimeout(wait); if (cls === "tm") window.MKST_WSYNC = 1;
     if (cls === "eb") { x.ontimeupdate = null; x.onended = null; x.onseeked = null; }
+    if (data && data.parts) { cont = !asRange && t < data.parts[1].off; seek(t, true); return; }
     try { x.currentTime = t; } catch (e) { }
     x.play().then(function () { setPl("❚❚"); }).catch(function () { });
   }

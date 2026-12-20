@@ -408,6 +408,7 @@ function ebPlay(m, a, onEnd) {
 function ebGrp(d, i) { var A = d.a || [], g = d.aq && d.aq[i]; return (g && g.length ? g : [i]).map(function (j) { return A[j]; }).filter(Boolean); }
 function ebSeq(m, L, onEnd) {
   var i = 0, tok;
+  window.MKST_EBPAIR = L.length === 2 && L[0] && L[1] ? [[ebSrc(m, L[0][0]), L[0][1], L[0][2]], [ebSrc(m, L[1][0]), L[1][1], L[1][2]]] : null;
   (function nx() { if (i >= L.length) { if (onEnd) onEnd(); return; } var a = L[i++]; ebPlay(m, a, function () { var t = EBP.stop; setTimeout(function () { if (t === EBP.stop) nx(); }, 450); }); tok = EBP.stop; })();
 }
 function ebSideClose() { var x = document.querySelector(".mkst .eb-side"); if (x) x.remove(); var r = document.querySelector(".mkst"); if (r) r.classList.remove("eb-sideon"); }
@@ -877,6 +878,7 @@ function ebDraw(m, d) {
     function stopAll() { run++; EBP.stop++; stopPlay(); mark(-1); }
     function playOneTrack(i, r) {
       var t = T2[i]; mark(i);
+      window.MKST_EBPAIR = t[2] && A[t[2][0]] && A[t[2][1]] ? [[ebSrc(m, A[t[2][0]][0]), A[t[2][0]][1], A[t[2][0]][2]], [ebSrc(m, A[t[2][1]][0]), A[t[2][1]][1], A[t[2][1]][2]]] : null;
       if (rep && t[2]) return once(A[t[2][0]]).then(function () { return gap(600, r); }).then(function () { if (r !== run) throw 0; return once(A[t[2][1]]); }).then(function () { return gap(1000, r); });
       if (d.p2t && t[2] && A[t[2][1]]) return once(A[t[2][0]]).then(function () { return gap(500, r); }).then(function () { if (r !== run) throw 0; return once(A[t[2][1]]); }).then(function () { return gap(900, r); });
       return once(A[t[1]]).then(function () { return gap(800, r); });
