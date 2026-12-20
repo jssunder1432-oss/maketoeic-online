@@ -161,6 +161,8 @@ function ebRoomBox() {
     });
     // 교재·해설지 PDF는 통합 교재(전자책) 안 '원본 PDF 받기'에서만 (2026-12-20)
   });
+  // 풀패키지(LC·RC 실전 모의고사)도 교재 전자책 칸 안으로 (2026-12-20)
+  if (typeof mkBox === "function" && !(typeof pkPast === "function" && pkPast())) { var _mk = mkBox(); if (_mk) rows.push(_mk); }
   if (!rows.length) return "";
   return `<div style="border:2px solid #5B2A86;border-radius:18px;padding:12px 12px 2px;margin:0 0 14px;background:#fff"><div style="display:flex;align-items:baseline;flex-wrap:wrap;gap:8px;margin:2px 4px 10px"><b style="font-size:17px;color:#172844">📚 교재 전자책</b><small style="color:#33404F;font-size:13px">단어 누르면 품사·뜻 · LC 지문 누르면 원본 음원 · 정답 매기기</small></div>${rows.join("")}</div>`;
 }
