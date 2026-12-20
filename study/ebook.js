@@ -220,7 +220,7 @@ function viewEbPage(id, n) {
       function blocked(){return sw.classList.contains("eb-magnified") || EBI.on || (window.visualViewport && window.visualViewport.scale>1.05) || document.querySelector(".mkst .eb-pop,.mkst .eb-side,.mkst .eb-auds,.mkst .ebv-md");}
       function cancel(){start=null;}
       function vertical(a,dy){
-        return (z<=1.01 || sw.classList.contains("eb-fitted")) && Math.abs(sw.scrollTop-a.top)<6 &&
+        return (z<=1.01 || sw.classList.contains("eb-fitted")) && (sw.classList.contains("eb-fitted") || sw.scrollHeight-sw.clientHeight>4) && Math.abs(sw.scrollTop-a.top)<6 &&
           (dy<0 ? a.bottom<=4 && n<m.n : a.top<=4 && n>1);
       }
       sw.addEventListener("touchstart",function(e){
@@ -1542,6 +1542,7 @@ window.MKSheetAnswers=function(sc,questions,st,save,draw){
   ".mkst .eb-fxb .ql-folder .ql-panel-body{max-height:none!important;touch-action:pan-y}"+
   ".mkst .eb-fxb #eb-trk{margin:0!important;border:0!important;padding:0!important}"+
   "html.eb-full .ebv-md{z-index:2147483002!important}"+
+  "html .mkst #eb-sc:not(.eb-fitted){overscroll-behavior-y:auto}"+
   "html.eb-full .mkst .eb-inkbar{z-index:2147482999}";
   document.head.appendChild(s);}
   var orig=window.MKFitSheet; if(!orig||orig._fx)return;
