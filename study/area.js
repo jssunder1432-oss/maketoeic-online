@@ -77,8 +77,8 @@ function viewHome() {
     : box("📚 교재 · A급 과제 문제", "Season " + ser, "#FF581F",
       roomRow("#/learn", "교재", "📝 교재 문제 풀기", ({ 1: "교재1 기출문법 · 기출어휘 · PART 7 · 해설", 2: "교재2 기출문법 · 기출어휘 · PART 7 · 해설", 3: "유형별 기본 문제 · PART 5~7 · 해설" })[ser] || "PART 5~7", "linear-gradient(125deg,#E95721,#FF8A3D)") +
       roomRow("#/a", "A급", "A급 과제", "1~15회 · PART 5·6·7 과제 · 해설 · 해설강의", ""));
-  var bottom = lc ? "" : box("🔤 VOCA · 단어 게임", "Season " + ser, "#172844",
-      `<a class="row" href="https://maketoeic.kr/ls/69ec23199641/voca/?s=${ser}" style="background:linear-gradient(125deg,#14233E,#233C5C);color:#fff;border:0;text-decoration:none"><span class="pill" style="background:#fff;color:#172844">VOCA</span><span class="t"><b style="color:#fff">VOCA 단어 암기장</b><small style="color:#fff">DAY 01~30 · 815단어 · 단어·파생어·예문 누르면 성우 발음</small></span>›</a>` +
+  // VOCA 단어 암기장은 '메이크토익 무료강의' 폴더 VOCA와 중복이라 제거 (2026-12-20)
+  var bottom = lc ? "" : box("🎮 단어 게임", "Season " + ser, "#172844",
       roomRow("#/game", "GAME", "🎮 단어 점프 게임", "뜻을 보고 철자가 맞는 단어 블록을 점프로 치기", "") +
       roomRow("#/race", "GAME", "🚗 빈칸 레이서", "파트5 빈칸에 맞는 차선으로 운전 · 시간 순위", ""));
   render(`<div class="card hero"><img class="logo" src="${LOGO}" alt="MAKE TOEIC" onerror="this.style.display='none'">
