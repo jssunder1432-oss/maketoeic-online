@@ -32,6 +32,7 @@ var EB_CSS = `
 .mkst .eb-tabs button.on{background:#172844;color:#fff;border-color:#172844}
 .mkst .eb-ch{margin:0 0 10px;border:1px solid var(--line);border-radius:16px;background:#fff;overflow:hidden}
 .mkst .eb-ch>b{display:block;padding:13px 16px;font-size:16px;background:#F7F9FC;border-bottom:1px solid var(--line)}
+.mkst .eb-ch>b.eb-fold-hd{cursor:pointer;position:relative;padding-right:44px;user-select:none}.mkst .eb-ch.eb-folded>b{border-bottom:0}.mkst .eb-fold-ar{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:14px;color:#E95721;font-weight:900}
 .mkst .eb-ch .eb-sub{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px;padding:10px}
 .mkst .eb-ch .eb-sub button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 6px;font-size:14px;font-weight:700;color:#172844;line-height:1.3}
 .mkst .eb-ch .eb-sub button small{display:block;font-size:11.5px;font-weight:600;color:#5B6573;margin-top:2px}
@@ -186,6 +187,19 @@ function viewEb(all) {
       `<button class="row" data-go="#/eb/voc" style="border:2px solid #E8B500;background:#FFFBEA"><span class="pill" style="background:#E8B500;color:#fff">단어</span><span class="t"><b>⭐ 내 단어장 · ${ebVoc().length}개</b><small>모르는 단어를 눌러 ☆ 저장 → 모아서 PDF로 저장·보내기</small></span>›</button>` +
       `<button class="row" id="eb-pdf" data-ebook="${bk.id}" style="border:2px dashed #5B2A86"><span class="pill" style="background:#5B2A86;color:#fff">PDF</span><span class="t"><b>📄 쪽 골라 PDF로 저장</b><small>당일 수업 필기 쪽 번호를 적으면 그 쪽들만 PDF 파일로 만들어요</small></span>›</button>${ebPdfFolder(ser)}<p class="eb-tip">💡 휴대폰은 가로로 돌리면 더 크게 보여요. 페이지 안에서 두 손가락으로 확대할 수 있어요.</p>`);
     bindCommon();
+    // 목차 파트별 접기/펼치기 (2026-12-20) — 처음엔 접힘, 이어 보기 쪽이 든 파트만 펼침, 상태 기억
+    app.querySelectorAll(".eb-ch").forEach(function (ch) {
+      if (ch.id || ch.querySelector(".rcb-fold")) return;
+      var hd = ch.querySelector(":scope>b"), sub = ch.querySelector(":scope>.eb-sub"); if (!hd || !sub) return;
+      var ps = [].map.call(sub.querySelectorAll("[data-go]"), function (x) { return +(String(x.dataset.go).split("/").pop()) || 0; });
+      var hasLast = last && ps.length && last >= Math.min.apply(null, ps) && last <= Math.max.apply(null, ps) + 3;
+      var key = "ebf:" + bk.id + ":" + hd.textContent.replace(/\s+/g, " ").trim(), st = null, open; try { st = localStorage.getItem("mkst:" + key); } catch (_) {} open = st === "1" || (st == null && hasLast);
+      var ar = document.createElement("span"); ar.className = "eb-fold-ar"; hd.appendChild(ar);
+      hd.classList.add("eb-fold-hd"); hd.setAttribute("role", "button");
+      function set(v) { open = v; sub.style.display = open ? "" : "none"; ch.classList.toggle("eb-folded", !open); ar.textContent = open ? "▲" : "▼"; }
+      hd.onclick = function () { set(!open); try { localStorage.setItem("mkst:" + key, open ? "1" : "0"); } catch (_) {} };
+      set(open);
+    });
     app.querySelectorAll("[data-ebt]").forEach(function (b) { b.onclick = function () { if (b.dataset.ebt === "2" && !(typeof hasRcm === "function" && hasRcm())) { go("#/rcm"); return; } ls("ebtab", b.dataset.ebt); viewEb(all); }; });
   }).catch(function () { render(topbar("교재 전자책") + '<div class="empty">전자책을 불러오지 못했어요. 새로고침해 주세요.</div>'); bindCommon(); });
 }
