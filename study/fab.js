@@ -11,7 +11,9 @@
     ".mk-fab b{font-size:22px;line-height:1}.mk-fab small{font-size:10.5px;margin-top:2px}",
     ".mk-fab.open{background:#E95721}",
     ".mk-fab-hide{display:none!important}",
-    ".mk-fab-dim{position:fixed;inset:0;z-index:2147482970;background:rgba(15,25,45,.18)}",
+    ".mk-fab-dim{position:fixed;inset:0;z-index:2147482970;background:transparent}",
+    ".mk-fab-px{position:fixed;left:16px;z-index:2147482995;width:58px;height:58px;border-radius:50%;border:2px solid #fff;background:#172844;color:#fff;box-shadow:0 6px 18px rgba(20,38,74,.3);padding:0;display:flex;align-items:center;justify-content:center;overflow:hidden;font-family:inherit;cursor:pointer}",
+    ".mk-fab-px .ic{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:20px;line-height:1;color:#fff;pointer-events:none}.mk-fab-px .ic small{display:none}.mk-fab-px .ic svg{width:24px;height:24px;stroke:#fff}",
     ".mk-fab-item{transition:transform .15s ease,opacity .15s ease}",
     ".mk-fab-lb{position:fixed;z-index:2147482995;left:84px;background:#172844;color:#fff;font-size:12.5px;font-weight:900;padding:4px 9px;border-radius:8px;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.2)}"
   ].join("\n");
@@ -19,27 +21,40 @@
   var fab = null, dim = null, open = false, items = [], busy = false;
   function vis(b) { return b.isConnected && !(b.classList.contains("mk-landbtn") && document.documentElement.classList.contains("mk-land")); }
   function label(b) { var s = b.querySelector("small"); return (s ? s.textContent : b.getAttribute("aria-label") || b.textContent || "").replace(/\s+/g, " ").trim().slice(0, 12); }
-  function clearLabels() { document.querySelectorAll(".mk-fab-lb").forEach(function (x) { x.remove(); }); }
+  // 실제 버튼은 숨겨 두고, 펼칠 때는 body에 '대리 버튼'을 만들어 누르면 실제 버튼을 눌러 줌
+  // (앱 화면 안의 fixed 버튼은 부모 transform 때문에 화면 밖으로 나갈 수 있어서)
+  function clearProx() { document.querySelectorAll(".mk-fab-px,.mk-fab-lb").forEach(function (x) { x.remove(); }); }
+  function clearLabels() { clearProx(); }
+  function icon(b) {
+    var sv = b.querySelector("svg"); if (sv) return sv.outerHTML;
+    var t = (b.textContent || "").trim(), m = t.match(/\p{Extended_Pictographic}/u);
+    return "<b>" + (m ? m[0] : t.slice(0, 1)) + "</b>";
+  }
+  function lecEl() { return document.querySelector(".mkst .ql-folder"); }
+  function openLec() {
+    var f = lecEl(); if (!f) return;
+    var t = f.querySelector(".ql-toggle"), p = f.querySelector(".ql-panel-body");
+    if (t && p && p.hidden) t.click();
+    f.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
   function layout() {
     busy = true;
-    clearLabels();
-    var base = fab.getBoundingClientRect(), gap = 10;
-    var y = window.innerHeight - base.top + gap; // 펼친 버튼의 bottom 값(px)
-    items.forEach(function (b) {
-      b.classList.add("mk-fab-item");
-      if (!open) { b.classList.add("mk-fab-hide"); return; }
-      b.classList.remove("mk-fab-hide");
-      b.style.setProperty("position", "fixed", "important");
-      b.style.setProperty("z-index", "2147482985", "important");
-      b.style.setProperty("left", "16px", "important");
-      b.style.setProperty("right", "auto", "important");
-      b.style.setProperty("top", "auto", "important");
-      b.style.setProperty("bottom", y + "px", "important");
-      var h = b.getBoundingClientRect().height || 56;
-      var t = label(b);
-      if (t) { var lb = document.createElement("div"); lb.className = "mk-fab-lb"; lb.textContent = t; lb.style.bottom = (y + h / 2 - 12) + "px"; lb.style.left = (b.getBoundingClientRect().right + 10) + "px"; document.body.appendChild(lb); }
-      y += h + gap;
-    });
+    clearProx();
+    items.forEach(function (b) { b.classList.add("mk-fab-hide"); });
+    if (open) {
+      var base = fab.getBoundingClientRect(), gap = 10, y = window.innerHeight - base.top + gap;
+      var list = items.map(function (b) { return { html: icon(b), lb: label(b), act: function () { b.classList.remove("mk-fab-hide"); b.click(); b.classList.add("mk-fab-hide"); } }; });
+      if (lecEl()) list.unshift({ html: "<b>🎬</b>", lb: "해설강의", act: openLec });
+      list.forEach(function (it) {
+        var px = document.createElement("button"); px.type = "button"; px.className = "mk-fab-px";
+        px.innerHTML = '<span class="ic">' + it.html + "</span>";
+        px.style.bottom = y + "px";
+        px.onclick = function (e) { e.preventDefault(); e.stopPropagation(); setOpen(false); setTimeout(it.act, 30); };
+        document.body.appendChild(px);
+        var lb = document.createElement("div"); lb.className = "mk-fab-lb"; lb.textContent = it.lb; lb.style.bottom = (y + 17) + "px"; lb.style.left = "84px"; document.body.appendChild(lb);
+        y += 58 + gap;
+      });
+    }
     setTimeout(function () { busy = false; }, 0);
   }
   function setOpen(v) {
@@ -58,7 +73,7 @@
     if (busy) return;
     var now = [].slice.call(document.querySelectorAll(SEL)).filter(vis);
     items.filter(function (b) { return now.indexOf(b) < 0; }).forEach(release);
-    if (now.length < 2) {
+    if (now.length + (lecEl() ? 1 : 0) < 2) {
       items.forEach(release); items = [];
       if (fab) { fab.remove(); fab = null; } if (dim) { dim.remove(); dim = null; } clearLabels(); open = false; return;
     }
