@@ -154,14 +154,15 @@ function fxTap(el, e) {
   pop.innerHTML = '<button class="x" aria-label="닫기">×</button>' + (ph ? '<div><span class="wd">' + esc(phT) + '</span><span class="ps">묶음 표현</span></div><div class="mn">' + esc(ph.dataset.pm) + "</div>" : '<div><span class="wd">' + esc(word) + "</span>" + (p ? '<span class="ps">' + esc(p) + "</span>" : "") + (b ? '<span class="bs">원형 ' + esc(b) + "</span>" : "") + "</div>" + (m ? '<div class="mn">' + esc(m) + "</div>" : "")) +
     extra.map(function (x) { return '<div class="fxl">' + x + "</div>"; }).join("") +
 
-    '<div class="pl">' + (au ? '<button data-fp="1">▶ 이 문장 듣기</button><button class="g" data-fp="0">■ 멈춤</button>' : "") + (m || ph ? '<button class="g sv" data-sv="1">☆ 단어장 저장</button>' : "") + "</div>";
-  (document.querySelector(".mkst") || document.body).appendChild(pop); if (typeof ebPopFollow === "function") ebPopFollow(pop);
+    '<div class="pl">' + (au ? '<button data-fp="1">▶ 이 문장 듣기</button><button class="g" data-fp="0">■ 멈춤</button>' : (typeof ebSayWord === "function" && /[A-Za-z]/.test(ph ? phT : word) ? '<button class="nv" data-nv="1">🔊 발음 듣기</button>' : "")) + (m || ph ? '<button class="g sv" data-sv="1">☆ 단어장 저장</button>' : "") + "</div>";
+  (document.querySelector(".mkst") || document.body).appendChild(pop); if (typeof ebPopFollow === "function") ebPopFollow(pop); if (typeof ebPopDrag === "function") ebPopDrag(pop);
   if (p && m && !ph) ebAltShow(pop, word, [p, m, b]);
   var vw = ph ? { w: phT, ps: "표현", mn: ph.dataset.pm, bs: "", b: "학습실", p: (Q && Q.sec ? Q.sec.title : "문제") } : m ? { w: b && /^(동사|과거분사|현재분사|동명사)/.test(p) ? b : word, ps: p, mn: m, bs: b, b: "학습실", p: (Q && Q.sec ? Q.sec.title : "문제") } : null;
   var svb = pop.querySelector("[data-sv]");
   function svDraw() { var on = ebVocHas(vw); svb.classList.toggle("on", on); svb.textContent = on ? "★ 저장됨 (단어장)" : "☆ 단어장 저장"; }
   if (svb) { svDraw(); svb.onclick = function () { ebVocToggle(vw); svDraw(); }; }
   pop.querySelector(".x").onclick = function () { ebHide(); fxStop(); };
+  var nvb = pop.querySelector("[data-nv]"); if (nvb) nvb.onclick = function () { fxStop(); ebSayWord(ph ? phT : (b && /^(동사|과거분사|현재분사|동명사)/.test(p) ? word : word)); };
   if (au) { pop.querySelector('[data-fp="1"]').onclick = function () { au(); }; pop.querySelector('[data-fp="0"]').onclick = function () { fxStop(); stopPlay(); }; if (!el.closest(".mr-line")) au(); }
 }
 document.addEventListener("click", function (e) {
