@@ -9,14 +9,18 @@ function freeP2Row() {
   return '<button class="row" data-freep2="1" style="padding:24px 20px;background:linear-gradient(125deg,#14233E,#233C5C);color:#fff;border:0"><span class="pill" style="background:#fff;color:#172844;font-size:15px;padding:6px 14px">PART 2</span><span class="t"><b style="color:#fff;font-size:20px">📝 PART 2 연습문제</b><small style="color:#fff">교재 파트2 추가 유형 연습문제 · 문장마다 원본 음원</small></span><span style="font-size:22px;color:#fff">›</span></button>';
 }
 function freeBox() {
-  var n = 1 + (typeof vocaBox === "function" && vocaBox() ? 1 : 0) + (typeof lc5Box === "function" && lc5Box() ? 1 : 0) + 1;
-  return '<button class="row" data-go="#/free" style="padding:26px 20px;background:linear-gradient(125deg,#0E7A5F,#1D4E89 55%,#5B2A86);color:#fff;border:0"><span class="pill" style="background:#fff;color:#0E7A5F;font-size:15px;padding:6px 14px">무료</span><span class="t"><b style="color:#fff;font-size:21px">🎁 메이크토익 무료강의</b><small style="color:#fff">기초 RC 입문 전자책 · VOCA 해설강의 · LC 모의고사 해설강의·전자책 · PART 2 연습문제 · ' + n + '개 · 평생 무료</small></span><span style="font-size:22px;color:#fff">›</span></button>';
+  var n = 1 + (typeof vocaBox === "function" && vocaBox() ? 1 : 0) + (typeof lc5Box === "function" && lc5Box() ? 1 : 0) + 3;
+  return '<button class="row" data-go="#/free" style="padding:26px 20px;background:linear-gradient(125deg,#0E7A5F,#1D4E89 55%,#5B2A86);color:#fff;border:0"><span class="pill" style="background:#fff;color:#0E7A5F;font-size:15px;padding:6px 14px">무료</span><span class="t"><b style="color:#fff;font-size:21px">🎁 메이크토익 무료강의</b><small style="color:#fff">기초 RC 입문 전자책 · VOCA 해설강의 · LC 모의고사 해설강의·전자책 · PART 2 연습문제 · 단어 게임 · ' + n + '개 · 평생 무료</small></span><span style="font-size:22px;color:#fff">›</span></button>';
+}
+function freeGameRows() { // 단어 게임: RC 학습실에서 옮겨 옴 (2026-12-20)
+  return roomRow("#/game", "GAME", "🎮 단어 점프 게임", "뜻을 보고 철자가 맞는 단어 블록을 점프로 치기", "") +
+    roomRow("#/race", "GAME", "🚗 빈칸 레이서", "파트5 빈칸에 맞는 차선으로 운전 · 시간 순위", "");
 }
 function viewFree() {
   stopPlay && stopPlay();
   render(topbar("메이크토익 무료강의") +
     '<div class="card hero"><span class="kicker">MAKE TOEIC · 무료강의</span><h1>🎁 메이크토익 무료강의</h1><p>가입한 학생은 <b>평생 무료</b>로 볼 수 있어요. 이용 기간과 상관없이 계속 열려 있어요.</p></div>' +
-    rcbEbBox() + vocaBox() + lc5Box() + freeP2Row());
+    rcbEbBox() + vocaBox() + lc5Box() + freeP2Row() + freeGameRows());
   bindCommon();
   app.querySelectorAll("[data-freep2]").forEach(function (b) { b.onclick = function () { S.area = "LC"; ls("area", "LC"); S.roomPicked = true; go("#/learn"); }; });
   window.scrollTo(0, 0);
