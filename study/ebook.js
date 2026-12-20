@@ -101,6 +101,7 @@ var EB_CSS = `
 .mkst .eb-pop .ps{display:inline-block;background:#FFF1E6;color:#C2410C;border-radius:99px;padding:3px 10px;font-size:13px;font-weight:800;vertical-align:4px}
 .mkst .eb-pop .bs{display:inline-block;margin-left:6px;color:#33404F;font-size:13px;font-weight:700;vertical-align:4px}
 .mkst .eb-pop .mn{margin-top:6px;font-size:17px;font-weight:700;color:#172844}
+.mkst .eb-pop .eb-ck{background:#FFF6EE;border:1.5px solid #F5CDB0;border-radius:12px;padding:8px 12px 10px;margin:2px 28px 10px 0}.mkst .eb-pop .eb-ck .wd{font-size:20px}.mkst .eb-pop .eb-ck .ps{background:#E95721;color:#fff}.mkst .eb-pop .eb-ck+div .wd{font-size:17px}
 .mkst .eb-pop .pl{margin-top:10px;display:flex;gap:6px}
 .mkst .eb-pop .pl button{border:0;border-radius:10px;padding:9px 13px;font-weight:800;font-size:14px;background:#172844;color:#fff}
 .mkst .eb-pop .pl button.g{background:#fff;color:#172844;border:1px solid var(--line)}
@@ -687,6 +688,66 @@ function ebSayWord(raw) {
   if (S.speaking || S.pending) { S.cancel(); setTimeout(go, 120); } else go();
 }
 try { window.speechSynthesis && window.speechSynthesis.getVoices(); } catch (_) {}
+// 문법적으로 이어진 단어 묶음 (2026-12-20): were advertised(be pp)·has been pp·will retire·a variety of 등 — 누르면 같이 표시
+var EBC_BE = { am: 1, is: 1, are: 1, was: 1, were: 1, be: 1, been: 1, being: 1, "'m": 1, "'re": 1, "'s": 1 };
+var EBC_HV = { have: 1, has: 1, had: 1, having: 1, "'ve": 1, "'d": 1 };
+var EBC_MD = { will: 1, would: 1, can: 1, could: 1, may: 1, might: 1, must: 1, shall: 1, should: 1, "'ll": 1 };
+var EBC_ADV = { not: 1, never: 1, also: 1, already: 1, just: 1, still: 1, recently: 1, always: 1, often: 1, currently: 1, now: 1, soon: 1, yet: 1, ever: 1, newly: 1, "n't": 1 };
+function ebChunk(W, G, i) {
+  function T(j) { var w = W[j]; if (!w) return ""; var g = w[4] >= 0 ? G[w[4]] : null; return String(w[6] || (g && g[3]) || "").toLowerCase().replace(/[’]/g, "'").replace(/^[^a-z']+|[^a-z']+$/g, ""); }
+  function P(j) { var w = W[j]; var g = w && w[4] >= 0 ? G[w[4]] : null; return g ? String(g[0] || "") : ""; }
+  function aux(j) { var t = T(j); return !!(EBC_BE[t] || EBC_HV[t] || EBC_MD[t]); }
+  function adv(j) { var t = T(j); return !!(EBC_ADV[t] || (/^부사/.test(P(j)) && /ly$/.test(t))); }
+  function isPP(j) { var p = P(j), t = T(j); return /과거분사/.test(p) || (/^동사/.test(p) && /(ed|en|wn|ne|t)$/.test(t) && false); }
+  function isING(j) { var p = P(j), t = T(j); return /현재분사|동명사/.test(p) || (/ing$/.test(t) && /동사|분사/.test(p)); }
+  function isVB(j) { return /^동사|^과거분사|현재분사|동명사|^형용사\(과거분사\)/.test(P(j)); }
+  var n = W.length, out = null;
+  // ① 동사 덩어리: 조동사/be/have (+부사) … + 본동사
+  var s = i, e = i;
+  while (s - 1 >= 0 && i - s < 5 && (aux(s - 1) || (adv(s - 1) && s - 2 >= 0 && aux(s - 2)))) s--;
+  if (aux(e) || adv(e)) { while (e + 1 < n && e - i < 5 && (aux(e) || adv(e))) { e++; if (!aux(e) && !adv(e)) break; } }
+  if (aux(e) && !(e > s)) e = e; // 혼자 있는 조동사
+  var core = []; for (var k = s; k <= e; k++) if (!adv(k)) core.push(k);
+  var auxs = core.filter(aux), main = core[core.length - 1];
+  var okOrd = true, st0 = 0; // 순서 검사: 조동사 → have → been/be → being → 본동사
+  core.forEach(function (k, ci) { if (!aux(k)) { if (ci !== core.length - 1) okOrd = false; return; } var t = T(k), r = EBC_MD[t] ? 1 : EBC_HV[t] ? 2 : t === "been" ? 3 : t === "be" ? 3 : t === "being" ? 4 : 3.5; if (r === 1 && ci > 0) okOrd = false; if (r <= st0 && !(r === 3.5 && st0 === 0)) okOrd = false; if (r === 3.5 && st0 > 0) okOrd = false; if (r === 3 && t === "be" && st0 !== 1 && st0 !== 0) okOrd = false; if (r === 3 && t === "been" && st0 !== 2) okOrd = false; st0 = r; });
+  if (auxs.length > 3 || core.length > 5) okOrd = false;
+  if (okOrd && auxs.length && main !== undefined && core.length >= 2 && e > s) {
+    var A = auxs.map(T), mT = T(main), last = A[A.length - 1], lab = "", lastIsMain = aux(main);
+    var hasBe = function (x) { return EBC_BE[x]; }, hasHv = function (x) { return EBC_HV[x]; };
+    var pre = lastIsMain ? A.slice(0, -1) : A, pl = pre[pre.length - 1] || "";
+    if (lastIsMain) { // will be / have been 처럼 be동사가 본동사
+      if (pre.some(function (x) { return EBC_MD[x]; }) && mT === "be") lab = "조동사 + 동사원형(be)";
+      else if (pre.some(hasHv) && mT === "been") lab = "현재완료 (have pp)";
+    } else if (isPP(main) && hasBe(pl)) {
+      lab = pl === "being" ? "수동태 진행 (be being pp)" : (pre.indexOf("been") >= 0 && pre.some(hasHv)) ? "완료 수동 (have been pp)" : (pre.some(function (x) { return EBC_MD[x]; }) ? "조동사 + be pp (수동태)" : "수동태 (be pp)");
+    } else if (isPP(main) && hasHv(pl)) lab = pl === "had" || pl === "'d" ? "과거완료 (had pp)" : "현재완료 (have pp)";
+    else if (isING(main) && hasBe(pl)) lab = pre.indexOf("been") >= 0 ? "완료 진행 (have been -ing)" : "진행형 (be -ing)";
+    else if (EBC_MD[pl] && isVB(main) && !isPP(main) && !isING(main)) lab = "조동사 + 동사원형";
+    else if (/^(do|does|did)$/.test(pl) && isVB(main)) lab = "조동사 do + 동사원형";
+    if (lab) {
+      var g = W[main][4] >= 0 ? G[W[main][4]] : null, mn = g && /수동/.test(lab) ? String(g[1] || "").replace(/^\([^)]*\)\s{0,9}/, "") : "";
+      if (/수동태 \(be pp\)/.test(lab)) { if (/^(was|were)$/.test(pl)) mn = mn.replace(/(되|받)는$/, function (m, a) { return a === "되" ? "되었다" : "받았다"; }); else if (/^(am|is|are|'m|'re|'s)$/.test(pl)) mn = mn.replace(/되는$/, "된다").replace(/받는$/, "받는다"); }
+      out = { ix: [], lab: lab, mn: mn }; for (k = s; k <= e; k++) out.ix.push(k);
+    }
+  }
+  if (out) return out;
+  // ② 뜻에 적힌 (표현) 그대로 이어져 있으면 묶기: (a variety of), (be attracted to), (in order to)…
+  var g0 = W[i][4] >= 0 ? G[W[i][4]] : null, m = g0 && /^\(([^)]+)\)\s*(.*)$/.exec(String(g0[1] || ""));
+  if (!m) return null;
+  var ph = m[1].toLowerCase().split(/\s+/), cut = ph.length;
+  for (var q = 0; q < ph.length; q++) if (/^(~|a\/b|sb|sth|someone|something|…|\.\.\.)$/.test(ph[q]) || /[~…]/.test(ph[q])) { cut = q; break; }
+  ph = ph.slice(0, cut); if (ph.length < 2) return null;
+  var me = T(i), bs = g0 && g0[2] ? String(g0[2]).toLowerCase() : "";
+  function eq(pt, j) { var t = T(j), w = W[j], g = w && w[4] >= 0 ? G[w[4]] : null, b = g && g[2] ? String(g[2]).toLowerCase() : ""; if (pt === "be") return !!EBC_BE[t]; if (pt === "one's") return /^(my|your|his|her|its|our|their|one's)$/.test(t); return t === pt || (b && b === pt); }
+  for (var k2 = 0; k2 < ph.length; k2++) {
+    if (!(ph[k2] === me || (bs && ph[k2] === bs) || (ph[k2] === "be" && EBC_BE[me]))) continue;
+    var st = i - k2, ok = st >= 0 && st + ph.length <= n;
+    for (var r = 0; ok && r < ph.length; r++) if (!eq(ph[r], st + r)) ok = false;
+    if (ok) { var ix = []; for (r = 0; r < ph.length; r++) ix.push(st + r); return { ix: ix, lab: "표현", mn: m[2] }; }
+  }
+  return null;
+}
 function ebHide() { var p = document.querySelector(".mkst .eb-pop"); if (p) p.remove(); document.querySelectorAll(".mkst .eb-ft.on").forEach(function (x) { x.classList.remove("on"); x.textContent = x.textContent.replace(/^■ /, "▶ ").replace(/ 멈춤$/, ""); }); app.querySelectorAll(".eb-w.on,.eb-w.play").forEach(function (x) { x.classList.remove("on"); x.classList.remove("play"); }); }
 function ebDraw(m, d) {
   var ov = app.querySelector("#eb-ov"); if (!ov) return;
@@ -1011,8 +1072,12 @@ function ebDraw(m, d) {
     if (g && g[4]) ov.querySelectorAll(".eb-w").forEach(function (x) { var y = W[+x.dataset.i]; if (y[4] === w[4]) x.classList.add("on"); });
     if (a) { var gi = (d.aq && d.aq[w[5]]) || [w[5]]; ov.querySelectorAll(".eb-w").forEach(function (x) { if (gi.indexOf(W[+x.dataset.i][5]) >= 0 && !x.classList.contains("on")) x.classList.add("play"); }); }
     var word = w[6] || (g && g[3]) || "";
+    var CK = null; try { if (!(g && g[4])) CK = ebChunk(W, G, +el.dataset.i); } catch (_) { CK = null; }
+    if (CK) ov.querySelectorAll(".eb-w").forEach(function (x) { if (CK.ix.indexOf(+x.dataset.i) >= 0) x.classList.add("on"); });
+    var ckT = CK ? CK.ix.map(function (j) { var y = W[j], gy = y[4] >= 0 ? G[y[4]] : null; return String(y[6] || (gy && gy[3]) || "").replace(/^[^A-Za-z']+|[^A-Za-z']+$/g, ""); }).join(" ") : "";
     var pop = document.createElement("div"); pop.className = "eb-pop";
     pop.innerHTML = `<button class="x" aria-label="닫기">×</button>` +
+      (CK ? `<div class="eb-ck"><div><span class="wd">${esc(ckT)}</span><span class="ps">${esc(CK.lab)}</span></div>${CK.mn ? `<div class="mn">${esc(CK.mn)}</div>` : ""}</div>` : "") +
       (g ? `<div><span class="wd">${esc(g[4] ? g[3] : word)}</span><span class="ps">${esc(g[0])}</span>${g[2] ? `<span class="bs">원형 ${esc(g[2])}</span>` : ""}</div><div class="mn">${esc(g[1])}</div>${ebRules(+el.dataset.i, g)}` : `<div><span class="wd">${esc(word)}</span></div>`) +
       `<div class="pl">${a ? `<button data-p="1">▶ 이 문장 다시 듣기</button><button class="g" data-p="0">■ 멈춤</button>` : ((g || word) ? `<button class="nv" data-nv="1">🔊 발음 듣기</button>` : "")}${g ? `<button class="g sv" data-sv="1">☆ 단어장 저장</button>` : ""}</div>`;
     app.appendChild(pop); ebPopFollow(pop); ebPopDrag(pop);
@@ -1023,7 +1088,7 @@ function ebDraw(m, d) {
     if (svb) { svDraw(); svb.onclick = function () { ebVocToggle(vw); svDraw(); }; }
     pop.querySelector(".x").onclick = function () { ebHide(); stopPlay(); EBP.stop++; };
     var nvb = pop.querySelector("[data-nv]");
-    if (nvb) nvb.onclick = function () { ebSayWord(String((vw && vw.w) || word)); };
+    if (nvb) nvb.onclick = function () { ebSayWord(ckT || String((vw && vw.w) || word)); };
     if (a) {
       ebSeq(m, a);
       pop.querySelector('[data-p="1"]').onclick = function () { ebSeq(m, a); };
