@@ -85,9 +85,16 @@
   function seasonMenu(w) {
     var lc=w.querySelector('button[data-room="LC"]');
     if(!lc)return;
-    var course=lc.parentElement;
+    var course=lc.closest('.mt-course')||lc.parentElement;
     if(course===w || !course.querySelector('[data-room="RC"]'))return;
     var shelf=course.querySelector('[data-ebt0]');
+    // 정규과정 폴더: 통합 교재 + LC·RC 학습실을 한 칸으로, 풀패키지는 따로 (2026-12-20)
+    if(shelf && shelf.parentElement!==course && lc.parentElement===course){
+      var grp=shelf.parentElement, rc=course.querySelector('[data-room="RC"]');
+      grp.appendChild(lc); if(rc&&rc.parentElement===course)grp.appendChild(rc);
+      var gt=grp.querySelector('div:first-child b'); if(gt)gt.lastChild.data!==undefined&&(gt.lastChild.data=gt.lastChild.data.replace('교재 전자책','교재 · 학습실'));
+      var gs=grp.querySelector('div:first-child small'); if(gs)gs.textContent='통합 교재 전자책 · LC 학습실 · RC 학습실';
+    }
     function trimIcon(el){
       if(el && el.firstChild && el.firstChild.nodeType===3){
         var t=el.firstChild, s=t.data.replace(/^[\s🎧📖📘📚📁📂🎁📅📆📝💳🎥🎬🎦🎞🎥📹📼🎬🗂️]+/u,'');
