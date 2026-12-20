@@ -651,6 +651,42 @@ function ebPopDrag(pop) {
   pop.addEventListener("pointerup", end); pop.addEventListener("pointercancel", end);
   gr.ondblclick = function () { ebPopXY = { x: 0, y: 0 }; ebPopApply(pop); try { localStorage.removeItem("ebpopxy"); } catch (_) {} };
 }
+// 발음 듣기 (일레븐랩스 음원 없는 지문): 기기 내장 영어 음성 → 안 나오면 무료 사전 음원 (2026-12-20)
+var EBSAY = { n: 0, au: null };
+function ebSayWord(raw) {
+  var q = String(raw || "").replace(/[^A-Za-z' -]/g, " ").replace(/\s+/g, " ").trim(); if (!q) return;
+  var my = ++EBSAY.n, ok = false;
+  try { stopPlay(); EBP.stop++; } catch (_) {}
+  if (EBSAY.au) { try { EBSAY.au.pause(); } catch (_) {} }
+  function dictFallback() {
+    if (my !== EBSAY.n || ok) return;
+    var one = q.split(" ")[0].toLowerCase();
+    fetch("https://api.dictionaryapi.dev/api/v2/entries/en/" + encodeURIComponent(q.indexOf(" ") > 0 ? one : q.toLowerCase())).then(function (r) { return r.ok ? r.json() : []; }).then(function (js) {
+      if (my !== EBSAY.n || ok) return;
+      var urls = []; (js || []).forEach(function (e) { (e.phonetics || []).forEach(function (p) { if (p.audio) urls.push(p.audio); }); });
+      var u = urls.filter(function (x) { return /-us\./.test(x); })[0] || urls[0];
+      if (!u) { ebToast("발음이 안 나오면 휴대폰 설정 › 텍스트 음성 변환(TTS)에서 영어 음성을 설치해 주세요"); return; }
+      var au = new Audio(u); EBSAY.au = au; ok = true;
+      au.play().catch(function () { ebToast("소리를 재생하지 못했어요 — 무음 모드인지 확인해 주세요"); });
+    }).catch(function () { ebToast("발음이 안 나오면 휴대폰 설정 › 텍스트 음성 변환(TTS)에서 영어 음성을 설치해 주세요"); });
+  }
+  var S = window.speechSynthesis;
+  if (!S || !window.SpeechSynthesisUtterance) { dictFallback(); return; }
+  var go = function () {
+    if (my !== EBSAY.n) return;
+    var u = new SpeechSynthesisUtterance(q); u.lang = "en-US"; u.rate = 0.9; u.volume = 1;
+    var vs = (S.getVoices() || []).filter(function (v) { return /^en[-_](US|GB)/i.test(v.lang); });
+    var pick = vs.filter(function (v) { return /^en[-_]US/i.test(v.lang) && /Samantha|Google US English|Aaron|Nicky|Ava|Allison|Samsung/i.test(v.name); })[0] || vs.filter(function (v) { return /^en[-_]US/i.test(v.lang); })[0] || vs[0];
+    if (pick) { u.voice = pick; u.lang = pick.lang; }
+    u.onstart = function () { ok = true; };
+    u.onerror = function () { if (!ok) dictFallback(); };
+    try { S.resume(); } catch (_) {}
+    S.speak(u);
+    setTimeout(function () { if (!ok && !S.speaking) dictFallback(); }, 1500);
+  };
+  if (S.speaking || S.pending) { S.cancel(); setTimeout(go, 120); } else go();
+}
+try { window.speechSynthesis && window.speechSynthesis.getVoices(); } catch (_) {}
 function ebHide() { var p = document.querySelector(".mkst .eb-pop"); if (p) p.remove(); document.querySelectorAll(".mkst .eb-ft.on").forEach(function (x) { x.classList.remove("on"); x.textContent = x.textContent.replace(/^■ /, "▶ ").replace(/ 멈춤$/, ""); }); app.querySelectorAll(".eb-w.on,.eb-w.play").forEach(function (x) { x.classList.remove("on"); x.classList.remove("play"); }); }
 function ebDraw(m, d) {
   var ov = app.querySelector("#eb-ov"); if (!ov) return;
@@ -986,17 +1022,7 @@ function ebDraw(m, d) {
     if (svb) { svDraw(); svb.onclick = function () { ebVocToggle(vw); svDraw(); }; }
     pop.querySelector(".x").onclick = function () { ebHide(); stopPlay(); EBP.stop++; };
     var nvb = pop.querySelector("[data-nv]");
-    if (nvb) nvb.onclick = function () { // 일레븐랩스 음원이 없는 지문: 휴대폰 내장 영어 음성으로 발음 (2026-12-20)
-      var q = String((vw && vw.w) || word).replace(/[^A-Za-z' -]/g, " ").replace(/\s+/g, " ").trim(); if (!q) return;
-      var S = window.speechSynthesis; if (!S || !window.SpeechSynthesisUtterance) { ebToast("이 기기는 발음 듣기를 지원하지 않아요"); return; }
-      try { stopPlay(); EBP.stop++; } catch (_) {}
-      S.cancel();
-      var u = new SpeechSynthesisUtterance(q); u.lang = "en-US"; u.rate = 0.9;
-      var vs = S.getVoices().filter(function (v) { return /^en[-_]US/i.test(v.lang); });
-      var pick = vs.filter(function (v) { return /Samantha|Google US English|Aaron|Nicky|Ava|Allison/i.test(v.name); })[0] || vs.filter(function (v) { return v.localService; })[0] || vs[0];
-      if (pick) u.voice = pick;
-      S.speak(u);
-    };
+    if (nvb) nvb.onclick = function () { ebSayWord(String((vw && vw.w) || word)); };
     if (a) {
       ebSeq(m, a);
       pop.querySelector('[data-p="1"]').onclick = function () { ebSeq(m, a); };
