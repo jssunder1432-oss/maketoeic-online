@@ -698,7 +698,7 @@ function ebChunk(W, G, i) {
   function P(j) { var w = W[j]; var g = w && w[4] >= 0 ? G[w[4]] : null; return g ? String(g[0] || "") : ""; }
   function aux(j) { var t = T(j); return !!(EBC_BE[t] || EBC_HV[t] || EBC_MD[t]); }
   function adv(j) { var t = T(j); return !!(EBC_ADV[t] || (/^부사/.test(P(j)) && /ly$/.test(t))); }
-  function isPP(j) { var p = P(j), t = T(j); return /과거분사/.test(p) || (/^동사/.test(p) && /(ed|en|wn|ne|t)$/.test(t) && false); }
+  function isPP(j) { var p = P(j), t = T(j); return /과거분사|have pp|had pp/.test(p) || (/^동사/.test(p) && /(ed|en|wn|ne|t)$/.test(t) && false); }
   function isING(j) { var p = P(j), t = T(j); return /현재분사|동명사/.test(p) || (/ing$/.test(t) && /동사|분사/.test(p)); }
   function isVB(j) { return /^동사|^과거분사|현재분사|동명사|^형용사\(과거분사\)/.test(P(j)); }
   var n = W.length, out = null;
@@ -750,7 +750,12 @@ function ebChunk(W, G, i) {
     if (!(ph[k2] === me || (bs && ph[k2] === bs) || (ph[k2] === "be" && EBC_BE[me]))) continue;
     var st = i - k2, ok = st >= 0 && st + ph.length <= n;
     for (var r = 0; ok && r < ph.length; r++) if (!eq(ph[r], st + r)) ok = false;
-    if (ok) { var ix = []; for (r = 0; r < ph.length; r++) ix.push(st + r); return { ix: ix, lab: "표현", mn: m[2] }; }
+    if (ok) {
+      var ix = [], best = m[2], key = m[1].toLowerCase();
+      for (r = 0; r < ph.length; r++) { ix.push(st + r); var gr = W[st + r][4] >= 0 ? G[W[st + r][4]] : null, mr = gr && /^\(([^)]+)\)\s{0,9}(.*)$/.exec(String(gr[1] || "")); if (mr && mr[1].toLowerCase() === key && mr[2] && mr[2].length >= best.length) best = mr[2]; }
+      var FIXM = { "most likely": "아마도, ~할 가능성이 가장 높은" }; if (FIXM[ph.join(" ")]) best = FIXM[ph.join(" ")];
+      return { ix: ix, lab: "표현", mn: best };
+    }
   }
   return null;
 }
