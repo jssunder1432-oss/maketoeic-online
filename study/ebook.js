@@ -895,11 +895,12 @@ function ebDraw(m, d) {
     // those + pp / ing
     if (!g[4] && /^those$/.test(wd(ix - 1)) && /(ing|ed)$/.test(w0)) L.push("those + " + esc(raw(ix)) + " = Those who are " + esc(raw(ix)) + " → being → being 생략");
     // 5형식 + to부정사 / be pp to
-    if (g[4] && g[3] && V5.test(g[3]) && /\bto$/i.test(String(g[3]).trim())) L.push("5형식: 명사 + to부정사 / be pp + to부정사 → <b>「(명사)가 ~해야만 한다」</b>로 해석");
+    if (/5형식 수동태/.test(g[0])) L.push(/관계대명사 생략/.test(g[0]) ? "5형식 수동태 be pp + to부정사 = 명령문 → <b>「~해야만 한다」</b> · 명사 + (관계사 + be동사) + pp + to부정사에서 관계사 + be동사 생략" : "5형식 수동태 be pp + to부정사 = 명령문 (관계사 생략 아님) → <b>「주어가 ~해야만 한다」</b> · 동사 뒤 목적어(명사) 없음 → 수동");
+    else if (g[4] && g[3] && V5.test(g[3]) && /\bto$/i.test(String(g[3]).trim())) L.push("5형식: 명사 + to부정사 / be pp + to부정사 → <b>「(명사)가 ~해야만 한다」</b>로 해석");
     // have pp
     if (g[4] && /현재완료|과거완료|have pp/.test(g[0]) && !/수동/.test(g[0])) L.push("have pp의 pp는 동사 — 타동사면 뒤에 명사(목적어)가 와야 함");
     // 수동태
-    if (g[4] && /수동/.test(g[0])) L.push("동사 뒤에 목적어(명사)가 없으면 수동 — be pp / be being pp / have been pp");
+    if (g[4] && /수동/.test(g[0]) && !/5형식/.test(g[0])) L.push("동사 뒤에 목적어(명사)가 없으면 수동 — be pp / be being pp / have been pp");
     // in order for
     if ((w0 === "for" && wd(ix - 1) === "order" && wd(ix - 2) === "in") || (g[4] && /^in order for\b/i.test(String(g[3] || "")))) L.push("in order for = in order to 사이에 for + 의미상의 주어 → 「(의미상의 주어)가 ~하기 위해서」");
     // 명령문
