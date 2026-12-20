@@ -948,6 +948,8 @@ function ebDraw(m, d) {
     // after·before·while·when·since + ing → 분사구문
     var c5 = ADV5.test(w0) && /ing$/.test(wd(ix + 1)) ? ix : (/ing$/.test(w0) && ADV5.test(wd(ix - 1)) ? ix - 1 : -1);
     if (c5 >= 0 && !g[4]) L.push("after · before · while · when · since 뒤엔 ing — " + esc(raw(c5)) + " <b>(주어)</b> + 동사 → 주절이 중요한 문장이라 주절 주어는 못 지우고, 덧붙이는 부사절의 주어가 주절 주어와 같아서 지운 뒤 주어가 있었다는 표시로 동사를 ing로 바꾼 분사구문. ing 뒤에 명사가 없으면 being pp(→ pp)");
+    // 두 단어 이상 한 덩어리 전치사 (because of · due to · instead of …)
+    if (g[4] && /^전치사/.test(g[0]) && /\s/.test(String(g[3] || "").trim())) L.push("<b>" + esc(String(g[3]).trim()) + "</b>까지가 한 단어 — 전치사 → 뒤에 명사 (전치사의 목적어), 동사가 바로 못 옴" + (/^because of$/i.test(String(g[3]).trim()) ? " · because + 주어 + 동사(부사절 접속사) / because of + 명사(전치사)" : /^(due|owing) to$|^thanks to$/i.test(String(g[3]).trim()) ? " · to는 to부정사의 to가 아니라 전치사의 일부" : /^instead of$/i.test(String(g[3]).trim()) ? " · instead 혼자면 부사" : ""));
     // 명사절 접속사
     if (/명사절 접속사/.test(g[0])) L.push("명사절 접속사도 명사 — 대신 명사절부터 다시 주어 + 동사가 시작되고, 그 동사에 따라 뒤에 형용사가 올지 명사가 올지 결정 (동사 2개 나옴)" + (/^(that|if)$/.test(w0) ? " · that·if는 전치사 뒤에 못 옴" : ""));
     // 관계사
