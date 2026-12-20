@@ -1520,3 +1520,85 @@ window.MKSheetAnswers=function(sc,questions,st,save,draw){
   });
   panel.querySelector(".eb-answer-head b").textContent="답안 · "+done+" / "+questions.length;
 };
+
+// 전체화면 도구 줄: 해설강의 · 음원 · 필기 · 캡처 — 누르면 아래에서 펼쳐짐
+(function(){
+  if(!document.getElementById("eb-fx-css")){var s=document.createElement("style");s.id="eb-fx-css";s.textContent=
+  ".mkst .eb-fx,.mkst .eb-fxd{display:none}"+
+  "html.eb-full .mkst #eb-sc.eb-fitted.eb-fxon{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))!important}"+
+  "html.eb-full .mkst #eb-sc.eb-fitted .eb-fx{position:absolute;left:0;right:0;bottom:calc(50px + env(safe-area-inset-bottom,0px));height:50px;box-sizing:border-box;display:flex;gap:6px;justify-content:center;align-items:center;padding:0 8px;background:#0e1c33;border-top:1px solid rgba(255,255,255,.1);z-index:13;touch-action:manipulation}"+
+  "html.eb-full .mkst .eb-fx button{flex:1 1 0;max-width:130px;min-width:0;min-height:40px;border:0;border-radius:10px;background:#243b60;color:#fff;font:inherit;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;padding:0 6px;cursor:pointer}"+
+  "html.eb-full .mkst .eb-fx button i{font-style:normal;font-size:15px}"+
+  "html.eb-full .mkst .eb-fx button.on{background:#ff996b;color:#14264a}"+
+  "html.eb-full .mkst .eb-fx button[hidden]{display:none}"+
+  "html.eb-full .mkst #eb-sc.eb-fitted .eb-fxd:not([hidden]){position:absolute;left:0;right:0;bottom:calc(100px + env(safe-area-inset-bottom,0px));z-index:14;display:flex;flex-direction:column;max-height:min(58dvh,520px);background:#fff;color:#14264a;border-radius:18px 18px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.35);animation:ebfxUp .2s ease-out;overflow:hidden}"+
+  "@keyframes ebfxUp{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}"+
+  ".mkst .eb-fxh{display:flex;align-items:center;gap:8px;padding:10px 12px 10px 16px;border-bottom:1px solid #e6ebf3;flex:none}"+
+  ".mkst .eb-fxh b{flex:1;font-size:15px}"+
+  ".mkst .eb-fxh button{border:0;border-radius:10px;background:#edf2fb;color:#14264a;font:inherit;font-size:13px;font-weight:800;min-height:34px;padding:0 12px;cursor:pointer}"+
+  ".mkst .eb-fxb{overflow:auto;padding:10px;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;min-height:0}"+
+  ".mkst .eb-fxb .ql-folder{margin:0!important;border:0!important;box-shadow:none!important}"+
+  ".mkst .eb-fxb .ql-folder>.ql-toggle{display:none!important}"+
+  ".mkst .eb-fxb .ql-folder .ql-panel-body{max-height:none!important;touch-action:pan-y}"+
+  ".mkst .eb-fxb #eb-trk{margin:0!important;border:0!important;padding:0!important}"+
+  "html.eb-full .ebv-md{z-index:2147483002!important}"+
+  "html.eb-full .mkst .eb-inkbar{z-index:2147482999}";
+  document.head.appendChild(s);}
+  var orig=window.MKFitSheet; if(!orig||orig._fx)return;
+  window.MKFitSheet=function(sc){var r=orig.apply(this,arguments);try{ebFx(sc);}catch(e){}return r;};
+  window.MKFitSheet._fx=true;
+  function inkOn(){return typeof EBI!=="undefined"&&EBI.on;}
+  function ebFx(sc){
+    var nav=sc&&sc.querySelector(".eb-fit-nav"); if(!nav||sc.querySelector(".eb-fx"))return;
+    var wrap=sc.parentNode, root=document.documentElement;
+    var row=document.createElement("div"); row.className="eb-fx";
+    row.innerHTML=[["lec","🎬","해설강의"],["aud","🎧","음원"],["ink","✏️","필기"],["cap","📸","캡처"]].map(function(b){return '<button type="button" data-fx="'+b[0]+'"><i>'+b[1]+'</i>'+b[2]+'</button>';}).join("");
+    var dr=document.createElement("div"); dr.className="eb-fxd"; dr.hidden=true;
+    dr.innerHTML='<div class="eb-fxh"><b></b><button type="button">접기 ▾</button></div><div class="eb-fxb"></div>';
+    sc.appendChild(dr); sc.appendChild(row); sc.classList.add("eb-fxon");
+    [dr,row].forEach(function(x){["touchstart","touchmove","touchend"].forEach(function(t){x.addEventListener(t,function(e){e.stopPropagation();},{passive:true});});});
+    var body=dr.querySelector(".eb-fxb"), cur=null, moved=null, ph=null, opened=false;
+    function src(k){
+      if(k==="lec")return wrap.querySelector(".ql-folder");
+      if(k==="aud"){var t=wrap.querySelector("#eb-trk");return t&&t.querySelector("button")?t:null;}
+      return null;
+    }
+    function upd(){
+      row.querySelectorAll("[data-fx]").forEach(function(b){var k=b.dataset.fx;
+        if(k==="lec"||k==="aud")b.hidden=!src(k);
+        b.classList.toggle("on",k===cur||(k==="ink"&&inkOn()));});
+    }
+    function restore(){
+      if(moved&&opened){var t=moved.querySelector(".ql-toggle"),p=moved.querySelector(".ql-panel-body");if(t&&p&&!p.hidden)t.click();}
+      if(moved&&ph&&ph.parentNode){ph.parentNode.insertBefore(moved,ph);ph.remove();}
+      moved=ph=null;opened=false;
+    }
+    function close(){restore();cur=null;dr.hidden=true;upd();}
+    function open(k){
+      if(cur===k){close();return;}
+      close(); var el=src(k); if(!el)return;
+      if(inkOn())ebInkToggle(false);
+      ph=document.createComment("eb-fx"); el.parentNode.insertBefore(ph,el); body.appendChild(el); moved=el;
+      if(k==="lec"){var t=el.querySelector(".ql-toggle"),p=el.querySelector(".ql-panel-body");if(t&&p&&p.hidden){t.click();opened=true;}}
+      cur=k; dr.querySelector(".eb-fxh b").textContent=k==="lec"?"🎬 이 쪽 해설강의":"🎧 이 쪽 음원";
+      dr.hidden=false; body.scrollTop=0; upd();
+    }
+    dr.querySelector(".eb-fxh button").onclick=close;
+    row.onclick=function(e){
+      var b=e.target.closest("[data-fx]"); if(!b)return; var k=b.dataset.fx;
+      if(k==="lec"||k==="aud")return open(k);
+      close();
+      if(k==="ink"){ebInkToggle();upd();return;}
+      if(k==="cap"){var c=wrap.querySelector("#eb-cap");if(c)c.click();}
+    };
+    var mo=new MutationObserver(function(){
+      if(!sc.isConnected){mo.disconnect();return;}
+      if(!root.classList.contains("eb-full")&&cur)close(); else upd();
+    });
+    mo.observe(wrap,{childList:true});
+    mo.observe(root,{attributes:true,attributeFilter:["class"]});
+    var host=document.querySelector(".mkst"); if(host)mo.observe(host,{attributes:true,attributeFilter:["class"]});
+    var tk=wrap.querySelector("#eb-trk"); if(tk)mo.observe(tk,{childList:true,attributes:true,attributeFilter:["style"]});
+    upd();
+  }
+})();
