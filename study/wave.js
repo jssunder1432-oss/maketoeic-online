@@ -173,9 +173,31 @@ function ebScan() {
   if (old && old.dataset.for === "1" && document.contains(old)) return;
   var box = document.createElement("div"); box.id = "mkw-eb"; box.dataset.for = "1";
   box.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:calc(8px + env(safe-area-inset-bottom));width:min(760px,calc(100% - 16px));z-index:60;background:#fff;border:1px solid #E7EAF0;border-radius:14px;box-shadow:0 6px 24px rgba(23,40,68,.18);padding:8px 10px;box-sizing:border-box;display:none";
-  box.innerHTML = '<div style="display:flex;align-items:center;gap:8px"><b style="font-size:13px;color:#172844;flex:1">🎧 예문 음파</b><button class="mkw-x" style="border:0;background:none;font-size:16px;cursor:pointer">✕</button></div>';
+  box.innerHTML = '<div class="mkw-hd" style="display:flex;align-items:center;gap:8px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none"><span style="font-size:15px;color:#8A94A6;letter-spacing:-2px">⠿⠿</span><b style="font-size:13px;color:#172844;flex:1">🎧 예문 음파 <small style="font-weight:600;color:#5B6573">· 끌어서 옮기기</small></b><button class="mkw-mn" style="border:0;background:#EEF2F8;border-radius:8px;font-size:12px;font-weight:900;color:#172844;padding:4px 8px;cursor:pointer">접기</button><button class="mkw-x" style="border:0;background:none;font-size:16px;cursor:pointer">✕</button></div>';
   (root || document.body).appendChild(box);
   var w = build(box, function () { return document.getElementById("eb-au"); }, null, "eb"); w.style.marginTop = "4px";
+  // 떠 있는 음파 창: 머리줄을 끌어서 자유롭게 옮기기 · 접기 (위치·접힘 기억) (2026-12-21)
+  (function () {
+    var hd = box.querySelector(".mkw-hd"), mn = box.querySelector(".mkw-mn"), K = "mkst:mkwxy", KM = "mkst:mkwmin";
+    function clamp(x, y) { var r = box.getBoundingClientRect(); return [Math.max(4, Math.min(innerWidth - r.width - 4, x)), Math.max(4, Math.min(innerHeight - r.height - 4, y))]; }
+    function place(x, y) { var c = clamp(x, y); box.style.left = c[0] + "px"; box.style.top = c[1] + "px"; box.style.bottom = "auto"; box.style.transform = "none"; }
+    function setMin(m) { w.style.display = m ? "none" : ""; mn.textContent = m ? "펼치기" : "접기"; try { localStorage.setItem(KM, m ? "1" : "0"); } catch (_) {} }
+    var mi = false; try { mi = localStorage.getItem(KM) === "1"; } catch (_) {} setMin(mi);
+    mn.onclick = function (e) { e.stopPropagation(); setMin(w.style.display !== "none"); };
+    var saved = null; try { saved = JSON.parse(localStorage.getItem(K) || "null"); } catch (_) {}
+    if (saved) { var t0 = setInterval(function () { if (!document.contains(box)) return clearInterval(t0); if (box.style.display !== "none") { clearInterval(t0); place(saved[0], saved[1]); } }, 200); }
+    var sx = 0, sy = 0, bx = 0, by = 0, on = false;
+    hd.addEventListener("pointerdown", function (e) {
+      if (e.target.closest("button")) return;
+      var r = box.getBoundingClientRect(); on = true; sx = e.clientX; sy = e.clientY; bx = r.left; by = r.top;
+      hd.setPointerCapture(e.pointerId); hd.style.cursor = "grabbing"; e.preventDefault();
+    });
+    hd.addEventListener("pointermove", function (e) { if (on) place(bx + e.clientX - sx, by + e.clientY - sy); });
+    function end() { if (!on) return; on = false; hd.style.cursor = "grab"; var r = box.getBoundingClientRect(); try { localStorage.setItem(K, JSON.stringify([r.left, r.top])); } catch (_) {} }
+    hd.addEventListener("pointerup", end); hd.addEventListener("pointercancel", end);
+    hd.addEventListener("dblclick", function () { box.style.left = "50%"; box.style.top = "auto"; box.style.bottom = "calc(8px + env(safe-area-inset-bottom))"; box.style.transform = "translateX(-50%)"; try { localStorage.removeItem(K); } catch (_) {} });
+    addEventListener("resize", function () { if (box.style.top && box.style.top !== "auto") { var r = box.getBoundingClientRect(); place(r.left, r.top); } });
+  })();
   var hid = "", last = "";
   box.querySelector(".mkw-x").onclick = function () { hid = (document.getElementById("eb-au") || {}).src || ""; box.style.display = "none"; };
   (function vis() {
@@ -184,7 +206,7 @@ function ebScan() {
     if (!a || !document.contains(a)) { box.remove(); document.querySelectorAll(".eb-camf,.eb-audf,.eb-inkf").forEach(function (b) { b.style.bottom = ""; }); return; }
     box.style.display = s && s !== hid ? "" : "none";
     // 캡처·음원·필기 떠 있는 버튼이 음파에 가리지 않게: 음파가 보이면 버튼을 음파 위로 올림
-    var up = box.style.display === "" ? Math.ceil(box.getBoundingClientRect().height) + 20 : 0;
+    var up = box.style.display === "" && (!box.style.top || box.style.top === "auto") ? Math.ceil(box.getBoundingClientRect().height) + 20 : 0;
     document.querySelectorAll(".eb-camf,.eb-audf,.eb-inkf").forEach(function (b) {
       var v = up ? "calc(" + up + "px + env(safe-area-inset-bottom))" : "";
       if (b.style.bottom !== v) { b.style.bottom = v; b.style.transition = "bottom .2s"; }
