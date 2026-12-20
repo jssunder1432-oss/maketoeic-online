@@ -245,6 +245,7 @@ function viewEb(all) {
         set(open);
       });
     })();
+    try { window.mkSeasonIndex(app,bk,ser,last,go); } catch(e) { console.error("교재 목차", e); }
     app.querySelectorAll("[data-ebt]").forEach(function (b) { b.onclick = function () { if (b.dataset.ebt === "2" && !(typeof hasRcm === "function" && hasRcm())) { go("#/rcm"); return; } ls("ebtab", b.dataset.ebt); viewEb(all); }; });
   }).catch(function () { render(topbar("교재 전자책") + '<div class="empty">전자책을 불러오지 못했어요. 새로고침해 주세요.</div>'); bindCommon(); });
 }
@@ -1814,3 +1815,50 @@ window.MKSheetAnswers=function(sc,questions,st,save,draw){
     upd();
   }
 })();
+
+window.mkSeasonIndex=function(app,bk,ser,last,go){
+ if(!/^b[123]$/.test(bk.id))return;
+ const groups=Array.from(app.querySelectorAll('.eb-grp')),hero=app.querySelector('.hero');
+ if(!groups.length||!hero)return;
+ const wrap=groups[0].parentElement,top=wrap.querySelector(':scope>.top'),tabs=wrap.querySelector('.eb-tabs');
+ const old=Array.from(wrap.children).find(b=>b.dataset.go==='#/eb/'+bk.id+'/'+last);
+ const svg=(d,n=24)=>`<svg aria-hidden="true" width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+ const down='<span class="mt-chevron">'+svg('M5 9l7 7 7-7',20)+'</span>';
+ const art="<svg aria-hidden=\"true\" viewBox=\"0 0 210 174\" preserveAspectRatio=\"xMidYMid meet\"><defs>\n<linearGradient id=\"mt-leather\" x2=\".85\" y2=\"1\"><stop stop-color=\"#64799a\"/><stop offset=\".33\" stop-color=\"#334c73\"/><stop offset=\".73\" stop-color=\"#233957\"/><stop offset=\"1\" stop-color=\"#0c1c37\"/></linearGradient>\n<linearGradient id=\"mt-paper\"><stop stop-color=\"#aa8562\"/><stop offset=\".08\" stop-color=\"#fff3d9\"/><stop offset=\".78\" stop-color=\"#edddc1\"/><stop offset=\".81\" stop-color=\"#fff8e3\"/><stop offset=\"1\" stop-color=\"#c3ac8d\"/></linearGradient>\n<pattern id=\"mt-grain\" width=\"2\" height=\"2\" patternUnits=\"userSpaceOnUse\"><path stroke=\"#cfdfff\" stroke-opacity=\".12\" stroke-width=\".45\" d=\"M0 2L2 0\"/></pattern>\n</defs>\n<path d=\"M9 118L140 163Q145 165 149 159L205 54V43L11 99Z\" fill=\"#091832\" stroke=\"#476184\"/>\n<path d=\"M10 101Q3 110 11 116L143 159L201 52L200 37Z\" fill=\"url(#mt-paper)\"/>\n<path d=\"M11 107L141 149L200 43M11 110L142 153L200 47M11 113L142 156L200 50\" fill=\"none\" stroke=\"#987952\" opacity=\".31\" stroke-width=\".7\"/>\n<path d=\"M40 112L55 117L41 151L36 142L26 145Z\" fill=\"#ff621c\"/>\n<path d=\"M11 117Q0 115 6 101L69 9Q73 4 80 6L201 35Q207 36 204 41L146 143L14 103Q6 101 11 117\" fill=\"url(#mt-leather)\" stroke=\"#536887\" stroke-width=\".8\"/>\n<path d=\"M17 101L79 6L204 37L145 140Z\" fill=\"url(#mt-grain)\"/>\n<path d=\"M23 103L84 8\" stroke=\"#0b1b39\" stroke-width=\"2\" opacity=\".4\"/>\n<g transform=\"matrix(1 .26 -.6 .93 88 24)\" fill=\"white\" font-family=\"Arial,sans-serif\" font-weight=\"900\"><text y=\"13\" font-size=\"15\">MAKE</text><text y=\"28\" font-size=\"15\">TOEIC</text><text x=\"33\" y=\"95\" opacity=\".2\" font-size=\"58\">0@</text></g></svg>".replace('0@','0'+Number(ser));
+ const box=document.createElement('section');
+ box.className='mt-index';
+ box.innerHTML=`<div class="mt-season">SEASON ${Number(ser)}</div><div class="mt-title"><h1></h1><button type="button" aria-label="교재 사용 안내" aria-expanded="false">${svg('M12 22a10 10 0 1 0 0-20 10 10 0 1 0 0 20M12 11v6M12 7v.5')}</button></div><aside hidden></aside><div class="mt-cover">${art}<span>${last?'마지막으로 본 페이지':'교재 첫 페이지'}</span><strong>${last||1}쪽</strong><button type="button"><svg aria-hidden="true" width="14" height="18" viewBox="0 0 14 18"><path fill="#ff591e" d="M1 1H13V17L7 13L1 17Z"/></svg>${last?'이어 보기':'시작하기'}${svg('M9 5l7 7-7 7',16)}</button></div>`;
+ box.querySelector('h1').textContent=bk.nm+' 전자책';
+ const help=box.querySelector('aside');
+ help.textContent=hero.querySelector('p')?.textContent||'원하는 파트를 펼쳐 학습할 쪽을 선택하세요.';
+ box.querySelector('.mt-title button').onclick=function(){help.hidden=!help.hidden;this.setAttribute('aria-expanded',String(!help.hidden));};
+ box.querySelector('.mt-cover button').onclick=()=>go('#/eb/'+bk.id+'/'+(last||1));
+ const bar=document.createElement('div');bar.className='mt-toc';
+ bar.innerHTML='교재 목차<button type="button"><span></span>'+down+'</button>';
+ const toggle=bar.querySelector('button');
+ const paths=['M3 15V11a9 9 0 0 1 18 0v4M3 13h4v8H5a2 2 0 0 1-2-2zM21 13h-4v8h2a2 2 0 0 0 2-2z','M15 12q2-1 2-4C17 0 2 0 2 9q0 3 3 5l-1 4 5-3h2M7 9h.1M11 9h.1M19 10q6 4 1 9l1 3-4-2q-5 1-7-3','M4 16L17 3q1-1 2 0l2 2q1 1 0 2L8 20l-5 1zM14 6l4 4M4 16l4 4','','M12 6Q8 3 2 5v15q5-2 10 1 5-3 10-1V5q-6-2-10 1V21','M8 5H4v17h16V5h-4M8 3h8v4H8zM8 12h8M8 16h8'];
+ function sync(){
+   const all=groups.every(g=>g.classList.contains('on'));
+   toggle.firstChild.textContent=all?'전체 접기':'전체 펼치기';
+   toggle.setAttribute('aria-expanded',String(all));
+   groups.forEach(g=>g.firstElementChild.setAttribute('aria-expanded',String(g.classList.contains('on'))));
+ }
+ groups.forEach(g=>{
+   const b=g.querySelector('.eb-grp-hd'),name=b.querySelector('b').textContent,sub=b.querySelector('small')?.textContent||'',num=b.querySelector('.eb-grp-n').textContent;
+   const i=name==='PART 2'?0:name==='PART 3·4'?1:name.includes('문법')?2:name.includes('어휘')?3:name.startsWith('A급')?5:4;
+   b.innerHTML=`<span aria-hidden="true" class="mt-symbol">${i===3?'Aa':svg(paths[i],25)}</span><span class="mt-copy"><b></b><small></small></span>${down}`;
+   b.querySelector('b').textContent=i===1?'PART 3·4 기출예문':i===0?'PART 2 질의응답':name;
+   b.querySelector('small').textContent=i===5&&sub?sub:num;
+   g.classList.add('mt-group');g.style.setProperty('--gc','#14243b');
+   b.addEventListener('click',sync);
+ });
+ toggle.onclick=()=>{let expand=groups.some(g=>!g.classList.contains('on'));groups.forEach(g=>{if(g.classList.contains('on')!==expand)g.firstElementChild.click()});sync()};
+ sync();
+ hero.replaceWith(box);if(old)old.remove();
+ if(tabs&&tabs.children.length===1&&tabs.firstElementChild.classList.contains('on'))tabs.hidden=true;
+ if(tabs&&tabs.hidden)tabs.style.display='none';
+ if(top)wrap.append(top);
+ groups[0].before(bar);
+ groups[groups.length-1].style.setProperty('margin-bottom','18px','important');
+};
+(function(){let s=document.createElement("style");s.textContent="html:has(.mt-index),html:has(.mt-index) body,html body #mk-host .mkst:has(.mt-index),html body #mk-host .wrap:has(.mt-index){background:#fffdfa!important}\nhtml body:has(.mt-index) .mk-top{background:#fffdfa!important;border-bottom:1px solid #e3e4e6!important;box-shadow:none!important}\nhtml body:has(.mt-index) .mk-top a.q{background:none!important;border:0!important;border-radius:0!important;color:#102038!important;padding:7px!important;font-size:15px!important;box-shadow:none!important}\nhtml body:has(.mt-index) .mk-top .q svg{color:#102038!important}\nhtml body:has(.mt-index) .mk-top a:first-child:has(small){font-size:0!important}\nhtml body:has(.mt-index) .mk-top small{font-size:0!important;letter-spacing:0!important}\nbody:has(.mt-index) .mk-top small:before{content:\"MAKE \";font-size:18px;color:#142439;font-weight:900}\nbody:has(.mt-index) .mk-top small:after{content:\"TOEIC\";font-size:18px;color:#ef531b;font-weight:900}\nbody:has(.mt-index) .mk-top a:has(small):after{content:\"학습실\";font-size:16px;color:#102038;letter-spacing:-.04em}\n#mk-host .mt-index,#mk-host .mt-toc{color:#0b1930;letter-spacing:-.035em}\n#mk-host .mt-index{padding:6px 0 0;margin-bottom:16px}\n#mk-host .mt-index .mt-season{font-size:15px;color:#ed511a;letter-spacing:.025em;font-weight:850}\n#mk-host .mt-title,#mk-host .mt-toc{display:flex;align-items:center;justify-content:space-between;gap:6px}\n#mk-host .mt-index h1{color:#0b1930;font-size:clamp(24px,7vw,32px);line-height:1.24;font-weight:850;margin:4px 0 6px;letter-spacing:-.045em}\n#mk-host .mt-index button,#mk-host .mt-toc button{background:none;color:inherit;display:inline-flex;align-items:center;justify-content:center;border:0;box-shadow:none;padding:0;min-height:40px;gap:8px;font-weight:700}\n#mk-host .mt-title button{width:40px;flex-shrink:0}\n#mk-host .mt-index aside{line-height:1.6;padding:12px 0;color:#495469;font-size:14px}\n#mk-host .mt-cover{margin-top:12px;position:relative;overflow:hidden;border-radius:19px;padding:21px clamp(15px,5vw,32px);background:radial-gradient(ellipse at 68% 38%,#304562,#192a41 58%,#101d30);color:white;isolation:isolate}\n#mk-host .mt-cover>svg{position:absolute;right:1%;height:100%;width:51%;top:0;z-index:-1;filter:drop-shadow(2px 7px 5px #030912aa)}\n#mk-host .mt-cover>span{font-size:clamp(12px,3.5vw,16px);font-weight:550;color:#dbe2eb}\n#mk-host .mt-cover strong{display:block;font-size:clamp(30px,9vw,42px);font-weight:850;line-height:1.25;margin:4px 0 13px;color:white}\n#mk-host .mt-cover button{background:#fff!important;border-radius:12px!important;padding:0 13px!important;color:#101d32!important;font-size:16px;letter-spacing:-.035em}\n#mk-host .mt-toc{font-size:24px;font-weight:850;margin:12px 0 4px}\n#mk-host .mt-toc button{font-size:14px;color:#555b64}\n#mk-host .mt-group.eb-grp{border:none!important;border-bottom:1px solid #dddfe3!important;border-radius:0!important;background:none!important;margin:0!important;box-shadow:none!important}\n#mk-host .mt-group .eb-grp-hd{padding:11px 3px!important;background:transparent!important;box-shadow:none!important;display:flex;align-items:center;gap:15px;border:0;color:#101c31!important;min-height:70px}\n#mk-host .mt-group .eb-grp-hd:active{background:#f2f4f7!important}\n#mk-host .mt-symbol{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;background:#ebeef2;flex:none;font-weight:500;font-size:23px}\n#mk-host .mt-copy{display:grid;gap:4px;flex:1;text-align:left}\n#mk-host .mt-copy b{font-size:clamp(16px,4.5vw,19px);font-weight:800;color:#0c192e;letter-spacing:-.03em}\n#mk-host .mt-copy small{color:#626771;font-size:14px;font-weight:500}\n#mk-host .mt-group .eb-grp-body{background:#f5f7fb!important;padding:8px!important}\n#mk-host .mt-group .eb-ch{border:1px solid #e0e5ed!important;border-radius:12px!important;margin:4px 0!important}\n#mk-host .mt-group .eb-ch>b{color:#162841!important;background:white!important}\n#mk-host .mt-chevron{display:inline-flex;transition:transform .18s}\n#mk-host [aria-expanded=true]>.mt-chevron{transform:rotate(180deg)}\n#mk-host .mt-tail{margin-bottom:18px!important}\n#mk-host .wrap:has(.mt-index)>.top{position:static!important;margin-top:16px!important}\n@media(max-width:355px){#mk-host .mt-group .eb-grp-hd{gap:9px}#mk-host .mt-cover button{font-size:14px;padding:0 9px!important}}";document.head.appendChild(s)})();
