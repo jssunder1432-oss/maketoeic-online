@@ -32,7 +32,8 @@ var EB_CSS = `
 .mkst .eb-tabs button.on{background:#172844;color:#fff;border-color:#172844}
 .mkst .eb-ch{margin:0 0 10px;border:1px solid var(--line);border-radius:16px;background:#fff;overflow:hidden}
 .mkst .eb-ch>b{display:block;padding:13px 16px;font-size:16px;background:#F7F9FC;border-bottom:1px solid var(--line)}
-.mkst .eb-ch>b.eb-fold-hd{cursor:pointer;position:relative;padding-right:44px;user-select:none}.mkst .eb-ch.eb-folded>b{border-bottom:0}.mkst .eb-fold-ar{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:14px;color:#E95721;font-weight:900}
+.mkst .eb-ch>b.eb-fold-hd{cursor:pointer;position:relative;padding-right:44px;user-select:none}.mkst .eb-ch.eb-folded>b{border-bottom:0}.mkst .eb-grp{margin:0 0 14px;border-radius:20px;background:#fff;border:2px solid var(--gc);box-shadow:0 4px 14px rgba(20,38,74,.08);overflow:hidden}.mkst .eb-grp-hd{display:flex;align-items:center;gap:12px;width:100%;padding:16px 16px;border:0;background:linear-gradient(90deg,color-mix(in srgb,var(--gc) 14%,#fff),#fff);text-align:left;cursor:pointer}.mkst .eb-grp-bar{width:8px;align-self:stretch;border-radius:6px;background:var(--gc);flex:0 0 8px}.mkst .eb-grp-t{flex:1;min-width:0}.mkst .eb-grp-t b{display:block;font-size:20px;color:var(--gc);font-weight:900;letter-spacing:-.02em}.mkst .eb-grp-t small{font-size:13px;color:#33404F;font-weight:700}.mkst .eb-grp-n{font-size:13px;font-weight:800;color:#33404F;white-space:nowrap}.mkst .eb-grp-ar{width:30px;height:30px;border-radius:50%;background:var(--gc);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;flex:0 0 30px}.mkst .eb-grp-ar:before{content:"▼"}.mkst .eb-grp.on .eb-grp-ar:before{content:"▲"}.mkst .eb-grp-body{padding:4px 10px 2px;background:color-mix(in srgb,var(--gc) 5%,#fff)}.mkst .eb-grp-body .eb-ch{margin:8px 0}
+.mkst .eb-fold-ar{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:14px;color:#E95721;font-weight:900}
 .mkst .eb-ch .eb-sub{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px;padding:10px}
 .mkst .eb-ch .eb-sub button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 6px;font-size:14px;font-weight:700;color:#172844;line-height:1.3}
 .mkst .eb-ch .eb-sub button small{display:block;font-size:11.5px;font-weight:600;color:#5B6573;margin-top:2px}
@@ -200,6 +201,44 @@ function viewEb(all) {
       hd.onclick = function () { set(!open); try { localStorage.setItem("mkst:" + key, open ? "1" : "0"); } catch (_) {} };
       set(open);
     });
+    // 큰 카테고리(PART 2 · PART 3·4 · PART 5 문법 …)로 묶어 한 번 더 접기/펼치기 + 색으로 구분 (2026-12-20)
+    (function () {
+      function gkey(t) {
+        t = t.replace(/^\s{0,9}(LC|RC)\s{0,9}/, "").replace(/\s{0,9}\d+(~\d+)?쪽.*$/, "").replace(/[▲▼]/g, "").trim();
+        if (/^PART\s{0,9}2/.test(t)) return ["PART 2", "질의응답", "#E95721"];
+        if (/^PART\s{0,9}3·4/.test(t)) return ["PART 3·4", "대화·담화", "#1D4E89"];
+        if (/^PART\s{0,9}5.*(어휘)/.test(t)) return ["PART 5 어휘", "", "#1E8E5A"];
+        if (/^PART\s{0,9}5/.test(t)) return ["PART 5 문법", "", "#5B2A86"];
+        if (/^PART\s{0,9}[67]/.test(t)) return ["PART 7 독해", "", "#0E7A8A"];
+        if (/^문법 Unit/.test(t)) return ["문법", "Unit 01~18", "#5B2A86"];
+        if (/^독해 Unit/.test(t)) return ["독해", "PART 7 유형", "#0E7A8A"];
+        var m = /^(.+?)\s{0,9}·\s{0,9}\d+회$/.exec(t); if (m) return [m[1], "회차별", "#1D4E89"];
+        return null;
+      }
+      var chs = [].slice.call(app.querySelectorAll(".eb-ch")).filter(function (c) { return !c.id && c.parentNode && !c.parentNode.closest(".eb-grp"); });
+      var runs = [], cur = null;
+      chs.forEach(function (c) {
+        var hd = c.querySelector(":scope>b"), k = hd ? gkey(hd.textContent) : null;
+        if (k && cur && cur.k[0] === k[0] && cur.last.nextElementSibling === c) { cur.items.push(c); cur.last = c; return; }
+        cur = k ? { k: k, items: [c], last: c } : null; if (cur) runs.push(cur);
+      });
+      runs.forEach(function (r) {
+        if (r.items.length < 2) return;
+        var col = r.k[2], g = document.createElement("div"); g.className = "eb-grp"; g.style.setProperty("--gc", col);
+        var ps = []; r.items.forEach(function (c) { c.querySelectorAll("[data-go]").forEach(function (x) { var n = +(String(x.dataset.go).split("/").pop()); if (n) ps.push(n); }); c.style.borderLeft = "4px solid " + col; });
+        var a = ps.length ? Math.min.apply(null, ps) : 0, z = ps.length ? Math.max.apply(null, ps) : 0;
+        var hd = document.createElement("button"); hd.type = "button"; hd.className = "eb-grp-hd";
+        hd.innerHTML = '<span class="eb-grp-bar"></span><span class="eb-grp-t"><b>' + esc(r.k[0]) + '</b>' + (r.k[1] ? '<small>' + esc(r.k[1]) + '</small>' : '') + '</span><span class="eb-grp-n">' + r.items.length + '개 · ' + (a ? a + "~" + z + "쪽" : "") + '</span><span class="eb-grp-ar"></span>';
+        var body = document.createElement("div"); body.className = "eb-grp-body";
+        r.items[0].parentNode.insertBefore(g, r.items[0]); g.appendChild(hd); g.appendChild(body);
+        r.items.forEach(function (c) { body.appendChild(c); });
+        var key = "mkst:ebg:" + bk.id + ":" + r.k[0], st = null; try { st = localStorage.getItem(key); } catch (_) {}
+        var open = st === "1" || (st == null && last && last >= a && last <= z + 3);
+        function set(v) { open = v; body.style.display = open ? "" : "none"; g.classList.toggle("on", open); }
+        hd.onclick = function () { set(!open); try { localStorage.setItem(key, open ? "1" : "0"); } catch (_) {} };
+        set(open);
+      });
+    })();
     app.querySelectorAll("[data-ebt]").forEach(function (b) { b.onclick = function () { if (b.dataset.ebt === "2" && !(typeof hasRcm === "function" && hasRcm())) { go("#/rcm"); return; } ls("ebtab", b.dataset.ebt); viewEb(all); }; });
   }).catch(function () { render(topbar("교재 전자책") + '<div class="empty">전자책을 불러오지 못했어요. 새로고침해 주세요.</div>'); bindCommon(); });
 }
