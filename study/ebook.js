@@ -164,6 +164,12 @@ function ebRoomBox() {
   if (!rows.length) return "";
   return `<div style="border:2px solid #5B2A86;border-radius:18px;padding:12px 12px 2px;margin:0 0 14px;background:#fff"><div style="display:flex;align-items:baseline;flex-wrap:wrap;gap:8px;margin:2px 4px 10px"><b style="font-size:17px;color:#172844">📚 교재 전자책</b><small style="color:#33404F;font-size:13px">단어 누르면 품사·뜻 · LC 지문 누르면 원본 음원 · 정답 매기기</small></div>${rows.join("")}</div>`;
 }
+// PART 7: 쪽마다 버튼 (2026-12-20) — 소단원 시작 쪽엔 소단원 이름
+function ebP7Pages(c) {
+  var S0 = {}; (c.s || []).forEach(function (x) { S0[x.p] = x.t; });
+  var out = [], cur = "PART 7"; for (var p = c.p; p <= c.e; p++) { if (S0[p]) cur = S0[p]; out.push({ t: (S0[p] ? "▶ " : "") + cur, p: p }); }
+  return out;
+}
 function viewEb(all) {
   ebStyle(); ls("eball", all ? "1" : "0");
   var ser = curSer(), B = ebBooks(ser), lc = S.area === "LC";
@@ -182,7 +188,7 @@ function viewEb(all) {
       (last ? `<button class="row" data-go="#/eb/${bk.id}/${last}" style="background:linear-gradient(125deg,#E95721,#FF8A3D);color:#fff;border:0"><span class="pill" style="background:#fff;color:#E95721">이어</span><span class="t"><b style="color:#fff">이어 보기 · ${last}쪽</b><small style="color:#fff">마지막으로 본 쪽</small></span>›</button>` : "") +
       (chs.length ? chs.map(function (c) {
         if (c.g && c.g.length) return c.g.map(function (g) { var ps = g.s.map(function (x) { return x.p; }), a = Math.min.apply(null, ps), z = Math.max.apply(null, ps); return `<div class="eb-ch"><b>${all ? `<span class="pill ${c.area === "LC" ? "n" : "o"}" style="margin-right:6px">${c.area}</span>` : ""}${esc(g.t)} <small style="color:#5B6573;font-weight:700">${a === z ? a : a + "~" + z}쪽</small></b><div class="eb-sub">${g.s.map(function (x) { return `<button data-go="#/eb/${bk.id}/${x.p}">${esc(x.t)}<small>${x.p}쪽</small></button>`; }).join("")}</div></div>`; }).join("");
-        return `<div class="eb-ch"><b>${all ? `<span class="pill ${c.area === "LC" ? "n" : "o"}" style="margin-right:6px">${c.area}</span>` : ""}${esc(c.t)} <small style="color:#5B6573;font-weight:700">${c.p}~${c.e}쪽</small></b><div class="eb-sub">${(c.s && c.s.length ? c.s : [{ t: "처음부터", p: c.p }]).map(function (x) { return `<button data-go="#/eb/${bk.id}/${x.p}">${esc(x.t)}<small>${x.p}쪽</small></button>`; }).join("")}</div></div>`;
+        return `<div class="eb-ch"><b>${all ? `<span class="pill ${c.area === "LC" ? "n" : "o"}" style="margin-right:6px">${c.area}</span>` : ""}${esc(c.t)} <small style="color:#5B6573;font-weight:700">${c.p}~${c.e}쪽</small></b><div class="eb-sub">${(/^PART\s{0,3}7/.test(c.t) ? ebP7Pages(c) : c.s && c.s.length ? c.s : [{ t: "처음부터", p: c.p }]).map(function (x) { return `<button data-go="#/eb/${bk.id}/${x.p}">${esc(x.t)}<small>${x.p}쪽</small></button>`; }).join("")}</div></div>`;
       }).join("") : `<div class="empty">이 책에는 ${S.area} 파트가 없어요.</div>`) +
       `<button class="row" data-go="#/eb/note" style="border:2px solid #E95721;background:#FFF4EC"><span class="pill" style="background:#E95721;color:#fff">필기</span><span class="t"><b>📒 필기 노트</b><small>쪽 위 📸 버튼으로 캡처 → 날짜별로 모아 예쁜 수업 필기 PDF로</small></span>›</button>` +
       `<button class="row" data-go="#/eb/voc" style="border:2px solid #E8B500;background:#FFFBEA"><span class="pill" style="background:#E8B500;color:#fff">단어</span><span class="t"><b>⭐ 내 단어장 · ${ebVoc().length}개</b><small>모르는 단어를 눌러 ☆ 저장 → 모아서 PDF로 저장·보내기</small></span>›</button>` +
