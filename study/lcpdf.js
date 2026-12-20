@@ -11,8 +11,9 @@ var CODE = T(function () {/*// LC 모의고사 PDF · 정답 입력 오답 분�
 var LCX = {};
 function lcxIsMock(list) { return list.length && list.every(function (s) { return s.area === "LC" && /LC 실전 모의고사/.test(s.group || ""); }); }
 function lcxBtns(ser, g) {
-  return '<div style="display:flex;gap:6px;margin:-4px 0 12px"><button class="btn sm" data-lcxpdf="' + ser + '|' + esc(g) + '" style="flex:1;padding:11px 6px;font-size:14px;background:#172844">📄 문제 PDF 받기</button>'
-    + '<button class="btn sm" data-go="#/lcx/' + ser + '/' + encodeURIComponent(g) + '" style="flex:1;padding:11px 6px;font-size:14px">✍ 정답 입력 · 오답 분석</button></div>';
+  return '<div style="display:flex;gap:6px;margin:-4px 0 6px"><button class="btn sm" data-lcxpdf="' + ser + '|' + esc(g) + '" style="flex:1;padding:11px 6px;font-size:14px;background:#172844">📄 문제 PDF 받기</button>'
+    + '<button class="btn sm" data-lcxans="' + ser + '|' + esc(g) + '" style="flex:1;padding:11px 6px;font-size:14px;background:#1E8E5A">📘 해설 PDF 받기</button></div>'
+    + '<div style="display:flex;gap:6px;margin:0 0 12px"><button class="btn sm" data-go="#/lcx/' + ser + '/' + encodeURIComponent(g) + '" style="flex:1;padding:11px 6px;font-size:14px">✍ 정답 입력 · 오답 분석</button></div>';
 }
 function lcxRow(g, list) {
   if (!lcxIsMock(list)) return "";
@@ -190,6 +191,44 @@ function lcxQuestionPdf(ser, g, btn) {
     lcxPdf(D.g + " 문제지", blocks, lcxName(D) + "_문제지", btn);
   }).catch(function () { btn.disabled = false; btn.textContent = old; });
 }
+// 회차 전체 해설 PDF (2026-12-20) — 문항마다 정답·해석·해설·어휘·스크립트, 세트는 마지막 문항 뒤에 스크립트
+function lcxAnswerPdf(ser, g, btn) {
+  var old = btn.textContent; btn.disabled = true; btn.textContent = "해설 불러오는 중…";
+  lcxLoad(ser, g).then(function (D) {
+    btn.disabled = false; btn.textContent = old;
+    if (!D.list.length) return alert("해설을 불러오지 못했어요.");
+    var B = [lcxCover(D, "LC 해설지 · " + D.list.length + "문항")], lastPart = 0, shown = [];
+    var key = '<div style="margin:0 0 12px;border:2px solid #172844;border-radius:8px;padding:8px 10px"><div style="font-weight:900;color:#172844;margin-bottom:6px">정답 한눈에 보기</div><div style="display:grid;grid-template-columns:repeat(10,1fr);gap:2px 6px;font-size:12.5px">' + D.list.map(function (x) { return "<div><b>" + x.n + "</b> " + (x.q.answer >= 0 ? L[x.q.answer] : "-") + "</div>"; }).join("") + "</div></div>";
+    B.push(key);
+    D.list.forEach(function (x) {
+      var q = x.q, opts = q.options || [];
+      if (x.part !== lastPart) { lastPart = x.part; B.push(lcxPartHead(x.part)); }
+      var head = '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:4px"><b style="font-size:16px;color:#172844">' + x.n + '번</b><span style="border:1.3px solid #172844;border-radius:6px;padding:0 7px;font-size:12px;font-weight:800">' + esc(lcxType(x)) + '</span><span style="margin-left:auto;font-weight:800">정답 <span style="color:#1E8E5A">(' + L[q.answer] + ")</span></span></div>";
+      var body = "";
+      if (x.part === 1) body += lcxImg(q.image, 300);
+      if (q.q) body += '<div style="font-weight:700">' + esc(q.q) + "</div>";
+      body += '<div style="padding-left:10px">' + opts.map(function (o, k) { return '<div style="' + (k === q.answer ? "color:#1E8E5A;font-weight:800" : "") + '">(' + L[k] + ") " + esc(o) + "</div>"; }).join("") + "</div>";
+      if (q.translation) body += '<div style="font-size:13px;margin-top:3px"><b>해석</b> ' + esc(q.translation) + "</div>";
+      if (q.explain) body += '<div style="font-size:13px;margin-top:3px;white-space:pre-line">' + esc(String(q.explain).trim()) + "</div>";
+      if (q.vocab) body += '<div style="font-size:13px;margin-top:3px"><b>어휘</b> ' + esc(q.vocab) + "</div>";
+      if (q.script && q.script.length) body += '<div style="font-size:13px;margin-top:4px;border-top:1px dashed #172844;padding-top:3px">' + lcxScript(q.script) + "</div>";
+      B.push('<div style="border:1.5px solid #172844;border-radius:8px;padding:8px 12px;margin:0 0 9px">' + head + body + "</div>");
+      if (x.set && shown.indexOf(x.set) < 0 && (x.set.script || x.set.translation)) {
+        var qs = D.list.filter(function (y) { return y.set === x.set; });
+        if (qs[qs.length - 1] === x) {
+          shown.push(x.set);
+          B.push('<div style="border:1.5px dashed #172844;border-radius:8px;padding:8px 12px;margin:-2px 0 12px;font-size:13px"><b style="color:#172844">📜 ' + qs[0].n + "–" + x.n + "번 스크립트 · 해석</b>" + lcxImg(x.set.image, 360) + (x.set.script ? lcxScript(x.set.script) : "") + (x.set.translation && !x.set.script ? "<div>" + esc(x.set.translation) + "</div>" : "") + "</div>");
+        }
+      }
+    });
+    lcxPdf(D.g + " 해설지", B, lcxName(D) + "_해설지", btn);
+  }).catch(function () { btn.disabled = false; btn.textContent = old; });
+}
+document.addEventListener("click", function (e) {
+  var b = e.target.closest && e.target.closest("[data-lcxans]"); if (!b || b.disabled) return;
+  e.stopPropagation(); var i = b.dataset.lcxans.indexOf("|");
+  lcxAnswerPdf(+b.dataset.lcxans.slice(0, i), b.dataset.lcxans.slice(i + 1), b);
+}, true);
 // 채점 결과 계산
 function lcxGrade(D, ans) {
   var R = { ok: 0, n: D.list.length, parts: {}, types: {}, rows: [] };
