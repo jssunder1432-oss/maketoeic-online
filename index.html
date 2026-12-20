@@ -61,6 +61,13 @@ p{text-wrap:pretty}
 
 /* 헤더 */
 .top{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.9);backdrop-filter:saturate(180%) blur(12px);-webkit-backdrop-filter:saturate(180%) blur(12px);box-shadow:0 1px 0 var(--line);padding-top:env(safe-area-inset-top)}
+/* 상단 내비 Liquid Glass (assets/glass-nav.js). 준비되기 전·미지원·움직임/투명도 줄이기에서는 위 반투명 배경 그대로 */
+.top>.glass-container{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;visibility:hidden}
+.top>.glass-container canvas{box-shadow:none!important}
+.top>.glass-container::after{content:"";position:absolute;inset:0;background:rgba(255,255,255,.38)}
+.top.mk-glass-on{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
+.top.mk-glass-on>.glass-container{visibility:visible}
+@media (prefers-reduced-motion:reduce),(prefers-reduced-transparency:reduce){.top>.glass-container{display:none}}
 .top .wrap{display:flex;align-items:center;gap:16px;height:64px}
 .logo{font-weight:900;font-size:20px;letter-spacing:-.03em;text-decoration:none;color:var(--navy);white-space:nowrap}
 .logo i{font-style:normal;color:var(--orange)}
@@ -236,7 +243,7 @@ footer p{margin:0 0 6px}
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="메이크토익">
-<script>/* 새 버전이 올라가면 예전 화면 대신 새로 받기 */(function(){var B="h13";function c(){fetch("/ver-home.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(!v||v===B)return;try{if(sessionStorage.getItem("mk:rlh")===v)return;sessionStorage.setItem("mk:rlh",v)}catch(e){}location.replace(location.pathname+"?v="+v+location.hash)}).catch(function(){})}c();document.addEventListener("visibilitychange",function(){if(!document.hidden)c()});window.addEventListener("pageshow",function(e){if(e.persisted)c()})})();</script>
+<script>/* 새 버전이 올라가면 예전 화면 대신 새로 받기 */(function(){var B="h14";function c(){fetch("/ver-home.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(!v||v===B)return;try{if(sessionStorage.getItem("mk:rlh")===v)return;sessionStorage.setItem("mk:rlh",v)}catch(e){}location.replace(location.pathname+"?v="+v+location.hash)}).catch(function(){})}c();document.addEventListener("visibilitychange",function(){if(!document.hidden)c()});window.addEventListener("pageshow",function(e){if(e.persisted)c()})})();</script>
 </head>
 <body>
 <a class="skip" href="#main">본문 바로가기</a>
@@ -417,5 +424,6 @@ footer p{margin:0 0 6px}
 
 <script src="/app-install.js?v=6" defer></script>
 <script src="/swipe-back.js?v=1" defer></script>
+<script src="/assets/glass-nav.js?v=1" defer></script>
 </body>
 </html>

@@ -1,0 +1,2 @@
+Source: npm html2canvas@1.4.1 (dist/html2canvas.min.js, unmodified)
+License: MIT (header inside the .min.js; see LICENSE if present)
