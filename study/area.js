@@ -15,7 +15,7 @@ function viewRoom() {
     <p>들어간 학습실의 학습만 보여요. 안에서 언제든 학습실을 바꿀 수 있어요.</p></div>
     ${allowedSeries().length ? serBar() : ""}
     <button class="row" data-room="LC" style="padding:26px 20px;background:linear-gradient(125deg,#14233E,#233C5C);color:#fff;border:0"><span class="pill" style="background:#fff;color:#172844;font-size:15px;padding:6px 14px">LC</span><span class="t"><b style="color:#fff;font-size:21px">🎧 LC 학습실</b><small style="color:#fff">듣기 · PART 1~4 · 실전 모의고사 · 해설강의</small></span>›</button>
-    <button class="row" data-room="RC" style="padding:26px 20px;background:linear-gradient(125deg,#E95721,#FF8A3D);color:#fff;border:0"><span class="pill" style="background:#fff;color:#E95721;font-size:15px;padding:6px 14px">RC</span><span class="t"><b style="color:#fff;font-size:21px">📖 RC 학습실</b><small style="color:#fff">읽기 · PART 5~7 · A급 과제 · VOCA 단어 암기장</small></span>›</button>
+    <button class="row" data-room="RC" style="padding:26px 20px;background:linear-gradient(125deg,#E95721,#FF8A3D);color:#fff;border:0"><span class="pill" style="background:#fff;color:#E95721;font-size:15px;padding:6px 14px">RC</span><span class="t"><b style="color:#fff;font-size:21px">📖 RC 학습실</b><small style="color:#fff">읽기 · PART 5~7 · A급 과제</small></span>›</button>
     ${recBox()}
     <div class="foot"><button class="btn ghost sm" id="mkst-logout">로그아웃</button><br><br><a href="/">메인페이지로 돌아가기</a></div>`);
   bindCommon();

@@ -173,7 +173,7 @@ function viewLectures(id) {
 */});
 var EXB = '<button class="row" data-vocex="1" style="padding:20px 18px;background:linear-gradient(125deg,#1D4E89,#3B82C4);color:#fff;border:0;margin-bottom:12px"><span class="pill" style="background:#fff;color:#1D4E89">VOCA</span><span class="t"><b style="color:#fff;font-size:19px">🔤 VOCA 단어 해설강의 · 평생 무료</b><small style="color:#fff">이용 기간과 상관없이 계속 볼 수 있어요</small></span><span style="font-size:22px;color:#fff">›</span></button>';
 window.MKST_PATCHES = (window.MKST_PATCHES || []).concat([
-['  if (!rows.length) return "";\n', '  var _vr = vocEbRow(); if (_vr) rows.push(_vr);\n  if (!rows.length) return "";\n'],
+// VOCA 교재는 무료강의 폴더로 옮김 (2026-12-20)
 ["function viewLectures(id) {\n", FN + "\n"],
 ['  if (h[0] === "rcb") return rcbView(', '  if (h[0] === "voca") return vocView(h.slice(1).join("/"));\n  if (h[0] === "rcb") return rcbView('],
 // 첫 화면 순서: Season 바꾸기 → 기초 RC 입문 교재 전자책 → VOCA → 교재 전자책
