@@ -25,7 +25,8 @@ function attToday(today, D, P) {
   if (D.indexOf(today) < 0) return "";
   var p = P["att:" + today], dt = new Date(today + "T00:00:00"), lab = (dt.getMonth() + 1) + "월 " + dt.getDate() + "일 (" + "일월화수목금토"[dt.getDay()] + ")";
   if (p) return '<div style="display:flex;align-items:center;gap:14px;margin-top:12px;padding:12px 14px;border-radius:14px;background:#fff;border:1.5px solid #F3C9A8"><div style="width:104px;height:104px;border-radius:50%;border:4px solid #E0322B;display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(-12deg);color:#E0322B;flex:0 0 auto"><b style="font-size:24px;line-height:1">출석</b><small style="font-size:12px;font-weight:900;margin-top:3px;white-space:nowrap">' + attShort(+p[0]) + '</small></div><div><b style="font-size:17px">오늘 ' + lab + '</b><div style="font-size:14px;font-weight:700;color:#1E8E5A;margin-top:2px">출석 도장을 찍었어요 ✔</div><small style="color:#33404F;font-weight:700">시각을 바꾸려면 아래 오늘 칸을 누르세요</small></div></div>';
-  return '<div style="margin-top:12px;padding:12px 14px;border-radius:14px;background:#fff;border:2px solid #E95721"><b style="font-size:17px">오늘 ' + lab + ' · 몇 시 수업에 참석했나요?</b><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px">' + ATT_HOURS.map(function (h) { return '<button class="btn sm" data-attq="' + h + '">' + attHr(h) + '</button>'; }).join("") + "</div></div>";
+  // 2026-12-21: 시간 고르기는 팝업으로 — 여기선 버튼 하나만
+  return '<button class="btn" data-attgo="' + today + '" style="width:100%;margin-top:10px;padding:12px;font-size:16px;background:#E95721;border-color:#E95721">📅 오늘 ' + lab + ' 출석 도장 찍기</button>';
 }
 function attCard() {
   var now = new Date(), today = attYmd(now), D = attDays(now), P = S.prog || {}, n = D.filter(function (d) { return P["att:" + d]; }).length, W = "일월화수목금토";
@@ -42,6 +43,7 @@ function attCard() {
 function attBind() {
   if (!window.attPopHook) { window.attPopHook = 1; window.addEventListener("hashchange", attPopX); }
   var box = app.querySelector("[data-att]"); if (!box) return;
+  box.querySelectorAll("[data-attgo]").forEach(function (b) { b.onclick = function () { var t = box.querySelector('[data-attd="' + b.dataset.attgo + '"]'); if (t) t.click(); }; });
   box.querySelectorAll("[data-attq]").forEach(function (b) { b.onclick = function () { var d = attYmd(new Date()), v = +b.dataset.attq; S.prog["att:" + d] = [v, true, 1]; api("save_progress", { p_token: S.token, p_item: "att:" + d, p_chosen: v, p_correct: true }).catch(function () { }); attRe(); }; });
   box.querySelectorAll("[data-attd]").forEach(function (b) {
     b.onclick = function () {
@@ -86,6 +88,13 @@ function attInject(html) {
 }
 function viewLectures(id) {
 */});
+// 출석표 축소 (2026-12-21): 칸을 작게, 한 줄에 더 많이
+(function () { var st = document.createElement("style"); st.textContent =
+  "html.mint .mkst [data-att] .mt-week,.mkst [data-att] .mt-week,.mkst [data-att] div[style*='grid-template-columns:repeat(auto-fill']{grid-template-columns:repeat(auto-fill,minmax(46px,1fr))!important;gap:5px!important}" +
+  "html.mint .mkst [data-att] button[data-attd]{min-height:44px!important;aspect-ratio:auto!important;border-radius:10px!important;padding:3px 0!important}" +
+  "html.mint .mkst [data-att] button[data-attd] span{font-size:11px!important;line-height:1.15!important}" +
+  "html.mint .mkst [data-att] button[data-attd] span:nth-child(2){font-size:12px!important}html.mint .mkst [data-att] button[data-attd] span:nth-child(3){font-size:9.5px!important}";
+  document.head.appendChild(st); })();
 window.MKST_PATCHES = (window.MKST_PATCHES || []).concat([
 ["function viewLectures(id) {\n", FN + "\n"],
 ["dgInject(html); nmInject(html); }", "dgInject(html); nmInject(html); attInject(html); }"]
