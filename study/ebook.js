@@ -96,6 +96,7 @@ var EB_CSS = `
 .mkst .eb-w.au{border-bottom:1.5px solid rgba(233,87,33,.35)}
 .mkst .eb-w.on{background:rgba(255,145,60,.38);outline:1.5px solid #E95721}
 .mkst .eb-w.play{background:rgba(23,40,68,.13)}
+.mkst .eb-w.rel{background:rgba(255,230,0,.55);outline:1.5px solid #E0B800;border-radius:2px}
 .mkst .eb-pop{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));z-index:2147483000;width:min(560px,calc(100vw - 20px));background:#fff;border:1.5px solid #172844;border-radius:16px;box-shadow:0 12px 34px rgba(23,40,68,.25);padding:14px 16px 12px}
 .mkst .eb-pop{touch-action:none;user-select:none;-webkit-user-select:none}.mkst .eb-pop.drag{transition:none!important;animation:none!important;box-shadow:0 18px 44px rgba(23,40,68,.35)}.mkst .eb-pop .eb-grip{display:flex;justify-content:center;margin:-8px 0 4px;padding:4px 0;cursor:grab;touch-action:none}.mkst .eb-pop.drag .eb-grip{cursor:grabbing}.mkst .eb-pop .eb-grip i{display:block;width:44px;height:5px;border-radius:9px;background:#C9D0DA}
 .mkst .eb-pop .x{position:absolute;right:8px;top:6px;border:0;background:none;font-size:22px;color:#5B6573;padding:4px 8px}
@@ -820,7 +821,34 @@ function ebChunk(W, G, i) {
   }
   return null;
 }
-function ebHide() { var p = document.querySelector(".mkst .eb-pop"); if (p) p.remove(); document.querySelectorAll(".mkst .eb-ft.on").forEach(function (x) { x.classList.remove("on"); x.textContent = x.textContent.replace(/^■ /, "▶ ").replace(/ 멈춤$/, ""); }); app.querySelectorAll(".eb-w.on,.eb-w.play").forEach(function (x) { x.classList.remove("on"); x.classList.remove("play"); }); }
+var EBR_SW = { a: 1, an: 1, the: 1, to: 1, of: 1, "in": 1, on: 1, at: 1, "for": 1, by: 1, "with": 1, and: 1, or: 1, is: 1, are: 1, was: 1, were: 1, be: 1, been: 1, am: 1, it: 1, its: 1, you: 1, your: 1, i: 1, we: 1, he: 1, she: 1, they: 1, this: 1, that: 1, my: 1, our: 1, his: 1, her: 1, their: 1, will: 1, can: 1, do: 1, does: 1, did: 1, have: 1, has: 1, had: 1, not: 1, from: 1, up: 1 };
+var EBR_IRR = { took: "take", taken: "take", made: "make", got: "get", gotten: "get", went: "go", gone: "go", gave: "give", given: "give", sent: "send", left: "leave", held: "hold", brought: "bring", bought: "buy", kept: "keep", met: "meet", paid: "pay", put: "put", ran: "run", set: "set", told: "tell", thought: "think", found: "find", began: "begin", begun: "begin", came: "come", saw: "see", seen: "see", wrote: "write", written: "write", built: "build", spent: "spend", chose: "choose", chosen: "choose" };
+function ebStem(t) { t = String(t || "").toLowerCase().replace(/[’]/g, "'").replace(/^[^a-z0-9']+|[^a-z0-9']+$/g, ""); if (EBR_IRR[t]) return EBR_IRR[t]; if (t.length > 4) t = t.replace(/ies$/, "y").replace(/(ing|ed|es|s)$/, "").replace(/e$/, ""); return t; }
+function ebRelMark(W, i0, phrase) {
+  if (!phrase) return;
+  var S = String(phrase).split(/\s+/).map(ebStem).filter(function (t) { return t && !EBR_SW[t] && t.length > 1; });
+  if (!S.length) return;
+  var hy = 2; W.forEach(function (w) { if (w && /^Expressions?$/.test(String(w[6] || "")) && w[1] < hy) hy = w[1]; }); // 표현 표(Expression 머리글) 아래만
+  if (hy > 1) return 0;
+  var y0 = Math.max(W[i0][1], hy), runs = [], cur = null;
+  W.forEach(function (w, j) {
+    if (!w || w[1] <= y0 + 0.006 || !/[A-Za-z]/.test(String(w[6] || ""))) { cur = null; return; }
+    if (cur && Math.abs(W[cur[cur.length - 1]][1] - w[1]) < 0.004 && w[0] - (W[cur[cur.length - 1]][0] + W[cur[cur.length - 1]][2]) < 0.015 && w[0] > W[cur[cur.length - 1]][0]) cur.push(j);
+    else { cur = [j]; runs.push(cur); }
+  });
+  var hit = 0;
+  runs.forEach(function (r) {
+    if (r.length > 5 || /[.!?]$/.test(String(W[r[r.length - 1]][6] || ""))) return;
+    var E = r.map(function (j) { return ebStem(W[j][6]); }).filter(function (t) { return t && !EBR_SW[t] && t.length > 1; });
+    if (!E.length) return;
+    var eInS = E.every(function (t) { return S.indexOf(t) >= 0; }), sInE = S.every(function (t) { return E.indexOf(t) >= 0; });
+    if (!eInS && !sInE) return;
+    hit++;
+    document.querySelectorAll(".mkst .eb-w").forEach(function (x) { if (r.indexOf(+x.dataset.i) >= 0) x.classList.add("rel"); });
+  });
+  return hit;
+}
+function ebHide() { var p = document.querySelector(".mkst .eb-pop"); if (p) p.remove(); document.querySelectorAll(".mkst .eb-ft.on").forEach(function (x) { x.classList.remove("on"); x.textContent = x.textContent.replace(/^■ /, "▶ ").replace(/ 멈춤$/, ""); }); app.querySelectorAll(".eb-w.on,.eb-w.play,.eb-w.rel").forEach(function (x) { x.classList.remove("on"); x.classList.remove("play"); x.classList.remove("rel"); }); }
 function ebDraw(m, d) {
   var ov = app.querySelector("#eb-ov"); if (!ov) return;
   var W = d.w || [], G = d.g || [], A = d.a || [];
@@ -1150,6 +1178,9 @@ function ebDraw(m, d) {
     var CK = null; try { if (!(g && g[4])) CK = ebChunk(W, G, +el.dataset.i); } catch (_) { CK = null; }
     if (CK) ov.querySelectorAll(".eb-w").forEach(function (x) { if (CK.ix.indexOf(+x.dataset.i) >= 0) x.classList.add("on"); });
     var ckT = CK ? CK.ix.map(function (j) { var y = W[j], gy = y[4] >= 0 ? G[y[4]] : null; return String(y[6] || (gy && gy[3]) || "").replace(/^[^A-Za-z']+|[^A-Za-z']+$/g, ""); }).join(" ") : "";
+    // 2026-12-21 아래쪽 관련 표현(표·목록)에 같은 표현이 있으면 형광 표시
+    var gT = (g && g[4]) ? W.map(function (y, j) { return j; }).filter(function (j) { return W[j][4] === w[4] && Math.abs(W[j][1] - w[1]) < 0.004; }).sort(function (p1, p2) { return W[p1][0] - W[p2][0]; }).map(function (j) { return String(W[j][6] || "").replace(/^[^A-Za-z']+|[^A-Za-z']+$/g, ""); }).join(" ") : "";
+    try { ebRelMark(W, +el.dataset.i, gT || ckT || word); } catch (_) {}
     var pop = document.createElement("div"); pop.className = "eb-pop";
     pop.innerHTML = `<button class="x" aria-label="닫기">×</button>` +
       (CK ? `<div class="eb-ck"><div><span class="wd">${esc(ckT)}</span><span class="ps">${esc(CK.lab)}</span></div>${CK.mn ? `<div class="mn">${esc(CK.mn)}</div>` : ""}</div>` : "") +
@@ -1163,7 +1194,7 @@ function ebDraw(m, d) {
     if (svb) { svDraw(); svb.onclick = function () { ebVocToggle(vw); svDraw(); }; }
     pop.querySelector(".x").onclick = function () { ebHide(); stopPlay(); EBP.stop++; };
     var nvb = pop.querySelector("[data-nv]");
-    if (nvb) nvb.onclick = function () { ebSayWord(ckT || String((g && g[4] ? g[3] : word) || (vw && vw.w) || "")); }; // 2026-12-21 원형 말고 화면에 보이는 지문 그대로 읽기
+    if (nvb) nvb.onclick = function () { ebSayWord(gT || ckT || String(word || (vw && vw.w) || "")); }; // 2026-12-21 원형 말고 화면에 보이는 지문 그대로 읽기
     if (a) {
       ebSeq(m, a);
       pop.querySelector('[data-p="1"]').onclick = function () { ebSeq(m, a); };
