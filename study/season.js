@@ -20,21 +20,25 @@ new MutationObserver(function (ms) { ms.forEach(function (m) { if (m.type === "c
    if(!card.isConnected||card.classList.contains('mk-select-intro'))return;
    const title=card.querySelector('h1'),description=card.querySelector('p'),kicker=card.querySelector('.kicker');
    if(!title||!description||!kicker||card.querySelector('a,button,input'))return;
-   const heading=title.textContent.trim().match(/^(.*?)님\s*[,，]?\s*시즌을 선택하세요[.!]?$/);
-   const current=description.textContent.match(/(?:Season|Series)\s*(\d+)/i);
-   if(!heading||!current)return;
+   const room=title.textContent.trim().match(/^(.*?)님,\s*어느 학습실로 들어갈까요\?$/);
+   const heading=room||title.textContent.trim().match(/^(.*?)님\s*[,，]?\s*시즌을 선택하세요[.!]?$/);
+   const current=(room ? card.parentElement.querySelector(".serbar b")?.textContent || "" : description.textContent).match(/(?:Season|Series)\s*(\d+)/i);
+   if(!heading||(!room&&!current))return;
+   if(room)card.querySelector('img.logo')?.remove();
    const name=document.createElement('span');
    name.textContent=heading[1]+'님,';
-   title.replaceChildren(name,'시즌을 선택하세요');
-   kicker.textContent='수강생 학습실';
+   title.replaceChildren(name,room?'학습실을 선택하세요':'시즌을 선택하세요');
+   kicker.textContent=room?'MAKE TOEIC':'수강생 학습실';
    const emblem=document.createElement('div');
    emblem.className='mk-month-card';
    emblem.innerHTML='<span>이번 달</span><b>SEASON</b><strong></strong>';
-   emblem.querySelector('strong').textContent=current[1].padStart(2,'0');
-   emblem.setAttribute('aria-label','이번 달 Season '+current[1]);
+   if(room)emblem.querySelector('span').textContent='선택한 시즌';
+   if(current)emblem.querySelector('strong').textContent=current[1].padStart(2,'0');
+   if(current)emblem.setAttribute('aria-label',(room?'선택한 시즌 ':'이번 달 Season ')+current[1]);
    emblem.setAttribute('role','img');
-   description.textContent='수강한 달의 시즌을 선택할 수 있어요.';
-   card.appendChild(emblem);
+   description.textContent=room?'학습실은 언제든 바꿀 수 있어요.':'수강한 달의 시즌을 선택할 수 있어요.';
+   if(current)card.appendChild(emblem);
+   else card.style.setProperty('grid-template-columns','1fr','important');
    card.classList.add('mk-select-intro');
  }
  function scan(el){
