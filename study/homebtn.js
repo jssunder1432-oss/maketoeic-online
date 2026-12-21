@@ -4,8 +4,8 @@ var A = '<button class="back" data-back>‹ 뒤로</button><div class="tt">${esc
 var B = '<button class="back" data-back>‹ 뒤로</button><div class="tt">${esc(t)}</div><button class="back mk-home" data-home>🏠 홈</button></div>';
 var FN = '// 홈 버튼 — study/homebtn.js\nwindow.MK_HOME_PATCHED = 1;\n' +
   'document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-home]"); if (!b) return; e.preventDefault(); S.picked = true; if (location.hash === "#/" || location.hash === "") viewHome(); else location.hash = "#/"; window.scrollTo(0, 0); });\n' +
-  '// 상단 🏠 메인 버튼 → 학습실 첫 화면(어느 학습실로 들어갈까요?) (2026-12-11), → 2026-12-21: 시즌 고르는 첫 화면(출석표·Season 입장)으로, 그 화면에서 누르면 메인페이지(/)로\n' +
-  'document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest(".mk-top .mk-main"); if (!b) return; e.preventDefault(); e.stopPropagation(); if (!S.profile || !S.catalog) { location.href = \"/\"; return; } if (app.querySelector(\"[data-pick]\")) { location.href = \"/\"; return; } S.roomPicked = false; S.picked = true; if (location.hash !== \"#/\") history.replaceState(null, \"\", \"#/\"); viewPick(); window.scrollTo(0, 0); }, true);\n' +
+  '// 상단 🏠 메인 버튼 → 학습실 첫 화면(어느 학습실로 들어갈까요?) (2026-12-11), → 2026-12-21: 학습실 안(전자책 등)→학습실 선택 화면, 학습실 선택 화면→시즌 고르는 첫 화면(출석표·Season 입장), 그 화면→메인페이지(/)\n' +
+  'document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest(".mk-top .mk-main"); if (!b) return; e.preventDefault(); e.stopPropagation(); if (!S.profile || !S.catalog) { location.href = \"/\"; return; } if (app.querySelector(\"[data-pick]\")) { location.href = \"/\"; return; } var atRoot = location.hash === \"#/\" || location.hash === \"\"; S.picked = true; if (atRoot && !S.roomPicked) { viewPick(); window.scrollTo(0, 0); return; } S.roomPicked = false; if (atRoot) viewHome(); else location.hash = \"#/\"; window.scrollTo(0, 0); }, true);\n' +
   'function topbar(t) {';
 var st = document.createElement("style");
 st.textContent = ".mkst .top .mk-home{margin-left:auto;flex:0 0 auto;white-space:nowrap}.mkst .top .tt{flex:1;min-width:0}.mkst .mk-hometop{justify-content:flex-end}";
