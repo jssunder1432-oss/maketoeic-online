@@ -8,10 +8,14 @@ var FN = T(function () {/*// 출석 도장 — study/att.js
 var ATT_MONTHS = { "2026-11": ["2026-11-04", "2026-11-27"] };
 var ATT_HOURS = [1110, 1730, 1910]; // 이번 달 수업 시각 (HHMM)
 function attYmd(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+// 학원 스케줄 (2026-12-21): 월~금 주 5일 · 한 달 18일 과정 — 시작일(ATT_START, 없으면 그 달 첫 평일·1월 1일 제외)부터 공휴일 빼고 평일 18일
+var ATT_START = { "2026-11": "2026-11-04" };
+var ATT_HOLI = ["2026-12-25", "2027-01-01", "2027-02-08", "2027-02-09", "2027-03-01", "2027-05-05", "2027-05-13", "2027-06-03", "2027-08-16", "2027-09-14", "2027-09-15", "2027-09-16", "2027-10-04", "2027-10-11", "2027-12-27"];
 function attDays(d0) {
-  var y = d0.getFullYear(), m = d0.getMonth(), key = y + "-" + String(m + 1).padStart(2, "0"), R = ATT_MONTHS[key];
-  var a = R ? new Date(R[0] + "T00:00:00") : new Date(y, m, 1), b = R ? new Date(R[1] + "T00:00:00") : new Date(y, m + 1, 0), out = [];
-  for (var d = new Date(a); d <= b; d.setDate(d.getDate() + 1)) { var w = d.getDay(); if (w > 0 && w < 6) out.push(attYmd(d)); }
+  var y = d0.getFullYear(), m = d0.getMonth(), key = y + "-" + String(m + 1).padStart(2, "0"), R = ATT_MONTHS[key], out = [];
+  if (R) { for (var d = new Date(R[0] + "T00:00:00"), b = new Date(R[1] + "T00:00:00"); d <= b; d.setDate(d.getDate() + 1)) { var w = d.getDay(); if (w > 0 && w < 6 && ATT_HOLI.indexOf(attYmd(d)) < 0) out.push(attYmd(d)); } return out; }
+  var s = ATT_START[key] ? new Date(ATT_START[key] + "T00:00:00") : new Date(y, m, 1);
+  for (var e = new Date(s), g = 0; out.length < 18 && g < 60; e.setDate(e.getDate() + 1), g++) { var wd = e.getDay(), k = attYmd(e); if (wd > 0 && wd < 6 && ATT_HOLI.indexOf(k) < 0) out.push(k); }
   return out;
 }
 function attHr(v) { var h = v >= 100 ? Math.floor(v / 100) : v, m = v >= 100 ? v % 100 : 0, t = h < 12 ? "오전 " + h : h === 12 ? "낮 12" : "오후 " + (h - 12); return t + "시" + (m ? " " + m + "분" : ""); }
