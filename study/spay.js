@@ -6,8 +6,10 @@
 (function () {
 function T(f) { var s = f.toString(); return s.slice(s.indexOf("/*") + 2, s.lastIndexOf("*/")); }
 var FN = T(function () {/*// 수업 결제 — study/spay.js
-var SP_DEF = [{"id": "ext", "t": "다음 달 정규강의 연장 (현장 · 1개월)", "b": "다음 달 정규 수업 연장 · 학습실 전체 이용 포함", "d": "다음 달 정규 수업(현장) 1개월 등록\n학습실 전체 이용 — LC · RC 문제, 교재 전자책, 해설강의, 수업 다시보기\n매일 과제 · 출석 도장 · 오답노트 그대로 이어서\n교재비 28,000원은 합산 결제 또는 별도 결제 중 선택", "p": 240000, "bk": 28000}, {"id": "ofull", "t": "온라인 풀패키지 (1개월)", "b": "온라인 only 정규반 + 기출 RC 모의고사 10회 해설강의", "d": "수업 당일 녹화 영상으로 듣는 온라인 only 정규반 1개월\n학습실 전체 이용 — LC · RC 문제, 교재 전자책, 해설강의, 수업 다시보기\n기출 RC 모의고사 10회 해설강의 (PART 5·6·7 · 수강기간 50일)\n교재비 28,000원은 합산 결제 또는 별도 결제 중 선택\nRC 모의고사 10회 강의 교재비 20,000원은 별도 결제", "p": 280000, "bk": 28000}, {"id": "on", "t": "온라인 only 정규반 (1개월)", "b": "수업 당일 녹화 영상으로 듣는 정규반 · 학습실 전체 이용 포함", "d": "수업 당일 녹화 영상으로 듣는 온라인 only 정규반 1개월\n학습실 전체 이용 — LC · RC 문제, 교재 전자책, 해설강의, 수업 다시보기\n매일 과제 · 오답노트 그대로 이어서\n교재비 28,000원은 합산 결제 또는 별도 결제 중 선택", "p": 220000, "bk": 28000}, {"id": "rec", "t": "수업 다시보기 + 앱 이용 연장 (1개월)", "b": "지난달 수업 녹화 다시보기 + 학습실 앱 전체 · 1개월", "d": "지난달 수업 녹화 영상 다시보기 1개월\n학습실 전체 이용 — 교재 전자책 · 해설강의, A급 과제(문제 · 해설강의 · 오답노트), LC · RC 문제\n새 달 수업은 포함되지 않아요 — 새 수업은 수업 연장 상품으로\n결제가 확인되면 학습실이 열려요", "p": 100000}, {"id": "lcm", "t": "LC 실전 모의고사 앱 (1개월)", "b": "LC 실전 모의고사만 · 1개월", "d": "LC 실전 모의고사 문제 · 문제별 해설강의 · 문장별 반복 청취\n스크립트 · 해석 · 오답 분석\n고른 기간 1개월 동안 LC 모의고사만 열려요", "p": 20000}, {"id": "book", "t": "교재비", "b": "교재만 따로 결제 · 택배 배송 시 착불", "d": "해당 시즌 메이크토익 교재(실물)\n학원에서 받거나 택배(착불)로 받을 수 있어요", "p": 28000}, {"id": "rcbk", "t": "RC 모의고사 10회 강의 교재비", "b": "RC 모의고사 10회 강의 교재(문제 + 해설지)", "d": "기출 RC 모의고사 10회 강의 교재 — 문제 + 해설지\n학원에서 받거나 택배(착불)로 받을 수 있어요", "p": 20000}, {"id": "wk", "t": "주말특강 · PART 5 문제풀이", "b": "주말 PART 5 문제풀이 특강", "d": "주말 PART 5 문제풀이 특강 등록\n일정은 문자로 안내해 드려요", "p": 10000}];
+var SP_DEF = [{"id": "ext", "t": "다음 달 정규강의 연장 (현장 · 1개월)", "b": "다음 달 정규 수업 연장 · 학습실 전체 이용 포함", "d": "다음 달 정규 수업(현장) 1개월 등록\n학습실 전체 이용 — LC · RC 문제, 교재 전자책, 해설강의, 수업 다시보기\n매일 과제 · 출석 도장 · 오답노트 그대로 이어서\n교재비 28,000원은 합산 결제 또는 별도 결제 중 선택", "p": 240000, "bk": 28000}, {"id": "ext2", "t": "2개월 정규강의 등록 (현장 · 2개월)", "b": "정규 수업 2개월 동시등록 · 학습실 전체 이용 포함", "d": "정규 수업(현장) 2개월 동시등록\n매월 24일까지 500,000원 · 25일부터 550,000원\n학습실 전체 이용 — LC · RC 문제, 교재 전자책, 해설강의, 수업 다시보기\n교재비 56,000원(1개월 28,000원 × 2개월)은 합산 결제 또는 별도 결제 중 선택", "p": 500000, "p2": 550000, "bk": 56000}, {"id": "full", "t": "MAKE TOEIC 풀패키지 (현장 수업 + RC 모의고사 인강 · 1개월)", "b": "정규강의 + 기출 RC 모의고사 10회 해설강의", "d": "정규 수업(현장) 1개월 — 기초이론 설명 + 문제풀이\n매월 24일까지 320,000원 · 25일부터 350,000원 (정가 430,000원)\n기출 RC 모의고사 10회 해설강의 (PART 5·6·7 · 수강기간 50일)\n수업 다시보기 · 학습 앱은 수강하는 달 말일까지\n교재비 28,000원은 합산 결제 또는 별도 결제 중 선택\nRC 모의고사 10회 강의 교재비 20,000원은 목록에서 따로 결제", "p": 320000, "p2": 350000, "bk": 28000}, {"id": "ofull", "t": "온라인 풀패키지 (1개월)", "b": "온라인 only 정규반 + 기출 RC 모의고사 10회 해설강의", "d": "수업 당일 녹화 영상으로 듣는 온라인 only 정규반 1개월\n학습실 전체 이용 — LC · RC 문제, 교재 전자책, 해설강의, 수업 다시보기\n기출 RC 모의고사 10회 해설강의 (PART 5·6·7 · 수강기간 50일)\n교재비 28,000원은 합산 결제 또는 별도 결제 중 선택\nRC 모의고사 10회 강의 교재비 20,000원은 별도 결제", "p": 280000, "bk": 28000}, {"id": "on", "t": "온라인 only 정규반 (1개월)", "b": "수업 당일 녹화 영상으로 듣는 정규반 · 학습실 전체 이용 포함", "d": "수업 당일 녹화 영상으로 듣는 온라인 only 정규반 1개월\n학습실 전체 이용 — LC · RC 문제, 교재 전자책, 해설강의, 수업 다시보기\n매일 과제 · 오답노트 그대로 이어서\n교재비 28,000원은 합산 결제 또는 별도 결제 중 선택", "p": 220000, "bk": 28000}, {"id": "rec", "t": "수업 다시보기 + 앱 이용 연장 (1개월)", "b": "지난달 수업 녹화 다시보기 + 학습실 앱 전체 · 1개월", "d": "지난달 수업 녹화 영상 다시보기 1개월\n학습실 전체 이용 — 교재 전자책 · 해설강의, A급 과제(문제 · 해설강의 · 오답노트), LC · RC 문제\n새 달 수업은 포함되지 않아요 — 새 수업은 수업 연장 상품으로\n결제가 확인되면 학습실이 열려요", "p": 100000}, {"id": "lcm", "t": "LC 실전 모의고사 앱 (1개월)", "b": "LC 실전 모의고사만 · 1개월", "d": "LC 실전 모의고사 문제 · 문제별 해설강의 · 문장별 반복 청취\n스크립트 · 해석 · 오답 분석\n고른 기간 1개월 동안 LC 모의고사만 열려요", "p": 20000}, {"id": "book", "t": "교재비", "b": "교재만 따로 결제 · 택배 배송 시 착불", "d": "해당 시즌 메이크토익 교재(실물)\n학원에서 받거나 택배(착불)로 받을 수 있어요", "p": 28000}, {"id": "rcbk", "t": "RC 모의고사 10회 강의 교재비", "b": "RC 모의고사 10회 강의 교재(문제 + 해설지)", "d": "기출 RC 모의고사 10회 강의 교재 — 문제 + 해설지\n학원에서 받거나 택배(착불)로 받을 수 있어요", "p": 20000}, {"id": "wk", "t": "주말특강 · PART 5 문제풀이", "b": "주말 PART 5 문제풀이 특강", "d": "주말 PART 5 문제풀이 특강 등록\n일정은 문자로 안내해 드려요", "p": 10000}];
 function spList() { var L = (S.videos || {}).spay; return (L && L.length ? L : SP_DEF).filter(function (x) { return x && x.t && !x.hide; }); }
+function spDay() { try { return +new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Seoul", day: "numeric" }).format(new Date()); } catch (e) { return new Date().getDate(); } }
+function spP(x) { return (+x.p2 > 0 && spDay() >= 25) ? +x.p2 : (+x.p || 0); }
 function spWon(n) { return n > 0 ? Number(n).toLocaleString() + "원" : "금액 문의"; }
 function spHasParts(x) { return x && x.parts && x.parts.length; }
 function spPartsOk(x) { return (x.parts || []).filter(function (q) { return +q.p > 0; }); }
@@ -19,7 +21,7 @@ function spBox() {
   return '<div class="card" data-spbox="1">' +
     '<b style="font-size:17px;color:#172844">결제할 상품을 고르세요</b>' +
     L.map(function (x, i) {
-      var ok = spPartsOk(x), pr = spHasParts(x) ? (ok.length ? Math.min.apply(null, ok.map(function (q) { return +q.p; })).toLocaleString() + "원~" : "금액 문의") : spWon(+x.p);
+      var ok = spPartsOk(x), pr = spHasParts(x) ? (ok.length ? Math.min.apply(null, ok.map(function (q) { return +q.p; })).toLocaleString() + "원~" : "금액 문의") : spWon(spP(x));
       return '<button data-spk="' + i + '" style="all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:10px;align-items:center;width:100%;background:#fff;border:1.5px solid #E7EAF0;border-radius:14px;padding:12px 13px;margin-top:8px">' +
         '<span style="flex:1;min-width:0"><b style="font-size:16px;color:#172844">' + esc(x.t) + '</b>' + (x.b ? '<small style="display:block;color:#33404F;font-weight:600;margin-top:2px;line-height:1.45">' + esc(x.b) + '</small>' : '') + '</span>' +
         '<b style="font-size:16px;color:#E8702A;white-space:nowrap">' + pr + '</b><span style="font-size:20px;font-weight:900;color:#172844">›</span></button>';
@@ -32,7 +34,7 @@ function spNote() { return '<p style="font-size:13px;color:#33404F;font-weight:6
 function spPage(id) {
   var x = spList().filter(function (y) { return y.id === id; })[0];
   if (!x) return topbar("💳 수업 결제") + spBox();
-  var ok = spPartsOk(x), pr = spHasParts(x) ? (ok.length ? Math.min.apply(null, ok.map(function (q) { return +q.p; })).toLocaleString() + "원~" : "금액 문의") : spWon(+x.p);
+  var ok = spPartsOk(x), pr = spHasParts(x) ? (ok.length ? Math.min.apply(null, ok.map(function (q) { return +q.p; })).toLocaleString() + "원~" : "금액 문의") : spWon(spP(x));
   var lines = String(x.d || x.b || "").split(/\n+/).filter(Boolean);
   return topbar("💳 수업 결제") + '<div class="card" data-spbox="1" data-spid="' + esc(x.id) + '">' +
     '<button data-spback="1" style="all:unset;cursor:pointer;font-size:14px;font-weight:800;color:#33404F">‹ 결제 상품 목록</button>' +
@@ -48,7 +50,7 @@ function viewSpay(id) {
 }
 function spAmt(x, sum, sel) {
   if (spHasParts(x)) return x.parts.reduce(function (a, q) { return a + (sel[q.id] && +q.p > 0 ? +q.p : 0); }, 0);
-  return (+x.p || 0) + (sum && +x.bk > 0 ? +x.bk : 0);
+  return spP(x) + (sum && +x.bk > 0 ? +x.bk : 0);
 }
 function spDesc(x, sum, sel) {
   if (spHasParts(x)) return x.t + " : " + x.parts.filter(function (q) { return sel[q.id]; }).map(function (q) { return q.t; }).join(" · ");
@@ -63,7 +65,7 @@ function spDetail(x, sum, sel) {
     (bk ? '<div style="font-size:14px;font-weight:800;color:#172844;margin-top:10px">교재비 ' + Number(x.bk).toLocaleString() + '원은 어떻게 낼까요?</div>' +
       '<div style="display:flex;gap:8px;margin-top:6px">' +
       ['1', '0'].map(function (k) { var on = (k === "1") === !!sum; return '<button data-spsum="' + k + '" style="all:unset;box-sizing:border-box;cursor:pointer;flex:1;text-align:center;border:2px solid ' + (on ? "#F28C28" : "#E7EAF0") + ';background:' + (on ? "#FFF1E3" : "#fff") + ';border-radius:12px;padding:10px 6px"><b style="display:block;font-size:15px;color:#172844">' + (k === "1" ? "합산 결제" : "별도 결제") + '</b><small style="display:block;font-size:12.5px;font-weight:700;color:#33404F;margin-top:2px">' + (k === "1" ? "수업 + 교재 한 번에" : "지금은 수업만 · 교재는 따로") + '</small></button>'; }).join("") + '</div>' : '') +
-    '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:12px;border-top:1px solid #E7EAF0;padding-top:10px"><span style="font-size:14.5px;font-weight:800;color:#172844">' + (bk ? (sum ? "수업 " + Number(x.p).toLocaleString() + " + 교재 " + Number(x.bk).toLocaleString() : "수업만") : "결제 금액") + '</span><b style="font-size:21px;color:#E8702A;white-space:nowrap">' + (pa && !any ? "골라 주세요" : spWon(amt)) + '</b></div>' +
+    '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:12px;border-top:1px solid #E7EAF0;padding-top:10px"><span style="font-size:14.5px;font-weight:800;color:#172844">' + (bk ? (sum ? "수업 " + spP(x).toLocaleString() + " + 교재 " + Number(x.bk).toLocaleString() : "수업만") : "결제 금액") + '</span><b style="font-size:21px;color:#E8702A;white-space:nowrap">' + (pa && !any ? "골라 주세요" : spWon(amt)) + '</b></div>' +
     (bk && !sum ? '<p style="font-size:13px;font-weight:700;color:#33404F;margin:4px 0 0">교재비 ' + Number(x.bk).toLocaleString() + '원은 목록의 <b>교재비</b>로 따로 결제해 주세요.</p>' : '') +
     (amt > 0 ? '<button class="btn" data-spcard="1" style="width:100%;margin-top:12px;padding:15px;font-size:17px">💳 ' + amt.toLocaleString() + '원 카드결제</button>' : '') +
     '<details style="margin-top:10px"' + (amt > 0 ? '' : ' open') + '><summary style="cursor:pointer;font-size:14.5px;font-weight:800;color:#172844">🏦 ' + (amt > 0 ? '계좌이체로 결제하기' : '금액 문의 · 계좌이체') + '</summary>' +
@@ -95,7 +97,7 @@ function spBind() {
       };
       det.querySelector("[data-spsms]").onclick = function () {
         var p = S.profile || {}, amt = spAmt(cur, sum, sel), paid = amt > 0, bk = +cur.bk > 0;
-        var body = (paid ? "[메이크토익 수업 결제 · 입금 확인 요청]" : "[메이크토익 수업 결제 · 금액 문의]") + "\n이름: " + (p.name || "") + "\n상품: " + spDesc(cur, sum, sel) + (paid ? "\n금액: " + amt.toLocaleString() + "원" + (bk && sum ? " (수업 " + Number(cur.p).toLocaleString() + " + 교재 " + Number(cur.bk).toLocaleString() + ")" : "") + "\n신한은행 612-06-541251(김정수)로 입금했어요." : "");
+        var body = (paid ? "[메이크토익 수업 결제 · 입금 확인 요청]" : "[메이크토익 수업 결제 · 금액 문의]") + "\n이름: " + (p.name || "") + "\n상품: " + spDesc(cur, sum, sel) + (paid ? "\n금액: " + amt.toLocaleString() + "원" + (bk && sum ? " (수업 " + spP(cur).toLocaleString() + " + 교재 " + Number(cur.bk).toLocaleString() + ")" : "") + "\n신한은행 612-06-541251(김정수)로 입금했어요." : "");
         location.href = "sms:01048451432" + (/iPhone|iPad|iPod/.test(navigator.userAgent) ? "&" : "?") + "body=" + encodeURIComponent(body);
         msg("문자 앱이 열리면 그대로 <b>보내기</b>를 눌러 주세요." + (paid ? " 입금이 확인되면 바로 처리해 드려요." : "") + "<br>안 열리면 010-4845-1432로 이름 · 상품을 보내 주세요.");
       };
