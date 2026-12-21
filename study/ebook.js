@@ -1163,7 +1163,7 @@ function ebDraw(m, d) {
     if (svb) { svDraw(); svb.onclick = function () { ebVocToggle(vw); svDraw(); }; }
     pop.querySelector(".x").onclick = function () { ebHide(); stopPlay(); EBP.stop++; };
     var nvb = pop.querySelector("[data-nv]");
-    if (nvb) nvb.onclick = function () { ebSayWord(ckT || String((vw && vw.w) || word)); };
+    if (nvb) nvb.onclick = function () { ebSayWord(ckT || String((g && g[4] ? g[3] : word) || (vw && vw.w) || "")); }; // 2026-12-21 원형 말고 화면에 보이는 지문 그대로 읽기
     if (a) {
       ebSeq(m, a);
       pop.querySelector('[data-p="1"]').onclick = function () { ebSeq(m, a); };
