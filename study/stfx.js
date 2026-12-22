@@ -34,7 +34,7 @@ var FXT = {}, FXF = {}, FX_CSS = `
 .mkst .fxp2 button.rep{background:#E95721;border-color:#E95721;color:#fff}
 .mkst .fxp2 button.rep.on{background:#7A2A0C;border-color:#7A2A0C}
 .mkst .st-ink{position:absolute;left:0;top:0;width:100%;z-index:6;pointer-events:none}
-.mkst .st-ink.on{pointer-events:auto;touch-action:none;cursor:crosshair;outline:3px solid rgba(31,95,214,.35);outline-offset:-3px}
+.mkst .st-ink.on{pointer-events:auto;touch-action:pinch-zoom;cursor:crosshair;outline:3px solid rgba(31,95,214,.35);outline-offset:-3px}
 .mkst .fxhost{position:relative}
 `;
 function fxH(s) { var h = 2166136261; s = String(s); for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36); }
@@ -269,6 +269,7 @@ new MutationObserver(function () { if (app && !/^#\/eb/.test(location.hash) && !
   if (app && !app.querySelector(".st-ink")) { document.querySelectorAll(".mkst .st-f,.mkst .eb-auds.st-s").forEach(function (b) { b.remove(); }); if (EBI.on && EBI.cv && !EBI.cv.isConnected) ebInkToggle(false); } }).observe(document.getElementById("mkst-app") || document.body, { childList: true });
 // ---------- 필기 (문제 화면 위) : 좌표는 화면 너비 기준이라 해설이 펼쳐져도 그대로 ----------
 function stInk(key, pg) {
+  var keep = EBI.on && EBI.key === key;   // 답을 골라 화면이 다시 그려져도 필기는 켜진 채로
   EBI.on = false; EBI.key = key; EBI.S = []; EBI.hist = []; document.querySelectorAll(".mkst .eb-inkbar").forEach(function (b) { b.remove(); });
   var host = document.querySelector(".mkst"); if (host) host.classList.remove("eb-inking");
   var cv = document.createElement("canvas"); cv.id = "eb-ink"; cv.className = "st-ink"; pg.appendChild(cv);
@@ -292,17 +293,35 @@ function stInk(key, pg) {
     ta.onblur = function () { var v = ta.value.replace(/\s+$/, ""); ta.remove(); if (v) { EBI.hist.push(EBI.S.slice()); EBI.S.push({ t: "text", c: c, s: s, x: p[0], y: p[1], txt: v }); } paint(); save(); };
   }
   var sy = 0, scrolling = false, holdT = 0;
+  // 톡 누르면 아래 선택지·버튼, 그으면 필기 / 두 손가락은 확대·이동(브라우저)만 (2026-12-22, 전자책과 같게)
+  var tap = null, pid = null, F = {}, multi = false;
+  function drop() { clearTimeout(holdT); tap = null; scrolling = false; pid = null; if (!cur) return; if (cur.er) EBI.S = EBI.hist.pop() || EBI.S; cur = null; paint(); }
+  function under(x, y) { var L = document.elementsFromPoint(x, y); for (var i = 0; i < L.length; i++) { if (L[i] === cv) continue; var b = L[i].closest("button,.opt,a[href],select"); return b && pg.contains(b) ? b : null; } return null; }
   cv.addEventListener("pointerdown", function (e) {
     if (!EBI.on) return;
+    if (e.pointerType === "touch") {
+      if (cur && cur.pen) return;
+      if (e.isPrimary) { F = {}; multi = false; }
+      F[e.pointerId] = 1; if (Object.keys(F).length > 1) { multi = true; drop(); return; }
+    } else if (cur || scrolling || tap) drop();
     if (e.pointerType === "pen") EBI.pen = true;
-    if (e.pointerType === "touch" && EBI.pen) { scrolling = true; sy = e.clientY; cv.setPointerCapture(e.pointerId); return; }
-    e.preventDefault(); cv.setPointerCapture(e.pointerId); var p = pt(e);
-    if (EBI.tool === "er") { EBI.hist.push(EBI.S.slice()); cur = { er: 1 }; erase(p); return; }
+    pid = e.pointerId; var ub = under(e.clientX, e.clientY);
+    tap = ub || EBI.tool === "text" ? { b: ub, x: e.clientX, y: e.clientY, t: Date.now(), e: e, p: pt(e), pan: e.pointerType === "touch" && EBI.pen } : null;
+    if (tap) { e.preventDefault(); cv.setPointerCapture(e.pointerId); if (tap.pan) sy = e.clientY; return; }
+    start(e, pt(e));
+  });
+  function start(e, p) {
+    if (e.pointerType === "touch" && EBI.pen) { scrolling = true; sy = e.clientY; try { cv.setPointerCapture(e.pointerId); } catch (x) { } return; }
+    e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) { }
+    if (EBI.tool === "er") { EBI.hist.push(EBI.S.slice()); cur = { er: 1, pen: e.pointerType === "pen" }; erase(p); return; }
     if (EBI.tool === "text") { var hit = EBI.S.filter(function (s) { return s.t === "text" && near(s, p); })[0]; if (hit) { EBI.hist.push(EBI.S.slice()); EBI.S.splice(EBI.S.indexOf(hit), 1); paint(); textAt([hit.x, hit.y], hit); } else textAt(p); return; }
     cur = { t: EBI.tool, c: EBI.c[EBI.tool], w: EBI_W[EBI.tool][EBI.w[EBI.tool]] * (e.pointerType === "pen" && e.pressure && EBI.tool !== "hl" ? 0.7 + e.pressure * 0.6 : 1), p: [p] };
-    if (EBI.ruler) cur.r = 1; paint();
-  });
+    if (e.pointerType === "pen") Object.defineProperty(cur, "pen", { value: true });
+    if (EBI.ruler) cur.r = 1; if (e.pointerType !== "touch") paint();
+  }
   cv.addEventListener("pointermove", function (e) {
+    if (e.pointerId !== pid || multi) return;
+    if (tap) { if (Math.hypot(e.clientX - tap.x, e.clientY - tap.y) <= 6) return; var t = tap; tap = null; if (EBI.tool !== "text" || t.pan) start(t.e, t.p); }
     if (scrolling) { window.scrollBy(0, sy - e.clientY); sy = e.clientY; return; }
     if (!cur) return; e.preventDefault();
     if (cur.er) { erase(pt(e)); return; }
@@ -315,8 +334,14 @@ function stInk(key, pg) {
   });
   function straight(c) { var p = c.p; if (!p || p.length < 3 || c.r) return; var W = pg.offsetWidth, a = p[0], z = p[p.length - 1], dx = (z[0] - a[0]) * W, dy = (z[1] - a[1]) * W, L = Math.hypot(dx, dy); if (L < 24) return; var dev = 0; p.forEach(function (q) { var d = Math.abs((q[0] - a[0]) * W * dy - (q[1] - a[1]) * W * dx) / L; if (d > dev) dev = d; }); if (dev < Math.max(3, L * 0.045)) c.p = [a, snap(a, z)]; }
   function up() { clearTimeout(holdT); if (scrolling) { scrolling = false; return; } if (!cur) return; if (cur.er) { cur = null; save(); return; } straight(cur); EBI.hist.push(EBI.S.slice()); EBI.S.push(cur); cur = null; paint(); save(); }
-  cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+  cv.addEventListener("pointerup", function (e) {
+    delete F[e.pointerId]; if (e.pointerId !== pid) return; pid = null;
+    if (tap) { var t = tap; tap = null; if (t.b) { if (Date.now() - t.t < 600 && t.b.isConnected) { if (t.b.tagName === "SELECT") t.b.focus(); else t.b.click(); } } else if (!t.pan) start(t.e, t.p); return; }
+    up();
+  });
+  cv.addEventListener("pointercancel", function (e) { delete F[e.pointerId]; if (e.pointerId !== pid) return; if (e.pointerType === "touch") drop(); else { pid = null; up(); } });
   EBI.paint = paint; EBI.save = save; EBI.cv = cv;
+  if (keep) ebInkToggle(true);
 }
 // ---------- 📸 캡처: 지금 보이는 문제 화면을 필기 노트에 ----------
 function stH2C() {
