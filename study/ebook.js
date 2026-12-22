@@ -97,7 +97,7 @@ var EB_CSS = `
 .mkst .eb-tch{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px;padding:2px 0 8px;max-height:46vh;overflow-y:auto}
 .mkst .eb-tch button{border:0;border-radius:10px;padding:10px 8px;background:#172844;color:#fff;font-weight:800;font-size:14px;text-align:left}
 .mkst .eb-trk button.on{background:#E95721}
-.mkst .eb-scroll{overflow:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px;background:#fff;max-height:calc(100vh - 150px);overscroll-behavior:contain}
+.mkst .eb-zfit{margin-left:auto;white-space:nowrap;min-height:38px;padding:0 10px;border:1.5px solid #E95721;border-radius:10px;background:#FFF4EC;color:#B3400F;font:inherit;font-size:14px;font-weight:800}.mkst .eb-zfit+.eb-answers-trigger{margin-left:0!important}html:not(.mr-zoom) .mkst .eb-scroll:not(.eb-fitted){touch-action:pan-x pan-y}.mkst .eb-scroll{overflow:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px;background:#fff;max-height:calc(100vh - 150px);overscroll-behavior:contain}
 .mkst .eb-pg{position:relative;margin:0;transform-origin:0 0}
 .mkst .eb-pg img{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;pointer-events:none}
 .mkst .eb-w{position:absolute;border-radius:2px;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -266,6 +266,7 @@ function viewEbPage(id, n) {
   if (/^r\d/.test(id) && !(typeof hasRcm === "function" && hasRcm())) { if (typeof rcmLocked === "function") return rcmLocked(); render(topbar("풀패키지 RC 모의고사") + '<div class="empty">풀패키지 등록 학생만 볼 수 있어요.</div>'); bindCommon(); return; }
   ebMeta(id).then(function (m) {
     n = Math.max(1, Math.min(m.n, n || 1)); ls("ebp:" + id, n);
+    if (EB.zBook !== id) { EB.zBook = id; ls("ebz2", 1); }   // 다른 교재를 열거나 앱을 새로 열면 한 화면 맞춤으로 시작
     var z = +(ls("ebz2") || 1);
     var ch = (m.toc || []).filter(function (c) { return n >= c.p && n <= c.e; })[0];
     var opts = []; for (var i = 1; i <= m.n; i++) opts.push(i);
@@ -326,13 +327,33 @@ function viewEbPage(id, n) {
     })();
     app.querySelector("#eb-sel").onchange = function () { goP(+this.value); };
     var pg = app.querySelector("#eb-pg"), sc = app.querySelector("#eb-sc");
-    function zoom(d) { var nz = Math.max(1, Math.min(4, z + d)); if (nz === z) return; var cx = (sc.scrollLeft + sc.clientWidth / 2) / pg.offsetWidth, cy = (sc.scrollTop + sc.clientHeight / 2) / pg.offsetHeight; z = nz; ls("ebz2", z); pg.style.width = z * 100 + "%"; sc.scrollLeft = cx * pg.offsetWidth - sc.clientWidth / 2; sc.scrollTop = cy * pg.offsetHeight - sc.clientHeight / 2; }
+    function zoom(d) { var nz = Math.max(1, Math.min(4, z + d)); if (nz === z) return; var cx = (sc.scrollLeft + sc.clientWidth / 2) / pg.offsetWidth, cy = (sc.scrollTop + sc.clientHeight / 2) / pg.offsetHeight; z = nz; ls("ebz2", z); pg.style.width = z * 100 + "%"; zUi(); sc.scrollLeft = cx * pg.offsetWidth - sc.clientWidth / 2; sc.scrollTop = cy * pg.offsetHeight - sc.clientHeight / 2; }
     // 필기 중 두 손가락 확대: 쪽의 (ax,ay) 지점이 화면 (cx,cy)에 오도록 크기·위치를 맞춘다
     EBI.zoom = { get: function () { return z; }, keep: function () { ls("ebz2", z); }, to: function (nz, ax, ay, cx, cy) {
-      z = Math.max(1, Math.min(4, nz)); if (z < 1.03) z = 1; pg.style.width = z * 100 + "%";
+      z = Math.max(1, Math.min(4, nz)); if (z < 1.03) z = 1; pg.style.width = z * 100 + "%"; zUi();
       var b = pg.getBoundingClientRect(), dy = b.top + ay * b.height - cy, t = sc.scrollTop;
       sc.scrollLeft += b.left + ax * b.width - cx; sc.scrollTop += dy; dy -= sc.scrollTop - t; if (Math.abs(dy) >= 1) window.scrollBy(0, dy);
     } };
+    // 확대돼 있으면 '맞춤' 버튼을 보인다 (한 번에 화면 폭으로)
+    function zUi() {
+      var h = sc.parentNode && sc.parentNode.querySelector(".eb-fit-head"), b = h && h.querySelector(".eb-zfit"); if (!h) return;
+      if (!b) { b = document.createElement("button"); b.type = "button"; b.className = "eb-zfit"; b.onclick = function () { zoom(1 - z); }; h.insertBefore(b, h.querySelector(".eb-answers-trigger") || h.querySelector("#eb-fit")); }
+      b.textContent = "맞춤 " + Math.round(z * 100) + "%"; b.style.display = z > 1 ? "" : "none";
+    }
+    // 두 손가락으로 쪽 크기 조절 (필기 중에는 필기 쪽 코드가, 전체화면은 MKFitSheet가 처리)
+    (function () {
+      var g = null, raf = 0;
+      function two(t) { return { x: (t[0].clientX + t[1].clientX) / 2, y: (t[0].clientY + t[1].clientY) / 2, d: Math.max(1, Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY)) }; }
+      function put() { raf = 0; if (g && g.m) EBI.zoom.to(g.z * g.m.d / g.d, g.ax, g.ay, g.m.x, g.m.y); }
+      function end() { if (!g) return; if (raf) { cancelAnimationFrame(raf); put(); } g = null; EBI.zoom.keep(); }
+      sc.addEventListener("touchstart", function (e) {
+        if (EBI.on || sc.classList.contains("eb-fitted") || e.touches.length !== 2 || (window.visualViewport && window.visualViewport.scale > 1.05)) { end(); return; }
+        if (e.cancelable) e.preventDefault();
+        var m = two(e.touches), b = pg.getBoundingClientRect(); g = { z: z, d: m.d, ax: (m.x - b.left) / b.width, ay: (m.y - b.top) / b.height };
+      }, { passive: false });
+      sc.addEventListener("touchmove", function (e) { if (!g || e.touches.length < 2) return; if (e.cancelable) e.preventDefault(); g.m = two(e.touches); if (!raf) raf = requestAnimationFrame(put); }, { passive: false });
+      sc.addEventListener("touchend", function (e) { if (e.touches.length < 2) end(); }); sc.addEventListener("touchcancel", end);
+    })();
     app.querySelector("#eb-zo").onclick = function () { zoom(-0.5); };
     app.querySelector("#eb-zi").onclick = function () { zoom(0.5); };
     app.querySelector("#eb-cap").onclick = function () { ebCapture(bk, n, sc, pg); };
@@ -340,6 +361,7 @@ function viewEbPage(id, n) {
     ebInk(id, n, sc, pg); app.querySelector("#eb-inkb").onclick = function () { ebInkToggle(); };
     requestAnimationFrame(function(){
       if(sc.isConnected)window.MKFitSheet(sc,pg,n,m,goP,function(){if(EBI.on)ebInkToggle(false);ebHide();ebSideClose();});
+      if(sc.isConnected)zUi();
     });
     EB.cur = { nm: bk.nm, n: n, id: id };
     ebPage(id, n).then(function (d) { if(!sc.isConnected)return; ebDraw(m, d); ebPs(d); ebQuiz(id, n, d); ebAudFloat(); ebvShortcuts(id,n,d,m); });
