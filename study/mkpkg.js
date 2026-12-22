@@ -76,13 +76,14 @@ window.MKST_PATCHES = (window.MKST_PATCHES || []).concat([
  ["function viewLcFolder(k) {\n", FN + "\n"],
  // 50일 · 표시(pk:)는 카테고리에서 제외
  ["var c = ((S.profile || {}).cats || []).filter(function (k) { return k !== \"rcmock\"; }); return c.length ? c : null; }",
-  "var c = ((S.profile || {}).cats || []).filter(function (k) { return k !== \"rcmock\" && !/^pk:/.test(k); }); return c.length ? c : null; }"],
+  "var c = ((S.profile || {}).cats || []).filter(function (k) { return k !== \"rcmock\" && !/^pk:/.test(k); }); if ([\"lcmock\", \"lcp2\", \"rcbook\", \"agrade\", \"voca\"].every(function (k) { return c.indexOf(k) >= 0; })) return null; return c.length ? c : null; }"],
  ["function hasRcm() { if (isOwner()) return true; var c = (S.profile || {}).cats || []; return c.indexOf(\"rcmock\") >= 0 || c.indexOf(\"rcmockonly\") >= 0; }",
   "function hasRcm() { if (isOwner()) return true; var c = (S.profile || {}).cats || []; if (!(c.indexOf(\"rcmock\") >= 0 || c.indexOf(\"rcmockonly\") >= 0)) return false; var p = pkInfo(); return !p || mkToday() <= p.e; }"],
  // Season은 수업 기간 기준 (풀패키지로 늘어난 종료일 때문에 다음 Season이 열리지 않게)
  ["en = String(p.end_date || \"\").split(\"-\")", "en = String((pkInfo() && pkRaw() ? pkInfo().c : p.end_date) || \"\").split(\"-\")"],
- // 30일권 등 카테고리 제한 계정에서도 폴더 화면은 열림
- ["  if (r === \"rcb\") return true;", "  if (r === \"mk\") return true;\n  if (r === \"rcb\") return true;"],
+ // 카테고리를 전부 체크한 학생 = 제한 없는 학생 (전자책·딕테이션 등 카테고리에 없는 메뉴가 잠기던 문제, 2026-12-22)
+ // 카테고리 제한 계정에서도 풀패키지 폴더·RC 모의고사 전자책·무료강의·결제는 열림
+ ["  if (r === \"rcb\") return true;", "  if ([\"mk\", \"free\", \"lc5\", \"voca\", \"spay\"].indexOf(r) >= 0) return true;\n  if (r === \"eb\" && (/^r\\d/.test(h[1] || \"\") || (h[1] === \"all\" && h[3] === \"rm\"))) return hasRcm();\n  if (r === \"eb\" && (h[1] === \"bb\" || h[1] === \"l5\")) return true;\n  if ([\"lcx\", \"bk\", \"fq\"].indexOf(r) >= 0) return lcMockOk();\n  if (r === \"rcb\") return true;"],
  // 라우트
  ["  else if (h[0] === \"lock\" || payLocked(h)) return viewLocked();\n",
   "  else if (h[0] === \"lock\" || payLocked(h)) return viewLocked();\n  var _pg = pkGuard(h); if (_pg) return _pg();\n  if (h[0] === \"mk\") return viewMk();\n"],
