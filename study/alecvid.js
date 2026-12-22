@@ -34,7 +34,7 @@ function viewAG(ser, n, part) {
   function pick(i, play) {
     cur = i; mark(); var l = L2[i];
     now.innerHTML = `${play ? "▶" : "◻"} <b>${esc(l.t)}</b> ${play ? "재생 중" : "— ▶를 누르면 재생돼요"}`;
-    v.src = B + l.u;
+    v.src = window.MKST_AG_URL(l.u);
     if (play) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () { }); }
   }
   v.addEventListener("ended", function () { if (cur >= 0 && cur + 1 < L2.length) pick(cur + 1, true); else if (cur >= 0) now.innerHTML = "✓ 이 회차 해설강의를 다 봤어요."; });

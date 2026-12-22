@@ -8,7 +8,7 @@ function T(f) { var s = f.toString(); return s.slice(s.indexOf("/*") + 2, s.last
 var FN = T(function () {/*// RC 기초강의 — study/rcbasic.js
 function rcbD() { return window.MKST_RCB || { units: [], p: {} }; }
 function rcbBase() { return ((window.MKST_CONFIG || {}).audioBase || "").replace(/\/$/, "") + "/rcbasic/"; }
-function rcbPdfUrl(k) { try { return ((window.MKST_CONFIG || {}).audioBase || "").replace(/\/$/, "") + "/" + atob(rcbD().p[k]).split("").reverse().join(""); } catch (e) { return ""; } }
+function rcbPdfUrl(k) { if (k === "book") return "/study/eb/files/rcb_5746e2295d.pdf"; try { return ((window.MKST_CONFIG || {}).audioBase || "").replace(/\/$/, "") + "/" + atob(rcbD().p[k]).split("").reverse().join(""); } catch (e) { return ""; } }
 function rcbUnit(k, u) { return rcbD().units.filter(function (x) { return x.k === k && x.u === +u; })[0]; }
 function rcbBox() {
   var n = 0; rcbD().units.forEach(function (x) { n += x.v.length; });

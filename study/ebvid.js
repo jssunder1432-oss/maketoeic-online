@@ -87,7 +87,7 @@ function agIdx() { if (window.__agIdx) return window.__agIdx; var o = {}; Object
 function agOnQ(h, i) { var Q = ((window.MKST_AGQ || {})[h.id] || {})[h.n]; if (!Q || !Q[i]) return []; var X = agIdx(); return Q[i].map(function (k) { return X[k]; }).filter(function (l) { return l && allowedSeries().indexOf(l.s) >= 0; }); }
 function agPageHas(h) { return !!(((window.MKST_AGQ || {})[h.id] || {})[h.n]); }
 function agNm(l) { return "A급 과제 " + l.r + "회 " + (l.p === 5 ? (l.g.replace("PART 5", "").trim() ? l.g.replace("PART 5", "").trim() + " " : "") : "") + l.t + " 해설영상"; }
-function agBtn(l) { return `<button class="ebv-qb big" data-agv="${esc((window.MKST_AG_BASE || "") + l.u)}" data-agt="${esc(agNm(l))}">▶ ${esc(agNm(l))} <small>${Math.floor(l.d / 60)}분 ${Math.round(l.d % 60)}초</small></button>`; }
+function agBtn(l) { return `<button class="ebv-qb big" data-agv="${esc(window.MKST_AG_URL(l.u))}" data-agt="${esc(agNm(l))}">▶ ${esc(agNm(l))} <small>${Math.floor(l.d / 60)}분 ${Math.round(l.d % 60)}초</small></button>`; }
 // 풀패키지 RC 모의고사 전자책(r1·r2·r3): 문제마다 기출 Season 해설영상(rcmock-data.js MKST_RCM) — 2026-12-13
 function rcmBk(h) { return h && /^r\d$/.test(h.id) ? +h.id.slice(1) : 0; }
 function rcmVid(ser, q) {
@@ -220,10 +220,10 @@ function ebvShortcuts(id,n,d,meta) {
           if(l.r!==round)return;
           var label=l.t;
           if(l.p===5&&l.g!=='PART 5')label=l.g.replace(/^PART 5\s+/,'')+' '+label;
-          offer(label,agNm(l),window.MKST_AG_BASE+l.u);
+          offer(label,agNm(l),window.MKST_AG_URL(l.u));
         });
       });
-      items.forEach(function(l){var label=l.g+' · '+l.t;all.push([label,'A급 과제 '+round+'회 '+label,window.MKST_AG_BASE+l.u]);});
+      items.forEach(function(l){var label=l.g+' · '+l.t;all.push([label,'A급 과제 '+round+'회 '+label,window.MKST_AG_URL(l.u)]);});
       catalog('A급 과제 '+round+'회 전체 강의',all);
       var part=(((window.MKST_ALEC||{})[s]||{})[round]||{}), parts=[];
       Object.keys(part).forEach(function(p){part[p].forEach(function(len,i){

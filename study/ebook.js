@@ -14,13 +14,13 @@ var EB_RMSZ = {"1": ["3MB", "9MB"], "2": ["3MB", "3MB"], "3": ["3MB", "8MB"]};
 function ebRmPdf(ser) {
   var c = (S.profile || {}).cats || [], Z = EB_RMSZ[ser];
   if (!Z || !(isOwner() || (hasRcm() && c.indexOf("rcmock") >= 0))) return "";
-  return `<div class="eb-fd" id="eb-rmpdf"><b>📁 RC 모의고사 PDF 받기 <small>Season ${ser} · 풀패키지</small></b>${[["book", "교재", "#172844"], ["ans", "해설지", "#1E8E5A"]].map(function (f, i) { return `<a class="row" href="${EB_BASE}files/rm${ser}_${f[0]}.pdf?v=1222" download="메이크토익_RC기출모의고사_시즌${ser}_${f[1]}.pdf"><span class="pill" style="background:${f[2]};color:#fff">${f[1]}</span><span class="t"><b>RC 기출모의고사 시즌${ser} ${f[1]} PDF</b><small>1~10회 · ${Z[i]} · 누르면 내려받아요</small></span>⬇</a>`; }).join("")}</div>`;
+  return `<div class="eb-fd" id="eb-rmpdf"><b>📁 RC 모의고사 PDF 받기 <small>Season ${ser} · 풀패키지</small></b>${[["book", "교재", "#172844"], ["ans", "해설지", "#1E8E5A"]].map(function (f, i) { return `<a class="row" href="${EB_BASE}files/rm${ser}_${f[0]}.pdf?v=1222t" download="메이크토익_RC기출모의고사_시즌${ser}_${f[1]}.pdf"><span class="pill" style="background:${f[2]};color:#fff">${f[1]}</span><span class="t"><b>RC 기출모의고사 시즌${ser} ${f[1]} PDF</b><small>1~10회 · ${Z[i]} · 누르면 내려받아요</small></span>⬇</a>`; }).join("")}</div>`;
 }
 function ebPdfFolder(ser) {
   if (ls("ebtab") === "2") return ebRmPdf(ser);
   if (ls("ebtab") === "1") return ""; // 기초 RC 입문·풀패키지 전자책에는 시즌 교재 PDF 안 보임 (2026-12-11)
   var F = EB_PDF[ser] || []; if (!F.length) return "";
-  return `<div class="eb-fd"><b>📁 원본 PDF 받기 <small>Season ${ser}</small></b>${F.map(function (f) { return `<a class="row" href="${EB_BASE}files/${f[0]}.pdf?v=1217d" download="${esc(f[2])}"><span class="pill" style="background:${/ans/.test(f[0]) ? "#1E8E5A" : "#172844"};color:#fff">${/ans/.test(f[0]) ? "해설" : "교재"}</span><span class="t"><b>${esc(f[1])}</b><small>${f[3]} · 누르면 내려받아요</small></span>⬇</a>`; }).join("")}</div>`;
+  return `<div class="eb-fd"><b>📁 원본 PDF 받기 <small>Season ${ser}</small></b>${F.map(function (f) { return `<a class="row" href="${EB_BASE}files/${f[0]}.pdf?v=1222t" download="${esc(f[2])}"><span class="pill" style="background:${/ans/.test(f[0]) ? "#1E8E5A" : "#172844"};color:#fff">${/ans/.test(f[0]) ? "해설" : "교재"}</span><span class="t"><b>${esc(f[1])}</b><small>${f[3]} · 누르면 내려받아요</small></span>⬇</a>`; }).join("")}</div>`;
 }
 var EB_BOOKS = { 1: [{ id: "b1", nm: "교재1", sub: "문제 교재" }, { id: "bb", nm: "기초 RC 입문", sub: "기초 교재 · 평생 무료" }, { id: "r1", nm: "풀패키지 RC 모의고사", sub: "기출 Season 1 · 10회" }], 2: [{ id: "b2", nm: "교재2", sub: "문제 교재" }, { id: "bb", nm: "기초 RC 입문", sub: "기초 교재 · 평생 무료" }, { id: "r2", nm: "풀패키지 RC 모의고사", sub: "기출 Season 2 · 10회" }], 3: [{ id: "b3", nm: "통합 교재", sub: "문제 교재" }, { id: "bb", nm: "기초 RC 입문", sub: "기초 교재 · 평생 무료" }, { id: "r3", nm: "풀패키지 RC 모의고사", sub: "기출 Season 3 · 10회" }] };
 var EB = { meta: {}, page: {} };
@@ -160,7 +160,7 @@ function ebFreePdf() {
   return "";   // 2026-11-06: 비회원 교재 PDF는 10,000원 추가 비용 — 무료 내려받기 없앰
   if (typeof payPart !== "function" || !payPart()) return "";
   var n = curSer(), F = EB_PDF[n] || []; if (!F.length) return "";
-  return `<div class="card" style="border:2px solid #1E8E5A;background:#F1FBF5"><b style="font-size:17px">📘 교재 PDF 무료 제공 <small style="font-weight:700;color:#33404F">Season ${n}</small></b><p style="margin:4px 0 10px;font-size:14px;color:#33404F">수강권에 포함된 교재예요. 눌러서 내려받으세요.</p>${F.map(function (f) { return `<a class="row" href="${EB_BASE}files/${f[0]}.pdf?v=1217d" download="${esc(f[2])}"><span class="pill" style="background:${/ans/.test(f[0]) ? "#1E8E5A" : "#172844"};color:#fff">PDF</span><span class="t"><b>⬇ ${esc(f[1])}</b><small>${esc(f[2])} · ${esc(f[3])}</small></span>›</a>`; }).join("")}</div>`;
+  return `<div class="card" style="border:2px solid #1E8E5A;background:#F1FBF5"><b style="font-size:17px">📘 교재 PDF 무료 제공 <small style="font-weight:700;color:#33404F">Season ${n}</small></b><p style="margin:4px 0 10px;font-size:14px;color:#33404F">수강권에 포함된 교재예요. 눌러서 내려받으세요.</p>${F.map(function (f) { return `<a class="row" href="${EB_BASE}files/${f[0]}.pdf?v=1222t" download="${esc(f[2])}"><span class="pill" style="background:${/ans/.test(f[0]) ? "#1E8E5A" : "#172844"};color:#fff">PDF</span><span class="t"><b>⬇ ${esc(f[1])}</b><small>${esc(f[2])} · ${esc(f[3])}</small></span>›</a>`; }).join("")}</div>`;
 }
 function ebRoomBox() {
   var al = allowedSeries().slice().sort(), cur = curSer(), rows = [];
