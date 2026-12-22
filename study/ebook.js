@@ -1798,7 +1798,7 @@ window.MKSheetAnswers=function(sc,questions,st,save,draw){
     var nav=sc&&sc.querySelector(".eb-fit-nav"); if(!nav||sc.querySelector(".eb-fx"))return;
     var wrap=sc.parentNode, root=document.documentElement;
     var row=document.createElement("div"); row.className="eb-fx";
-    row.innerHTML=[["lec","🎬","해설강의"],["aud","🎧","음원"],["ink","✏️","필기"],["cap","📸","캡처"]].map(function(b){return '<button type="button" data-fx="'+b[0]+'"><i>'+b[1]+'</i>'+b[2]+'</button>';}).join("");
+    row.innerHTML=[["lec","🎬","해설강의"],["aud","🎧","음원"],["ink","✏️","필기"],["cap","📸","캡처"],["ask",'<svg viewBox="0 0 24 24" width="17" height="17" style="display:block" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4a8.5 7.5 0 1 1-4.6 13.8L3.5 19l1.2-3.6A7.5 7.5 0 0 1 12 4z"/></svg>',"질문"]].map(function(b){return '<button type="button" data-fx="'+b[0]+'"><i>'+b[1]+'</i>'+b[2]+'</button>';}).join("");
     var dr=document.createElement("div"); dr.className="eb-fxd"; dr.hidden=true;
     dr.innerHTML='<div class="eb-fxh"><b></b><button type="button">접기 ▾</button></div><div class="eb-fxb"></div>';
     sc.appendChild(dr); sc.appendChild(row); sc.classList.add("eb-fxon");
@@ -1836,6 +1836,7 @@ window.MKSheetAnswers=function(sc,questions,st,save,draw){
       close();
       if(k==="ink"){ebInkToggle();upd();return;}
       if(k==="cap"){var c=wrap.querySelector("#eb-cap");if(c)c.click();}
+      if(k==="ask"&&window.MK_ASK)window.MK_ASK();
     };
     var mo=new MutationObserver(function(){
       if(!sc.isConnected){mo.disconnect();return;}

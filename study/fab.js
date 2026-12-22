@@ -65,6 +65,7 @@
     if (open) {
       var base = fab.getBoundingClientRect(), gap = 10, y = window.innerHeight - base.top + gap;
       var list = items.map(function (b) { return { html: icon(b), lb: label(b), act: function () { b.classList.remove("mk-fab-hide"); b.click(); b.classList.add("mk-fab-hide"); } }; });
+      if (window.MK_ASK && window.MK_QNAME && window.MK_QNAME()) list.unshift({ html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4a8.5 7.5 0 1 1-4.6 13.8L3.5 19l1.2-3.6A7.5 7.5 0 0 1 12 4z"/><path d="M9.8 9.6a2.2 2.2 0 1 1 3.2 2c-.7.4-1 .8-1 1.5M12 15.6v.1"/></svg>', lb: "질문", act: window.MK_ASK });
       if (lecEl()) list.unshift({ html: "<b>🎬</b>", lb: "해설강의", act: openLec });
       list.forEach(function (it) {
         var px = document.createElement("button"); px.type = "button"; px.className = "mk-fab-px";
