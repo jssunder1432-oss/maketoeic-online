@@ -10,7 +10,7 @@ function freeP2Row() {
 }
 function freeBox() {
   var n = 1 + (typeof vocaBox === "function" && vocaBox() ? 1 : 0) + (typeof lc5Box === "function" && lc5Box() ? 1 : 0) + 3;
-  return '<button class="row" data-go="#/free" style="padding:26px 20px;background:linear-gradient(125deg,#0E7A5F,#1D4E89 55%,#5B2A86);color:#fff;border:0"><span class="pill" style="background:#fff;color:#0E7A5F;font-size:15px;padding:6px 14px">무료</span><span class="t"><b style="color:#fff;font-size:21px">🎁 메이크토익 무료강의</b><small style="color:#fff">기초 RC 입문 전자책 · VOCA 해설강의 · LC 모의고사 해설강의·전자책 · VOCA 교재 · PART 2 연습문제 · 단어 게임 · ' + n + '개 · 평생 무료</small></span><span style="font-size:22px;color:#fff">›</span></button>';
+  return '<button class="row" data-go="#/free" style="padding:26px 20px;background:linear-gradient(125deg,#0E7A5F,#1D4E89 55%,#5B2A86);color:#fff;border:0"><span class="pill" style="background:#fff;color:#0E7A5F;font-size:15px;padding:6px 14px">무료</span><span class="t"><b style="color:#fff;font-size:21px">🎁 메이크토익 무료강의</b><small style="color:#fff">기초 RC 입문 전자책 · VOCA 해설강의 · LC 5회 실전문제 + 해설강의 · VOCA 교재 · PART 2 연습문제 · 단어 게임 · ' + n + '개 · 평생 무료</small></span><span style="font-size:22px;color:#fff">›</span></button>';
 }
 function freeGameRows() { // 단어 게임: RC 학습실에서 옮겨 옴 (2026-12-20)
   return roomRow("#/game", "GAME", "🎮 단어 점프 게임", "뜻을 보고 철자가 맞는 단어 블록을 점프로 치기", "") +
@@ -28,7 +28,7 @@ function viewFree() {
     '<section class="mf-intro"><div><span>MAKE TOEIC</span><h1>메이크토익 무료강의</h1></div><div class="mf-pass"><b>수강 혜택</b><svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M2 8h20v4H2zM4 12v9h16v-9M12 8v13M12 8C3 9 4 1 8 3q3 1 4 5C21 9 20 1 16 3q-3 1-4 5"/></svg><strong>평생 무료</strong></div><p>가입한 학생은 수강 기간이 끝나도 계속 이용할 수 있어요.</p></section><div class="mf-list">' +
     freeCat("rc", "RC 기초", "기초 RC 입문 전자책 · 해설강의", "#0E7A5F", rcbEbBox()) +
     freeCat("voca", "VOCA 단어", "해설강의 · VOCA 교재 · 단어 게임", "#1D4E89", vocaBox() + (typeof vocEbRow === "function" ? vocEbRow() : "") + freeGameRows()) +
-    freeCat("lc", "LC 듣기", "LC 모의고사 해설강의·전자책 · PART 2 연습문제", "#5B2A86", lc5Box() + freeP2Row()) + '</div>');
+    freeCat("lc", "LC 듣기", "LC 5회 실전문제 + 해설강의 · PART 2 연습문제", "#5B2A86", lc5Box() + freeP2Row()) + '</div>');
   bindCommon();
   app.querySelectorAll("[data-fcat]").forEach(function (h) { var g = h.parentNode, b = g.querySelector(".fcat-b"), k = "mkst:fcat:" + h.dataset.fcat, o = true; try { o = localStorage.getItem(k) !== "0"; } catch (_) {} function set(v) { o = v; b.style.display = o ? "" : "none"; h.setAttribute("aria-expanded",String(o)); } h.onclick = function () { set(!o); try { localStorage.setItem(k, o ? "1" : "0"); } catch (_) {} }; set(o); });
   app.querySelectorAll("[data-freep2]").forEach(function (b) { b.onclick = function () { S.area = "LC"; ls("area", "LC"); S.roomPicked = true; go("#/learn"); }; });
