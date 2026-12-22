@@ -141,7 +141,8 @@ function lcxPdf(title, blocks, filename, btn, mode) {
     }
     return one().then(function () {
       var blob = pdf.output("blob"), url = URL.createObjectURL(blob);
-      if (mode === "print") { var w = window.open(url, "_blank"); if (!w) location.href = url; }
+      if (window.MK_PDF_SHEET) window.MK_PDF_SHEET(blob, filename + ".pdf");   // 아이패드·아이폰
+      else if (mode === "print") { var w = window.open(url, "_blank"); if (!w) location.href = url; }
       else { var a = document.createElement("a"); a.href = url; a.download = filename + ".pdf"; document.body.appendChild(a); a.click(); setTimeout(function () { a.remove(); }, 4000); }
       setTimeout(function () { URL.revokeObjectURL(url); }, 120000);
       st("✔ PDF 완성 (" + pages.length + "쪽)"); setTimeout(function () { if (btn) { btn.textContent = old; btn.disabled = false; } }, 3500);
