@@ -24,21 +24,22 @@ function attShort(v) { var h = v >= 100 ? Math.floor(v / 100) : v, m = v >= 100 
 function attToday(today, D, P) {
   if (D.indexOf(today) < 0) return "";
   var p = P["att:" + today], dt = new Date(today + "T00:00:00"), lab = (dt.getMonth() + 1) + "월 " + dt.getDate() + "일 (" + "일월화수목금토"[dt.getDay()] + ")";
-  if (p) return '<div style="display:flex;align-items:center;gap:14px;margin-top:12px;padding:12px 14px;border-radius:14px;background:#fff;border:1.5px solid #F3C9A8"><div style="width:104px;height:104px;border-radius:50%;border:4px solid #E0322B;display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(-12deg);color:#E0322B;flex:0 0 auto"><b style="font-size:24px;line-height:1">출석</b><small style="font-size:12px;font-weight:900;margin-top:3px;white-space:nowrap">' + attShort(+p[0]) + '</small></div><div><b style="font-size:17px">오늘 ' + lab + '</b><div style="font-size:14px;font-weight:700;color:#1E8E5A;margin-top:2px">출석 도장을 찍었어요 ✔</div><small style="color:#33404F;font-weight:700">시각을 바꾸려면 아래 오늘 칸을 누르세요</small></div></div>';
-  // 2026-12-21: 시간 고르기는 팝업으로 — 여기선 버튼 하나만
-  return '<button class="btn" data-attgo="' + today + '" style="width:100%;margin-top:10px;padding:12px;font-size:16px;background:#E95721;border-color:#E95721">📅 오늘 ' + lab + ' 출석 도장 찍기</button>';
+  var icon = '<span class="att-today-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v16H4zM8 3v4m8-4v4M4 10h16M9 15l2 2 4-4"/></svg></span>';
+  var arrow = '<span class="att-action" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></span>';
+  if (p) return '<div class="att-today is-complete" role="status">' + icon + '<span class="att-today-copy"><small>' + lab + '</small><b>오늘 출석 완료</b><span>' + attShort(+p[0]) + ' 수업 · 아래 날짜를 눌러 변경</span></span><span class="att-done-tag">완료</span></div>';
+  return '<button type="button" class="att-today" data-attgo="' + today + '">' + icon + '<span class="att-today-copy"><small>' + lab + '</small><b>오늘 출석 도장 찍기</b><span>참석한 수업 시간을 선택해 주세요</span></span>' + arrow + '</button>';
 }
 function attCard() {
   var now = new Date(), today = attYmd(now), D = attDays(now), P = S.prog || {}, n = D.filter(function (d) { return P["att:" + d]; }).length, W = "일월화수목금토";
-  return '<div class="card" data-att="1" style="border:2px solid #E95721;background:#FFFBF7"><div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap"><b style="font-size:18px">📅 ' + (now.getMonth() + 1) + '월 출석 도장</b><span style="font-weight:900;color:#E95721;font-size:16px">' + n + " / " + D.length + "회</span>" + (P["att:" + today] ? '<small style="margin-left:auto;color:#1E8E5A;font-weight:800">오늘 출석 완료 ✔</small>' : D.indexOf(today) >= 0 ? '<small style="margin-left:auto;color:#E95721;font-weight:800">오늘 수업일 · 도장을 찍어 주세요</small>' : "") + "</div>" +
+  return '<div class="card" data-att="1"><div class="att-heading"><b>' + (now.getMonth() + 1) + '월 출석 도장</b><span class="att-count">' + n + ' <small>/ ' + D.length + '회</small></span></div>' +
     attToday(today, D, P) +
     '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:8px;margin-top:10px">' + D.map(function (d) {
       var p = P["att:" + d], dt = new Date(d + "T00:00:00"), fut = d > today, on = d === today;
-      return '<button data-attd="' + d + '"' + (fut ? " disabled" : "") + ' style="aspect-ratio:1;border-radius:50%;border:2px ' + (p ? "solid #E0322B" : on ? "solid #E95721" : "dashed #C9CFDA") + ";background:" + (p ? "#FFF0EE" : "#fff") + ";padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:" + (fut ? ".6" : "1") + ";min-width:0;width:100%;box-sizing:border-box" + ';position:relative">' +
+      return '<button type="button" class="att-day' + (on ? ' is-today' : '') + (p ? ' is-stamped' : '') + '" data-attd="' + d + '"' + (on ? ' aria-current="date"' : '') + (fut ? " disabled" : "") + ' style="aspect-ratio:1;border-radius:50%;border:2px ' + (p ? "solid #E0322B" : on ? "solid #E95721" : "dashed #C9CFDA") + ";background:" + (p ? "#FFF0EE" : "#fff") + ";padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:" + (fut ? ".6" : "1") + ";min-width:0;width:100%;box-sizing:border-box" + ';position:relative">' +
         '<span style="font-size:12px;font-weight:800;color:#33404F">' + (dt.getMonth() + 1) + "/" + dt.getDate() + "(" + W[dt.getDay()] + ")</span>" +
         (p ? '<span style="font-size:20px;line-height:1.1;color:#E0322B;font-weight:900;transform:rotate(-12deg)">출석</span><span style="font-size:10.5px;font-weight:800;color:#E0322B;white-space:nowrap">' + attShort(+p[0]) + "</span>" : '<span style="font-size:18px;color:#C9CFDA">' + (fut ? "·" : "＋") + "</span>") + "</button>";
     }).join("") + "</div>" +
-    '<p style="margin:8px 2px 0;font-size:13px;font-weight:700;color:#33404F">수업한 날을 누르고 몇 시 수업에 참석했는지 고르면 도장이 찍혀요.</p></div>';
+    '<p class="att-help">지난 수업도 날짜를 눌러 출석을 기록할 수 있어요.</p></div>';
 }
 function attBind() {
   if (!window.attPopHook) { window.attPopHook = 1; window.addEventListener("hashchange", attPopX); }
@@ -100,3 +101,4 @@ window.MKST_PATCHES = (window.MKST_PATCHES || []).concat([
 ["dgInject(html); nmInject(html); }", "dgInject(html); nmInject(html); attInject(html); }"]
 ]);
 })();
+

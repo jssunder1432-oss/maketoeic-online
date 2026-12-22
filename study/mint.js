@@ -181,6 +181,9 @@
       else if(row.hasAttribute('data-sp')||route==='#/spay')kind='pay';
       else if(row.dataset.mkgo)kind=row.dataset.mkgo==='LC'?'head':'book';
       else if(roomIcons[route])kind=roomIcons[route];
+      else if(route==='#/eb/note')kind='note';
+      else if(route==='#/eb/voc')kind='star';
+      else if(row.id==='eb-pdf')kind='pdf';
       else if(route==='#/dict')kind='mic';
       else if(route==='#/tbl'||route==='#/rec')kind='video';
       else if(route==='#/mk')kind='note';
@@ -194,6 +197,15 @@
         return;
       }
       row.classList.add('mt-entry','mi-extra');
+      if(route==='#/eb/note'||route==='#/eb/voc'||row.id==='eb-pdf'||/^이어 보기/.test(title)){
+        row.classList.add('mt-resource');
+        if(/^이어 보기/.test(title))row.classList.add('mt-resume');
+        var hint=row.querySelector('.t small');
+        if(hint&&route==='#/eb/note')hint.textContent='캡처한 필기를 날짜별로 모아 PDF로 저장';
+        if(hint&&route==='#/eb/voc')hint.textContent='저장한 단어 복습 · PDF 저장과 공유';
+        if(hint&&row.id==='eb-pdf')hint.textContent='필요한 쪽만 선택해 PDF로 저장';
+        b.querySelectorAll('svg').forEach(function(svg){svg.remove()});
+      }
       if(row.hasAttribute('data-pick')&&row.querySelector('.t').textContent.includes('이번 달'))row.classList.add('mi-current');
       stripPrefix(b);
       pill.insertAdjacentHTML('afterbegin',ic(kind,24));
@@ -474,3 +486,4 @@
   if(document.body){collectUI(document.body);decoSoon();}
   mo.observe(document.documentElement, { childList: true, characterData:true, subtree: true, attributes: true, attributeFilter: ["style"] });
 })();
+
