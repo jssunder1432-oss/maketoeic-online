@@ -143,7 +143,7 @@ var EB_CSS = `
 .mkst .eb-side .bd .qh{display:block;margin:14px 0 2px;font-weight:900;color:#C2410C}
 @media (min-width:900px){.mkst.eb-sideon .wrap,.mkst.eb-sideon main{margin-right:470px}}
 `;
-function ebOnPg() { return /^#\/eb\/b/.test(location.hash) || !!document.querySelector(".mkst .st-ink"); }
+function ebOnPg() { return /^#\/eb\/(b|[rl]\d)/.test(location.hash) || !!document.querySelector(".mkst .st-ink"); }
 function ebPg(p) { return typeof p === "string" && isNaN(+p) ? p : p + "쪽"; }
 function ebStyle() { if (!document.getElementById("eb-css")) { var s = document.createElement("style"); s.id = "eb-css"; s.textContent = EB_CSS; document.head.appendChild(s); } }
 // 목차 보기: #/eb  (지금 학습실 LC/RC 파트만)
