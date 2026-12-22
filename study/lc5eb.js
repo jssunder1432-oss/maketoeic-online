@@ -54,6 +54,39 @@ function lc5Quiz(n, d, st, box) {
     box.querySelectorAll("details [data-go]").forEach(function (b) { b.onclick = function () { go(b.dataset.go); }; });
   }
 }
+// 문제집 전자책 l6 (2026-12-22): 문제만 모은 쪽 — ▶는 시험처럼 문제 읽기·쉬는 시간까지, 채점 뒤 해설 쪽(l5)·해설강의로 연결
+function lc6Rd(n) { var R = window.MKST_LC6 || {}; for (var r in R) if (n >= R[r].s && n <= R[r].e) return +r; return 1; }
+function lc6Sum(r) { var R = (window.MKST_LC6 || {})[r], o = { ok: 0, n: 0, pg: 0, all: R ? R.e - R.s + 1 : 0 }; if (R) for (var i = R.s; i <= R.e; i++) { var v = String(ls("lc6s:" + i) || "").split("/"); if (v.length === 2) { o.ok += +v[0]; o.n += +v[1]; o.pg++; } } return o; }
+function lc6Quiz(n, d, st, box) {
+  var ov = app.querySelector("#eb-ov"), m = EB.meta.l6, r = lc6Rd(n); if (!ov || !m) return;
+  ov.querySelectorAll(".lc5p").forEach(function (x) { x.remove(); });
+  function off() { app.querySelectorAll(".lc5p.on").forEach(function (x) { x.classList.remove("on"); x.textContent = "▶"; }); }
+  (d.sp || []).forEach(function (P, i) {
+    var b = document.createElement("button"), key = "l6:" + n + ":" + i; b.type = "button"; b.className = "lc5p"; b.textContent = "▶"; b.setAttribute("aria-label", r + "회 " + P[3] + " 듣기");
+    b.style.left = P[0] * 100 + "%"; b.style.top = P[1] * 100 + "%"; if (n !== (window.MKST_LC6[r] || {}).s) b.style.transform = "none";
+    if (LC5_SEE.on === key) { b.classList.add("on"); b.textContent = "■"; }
+    b.onclick = function (e) {
+      e.stopPropagation(); var on = b.classList.contains("on"); off(); LC5_SEE.on = ""; var s = app.querySelector("#eb-tstop"); if (s) s.click(); EBP.stop++; stopPlay(); if (on) return;
+      LC5_SEE.on = key; b.classList.add("on"); b.textContent = "■";
+      ebPlay(m, d.a[P[2]], function () { if (LC5_SEE.on === key) { LC5_SEE.on = ""; off(); } });
+    };
+    ov.appendChild(b);
+  });
+  var ok = 0; d.q.forEach(function (q, i) { if (st.p[i] === q.a) ok++; });
+  if (st.g) ls("lc6s:" + n, ok + "/" + d.q.length); else if (ls("lc6s:" + n)) ls("lc6s:" + n, "");
+  var S = lc6Sum(r), tip = box.querySelector(".eb-qz .eb-tip");
+  if (tip) tip.innerHTML = (st.g ? "채점했어요. 틀린 문제는 아래에서 <b>해설</b>과 <b>해설강의</b>를 보세요." : "▶를 누르면 시험처럼 문제 읽기와 쉬는 시간까지 나와요. <b>A B C D</b>로 답을 고른 뒤 맨 아래 <b>제출하고 채점하기</b>를 누르세요.") + (S.pg ? "<br><b>" + r + "회 점수</b> " + S.ok + " / " + S.n + " (채점한 쪽 " + S.pg + " / " + S.all + ")" : "");
+  if (!st.g) return;
+  var D = box.querySelectorAll(".eb-qz details");
+  D.forEach(function (x, i) {
+    var q = +d.q[i].n, pg = d.ex[i], v = (((window.MKST_LC5EB || {}).pq || {})[pg] || []).filter(function (y) { var a = String(y[1]).match(/\d+/g) || []; return q >= +a[0] && q <= +(a[1] || a[0]); })[0];
+    if (!v) { var Lr = lc5L().filter(function (y) { return y.r === r; })[0]; if (Lr) Lr.l.forEach(function (y, k) { var a = String(y.q).match(/\d+/g) || []; if (q >= +a[0] && q <= +(a[1] || a[0])) v = [r, y.q + "번", k]; }); }
+    x.insertAdjacentHTML("beforeend", '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="btn sm ghost" data-l5="' + pg + '" style="color:#5B2A86;border-color:#5B2A86">📖 정답 · 해설 쪽</button>' + (v ? '<button class="btn sm ghost" data-go="#/lc5/' + v[0] + "/" + v[2] + '" style="color:#5B2A86;border-color:#5B2A86">🎬 해설강의</button>' : "") + '</div>');
+  });
+  var h = D[0] && D[0].parentNode; if (h) { h.querySelector("b").textContent = "문제별 결과 · 해설"; h.querySelector("p").textContent = "문제 번호를 누르면 해설 쪽과 해설강의 버튼이 나와요."; }
+  box.querySelectorAll("details [data-go]").forEach(function (b) { b.onclick = function () { go(b.dataset.go); }; });
+  box.querySelectorAll("[data-l5]").forEach(function (b) { b.onclick = function () { LC5_SEE[+b.dataset.l5] = true; go("#/eb/l5/" + b.dataset.l5); }; });
+}
 function viewLearn() {
 */});
 (function () { var c = document.createElement("style"); c.textContent = ".mkst .lc5q .eb-w,.mkst .lc5q .eb-ft,.mkst .lc5q .eb-tp{display:none!important}.mkst .lc5p{position:absolute;z-index:4;width:3.2cqw;height:auto!important;min-width:0;min-height:0;aspect-ratio:1;padding:0;border:0;border-radius:50%;background:#E95721;color:#fff;font-size:max(7px,1.3cqw);line-height:1;transform:translateY(-14%);cursor:pointer}.mkst .lc5p.on{background:#C8202B}"; document.head.appendChild(c); })();
@@ -62,12 +95,12 @@ window.MKST_PATCHES = (window.MKST_PATCHES || []).concat([
 // 정답 버튼 · 문제 쪽 그림 (2026-12-22)
 ["<img id=\"eb-img\" alt=\"${n}쪽\" src=\"${EB_BASE + id}/i/${n}.webp?v=", "<img id=\"eb-img\" alt=\"${n}쪽\" src=\"${EB_BASE + id}/i/${n}${lc5Img(id, n)}.webp?v="],
 ["pre.src = EB_BASE + id + \"/i/\" + (n + 1) + \".webp?v=\"", "pre.src = EB_BASE + id + \"/i/\" + (n + 1) + lc5Img(id, n + 1) + \".webp?v=\""],
-["    // 쪽 위 문제 옆 정답 칸 (같은 답과 연결)\n", "    if (id === \"l5\") lc5Quiz(n, d, st, box);\n    // 쪽 위 문제 옆 정답 칸 (같은 답과 연결)\n"],
+["    // 쪽 위 문제 옆 정답 칸 (같은 답과 연결)\n", "    if (id === \"l5\") lc5Quiz(n, d, st, box); else if (id === \"l6\") lc6Quiz(n, d, st, box);\n    // 쪽 위 문제 옆 정답 칸 (같은 답과 연결)\n"],
 ["pg.querySelectorAll(\".eb-qo button,.eb-qc\")", "pg.querySelectorAll(\".eb-qo button,.eb-qc,.lc5p\")"],
 // 책 id l5는 Season과 상관없이 열기
 ['var ser = curSer(), bk = ebBooks(ser).filter(function (b) { return b.id === id; })[0];',
- 'var ser = curSer(), bk = (id === "l5" ? [{ id: "l5", nm: "LC 모의고사", sub: "1~5회 정답·해설" }] : ebBooks(ser)).filter(function (b) { return b.id === id; })[0];'],
+ 'var ser = curSer(), bk = (id === "l5" ? [{ id: "l5", nm: "LC 모의고사", sub: "1~5회 정답·해설" }] : id === "l6" ? [{ id: "l6", nm: "LC 모의고사 문제집", sub: "1~5회 문제" }] : ebBooks(ser)).filter(function (b) { return b.id === id; })[0];'],
 // 목차·뒤로 → LC 모의고사 화면
-['go(ls("eball") === "1" ? "#/eb/all/" + ser : "#/eb"); }; });', 'go(id === "l5" ? "#/lc5" : ls("eball") === "1" ? "#/eb/all/" + ser : "#/eb"); }; });'],
+['go(ls("eball") === "1" ? "#/eb/all/" + ser : "#/eb"); }; });', 'go(/^l\\d/.test(id) ? "#/lc5" : ls("eball") === "1" ? "#/eb/all/" + ser : "#/eb"); }; });'],
 ]);
 })();
