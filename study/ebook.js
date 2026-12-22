@@ -9,8 +9,16 @@ function T(f) { var s = f.toString(); return s.slice(s.indexOf("/*") + 2, s.last
 var FN = T(function () {/*// 교재 전자책 — study/ebook.js
 var EB_BASE = "/study/eb/";
 var EB_PDF = { 1: [["s1_book", "시즌1 수업교재 PDF", "메이크토익_시즌1_수업교재.pdf", "20MB"], ["s1_ans", "시즌1 해설지 PDF", "메이크토익_시즌1_해설지.pdf", "23MB"]], 2: [["s2_book", "시즌2 수업교재 PDF", "메이크토익_시즌2_수업교재.pdf", "38MB"], ["s2_ans", "시즌2 해설지 PDF", "메이크토익_시즌2_해설지.pdf", "23MB"]], 3: [["s3_book", "시즌3 수업교재 PDF", "메이크토익_시즌3_수업교재.pdf", "52MB"], ["s3_ans", "시즌3 해설지 PDF", "메이크토익_시즌3_해설지.pdf", "22MB"]] };
+// 풀패키지(rcmock) 학생: RC 모의고사 교재 · 해설지 PDF (2026-12-22)
+var EB_RMSZ = {"1": ["3MB", "9MB"], "2": ["3MB", "3MB"], "3": ["3MB", "8MB"]};
+function ebRmPdf(ser) {
+  var c = (S.profile || {}).cats || [], Z = EB_RMSZ[ser];
+  if (!Z || !(isOwner() || (hasRcm() && c.indexOf("rcmock") >= 0))) return "";
+  return `<div class="eb-fd" id="eb-rmpdf"><b>📁 RC 모의고사 PDF 받기 <small>Season ${ser} · 풀패키지</small></b>${[["book", "교재", "#172844"], ["ans", "해설지", "#1E8E5A"]].map(function (f, i) { return `<a class="row" href="${EB_BASE}files/rm${ser}_${f[0]}.pdf?v=1222" download="메이크토익_RC기출모의고사_시즌${ser}_${f[1]}.pdf"><span class="pill" style="background:${f[2]};color:#fff">${f[1]}</span><span class="t"><b>RC 기출모의고사 시즌${ser} ${f[1]} PDF</b><small>1~10회 · ${Z[i]} · 누르면 내려받아요</small></span>⬇</a>`; }).join("")}</div>`;
+}
 function ebPdfFolder(ser) {
-  if (ls("ebtab") === "1" || ls("ebtab") === "2") return ""; // 기초 RC 입문·풀패키지 전자책에는 시즌 교재 PDF 안 보임 (2026-12-11)
+  if (ls("ebtab") === "2") return ebRmPdf(ser);
+  if (ls("ebtab") === "1") return ""; // 기초 RC 입문·풀패키지 전자책에는 시즌 교재 PDF 안 보임 (2026-12-11)
   var F = EB_PDF[ser] || []; if (!F.length) return "";
   return `<div class="eb-fd"><b>📁 원본 PDF 받기 <small>Season ${ser}</small></b>${F.map(function (f) { return `<a class="row" href="${EB_BASE}files/${f[0]}.pdf?v=1217d" download="${esc(f[2])}"><span class="pill" style="background:${/ans/.test(f[0]) ? "#1E8E5A" : "#172844"};color:#fff">${/ans/.test(f[0]) ? "해설" : "교재"}</span><span class="t"><b>${esc(f[1])}</b><small>${f[3]} · 누르면 내려받아요</small></span>⬇</a>`; }).join("")}</div>`;
 }
