@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>메이크토익 학습실 · MAKE TOEIC</title>
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="theme-color" content="#14264A">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/app/icon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="/app/icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -28,16 +28,46 @@ html,body{margin:0;background:#F5F7FB}
 <link rel="stylesheet" href="theme.css?v=202612181920">
 <link rel="stylesheet" href="mint.css?v=202612182205">
 <script src="mint.js?v=202612181920"></script>
+<style>
+/* Study-wide navigation and page introductions */
+html body .mk-top.mk-global{background:#fff!important;border-bottom:1px solid #e2e7ef!important;box-shadow:0 2px 10px #10244305!important;padding:calc(9px + env(safe-area-inset-top)) 16px 9px}
+html body .mk-top.mk-global .mk-brand{display:grid;gap:2px;line-height:1.05;color:#112442;font-weight:850;font-size:15px;letter-spacing:-.045em}
+.mk-global .mk-brand b{font-size:18px;letter-spacing:-.035em;font-weight:900}
+.mk-global .mk-brand em{font-style:normal;color:#f05b22}
+html body .mk-top.mk-global .mk-btns{gap:5px}
+html body .mk-top.mk-global .mk-btns a.q{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 8px!important;font-size:15px!important;font-weight:750;letter-spacing:-.035em;color:#122542!important;background:transparent!important;border:0!important;border-radius:10px!important;box-shadow:none!important}
+html body .mk-top.mk-global .mk-btns a.q svg{color:inherit!important;width:18px;height:18px;margin-right:5px}
+html body .mk-top.mk-global .mk-btns a.q:active{background:#fff0e7!important;color:#ae4015!important}
+html body .mkst .wrap>.top:has(.tt){background:white!important;border:1px solid #e0e6ee!important;border-radius:16px!important;padding:6px!important;gap:7px;box-shadow:0 2px 8px #10284b04!important}
+html body .mkst .wrap>.top .tt{font-size:clamp(15px,4.1vw,17px)!important;line-height:1.35;letter-spacing:-.035em;color:#132743!important;text-align:center!important;font-weight:800}
+html body .mkst .wrap>.top button.back{border:0!important;background:#f0f3f8!important;color:#142a47!important;box-shadow:none!important;min-height:40px;min-width:58px;padding:8px 10px!important;border-radius:11px!important;font-weight:750;justify-content:center}
+html body .mkst .wrap>.top button.back svg{color:inherit!important}
+html body .mkst .wrap>.top button.back:active{background:#ffede3!important;color:#ab3f13!important}
+html body .mkst .wrap:has(#eb-sc)>.top:has(.tt){border-radius:16px 16px 0 0!important}
+html body .mkst .wrap:has(#eb-sc)>.top::after{background:linear-gradient(90deg,#f25a20 var(--ebp,0%),#e6ebf2 var(--ebp,0%))!important}
+html body .mkst .wrap .card.hero:not(.mk-select-intro){background:linear-gradient(112deg,#fff 54%,#f4f7fc)!important;border:1px solid #dfe5ed!important;border-radius:19px!important;padding:clamp(16px,4.8vw,22px)!important;color:#112544!important;box-shadow:0 4px 14px #14264a08!important}
+html body .mkst .wrap .card.hero:after,html body .mkst .wrap .card.hero>img.logo{display:none!important}
+html body .mkst .wrap .card.hero:not(.mk-select-intro) :is(.kicker,h1,p){max-width:100%!important;overflow-wrap:anywhere;word-break:keep-all}
+html body .mkst .wrap .card.hero:not(.mk-select-intro) .kicker{font-size:13px;line-height:1.45;display:flex;align-items:center;gap:7px;letter-spacing:.015em;color:#b74316!important;font-weight:800}
+.mkst .wrap .card.hero:not(.mk-select-intro) .kicker:before{content:"";width:6px;height:6px;flex:none;border-radius:50%;background:#fa5b20}
+html body .mkst .wrap .card.hero:not(.mk-select-intro) :is(h1,h2,h3,.big){color:#112544!important;letter-spacing:-.04em}
+html body .mkst .wrap .card.hero:not(.mk-select-intro) h1{font-size:clamp(20px,5.55vw,27px);line-height:1.32;margin:7px 0 0;font-weight:840;text-wrap:balance}
+html body .mkst .wrap .card.hero:not(.mk-select-intro) p{font-size:clamp(14px,3.7vw,15px);letter-spacing:-.02em;line-height:1.58;color:#506077!important;margin:9px 0 0;text-wrap:pretty}
+html body .mkst .wrap .card.hero p :is(b,strong){color:#142b4a!important}
+html body .mkst .wrap .card.hero .dday{display:inline-block;color:#9c390e!important;background:#fff0e7!important;border:1px solid #ffddca!important;margin-top:12px}
+html body .mkst .wrap .card.hero .btn.ghost{background:#eff3fa!important;color:#132743!important;border-color:#dae1ee!important}
+@media(max-width:360px){html body .mk-top.mk-global{padding-left:12px;padding-right:10px}.mk-global .mk-brand b{font-size:16px}html body .mk-top.mk-global .mk-btns a.q{font-size:14px!important;padding:0 5px!important}html body .mkst .wrap>.top button.back{min-width:49px;padding:7px!important}}
+</style>
 </head>
 <body>
-<header class="mk-top"><div><a href="/"><small>MAKE TOEIC ONLINE</small>메이크토익 학습실</a><span class="mk-btns"><a class="q mk-main" href="/">메인</a><a class="q" href="https://open.kakao.com/o/su9VbJTi" target="_blank" rel="noopener">문의</a></span></div></header>
+<header class="mk-top mk-global"><div><a class="mk-brand" href="/" aria-label="메이크토익 학습실"><b>MAKE <em>TOEIC</em></b>학습실</a><span class="mk-btns"><a class="q mk-main" href="/">메인</a><a class="q" href="https://open.kakao.com/o/su9VbJTi" target="_blank" rel="noopener">문의</a></span></div></header>
 <script>
 /* 패치 파일은 폰 브라우저 캐시를 타지 않게 매번 새로 받는다 (순서대로 실행) */
 (function(){var F=["lc-splay.js","p2cut.js","lcvid-data.js","lcvid.js","area.js","vocafix.js","alec.js","alecvid-data.js","agvid-data.js","alecvid.js","pay.js","lcpage-data.js","lcpage.js","alecpage-data.js","alecpage.js","speed.js","season.js","tblec-data.js","tb2-data.js","tblec.js","onote-core.js","onote.js","ot.js","daily.js","ebook.js","ebvid-data.js","ebvid.js","lcdl.js","hw.js","lcpdf.js","stfx.js","ytguard.js","nmeb.js","basic.js","att.js","notice.js","spay.js","expay.js","uselog.js","ybm.js","exam.js","lcmenu.js","wave.js","tbau-data.js","tbau.js","player.js","recctl.js","lcfold.js","lcjump-data.js","lcjump.js","homebtn.js","lcrate.js","rcmock-data.js","rcmock.js","roomtop.js","rcbasic-data.js","rcbasic-eb.js","thvid-data.js","rcbasic.js","vocaroom-data.js","vocatype-data.js","vocaroom.js","lc5-data.js","lc5room.js","freeroom.js","lc5eb-data.js","lc5eb.js","p2vq.js","lcland.js","mkpkg.js","ebnote.js","lcwrong.js","live.js","dict-data.js","lcseg-data.js","dict.js","wpclass.js","weakpick.js","wpfix.js","vocx.js","fab.js","realmode.js","qask.js"],t=Date.now();
 window.MKST_PATCH_READY=Promise.all(F.map(function(f){return fetch(f+"?t="+t,{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).catch(function(){return ""})})).then(function(ts){ts.forEach(function(x){try{(0,eval)(x)}catch(e){}})});
 window.addEventListener("pageshow",function(e){if(e.persisted)location.reload();});
 /* 새 버전이 올라가면(ver.txt) 열려 있던 화면도 자동으로 새로 받기 */
-var BUILD="202612221151";window.MKST_BUILD=BUILD;function chk(){fetch("ver.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(!v||v===BUILD)return;try{if(sessionStorage.getItem("mkst:rl")===v)return;sessionStorage.setItem("mkst:rl",v)}catch(e){}location.replace(location.pathname+"?v="+v+location.hash)}).catch(function(){})}
+var BUILD="202612221151-headers1";window.MKST_BUILD=BUILD;function chk(){fetch("ver.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(!v||v===BUILD)return;try{if(sessionStorage.getItem("mkst:rl")===v)return;sessionStorage.setItem("mkst:rl",v)}catch(e){}location.replace(location.pathname+"?v="+v+location.hash)}).catch(function(){})}
 chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});window.addEventListener("hashchange",chk);})();
 </script>
 <div id="mk-host"><p id="mk-load">학습실을 불러오는 중…</p></div>
