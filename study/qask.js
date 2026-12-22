@@ -11,10 +11,10 @@ st.textContent = [
   "#mk-qask .bg{position:absolute;inset:0;background:rgba(15,25,45,.45)}",
   "#mk-qask .pn{position:relative;box-sizing:border-box;width:100%;max-width:560px;max-height:88vh;overflow:auto;background:#fff;border-radius:20px 20px 0 0;padding:18px 18px calc(20px + env(safe-area-inset-bottom))}",
   "#mk-qask .hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}#mk-qask .hd b{font-size:19px}",
-  "#mk-qask .x{border:0;background:#EEF2F8;color:#172844;font:800 14px/1 inherit;font-family:inherit;border-radius:10px;padding:10px 13px}",
+  "#mk-qask .x{border:0;background:#EEF2F8;color:#172844;font-size:14px;font-weight:800;font-family:inherit;border-radius:10px;padding:10px 13px}",
   "#mk-qask label{display:block;font-size:14px;font-weight:800;margin:12px 0 6px}",
   "#mk-qask .nm{background:#EEF2F8;border-radius:12px;padding:13px;font-size:17px;font-weight:800}",
-  "#mk-qask input,#mk-qask textarea{box-sizing:border-box;width:100%;border:1.5px solid #C9D3E3;border-radius:12px;padding:12px;font:500 16px/1.5 inherit;font-family:inherit;color:#172844;background:#fff}",
+  "#mk-qask input,#mk-qask textarea{box-sizing:border-box;width:100%;border:1.5px solid #C9D3E3;border-radius:12px;padding:12px;font-size:16px;line-height:1.5;font-family:inherit;color:#172844;background:#fff}",
   "#mk-qask textarea{min-height:92px;resize:vertical}",
   "#mk-qask .go{display:block;margin-top:16px;background:#FEE500;color:#191919;text-align:center;font-size:17px;font-weight:800;text-decoration:none;border-radius:14px;padding:16px}",
   "#mk-qask p{margin:10px 0 0;font-size:14px;line-height:1.55;color:#172844}"
