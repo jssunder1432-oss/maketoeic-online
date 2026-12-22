@@ -111,28 +111,35 @@ function gnPdf(o) {
       x.save(); x.globalAlpha = 0.55; x.fillStyle = "#FFE16A"; ebRR(x, X + a - 3, Y - 22, ww + 6, 30, 8); x.fill(); x.restore();
     }
     newPage(true);
-    // 1) 단어 카드
+    // 1) 단어 카드 — 2단 (2026-12-22): 두 단 중 덜 찬 쪽에 차례로 놓고, 카드는 쪽·단 사이에서 잘리지 않는다
+    var GAP = 28, cw = Math.floor((PW - 2 * M - GAP) / 2), YC = [y, y];
     V.forEach(function (v, i) {
-      var cw = PW - 2 * M, mnL = wrapW((v.mn || "") + (v.bs && v.bs !== v.w ? "   (원형 " + v.bs + ")" : ""), cw - 330, B(400, 30));
-      var sL = v.s ? wrapW(v.s, cw - 130, B(400, 26)) : [];
-      var h = 70 + Math.max(1, mnL.length) * 40 + (sL.length ? sL.length * 36 + 80 : 0) + 30;
-      if (y + h > PH - 90) newPage(false);
-      var c = TAB[i % TAB.length];
-      x.save(); x.shadowColor = "rgba(38,52,79,.10)"; x.shadowBlur = 14; x.shadowOffsetY = 4; ebRR(x, M, y, cw, h, 26); x.fillStyle = "#fff"; x.fill(); x.restore();
-      x.fillStyle = c; ebRR(x, M, y, 18, h, 9); x.fill();
-      x.fillStyle = "#5B6573"; x.font = H(700, 26); x.fillText(String(i + 1).padStart(2, "0"), M + 34, y + 52);
-      x.fillStyle = INK; x.font = H(700, 46); x.fillText(v.w || "", M + 84, y + 56);
-      var wW = x.measureText(v.w || "").width;
-      if (v.ps) { x.font = B(400, 24); var pw = x.measureText(v.ps).width + 28; x.fillStyle = c; ebRR(x, M + 100 + wW, y + 26, pw, 38, 19); x.fill(); x.fillStyle = INK; x.fillText(v.ps, M + 114 + wW, y + 54); }
-      x.fillStyle = "#33404F"; x.font = B(400, 22); x.textAlign = "right"; x.fillText((v.b || "") + (v.p ? " · " + ebPg(v.p) : ""), M + cw - 28, y + 50); x.textAlign = "left";
-      var yy = y + 104; x.fillStyle = INK; x.font = B(400, 30); mnL.forEach(function (t) { x.fillText(t, M + 84, yy); yy += 40; });
-      if (sL.length) {
-        yy += 4; x.fillStyle = "#F7F4EC"; ebRR(x, M + 40, yy - 8, cw - 70, sL.length * 36 + 62, 16); x.fill();
-        x.fillStyle = "#D9603B"; x.font = H(700, 26); x.fillText("✎ 단어가 나온 지문", M + 62, yy + 24);
-        var sy = yy + 62; sL.forEach(function (t) { var X0 = M + 62; hiWord(t, v.w, X0, sy, B(400, 26)); x.fillStyle = "#26344F"; x.font = B(400, 26); x.fillText(t, X0, sy); sy += 36; });
+      var tw = cw - 58, src = (v.b || "") + (v.p ? " · " + ebPg(v.p) : "");
+      x.font = H(700, 42); var wL = wrapW(v.w || "", tw - 46, H(700, 42)), lastW = x.measureText(wL[wL.length - 1]).width;
+      x.font = B(400, 22); var pw = v.ps ? Math.min(tw, x.measureText(v.ps).width + 26) : 0, inl = pw && 46 + lastW + 14 + pw <= tw;
+      var mnL = wrapW((v.mn || "") + (v.bs && v.bs !== v.w ? "  (원형 " + v.bs + ")" : ""), tw, B(400, 28));
+      var sL = v.s ? wrapW(v.s, tw - 28, B(400, 23)) : [], scL = src ? wrapW(src, tw, B(400, 19)) : [];
+      var h = 20 + wL.length * 48 + (pw && !inl ? 44 : 0) + 10 + mnL.length * 37 + (sL.length ? sL.length * 32 + 32 : 0) + scL.length * 26 + 22;
+      var c2 = YC[1] < YC[0] ? 1 : 0;
+      if (YC[c2] + h > PH - 90) { c2 = 1 - c2; if (YC[c2] + h > PH - 90) { newPage(false); YC = [y, y]; c2 = 0; } }
+      var X = M + c2 * (cw + GAP), Y = YC[c2], L0 = X + 36, c = TAB[i % TAB.length];
+      x.save(); x.shadowColor = "rgba(38,52,79,.10)"; x.shadowBlur = 14; x.shadowOffsetY = 4; ebRR(x, X, Y, cw, h, 22); x.fillStyle = "#fff"; x.fill(); x.restore();
+      x.fillStyle = c; ebRR(x, X, Y, 14, h, 7); x.fill();
+      x.fillStyle = "#33404F"; x.font = H(700, 24); x.fillText(String(i + 1).padStart(2, "0"), L0, Y + 54);
+      var yy = Y + 20; x.fillStyle = INK; x.font = H(700, 42); wL.forEach(function (t) { x.fillText(t, L0 + 46, yy + 36); yy += 48; });
+      if (pw) {
+        var px = inl ? L0 + 46 + lastW + 14 : L0, py = inl ? yy - 46 : yy + 4;
+        x.fillStyle = c; ebRR(x, px, py, pw, 34, 17); x.fill(); x.fillStyle = INK; x.font = B(400, 22); x.fillText(v.ps, px + 13, py + 25, pw - 20); if (!inl) yy += 44;
       }
-      y += h + 22;
+      yy += 10; x.fillStyle = INK; x.font = B(400, 28); mnL.forEach(function (t) { x.fillText(t, L0, yy + 28); yy += 37; });
+      if (sL.length) {
+        yy += 8; x.fillStyle = "#F7F4EC"; ebRR(x, L0 - 6, yy, tw + 12, sL.length * 32 + 16, 12); x.fill();
+        var sy = yy + 30; sL.forEach(function (t) { hiWord(t, v.w, L0 + 8, sy, B(400, 23)); x.fillStyle = "#26344F"; x.font = B(400, 23); x.fillText(t, L0 + 8, sy); sy += 32; }); yy += sL.length * 32 + 24;
+      }
+      x.fillStyle = "#33404F"; x.font = B(400, 19); scL.forEach(function (t) { x.fillText(t, L0, yy + 20); yy += 26; });
+      YC[c2] += h + 20;
     });
+    if (V.length) y = Math.max(YC[0], YC[1]) + 10;
     // 2) 그날 찍은 쪽 캡처 (필기 노트)
     if (N.length) {
       if (V.length) { if (y + 760 > PH - 90) newPage(false); tape(M, y + 4, 260, "#C9E4C5", -0.03); x.fillStyle = INK; x.font = H(700, 40); x.fillText("📸 오늘 찍은 쪽", M + 16, y + 40); y += 86; }
@@ -172,8 +179,16 @@ function vxFontBind() {
   app.querySelectorAll("[data-vxf]").forEach(function (b) { b.onclick = function () { try { ls("vxfont", b.dataset.vxf); } catch (e) { } var y = window.scrollY; viewEbVoc(); setTimeout(function () { window.scrollTo(0, y); }, 60); }; });
 }
 // 단어장 화면: 날짜별로 나눠 보여 주고, 날짜마다 '그날 단어 + 그날 캡처' PDF
+function vxStyle() {
+  if (document.getElementById("vx-css")) return; var st = document.createElement("style"); st.id = "vx-css";
+  st.textContent = ".mkst .vx-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.mkst .vx-c{box-sizing:border-box;min-width:0;display:flex;flex-direction:column;border:1.5px solid #D9E1EE;border-radius:14px;background:#fff;padding:10px;cursor:pointer;overflow-wrap:anywhere;-webkit-tap-highlight-color:transparent;touch-action:manipulation}.mkst .vx-c.on{border-color:#E95721;background:#FFF4EC}" +
+    ".mkst .vx-w{display:flex;align-items:flex-start;justify-content:space-between;gap:6px}.mkst .vx-w b{font-size:18px;line-height:1.3;color:#172844;min-width:0}.mkst .vx-w i{font-style:normal;font-size:16px;flex:none;color:#E95721}.mkst .vx-p{align-self:flex-start;margin-top:4px;padding:2px 7px;border-radius:6px;background:#FFF0E8;color:#A23917;font-size:12.5px;font-weight:800;word-break:keep-all}" +
+    ".mkst .vx-m{margin-top:5px;font-size:15px;line-height:1.45;color:#1F2937;word-break:keep-all}.mkst .vx-m small{color:#33404F}.mkst .vx-s{margin-top:7px;background:#FBF8F1;border-left:3px solid #F2A385;border-radius:7px;padding:6px 8px;font-size:13px;line-height:1.5;color:#26344F}" +
+    ".mkst .vx-f{margin-top:auto;padding-top:8px;display:flex;align-items:flex-end;justify-content:space-between;gap:6px}.mkst .vx-f small{font-size:12px;line-height:1.35;color:#33404F;min-width:0;word-break:keep-all}.mkst .vx-f button{flex:none;display:inline-flex;align-items:center;gap:3px;min-height:34px;border:1px solid #D5DCE6;border-radius:8px;background:#fff;color:#8F3A37;padding:4px 7px;font-size:12px}.mkst .vx-f button svg{width:13px;height:13px;margin:0}@media(min-width:760px){.mkst .vx-w b{font-size:21px}.mkst .vx-m{font-size:16px}.mkst .vx-s{font-size:14.5px}}";
+  document.head.appendChild(st);
+}
 function viewEbVoc() {
-  ebStyle(); var L = ebVoc();
+  ebStyle(); vxStyle(); var L = ebVoc();
   render(topbar("내 단어장") + '<div class="empty">불러오는 중…</div>'); bindCommon();
   (typeof ebNotes === "function" ? ebNotes() : Promise.resolve([])).catch(function () { return []; }).then(function (NT) {
     var days = {};
@@ -181,19 +196,24 @@ function viewEbVoc() {
     (NT || []).forEach(function (n) { var k = vxDay(n.t); if (days[k]) days[k].n.push(n); });
     var keys = Object.keys(days).sort().reverse();
     render(topbar("내 단어장") +
-      `<div class="card hero"><span class="kicker">교재 전자책 · 학습실 문제 · 모든 교재</span><h1>⭐ 내 단어장 ${L.length}개</h1><p>단어를 누르고 <b>☆ 단어장 저장</b>을 누르면 그 단어가 나온 <b>지문 문장</b>까지 같이 모여요. 날짜마다 <b>그날 단어 + 그날 찍은 쪽 캡처</b>를 한 번에 PDF로 받을 수 있어요.</p></div>` +
+      `<div class="card hero"><span class="kicker">교재 전자책 · 학습실 문제 · 모든 교재</span><h1>⭐ 내 단어장 ${L.length}개</h1><p>단어를 누르고 <b>☆ 단어장 저장</b>을 누르면 그 단어가 나온 <b>지문 문장</b>까지 같이 모여요. 날짜마다 <b>그날 단어 + 그날 찍은 쪽 캡처</b>를 한 번에 PDF로 받을 수 있어요. 아래 단어를 누르면 <b>발음</b>이 나와요.</p></div>` +
       (L.length ? vxFontPick() + `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px"><button class="btn" id="eb-vsend">📤 전체 단어장 PDF 보내기</button><button class="btn ghost" id="eb-vsave">📄 전체 PDF 저장</button></div>` +
         keys.map(function (k) {
           var D = days[k], d = new Date(k + "T00:00:00");
           return `<div class="card" style="padding:10px 12px"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><b style="font-size:17px;color:#172844">📅 ${d.getMonth() + 1}월 ${d.getDate()}일 (${"일월화수목금토"[d.getDay()]})</b><small style="color:#33404F;font-weight:700">단어 ${D.v.length}개 · 캡처 ${D.n.length}장</small></div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0"><button class="btn" data-vday="${k}" data-sh="1" style="font-size:14px">📤 이 날 단어+캡처 PDF</button><button class="btn ghost" data-vday="${k}" style="font-size:14px">📄 PDF 저장</button></div>` +
-            D.v.map(function (o) { var v = o.v; return `<div style="border-top:1px solid #EEF0F4;padding:9px 0;display:flex;gap:8px;align-items:flex-start"><div style="flex:1"><b style="font-size:18px;color:#172844">${esc(v.w)}</b> <b style="color:#C2410C;font-size:13.5px">${esc(v.ps || "")}</b> <span style="font-size:15px">${esc(v.mn || "")}</span>${v.bs && v.bs !== v.w ? ` <small style="color:#33404F">(원형 ${esc(v.bs)})</small>` : ""}` +
-              (v.s ? `<div style="margin-top:5px;background:#FBF8F1;border-left:4px solid #F2A385;border-radius:8px;padding:6px 9px;font-size:14px;line-height:1.55;color:#26344F">${vxHi(v.s, v.w)}</div>` : "") +
-              `<div style="font-size:12.5px;color:#33404F;margin-top:3px">${esc(v.b || "")}${v.p ? " · " + esc(ebPg(v.p)) : ""}</div></div><button data-vd="${o.i}" style="border:1px solid #D5DCE6;border-radius:8px;background:#fff;padding:5px 8px;font-size:12.5px">삭제</button></div>`; }).join("") + `</div>`;
+            `<div class="vx-g">` + D.v.map(function (o) { var v = o.v; return `<div class="vx-c" data-vsay="${esc(v.w)}" role="button" tabindex="0" aria-label="${esc(v.w)} 발음 듣기"><div class="vx-w"><b>${esc(v.w)}</b><i><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500zM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg></i></div>${v.ps ? `<span class="vx-p">${esc(v.ps)}</span>` : ""}<div class="vx-m">${esc(v.mn || "")}${v.bs && v.bs !== v.w ? ` <small>(원형 ${esc(v.bs)})</small>` : ""}</div>` +
+              (v.s ? `<div class="vx-s">${vxHi(v.s, v.w)}</div>` : "") +
+              `<div class="vx-f"><small>${esc(v.b || "")}${v.p ? " · " + esc(ebPg(v.p)) : ""}</small><button data-vd="${o.i}">삭제</button></div></div>`; }).join("") + `</div>` + `</div>`;
         }).join("") + `<div style="display:grid;gap:8px;margin-top:10px"><button class="btn ghost" id="eb-vclr">단어장 비우기</button></div>`
         : `<div class="empty">아직 저장한 단어가 없어요. 교재 쪽이나 문제에서 모르는 단어를 눌러 보세요.</div>`) +
       `<div style="display:grid;gap:8px;margin-top:10px"><button class="btn ghost" data-go="#/eb/note">📒 필기 노트 (캡처 모음)</button><button class="btn ghost" data-go="#/eb${ls("eball") === "1" ? "/all" : ""}">교재 목차로</button></div>`);
     bindCommon();
+    app.querySelectorAll("[data-vsay]").forEach(function (el) {
+      function say() { app.querySelectorAll(".vx-c.on").forEach(function (x) { x.classList.remove("on"); }); el.classList.add("on"); ebSayWord(el.dataset.vsay); setTimeout(function () { el.classList.remove("on"); }, 1600); }
+      el.onclick = function (e) { if (!e.target.closest("button")) say(); };
+      el.onkeydown = function (e) { if (e.target === el && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); say(); } };
+    });
     app.querySelectorAll("[data-vd]").forEach(function (b) { b.onclick = function () { var L2 = ebVoc(); L2.splice(+b.dataset.vd, 1); ls("ebvoc", JSON.stringify(L2)); viewEbVoc(); }; });
     var c = app.querySelector("#eb-vclr"); if (c) c.onclick = function () { if (confirm("저장한 단어를 모두 지울까요?")) { ls("ebvoc", "[]"); viewEbVoc(); } };
     var s1 = app.querySelector("#eb-vsave"), s2 = app.querySelector("#eb-vsend");
