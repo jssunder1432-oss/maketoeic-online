@@ -18,6 +18,7 @@ st.textContent = [
   "#mk-qask .pn{position:relative;box-sizing:border-box;width:100%;max-width:560px;max-height:88vh;overflow:auto;background:#fff;border-radius:20px 20px 0 0;padding:18px 18px calc(20px + env(safe-area-inset-bottom))}",
   "#mk-qask .hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}#mk-qask .hd b{font-size:19px}",
   "#mk-qask .x{border:0;background:#EEF2F8;color:#172844;font-size:14px;font-weight:800;font-family:inherit;border-radius:10px;padding:10px 13px}",
+  "#mk-qask .rn{background:#FFF0E8;border:1.5px solid #E95721;color:#B23A0E;border-radius:12px;padding:11px 13px;font-size:16px;font-weight:800;text-align:center}",
   "#mk-qask label{display:block;font-size:14px;font-weight:800;margin:12px 0 6px}",
   "#mk-qask .nm{background:#EEF2F8;border-radius:12px;padding:13px;font-size:17px;font-weight:800}",
   "#mk-qask input,#mk-qask textarea{box-sizing:border-box;width:100%;border:1.5px solid #C9D3E3;border-radius:12px;padding:12px;font-size:16px;line-height:1.5;font-family:inherit;color:#172844;background:#fff}",
@@ -58,7 +59,7 @@ function capBtn() { return document.querySelector(".mkst .eb-camf") || document.
 function open_(name, auto) {
   var old = document.getElementById("mk-qask"); if (old) old.remove();
   var d = document.createElement("div"); d.id = "mk-qask";
-  d.innerHTML = '<div class="bg"></div><div class="pn" role="dialog" aria-label="카카오톡 질문하기"><div class="hd"><b>카카오톡 질문하기</b><button type="button" class="x">닫기</button></div>' +
+  d.innerHTML = '<div class="bg"></div><div class="pn" role="dialog" aria-label="카카오톡 질문하기"><div class="hd"><b>카카오톡 질문하기</b><button type="button" class="x">닫기</button></div><div class="rn">실명 이름으로만 질문 가능합니다</div>' +
     '<label>이름</label><div class="nm"></div>' +
     '<label for="mk-q1">문제</label><input id="mk-q1" placeholder="예: Season 2 · 교재 45쪽 · 12번" autocomplete="off">' +
     '<label for="mk-q2">질문 내용</label><textarea id="mk-q2" placeholder="예: 왜 (B)가 답인가요?"></textarea>' +
