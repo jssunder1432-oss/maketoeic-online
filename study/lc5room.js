@@ -25,7 +25,7 @@ function lc5View(p) {
     render(topbar("LC 모의고사 해설강의") +
       '<div class="card hero"><span class="kicker">MAKE TOEIC · LC 모의고사</span><h1>🎧 LC 모의고사 해설강의</h1><p>모의고사를 먼저 풀고, 틀린 문제부터 해설영상을 보세요. 문제마다 <b>설명 → 정답 → 빠른 반복 청취</b> 순서로 나와요.</p></div>' +
       L.map(function (r) { var E = ((window.MKST_LC5EB || {}).r || {})[r.r]; return '<div class="grp">' + r.r + '회</div><button class="row" data-go="#/lc5/' + r.r + '"><span class="pill" style="background:#5B2A86;color:#fff">🎬</span><span class="t"><b>LC 모의고사 ' + r.r + '회 해설강의</b><small>문제 ' + r.l.length + '개 · 모두 ' + lc5Min(r.l) + '</small></span>›</button>' +
-        (function () { var W = (window.MKST_LC6 || {})[r.r]; if (!W) return ""; var S = lc6Sum(r.r); return '<button class="row" data-go="#/eb/l6/' + W.s + '" style="border:2px solid #E95721;background:#FFF4EC"><span class="pill" style="background:#E95721;color:#fff">문제</span><span class="t"><b>✏️ LC 모의고사 ' + r.r + '회 문제만 풀기</b><small>' + (S.pg ? "점수 " + S.ok + " / " + S.n + " · 채점한 쪽 " + S.pg + " / " + S.all : "7~100번 · 듣고 풀고 채점 · 해설은 안 보여요") + '</small></span>›</button><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:-2px 0 10px">' + ["PART 2", "PART 3", "PART 4"].map(function (t, k) { return '<button class="btn sm ghost" data-go="#/eb/l6/' + W.p[k] + '" style="color:#C2410C;border-color:#E95721">✏️ ' + t + '</button>'; }).join("") + '</div>'; })() +
+        ((window.MKST_LC7 || {})[r.r] ? (function () { var S = lctS(r.r); return '<button class="row" data-go="#/lct/' + r.r + '" style="border:2px solid #E95721;background:#FFF4EC"><span class="pill" style="background:#E95721;color:#fff">45분</span><span class="t"><b>⏱ LC 실전 모의고사 ' + r.r + '회 풀기</b><small>' + (S ? S.s === "done" ? "점수 " + S.ok + " / 100 · 결과 보기" : "푸는 중 · 남은 시간 " + lctMs(lctTot(r.r) - (S.t || 0)) : "PART 1~4 · 100문항 · 시험처럼 처음부터 끝까지") + '</small></span>›</button>'; })() : "") +
         (E ? '<button class="row" data-go="#/eb/l5/' + E.s + '" style="border:2px solid #5B2A86;background:#F6F0FC"><span class="pill" style="background:#5B2A86;color:#fff">전자책</span><span class="t"><b>📖 LC 모의고사 ' + r.r + '회 전자책</b><small>정답·해설 · 단어 누르면 품사·뜻 · 문장 누르면 원본 음원</small></span>›</button>' +
           '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:-2px 0 12px">' + ["PART 2", "PART 3", "PART 4"].map(function (t, k) { return '<button class="btn sm ghost" data-go="#/eb/l5/' + E.p[k] + '" style="color:#5B2A86;border-color:#5B2A86">📖 ' + t + '</button>'; }).join("") + '</div>' : ""); }).join(""));
     bindCommon(); window.scrollTo(0, 0); return;
@@ -54,7 +54,7 @@ function viewLectures(id) {
 */});
 window.MKST_PATCHES = (window.MKST_PATCHES || []).concat([
 ["function viewLectures(id) {\n", FN + "\n"],
-['  if (h[0] === "voca") return vocView(', '  if (h[0] === "lc5") return lc5View(h.slice(1).join("/"));\n  if (h[0] === "voca") return vocView('],
+['  if (h[0] === "voca") return vocView(', '  if (h[0] === "lct") return viewLct(h.slice(1).join("/"));\n  if (h[0] === "lc5") return lc5View(h.slice(1).join("/"));\n  if (h[0] === "voca") return vocView('],
 ['${vocaBox()}', '${vocaBox()}${lc5Box()}']
 ]);
 })();

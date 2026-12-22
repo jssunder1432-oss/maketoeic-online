@@ -184,8 +184,8 @@ function ebvShortcuts(id,n,d,meta) {
     ((window.MKST_RCBP||{})[n]||[]).forEach(function(v){
       offer(v[0]>=0&&Q[v[0]]?number(Q[v[0]]):v[2],v[2],rcbBase()+v[1]);
     });
-  }else if(id==='l6'){
-    var r6=lc6Rd(n),R6=lc5L().find(function(r){return r.r===r6;});
+  }else if(id==='l7'){
+    var r6=lctRd(n),R6=lc5L().find(function(r){return r.r===r6;});
     if(R6)R6.l.forEach(function(l){var f=+(String(l.q).match(/\d+/)||[0])[0];if(Q.some(function(q){return +q.n===f;}))offer(l.q+'번',r6+'회 '+lc5Nm(l),lc5Src(r6,l));});
   }else if(id==='l5'){
     var data=window.MKST_LC5EB||{};
