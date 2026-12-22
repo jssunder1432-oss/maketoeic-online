@@ -548,7 +548,7 @@ function ebInk(bid, n, sc, pg) {
   }
   var sx = 0, sy = 0, scrolling = false, holdT = 0;
   // 두 손가락 = 확대·이동. 둘째 손가락이 닿으면 그리던 줄은 버리고, 손을 다 뗄 때까지 필기하지 않는다.
-  function drop() { clearTimeout(holdT); txt = null; scrolling = false; pid = null; if (!cur) return; if (cur.er) EBI.S = EBI.hist.pop() || EBI.S; cur = null; paint(); }
+  function drop() { clearTimeout(holdT); txt = null; tap = hold = null; scrolling = false; pid = null; if (!cur) return; if (cur.er) EBI.S = EBI.hist.pop() || EBI.S; cur = null; paint(); }
   function two() { var a = Array.from(T.values()), p = a[0], q = a[1]; return { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2, d: Math.max(1, Math.hypot(p.x - q.x, p.y - q.y)) }; }
   function native() { return cv.classList.contains("nz"); }
   function pinch() { graf = 0; if (!g || T.size < 2) return; var m = two(); EBI.zoom.to(g.z * m.d / g.d, g.ax, g.ay, m.x, m.y); }
@@ -567,13 +567,29 @@ function ebInk(bid, n, sc, pg) {
   function lift(e) { if (!T.has(e.pointerId)) return; if (g && T.size === 2) { pinch(); } T.delete(e.pointerId); if (T.size < 2) pinchEnd(); }
   sc.addEventListener("pointerup", lift, true); sc.addEventListener("pointercancel", lift, true);
   sc.addEventListener("touchmove", function (e) { if (EBI.on && !native() && e.touches.length > 1 && e.cancelable) e.preventDefault(); }, { passive: false });
+  // 필기 중에도 정답 선택지는 눌린다: 톡 누르면 답 고르기, 그 위로 그으면 필기 (2026-12-22)
+  var tap = null, hold = null;
+  function omrAt(x, y) {
+    var best = null, bd = 1e9;
+    pg.querySelectorAll(".eb-qo button,.eb-qc").forEach(function (b) {
+      var q = b.getBoundingClientRect(); if (!q.width || x < q.left - 4 || x > q.right + 4 || y < q.top - 5 || y > q.bottom + 5) return;
+      var d = Math.hypot(x - (q.left + q.right) / 2, y - (q.top + q.bottom) / 2); if (d < bd) { bd = d; best = b; }
+    }); return best;
+  }
+  function tapUp(e) {
+    var t = tap; tap = null;
+    if (!t || t.id !== e.pointerId || (e.pointerType === "touch" && multi) || Date.now() - t.t > 600 || !t.b.isConnected) return false;
+    drop(); t.b.click(); return true;
+  }
   cv.addEventListener("pointerdown", function (e) {
-    if (!EBI.on) return;
+    if (!EBI.on) return; tap = null;
     if (e.pointerType === "touch" && (multi || pid !== null && cur && cur.pen)) return;
     if (e.pointerType === "pen") { EBI.pen = true; if (cur || scrolling || txt) drop(); }
-    var pan = e.pointerType === "touch" && EBI.pen; cv.classList.toggle("pan", pan); pid = e.pointerId; t0 = Date.now();
+    var pan = e.pointerType === "touch" && EBI.pen; cv.classList.toggle("pan", pan); pid = e.pointerId; t0 = Date.now(); hold = null;
+    var ob = omrAt(e.clientX, e.clientY); if (ob) tap = { id: e.pointerId, x: e.clientX, y: e.clientY, t: t0, b: ob };
     if (pan) { scrolling = true; sx = e.clientX; sy = e.clientY; cv.setPointerCapture(e.pointerId); return; }
     e.preventDefault(); cv.setPointerCapture(e.pointerId); var p = pt(e);
+    if (tap) { hold = [e, p]; return; }   // 선택지 위: 움직이기 시작해야 필기로 본다
     if (EBI.tool === "text" && e.pointerType === "touch") { txt = p; return; }   // 손가락은 뗄 때 글자칸을 연다 (두 손가락 확대와 구분)
     begin(e, p);
   });
@@ -590,6 +606,8 @@ function ebInk(bid, n, sc, pg) {
   }
   cv.addEventListener("pointermove", function (e) {
     if (e.pointerId !== pid) return;
+    if (tap && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 6) { tap = null; if (hold && EBI.tool !== "text") begin(hold[0], hold[1]); hold = null; }
+    if (tap) return;
     if (scrolling) { sc.scrollLeft -= e.clientX - sx; sc.scrollTop -= e.clientY - sy; sx = e.clientX; sy = e.clientY; return; }
     if (!cur) return; e.preventDefault();
     if (cur.er) { erase(pt(e)); return; }
@@ -609,7 +627,7 @@ function ebInk(bid, n, sc, pg) {
   }
   function up() { clearTimeout(holdT); if (scrolling) { scrolling = false; return; } if (!cur) return; if (cur.er) { cur = null; save(); return; } straight(cur); EBI.hist.push(EBI.S.slice()); EBI.S.push(cur); cur = null; paint(); save(); }
   cv.addEventListener("pointerup", function (e) {
-    if (e.pointerId !== pid) return; pid = null;
+    if (e.pointerId !== pid) return; if (tapUp(e)) return; hold = null; pid = null;
     if (txt) { var p = txt; txt = null; begin(e, p); return; }
     up();
   });
