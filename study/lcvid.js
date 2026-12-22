@@ -40,7 +40,7 @@ window.MKST_PATCHES = (window.MKST_PATCHES || []).concat([
 "  function mark() { app.querySelectorAll(\"[data-lv]\").forEach(function (b) { var on = +b.dataset.lv === cur; b.style.borderColor = on ? \"#F26B1D\" : \"\"; b.style.background = on ? \"#FFF4EC\" : \"\"; b.querySelector(\".pill\").className = \"pill \" + (on ? \"o\" : \"n\"); }); }\n" +
 "  function go(i) {\n" +
 "    cur = i; mark(); now.innerHTML = `▶ <b>PART ${L2[i].part} · ${esc(L2[i].t)}</b> 해설 재생 중`;\n" +
-"    v.src = B + L2[i].f + \".mp4\"; var p = v.play(); if (p && p.catch) p.catch(function () { });\n" +
+"    v.src = B + L2[i].f + \".mp4\"; var g3 = (window.MKST_LCV3 || {})[V.d + \"/\" + L2[i].f]; if (g3) v.src = \"/tb2/lcm_\" + g3 + \"_g3.mp4\"; var p = v.play(); if (p && p.catch) p.catch(function () { });\n" +
 "  }\n" +
 "  v.addEventListener(\"ended\", function () { if (cur >= 0) now.innerHTML = `✓ <b>PART ${L2[cur].part} · ${esc(L2[cur].t)}</b> 해설 끝 · 다음 문제를 골라 주세요`; });\n" +
 "  v.addEventListener(\"error\", function () { if (cur >= 0) now.innerHTML = `영상을 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.`; });\n" +
