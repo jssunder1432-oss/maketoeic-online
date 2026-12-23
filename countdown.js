@@ -330,6 +330,7 @@
     var p = function (e, k, v) { if (e) e.style.setProperty(k, v, "important"); };
     var ref = document.querySelector("tr.mk-month-heading .mk-month-bar"); // PC: 온라인 칸은 제목 칸 모양이 빠져 있어 다른 칸 모양을 그대로 씀
     if (ref) [].forEach.call(document.querySelectorAll("tr.mk-onpkg-heading .mk-month-bar"), function (b) {
+      p(b.closest("tr"), "grid-column", "1 / -1"); p(b.closest("tr"), "margin", getComputedStyle(ref.closest("tr")).margin);
       [[ref, b], [ref.querySelector("strong"), b.querySelector("strong")], [ref.querySelector("small"), b.querySelector("small")], [ref.closest("td,th"), b.closest("td,th")]].forEach(function (x) {
         if (!x[0] || !x[1]) return;
         var c = getComputedStyle(x[0]);
