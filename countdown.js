@@ -134,3 +134,20 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
   window.addEventListener("load", run);
 })();
+/* maketoeic.com 수강신청 목록: 한국 시간 매월 20일이 지나면(21일 0시부터) 그달 시간표(정규강의·풀패키지·온라인)를 목록에서 숨김 (2026-12-23) */
+(function () {
+  if (!/(^|\.)maketoeic\.com$/.test(location.hostname) || !/\/shop\/list\.php$/.test(location.pathname)) return;
+  function fx() {
+    var k = new Date(Date.now() + 324e5), m = String(k.getUTCMonth() + 1);
+    if (k.getUTCDate() <= 20) return;
+    var R = [].slice.call(document.querySelectorAll(".sct_li[data-make-course-month]"));
+    if (!R.some(function (r) { return r.getAttribute("data-make-course-month") !== m; })) return; // 다음 달 상품이 없으면 그대로 둠
+    R.forEach(function (r) { if (r.getAttribute("data-make-course-month") === m) r.style.setProperty("display", "none", "important"); });
+    [].forEach.call(document.querySelectorAll(".mk-month-heading,.mk-onpkg-heading"), function (h) {
+      if (h.textContent.trim().indexOf(m + "월 ") === 0) h.style.setProperty("display", "none", "important");
+    });
+  }
+  function run() { [100, 360, 720, 1320, 2020, 3120, 5020].forEach(function (t) { setTimeout(fx, t); }); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
+  window.addEventListener("load", run);
+})();
