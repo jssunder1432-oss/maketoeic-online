@@ -30,8 +30,8 @@
     var b = document.getElementById("mk-cd"), left = info().left;
     if (!b) return;
     if (left <= 0) { clearInterval(timer); b.parentNode.removeChild(b); return; }
-    var s = Math.floor(left / 1000), z = function (n) { return ("0" + n).slice(-2); }, d = Math.floor(s / 86400);
-    b.querySelector(".t b").textContent = (d ? d + "일 " : "") + z(Math.floor(s / 3600) % 24) + ":" + z(Math.floor(s / 60) % 60) + ":" + z(s % 60) + " 남음";
+    var s = Math.floor(left / 1000), z = function (n) { return ("0" + n).slice(-2); };
+    b.querySelector(".t b").textContent = Math.floor(s / 3600) + "시간 " + z(Math.floor(s / 60) % 60) + "분 " + z(s % 60) + "초 남음";
   }
   function put() {
     var at = document.querySelector(".mk-social-home");
