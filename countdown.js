@@ -5,7 +5,7 @@
   if (window.MK_CD || !/(^|\.)maketoeic\.com$/.test(location.hostname) || !/^\/(index\.php)?$/.test(location.pathname)) return;
   window.MK_CD = 1;
   var ROWS = [["정규강의", "35만 원", [["1인", "26만 원", "29만 원"], ["2인 동반", "23만 원", "25만 원"], ["3인 동반", "22만 원", "24만 원"]], "동반할인은 1인당 금액입니다"],
-    ["풀패키지", "43만 원", [["1인", "32만 원", "35만 원"]], ""]],
+    ["풀패키지", "43만 원", [["1인", "32만 원", "35만 원"]], "", "정규강의 + RC 모의고사 인강 10회"]],
     LINK = "/shop/list.php?ca_id=10", H9 = 324e5, timer;
   function info() {
     var k = new Date(Date.now() + H9), y = k.getUTCFullYear(), m = k.getUTCMonth();
@@ -17,7 +17,7 @@
       "#mk-cd{max-width:640px;margin:20px auto;border:2px solid #14264A;border-radius:18px;overflow:hidden;background:#fff;color:#14264A;font-family:inherit;text-align:left;line-height:1.4;word-break:keep-all;letter-spacing:-.02em}" +
       "#mk-cd .t{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:2px 12px;background:#14264A;color:#fff;padding:14px 18px;font-size:16px;font-weight:800}" +
       "#mk-cd .t b{font-size:20px;font-weight:800;color:#fff;white-space:nowrap;font-variant-numeric:tabular-nums}" +
-      "#mk-cd .p{padding:14px 16px;border-bottom:1px solid #DDE2EB}#mk-cd .h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px;font-size:17px;font-weight:800}#mk-cd .h span{font-size:14px;font-weight:700}#mk-cd .h s{font-size:16px;font-weight:800}" +
+      "#mk-cd .p{padding:14px 16px;border-bottom:1px solid #DDE2EB}#mk-cd .h{display:flex;flex-wrap:wrap;gap:3px 8px;align-items:baseline;margin-bottom:9px;font-size:17px;font-weight:800}#mk-cd .h em{font-style:normal;font-size:13px;font-weight:700;letter-spacing:-.04em;color:#C23A14;white-space:nowrap}#mk-cd .h span{margin-left:auto;font-size:14px;font-weight:700}#mk-cd .h s{font-size:16px;font-weight:800}" +
       "#mk-cd .g{display:flex;gap:7px}#mk-cd .g div{flex:1 1 0;min-width:0;border:1px solid #C9D1DE;border-radius:12px;overflow:hidden;text-align:center;font-weight:700}" +
       "#mk-cd .g em,#mk-cd .g small,#mk-cd .g b,#mk-cd .g span{display:block;font-style:normal;color:#14264A;white-space:nowrap}#mk-cd .g em{padding:6px 2px;background:#EEF1F7;font-size:14px;font-weight:800}" +
       "#mk-cd .g small{margin-top:7px;font-size:12.5px;font-weight:700}#mk-cd .g b{margin-bottom:7px;font-size:21px;line-height:1.25;font-weight:800;color:#D9441B}#mk-cd .g span{padding:7px 2px;border-top:1px dashed #B9C3D3;font-size:12.5px}#mk-cd .g span strong{display:block;font-size:16px;font-weight:800}" +
@@ -40,7 +40,7 @@
     b.id = "mk-cd";
     b.innerHTML = '<div class="t"><span>' + i.next + '월 최대조기할인 마감</span><b role="timer"></b></div>' +
       ROWS.map(function (r) {
-        return '<div class="p"><div class="h">' + i.next + "월 " + r[0] + "<span>정가 <s>" + r[1] + '</s></span></div><div class="g">' + r[2].map(function (c) {
+        return '<div class="p"><div class="h">' + i.next + "월 " + r[0] + (r[4] ? "<em>" + r[4] + "</em>" : "") + "<span>정가 <s>" + r[1] + '</s></span></div><div class="g">' + r[2].map(function (c) {
           return "<div><em>" + c[0] + "</em><small>24일까지</small><b>" + c[1] + "</b><span>25일부터<strong>" + c[2] + "</strong></span></div>";
         }).join("") + "</div>" + (r[3] ? '<p class="n">' + r[3] + "</p>" : "") + "</div>";
       }).join("") + '<a href="' + LINK + '">조기할인 수강신청</a>';
