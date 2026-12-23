@@ -1,6 +1,6 @@
 /* 출석 체크 도장 (2026-11-05): 학습실 첫 화면에 이번 달 수업일 도장판 — 수업한 날을 누르고 몇 시 수업이었는지 고르면 도장
    - 수업일: ATT_MONTHS에 적은 달은 그 기간 주중, 그 밖의 달은 그 달 주중 전체
-   - 기록: progress "att:YYYY-MM-DD" (chosen = 수업 시각(시), correct = true) — 관리자 진도 기록에도 남는다
+   - 기록: progress "att:YYYY-MM-DD" (chosen = 수업 시각, 0 = 시간 미선택, correct = true) — 관리자 진도 기록에도 남는다
    - 수강생만(비회원 30일권은 안 보임). 오늘·지난 수업일만 찍을 수 있고 앞으로 올 날은 잠김 */
 (function () {
 function T(f) { var s = f.toString(); return s.slice(s.indexOf("/*") + 2, s.lastIndexOf("*/")); }
@@ -18,37 +18,41 @@ function attDays(d0) {
   for (var e = new Date(s), g = 0; out.length < 18 && g < 60; e.setDate(e.getDate() + 1), g++) { var wd = e.getDay(), k = attYmd(e); if (wd > 0 && wd < 6 && ATT_HOLI.indexOf(k) < 0) out.push(k); }
   return out;
 }
-function attHr(v) { var h = v >= 100 ? Math.floor(v / 100) : v, m = v >= 100 ? v % 100 : 0, t = h < 12 ? "오전 " + h : h === 12 ? "낮 12" : "오후 " + (h - 12); return t + "시" + (m ? " " + m + "분" : ""); }
-// 접속하면 맨 위에 오늘 도장 (찍었으면 큰 도장, 아직이면 수업 시각 버튼 바로)
+function attHr(v) { if (!v) return "시간 미선택"; var h = v >= 100 ? Math.floor(v / 100) : v, m = v >= 100 ? v % 100 : 0, t = h < 12 ? "오전 " + h : h === 12 ? "낮 12" : "오후 " + (h - 12); return t + "시" + (m ? " " + m + "분" : ""); }
 function attShort(v) { var h = v >= 100 ? Math.floor(v / 100) : v, m = v >= 100 ? v % 100 : 0; return (h < 12 ? "오전 " : "오후 ") + (h > 12 ? h - 12 : h) + ":" + String(m).padStart(2, "0"); }
-function attToday(today, D, P) {
-  if (D.indexOf(today) < 0) return "";
-  var p = P["att:" + today], dt = new Date(today + "T00:00:00"), lab = (dt.getMonth() + 1) + "월 " + dt.getDate() + "일 (" + "일월화수목금토"[dt.getDay()] + ")";
-  var icon = '<span class="att-today-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v16H4zM8 3v4m8-4v4M4 10h16M9 15l2 2 4-4"/></svg></span>';
-  var arrow = '<span class="att-action" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></span>';
-  if (p) return '<div class="att-today is-complete" role="status">' + icon + '<span class="att-today-copy"><small>' + lab + '</small><b>오늘 출석 완료</b><span>' + attShort(+p[0]) + ' 수업 · 아래 날짜를 눌러 변경</span></span><span class="att-done-tag">완료</span></div>';
-  return '<button type="button" class="att-today" data-attgo="' + today + '">' + icon + '<span class="att-today-copy"><small>' + lab + '</small><b>오늘 출석 도장 찍기</b><span>참석한 수업 시간을 선택해 주세요</span></span>' + arrow + '</button>';
+// +를 누르면 바로 출석. 완료된 ○에서는 기존 시간 변경·취소 기능을 유지한다.
+var ATT_SAVING = {};
+function attSave(d, v) {
+  if (ATT_SAVING[d] || d > attYmd(new Date())) return;
+  var P = S.prog || (S.prog = {}), key = "att:" + d, prev = P[key];
+  ATT_SAVING[d] = true;
+  if (v < 0) delete P[key]; else P[key] = [v, true, 1];
+  attRe();
+  return api("save_progress", { p_token: S.token, p_item: key, p_chosen: v, p_correct: v >= 0 }).catch(function () {
+    if (S.prog !== P) return;
+    if (prev) P[key] = prev; else delete P[key];
+    window.alert("출석을 저장하지 못했어요. 다시 눌러 주세요.");
+  }).then(function () { delete ATT_SAVING[d]; if (S.prog === P) attRe(); });
 }
 function attCard() {
   var now = new Date(), today = attYmd(now), D = attDays(now), P = S.prog || {}, n = D.filter(function (d) { return P["att:" + d]; }).length, W = "일월화수목금토";
   return '<div class="card" data-att="1"><div class="att-heading"><b>' + (now.getMonth() + 1) + '월 출석 도장</b><span class="att-count">' + n + ' <small>/ ' + D.length + '회</small></span></div>' +
-    attToday(today, D, P) +
     '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:8px;margin-top:10px">' + D.map(function (d) {
       var p = P["att:" + d], dt = new Date(d + "T00:00:00"), fut = d > today, on = d === today;
-      return '<button type="button" class="att-day' + (on ? ' is-today' : '') + (p ? ' is-stamped' : '') + '" data-attd="' + d + '"' + (on ? ' aria-current="date"' : '') + (fut ? " disabled" : "") + ' style="aspect-ratio:1;border-radius:50%;border:2px ' + (p ? "solid #E0322B" : on ? "solid #E95721" : "dashed #C9CFDA") + ";background:" + (p ? "#FFF0EE" : "#fff") + ";padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:" + (fut ? ".6" : "1") + ";min-width:0;width:100%;box-sizing:border-box" + ';position:relative">' +
+      return '<button type="button" class="att-day' + (on ? ' is-today' : '') + (p ? ' is-stamped' : '') + '" data-attd="' + d + '" aria-label="' + (dt.getMonth() + 1) + '월 ' + dt.getDate() + '일 ' + (p ? '출석 완료, 시간 변경 또는 취소' : fut ? '출석 예정' : '출석하기') + '"' + (on ? ' aria-current="date"' : '') + (ATT_SAVING[d] ? ' aria-busy="true"' : '') + (fut || ATT_SAVING[d] ? " disabled" : "") + ' style="aspect-ratio:1;border-radius:50%;border:2px ' + (p ? "solid #E0322B" : on ? "solid #E95721" : "dashed #C9CFDA") + ";background:" + (p ? "#FFF0EE" : "#fff") + ";padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:" + (fut ? ".6" : "1") + ";min-width:0;width:100%;box-sizing:border-box" + ';position:relative">' +
         '<span style="font-size:12px;font-weight:800;color:#33404F">' + (dt.getMonth() + 1) + "/" + dt.getDate() + "(" + W[dt.getDay()] + ")</span>" +
-        (p ? '<span style="font-size:20px;line-height:1.1;color:#E0322B;font-weight:900;transform:rotate(-12deg)">출석</span><span style="font-size:10.5px;font-weight:800;color:#E0322B;white-space:nowrap">' + attShort(+p[0]) + "</span>" : '<span style="font-size:18px;color:#C9CFDA">' + (fut ? "·" : "＋") + "</span>") + "</button>";
+        '<span class="att-mark" aria-hidden="true">' + (p ? "○" : fut ? "·" : "+") + '</span>' + (p && +p[0] > 0 ? '<span style="font-size:10.5px;white-space:nowrap">' + attShort(+p[0]) + '</span>' : '') + "</button>";
     }).join("") + "</div>" +
-    '<p class="att-help">지난 수업도 날짜를 눌러 출석을 기록할 수 있어요.</p></div>';
+    '<p class="att-help">+를 누르면 출석이 기록돼요. ○를 누르면 시간을 변경하거나 취소할 수 있어요.</p></div>';
 }
 function attBind() {
   if (!window.attPopHook) { window.attPopHook = 1; window.addEventListener("hashchange", attPopX); }
   var box = app.querySelector("[data-att]"); if (!box) return;
-  box.querySelectorAll("[data-attgo]").forEach(function (b) { b.onclick = function () { var t = box.querySelector('[data-attd="' + b.dataset.attgo + '"]'); if (t) t.click(); }; });
-  box.querySelectorAll("[data-attq]").forEach(function (b) { b.onclick = function () { var d = attYmd(new Date()), v = +b.dataset.attq; S.prog["att:" + d] = [v, true, 1]; api("save_progress", { p_token: S.token, p_item: "att:" + d, p_chosen: v, p_correct: true }).catch(function () { }); attRe(); }; });
   box.querySelectorAll("[data-attd]").forEach(function (b) {
     b.onclick = function () {
       var d = b.dataset.attd, p = S.prog["att:" + d], dt = new Date(d + "T00:00:00");
+      if (d > attYmd(new Date()) || ATT_SAVING[d]) return;
+      if (!p) { attSave(d, 0); return; }
       attPopX();   // 누른 날짜 바로 옆에 떠 있는 시간 선택 창 (2026-11-08)
       var bg = document.createElement("div"); bg.id = "att-bg"; bg.style.cssText = "position:fixed;inset:0;z-index:9998;background:rgba(23,40,68,.18)"; bg.onclick = attPopX; document.body.appendChild(bg);
       var pk = document.createElement("div"); pk.id = "att-pop";
@@ -57,8 +61,8 @@ function attBind() {
       pk.innerHTML = '<div style="font-weight:800;margin-bottom:6px">' + (dt.getMonth() + 1) + "월 " + dt.getDate() + "일 몇 시 수업이었나요?" + (p ? ' <small style="color:#1E8E5A">(지금: ' + attHr(+p[0]) + ")</small>" : "") + '</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">' +
         ATT_HOURS.map(function (h) { return '<button class="btn ' + (p && +p[0] === h ? "" : "ghost ") + 'sm" data-atth="' + h + '">' + attHr(h) + "</button>"; }).join("") + "</div>" +
         '<div style="display:flex;gap:6px;margin-top:8px">' + (p ? '<button class="btn ghost sm" data-attx="1" style="flex:1">도장 지우기</button>' : "") + '<button class="btn ghost sm" data-attc="1" style="flex:1">닫기</button></div>';
-      pk.querySelectorAll("[data-atth]").forEach(function (h) { h.onclick = function () { var v = +h.dataset.atth; S.prog["att:" + d] = [v, true, 1]; api("save_progress", { p_token: S.token, p_item: "att:" + d, p_chosen: v, p_correct: true }).catch(function () { }); attRe(); }; });
-      var x = pk.querySelector("[data-attx]"); if (x) x.onclick = function () { delete S.prog["att:" + d]; api("save_progress", { p_token: S.token, p_item: "att:" + d, p_chosen: -1, p_correct: false }).catch(function () { }); attRe(); };
+      pk.querySelectorAll("[data-atth]").forEach(function (h) { h.onclick = function () { attSave(d, +h.dataset.atth); }; });
+      var x = pk.querySelector("[data-attx]"); if (x) x.onclick = function () { attSave(d, -1); };
       pk.querySelector("[data-attc]").onclick = attPopX;
       var r = b.getBoundingClientRect(), H = pk.offsetHeight, vh = window.innerHeight, top = r.bottom + 8;
       if (top + H > vh - 8) top = r.top - H - 8;          // 아래 공간 없으면 날짜 위에
@@ -94,11 +98,15 @@ function viewLectures(id) {
   "html.mint .mkst [data-att] .mt-week,.mkst [data-att] .mt-week,.mkst [data-att] div[style*='grid-template-columns:repeat(auto-fill']{grid-template-columns:repeat(auto-fill,minmax(46px,1fr))!important;gap:5px!important}" +
   "html.mint .mkst [data-att] button[data-attd]{min-height:44px!important;aspect-ratio:auto!important;border-radius:10px!important;padding:3px 0!important}" +
   "html.mint .mkst [data-att] button[data-attd] span{font-size:11px!important;line-height:1.15!important}" +
-  "html.mint .mkst [data-att] button[data-attd] span:nth-child(2){font-size:12px!important}html.mint .mkst [data-att] button[data-attd] span:nth-child(3){font-size:9.5px!important}";
+  "html.mint .mkst [data-att] button[data-attd] span:nth-child(2){font-size:12px!important}html.mint .mkst [data-att] button[data-attd] span:nth-child(3){font-size:9.5px!important}" +
+  "html.mint body :is(#mk-host,.mkst) [data-att] button.att-day span.att-mark:nth-child(2){font-size:23px!important;line-height:1!important;font-weight:600!important;transform:none!important}" +
+  "html.mint body :is(#mk-host,.mkst) [data-att] button.att-day[aria-busy=true]{opacity:1!important;cursor:wait}" +
+  "html.mint body :is(#mk-host,.mkst) [data-att] button.att-day:focus-visible{outline:2px solid #df5422;outline-offset:2px}";
   document.head.appendChild(st); })();
 window.MKST_PATCHES = (window.MKST_PATCHES || []).concat([
 ["function viewLectures(id) {\n", FN + "\n"],
 ["dgInject(html); nmInject(html); }", "dgInject(html); nmInject(html); attInject(html); }"]
 ]);
 })();
+
 
