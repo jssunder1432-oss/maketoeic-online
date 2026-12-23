@@ -58,6 +58,7 @@ var EB_CSS = `
 .mkst .eb-ft.on{background:#172844}.mkst .eb-ft.in{position:static;margin:0 6px 6px 0}
 .mkst .eb-pg{container-type:inline-size}
 .mkst .eb-qo{position:absolute;z-index:4;display:flex;gap:4%;transform:translateY(-6%)}
+.mkst .eb-qo.eb-hz{transform:translateY(-50%);gap:.3cqw!important}
 .mkst .eb-qo button{flex:1;aspect-ratio:1;min-width:0;padding:0;border:1.5px solid #5B2A86;border-radius:50%;background:rgba(255,255,255,.92);color:#5B2A86;font-weight:900;font-size:max(9px,1.15cqw);line-height:1;box-shadow:0 1px 4px rgba(91,42,134,.25)}
 .mkst .eb-qc{position:absolute;z-index:4;transform:translate(-50%,-50%);aspect-ratio:1;padding:0;border:1.5px solid rgba(91,42,134,.55);border-radius:50%;background:rgba(255,255,255,.01);color:transparent;font-weight:900;font-size:max(7px,.9cqw);line-height:1}
 .mkst .eb-qc.on{background:#5B2A86;border-color:#5B2A86;color:#fff}
@@ -1605,7 +1606,7 @@ function ebQuiz(id, n, d) {
       Q.forEach(function (q, i) {
         var P = QP[i]; if (!P) return;
         var k = q.k || 4, p = st.p[i], g = st.g, el;
-        if (P.c) {
+        if (P.c && !P.h) {
           P.c.forEach(function (c, j) {
             var b = document.createElement("button"), cls = g ? (j === q.a ? "ok" : (p === j ? "bad" : "")) : (p === j ? "on" : "");
             b.setAttribute("aria-label",(q.label||q.n)+"번 "+LT[j]); b.className = "eb-qc " + cls; b.textContent = LT[j];
@@ -1616,7 +1617,9 @@ function ebQuiz(id, n, d) {
           return;
         }
         el = document.createElement("div"); el.className = "eb-qo"; el.setAttribute("role","group"); el.setAttribute("aria-label",(q.label || q.n)+"번");
-        el.style.left = P[0] * 100 + "%"; el.style.top = P[1] * 100 + "%"; el.style.width = Math.min(k * 3.1 + (P[3] ? 7 : 0), (P[2] - P[0] - 0.006) * 100) + "%";
+        if (P.h) { // 기초 RC 입문: 글자 없는 자리에 가로 한 줄 (2026-12-24)
+          el.classList.add("eb-hz"); el.style.left = P.h[0] * 100 + "%"; el.style.top = P.h[1] * 100 + "%"; el.style.width = (k * P.hs + (k - 1) * .003) * 100 + "%";
+        } else { el.style.left = P[0] * 100 + "%"; el.style.top = P[1] * 100 + "%"; el.style.width = Math.min(k * 3.1 + (P[3] ? 7 : 0), (P[2] - P[0] - 0.006) * 100) + "%"; }
         if (P[3]) el.classList.add("lbd");
         else if(P[2]-P[0]<.102)el.classList.add("eb-tight");
         el.innerHTML = (P[3] ? `<span class="lb">${esc(q.n)}</span>` : "") + LT.slice(0, k).split("").map(function (L, j) {
