@@ -11,7 +11,7 @@ var FN = T(function () {/*// 내 단어장 업그레이드 — study/vocx.js
 var VXS = {};
 function vxSentPage(id, n) {
   var k = id + ":" + n; if (VXS[k]) return VXS[k];
-  return (VXS[k] = fetch(EB_BASE + id + "/s/" + n + ".json?v=1223b").then(function (r) { if (r.status === 404) return []; if (!r.ok) throw new Error("s"); return r.json(); }).then(function (S) { S.forEach(function (x) { x[0] = x[0].replace(/-{4,}/g, "_______").replace(/-{2,}\s*(\d{1,3})\s*-{2,}/g, "___$1___"); }); return S; }).catch(function () { delete VXS[k]; return null; }));
+  return (VXS[k] = fetch(EB_BASE + id + "/s/" + n + ".json?v=1223c").then(function (r) { if (r.status === 404) return []; if (!r.ok) throw new Error("s"); return r.json(); }).then(function (S) { S.forEach(function (x) { x[0] = x[0].replace(/-{4,}/g, "_______").replace(/-{2,}\s*(\d{1,3})\s*-{2,}/g, "___$1___"); }); return S; }).catch(function () { delete VXS[k]; return null; }));
 }
 function vxCore(t) { return String(t || "").toLowerCase().replace(/[^a-z0-9]/g, ""); }
 function vxWordRe(w, tail) { w = String(w || "").trim(); if (!w) return null; return new RegExp("(^|[^A-Za-z0-9])(" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/['’]/g, "['’]").replace(/\s+/g, "\\s+") + (tail ? "[a-z]*" : "") + ")(?![A-Za-z0-9])", "i"); }
