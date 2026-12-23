@@ -2,8 +2,6 @@
    - .com 관리자 '추가 스크립트'에서 <script src="https://maketoeic.kr/com/online.js" defer></script> 로 불러옴
    - 가격은 maketoeic.kr 결제 설정(pay_cfg)에서 받아 와 admin 가격과 자동으로 맞춤 */
 (function () {
-  // .com 첫 화면: 조기할인 마감 카운트다운 (maketoeic.kr/countdown.js)
-  if (/^\/(index\.php)?$/.test(location.pathname)) { var cd = document.createElement("script"); cd.src = "https://maketoeic.kr/countdown.js?v=1"; document.head.appendChild(cd); }
   // .com 첫 화면: '수강생 학습실 입장' 배너 숨김 + 수강신청 버튼을 '수업 안내' 위로 + 학습 방법(maketoeic.kr/guide/) 내용을 첫 화면에 그대로 펼침 + 수업 설명 영상은 맨 아래로 (2026-11-22)
   // .com 첫 화면 (2026-12-16): '수강생 학습실' 버튼·링크 모두 숨김 + 수강신청 아래 '강의 설명'을 평생 무료 기초강의 · 앱 활용법 상세페이지(maketoeic.kr/appguide/)로
   (function home() {
