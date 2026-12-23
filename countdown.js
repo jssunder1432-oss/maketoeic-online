@@ -165,7 +165,7 @@
       set(r.querySelector(".mk-time-art span"), "온라인강의 등록");
       [].forEach.call(r.querySelectorAll("div"), function (d) {
         if (/^정규강의: 기초이론/.test(d.textContent.trim())) return d.style.setProperty("display", "none", "important"); // 상품 기본설명은 결제 화면에서 보여 줌
-        if (!d.children.length && d.textContent.trim() === "220,000원") d.innerHTML = "정규강의 220,000원<br>풀패키지 280,000원";
+        if (!d.children.length && d.textContent.trim() === "220,000원") d.innerHTML = "정규강의 220,000원<br>풀패키지 280,000원<br>본교재 28,000원 별도(필수)";
       });
     });
     [].forEach.call(document.querySelectorAll(".mk-onpkg-heading"), function (h) {
@@ -183,10 +183,11 @@
       var v = o.value.split(","), k = v[0].match(/^(정규강의|풀패키지)(?: \+ (.+))?$/);
       if (k) O[k[1] + "|" + (k[2] || "")] = [i, +v[1]];
     });
-    var B = ["", "교재", "모의고사 교재", "교재 + 모의고사 교재"], base = 220000;
+    var B = ["교재", "교재 + 모의고사 교재"], base = 220000; // 본교재는 필수
     O["정규강의|"] = [0, 0];
-    for (var c = 0; c < 2; c++) for (var j = 0; j < 4; j++) if (!O[["정규강의", "풀패키지"][c] + "|" + B[j]]) return;
-    var box = s.closest("section"), w = document.createElement("div"), cur = "정규강의", bk = "";
+    if (!O["풀패키지|"]) return;
+    for (var c = 0; c < 2; c++) for (var j = 0; j < 2; j++) if (!O[["정규강의", "풀패키지"][c] + "|" + B[j]]) return;
+    var box = s.closest("section"), w = document.createElement("div"), cur = "정규강의", bk = "교재";
     var full = O["풀패키지|"][1];
     w.id = "mk-on-pick";
     w.innerHTML = '<style>#sit_sel_option,#sit_desc{display:none!important}#mk-on-pick{box-sizing:border-box;max-width:100%;margin:18px 0;padding:22px 18px;border:1px solid #e5e8ee;border-radius:16px;background:#fff;color:#15233f;text-align:left;word-break:keep-all}'
@@ -199,7 +200,7 @@
       + '<label><input type="radio" name="mk_on_c" value="정규강의"><span><b>정규강의</b><small>녹화 강의 + 학습 앱</small></span><em>' + won(base) + '</em></label>'
       + '<label><input type="radio" name="mk_on_c" value="풀패키지"><span><b>풀패키지</b><small>정규강의 +<br>RC 모의고사 10회</small></span><em>' + won(base + full) + '</em></label></div>'
       + '<h3>교재비 선택</h3><div data-g="b">' + B.map(function (b) {
-        return '<label><input type="radio" name="mk_on_b" value="' + b + '"><span>' + (b || "교재 없이 수업료만") + '</span><em></em></label>';
+        return '<label><input type="radio" name="mk_on_b" value="' + b + '"><span><b>' + (b === "교재" ? "본교재" : "본교재 + 모의고사 교재") + '</b><small>' + (b === "교재" ? "필수 · 수업에 꼭 필요해요" : "RC 모의고사 10회 문제 + 해설지 추가") + '</small></span><em></em></label>';
       }).join("") + "</div>";
     box.parentNode.insertBefore(w, box);
     box.style.setProperty("display", "none", "important");
@@ -215,6 +216,9 @@
       if (s.selectedIndex !== n) { s.selectedIndex = n; s.dispatchEvent(new Event("change", { bubbles: true })); }
       draw(); card();
     }
+    function has() { return [].some.call(f.querySelectorAll("#sit_opt_added input"), function (i) { return /^io_id/.test(i.name) && i.value; }); }
+    function sure() { if (!has()) { s.selectedIndex = O[cur + "|" + bk][0]; s.dispatchEvent(new Event("change", { bubbles: true })); } }
+    f.addEventListener("submit", function (e) { if (!has()) { sure(); if (!has()) { e.preventDefault(); e.stopImmediatePropagation(); alert("교재비를 선택해 주세요."); } } }, true);
     function card() {
       var fee = f.querySelector(".mk-fee-section");
       if (!fee) return;
@@ -225,7 +229,7 @@
         var t = e.textContent.trim().match(/^(\d+월) .*(온라인|풀패키지)/);
         if (t) return set(e, t[1] + " 온라인강의 등록 · " + cur);
         if (/^\d{3},000원$/.test(e.textContent.trim())) set(e, won(base + O[cur + "|"][1]));
-        else if (/^교재비는 아래에서/.test(e.textContent.trim())) set(e, "과정과 교재비를 아래에서 골라 주세요.");
+        else if (/^교재비는 아래에서/.test(e.textContent.trim())) set(e, "본교재 28,000원 별도(필수) · 과정과 교재를 아래에서 골라 주세요.");
       });
     }
     w.addEventListener("change", function (e) {
@@ -233,7 +237,7 @@
       if (e.target.name === "mk_on_c") cur = e.target.value; else bk = e.target.value;
       put();
     });
-    put(); setTimeout(card, 800); setTimeout(card, 2500);
+    put(); [700, 1800, 3500].forEach(function (t) { setTimeout(function () { sure(); card(); }, t); });
     window.addEventListener("pageshow", function (e) { if (e.persisted) put(); });
   }
   var P = location.pathname, go = /\/shop\/list\.php$/.test(P) ? list : /\/shop\/item\.php$/.test(P) ? item : null;
