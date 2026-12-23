@@ -113,7 +113,7 @@ document.addEventListener("click", function (e) { var b = e.target.closest && e.
     b.style.cssText = "padding:20px 18px;background:linear-gradient(125deg,#E95721,#FF8A3D);color:#fff;border:0";
     b.innerHTML = '<span class="pill" style="background:#fff;color:#E95721">영상</span><span class="t"><b style="color:#fff;font-size:18px">🎬 기초 RC 해설강의 955개</b><small style="color:#fff">문법 Unit 02~18 · 독해 Unit 01~18 · 교재 위 해설 영상 폴더에서 강의를 선택하세요</small></span><span style="font-size:22px;color:#fff">›</span>';
     b.onclick = function () { location.hash = "#/rcb"; };
-    h1.closest(".card").insertAdjacentElement("afterend", b);
+    (document.getElementById("eb-bookfd") || h1.closest(".card")).insertAdjacentElement("afterend", b); // 전자책 폴더 아래
   }
   // 각 교재 전자책 목차: PART 5 문법 카테고리 바로 위에 '파트5 기초 해설강의' (2026-12-10)
   function p5bList() {
