@@ -1675,11 +1675,22 @@ window.MKST_PATCHES = (window.MKST_PATCHES || []).concat([
 ]);
 })();
 
+// 구형 아이패드 사파리(16.3 이하)는 전체화면 기능 이름이 달라서(webkit…) 같은 이름으로 쓸 수 있게 맞춘다
+(function(){
+  var E=Element.prototype,D=Document.prototype;
+  if(E.requestFullscreen||!E.webkitRequestFullscreen)return;
+  E.requestFullscreen=function(){this.webkitRequestFullscreen();return Promise.resolve();};
+  D.exitFullscreen=function(){this.webkitExitFullscreen();return Promise.resolve();};
+  if(!("fullscreenElement" in document))Object.defineProperty(D,"fullscreenElement",{configurable:true,get:function(){return this.webkitFullscreenElement||null;}});
+  document.addEventListener("webkitfullscreenchange",function(){document.dispatchEvent(new Event("fullscreenchange"));});
+})();
 (function(){var EB={};
     // Fit the live page, including its answer and word layers, without changing the saved zoom.
 window.MKFitSheet=function(sc,pg,n,m,goP,disableInk){
       if(!sc||!pg||!sc.isConnected)return;
       var root=document.documentElement,img=pg.querySelector("img");
+      function tall(){sc.classList.toggle("eb-tall",img.naturalHeight>img.naturalWidth);}
+      if(img.naturalWidth)tall();img.addEventListener("load",tall);
       var bar=sc.parentNode.querySelector(".eb-bar");
       var head=bar.previousElementSibling;
       if(!head||!head.classList.contains("eb-tip")){
@@ -1893,7 +1904,13 @@ window.MKSheetAnswers=function(sc,questions,st,save,draw){
   ".mkst .eb-fxb #eb-trk{margin:0!important;border:0!important;padding:0!important}"+
   "html.eb-full .ebv-md{z-index:2147483002!important}"+
   "html .mkst #eb-sc:not(.eb-fitted){overscroll-behavior-y:auto}"+
-  "html.eb-full .mkst .eb-inkbar{z-index:2147482999}";
+  "html.eb-full .mkst .eb-inkbar{z-index:2147482999}"+
+  // 태블릿: 전자책 쪽 화면은 화면 폭을 다 쓰고, 가로 전체화면은 아래 버튼을 한 줄로 합쳐 교재를 크게
+  "@media(min-width:700px){html body :is(#mk-host,.mkst) .wrap:has(#eb-sc){max-width:none!important}html:not(.eb-full) .mkst #eb-sc.eb-tall{max-width:920px!important;margin-left:auto;margin-right:auto}}"+
+  "@media(min-width:900px) and (orientation:landscape){html.eb-full .mkst #eb-sc.eb-fitted.eb-fxon{padding-bottom:calc(50px + env(safe-area-inset-bottom,0px))!important}"+
+  "html.eb-full .mkst #eb-sc.eb-fitted.eb-fxon .eb-fx{right:50%;bottom:env(safe-area-inset-bottom,0px);border-top:0}"+
+  "html.eb-full .mkst #eb-sc.eb-fitted.eb-fxon .eb-fit-nav{left:50%}"+
+  "html.eb-full .mkst #eb-sc.eb-fitted .eb-fxd:not([hidden]){bottom:calc(50px + env(safe-area-inset-bottom,0px))}}";
   document.head.appendChild(s);}
   var orig=window.MKFitSheet; if(!orig||orig._fx)return;
   window.MKFitSheet=function(sc){var r=orig.apply(this,arguments);try{ebFx(sc);}catch(e){}return r;};
