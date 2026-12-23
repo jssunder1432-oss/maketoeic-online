@@ -104,3 +104,33 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
 })();
+/* maketoeic.com 수강신청 목록(휴대폰 화면): 온라인 풀패키지를 현장 풀패키지 아래 별도 칸으로 분리 (2026-12-23)
+   - PC 화면(tr)은 관리자 '추가 메타태그'의 2026-12-10 코드가 처리하고, 여기서는 휴대폰 화면(li)만 맡음 */
+(function () {
+  if (!/(^|\.)maketoeic\.com$/.test(location.hostname) || !/\/shop\/list\.php$/.test(location.pathname)) return;
+  function set(e, t) { if (e && e.textContent !== t) e.textContent = t; }
+  function fx() {
+    [].forEach.call(document.querySelectorAll("li.sct_li"), function (r) {
+      if (!/온라인 수강 \(수업 녹화 강의/.test(r.textContent)) return;
+      var m = r.getAttribute("data-make-course-month"); if (!m) return;
+      r.setAttribute("data-mk-onpkg", "1"); r.removeAttribute("data-mk-pkg");
+      set(r.querySelector(".sct_a"), m + "월 온라인 풀패키지");
+      var a = r.querySelector(".mk-time-art");
+      if (a) { set(a.querySelector("small"), m + "월 온라인 수강"); set(a.querySelector("strong"), "온라인"); set(a.querySelector("span"), "온라인 풀패키지"); a.setAttribute("aria-label", m + "월 온라인 풀패키지"); }
+      var pk = [].filter.call(r.parentNode.querySelectorAll("li.sct_li"), function (x) {
+        return x !== r && x.getAttribute("data-make-course-month") === m && !x.getAttribute("data-mk-onpkg") && /풀패키지/.test(x.textContent);
+      }), last = pk[pk.length - 1];
+      if (!last) return;
+      var h = r.parentNode.querySelector('.mk-onpkg-heading[data-m="' + m + '"]');
+      if (!h) {
+        h = document.createElement("li"); h.className = "mk-month-heading mk-onpkg-heading"; h.setAttribute("data-m", m);
+        h.innerHTML = '<div class="mk-month-bar"><strong>' + m + "월 온라인 풀패키지</strong><small>현장에 오기 어려운 분 · 수업 녹화 강의 + 학습 앱 + 기출 RC 모의고사 10회 해설강의(수강기간 50일)</small></div>";
+      }
+      if (last.nextElementSibling !== h) r.parentNode.insertBefore(h, last.nextSibling);
+      if (h.nextElementSibling !== r) r.parentNode.insertBefore(r, h.nextSibling);
+    });
+  }
+  function run() { [350, 700, 1300, 2000, 3100, 5000].forEach(function (t) { setTimeout(fx, t); }); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
+  window.addEventListener("load", run);
+})();
