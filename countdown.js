@@ -218,7 +218,11 @@
       var fee = f.querySelector(".mk-fee-section");
       if (!fee) return;
       [].forEach.call(fee.querySelectorAll("*"), function (e) {
+        if (e.parentNode === fee && /^(온라인 only 정규반|기초이론|정규강의)/.test(e.textContent.trim()))
+          return set(e, cur === "풀패키지" ? "정규강의 수업 녹화 강의 + 학습 앱(수강하는 달 말일까지) + 기출 RC 모의고사 10회 해설강의(수강기간 50일)" : "기초이론 + 문제풀이 정규강의 수업 녹화 강의 + 학습 앱(수강하는 달 말일까지)");
         if (e.children.length) return;
+        var t = e.textContent.trim().match(/^(\d+월) .*(온라인|풀패키지)/);
+        if (t) return set(e, t[1] + " 온라인강의 등록 · " + cur);
         if (/^\d{3},000원$/.test(e.textContent.trim())) set(e, won(base + O[cur + "|"][1]));
         else if (/^교재비는 아래에서/.test(e.textContent.trim())) set(e, "과정과 교재비를 아래에서 골라 주세요.");
       });
