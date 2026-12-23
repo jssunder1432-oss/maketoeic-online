@@ -49,3 +49,22 @@
   if (info().left <= 0) return;
   css(); var n = 0; (function go() { if (!put() && n++ < 40) setTimeout(go, 250); })();
 })();
+/* maketoeic.com '강의 설명' 페이지(bbs/content.php?co_id=make_course)에 앱 화면 설명 3개 추가 (2026-12-23)
+   - 01 기초강의 다음에 02 평생 제공 · 03 단어 암기장 · 04 단어 해설강의를 넣고, 원래 02~04는 05~07로 */
+(function () {
+  if (!/(^|\.)maketoeic\.com$/.test(location.hostname) || !/\/bbs\/content\.php$/.test(location.pathname) || !/(^|[?&])co_id=make_course(&|$)/.test(location.search)) return;
+  var B = [["기초강의 평생 제공", "수업이 끝나도 기초강의는 평생.", "메이크토익 수강생은 앱의 무료강의 폴더에서 기초강의를 기간 제한 없이 다시 볼 수 있습니다. 기초가 흔들릴 때 언제든 열어 보세요.", ["기초 RC 입문 전자책 + 해설강의", "PART 2 기초강의 · LC 모의고사 5회 강의", "VOCA 단어 암기장 + 해설강의"], "free", "메이크토익 앱의 평생 무료강의 화면"],
+    ["단어 암기장 앱", "단어를 누르면 바로 소리가 납니다.", "토익 단어를 주제별 30회로 정리했습니다. 단어 암기장의 모든 단어와 예문에 음성이 들어 있어, 누르기만 하면 발음을 듣고 뜻을 함께 외울 수 있습니다.", ["모든 단어 · 예문 음성 지원", "파생어와 관련 표현, 뜻까지 한 화면에", "휴대폰으로 언제 어디서나 반복"], "voca-word", "단어를 누르면 음성이 나오는 메이크토익 단어 암기장 화면"],
+    ["단어 해설강의", "외우기 어려운 단어는 강의로.", "30회 전 회차에 단어 해설강의를 제공합니다. 뜻만 외우지 않고 시험에 자주 나오는 동의어와 쓰임까지 함께 정리합니다.", ["30회 전 회차 해설강의 제공", "배속 · 10초 이동 · 전체화면", "단어 타자 게임으로 암기 확인"], "voca-lecture", "메이크토익 앱의 VOCA 단어 해설강의 재생 화면"]];
+  function put() {
+    var S = document.querySelectorAll(".mk-course-page .mk-course-section");
+    if (S.length < 2 || document.querySelector(".mk-app-sec")) return;
+    for (var i = 1; i < S.length; i++) { var e = S[i].querySelector(".mk-course-eyebrow"); if (e) e.textContent = e.textContent.replace(/^\s*\d+/, ("0" + (i + 4)).slice(-2)); }
+    B.forEach(function (b, k) {
+      var d = document.createElement("div"); d.className = "mk-course-section mk-app-sec";
+      d.innerHTML = '<div class="mk-course-detail"><p class="mk-course-eyebrow">0' + (k + 2) + " / " + b[0] + "</p><h2>" + b[1] + "</h2><p>" + b[2] + "</p><ul>" + b[3].map(function (x) { return "<li>" + x + "</li>"; }).join("") + '</ul></div><div class="mk-course-figure"><img src="https://maketoeic.kr/assets/app/' + b[4] + '-panel.webp" alt="' + b[5] + '" width="1000" height="1356" loading="lazy" style="display:block;width:100%;max-width:460px;height:auto;margin:0 auto"></div>';
+      S[1].parentNode.insertBefore(d, S[1]);
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", put); else put();
+})();
