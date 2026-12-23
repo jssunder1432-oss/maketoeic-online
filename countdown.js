@@ -68,3 +68,39 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", put); else put();
 })();
+/* maketoeic.com 모든 페이지 하단: 링크·사업자 정보가 단어 중간에서 줄바꿈되지 않게 정렬 (2026-12-23) */
+(function () {
+  if (!/(^|\.)maketoeic\.com$/.test(location.hostname)) return;
+  function links(p) {
+    if (!p || p.getAttribute("data-mk-line")) return;
+    p.setAttribute("data-mk-line", "1");
+    [].slice.call(p.childNodes).forEach(function (n) {
+      if (n.nodeType === 3) {
+        var t = n.nodeValue.replace(/[·\s]+/g, " ").trim();
+        if (t) { var h = document.createElement("strong"); h.className = "mk-line-h"; h.textContent = t; p.insertBefore(h, n); }
+        p.removeChild(n);
+      } else if (n.tagName === "A") n.classList.add("mk-line-a");
+    });
+  }
+  function info(p) {
+    if (!p || p.getAttribute("data-mk-line") || !/사업자/.test(p.textContent)) return;
+    p.setAttribute("data-mk-line", "1");
+    [].forEach.call(p.children, function (n) { if (n.tagName === "SPAN" && n.querySelector("b")) n.classList.add("mk-line-i"); });
+  }
+  function css() {
+    var s = document.createElement("style");
+    s.textContent = "#ft .mk-line-h{display:block;font-weight:700}#ft a.mk-line-a{display:table;margin:0 auto!important;white-space:nowrap;font-size:14px;line-height:2.1;letter-spacing:-.02em}" +
+      "#ft .mk-line-i{display:inline-block;max-width:100%;margin:0 5px;word-break:keep-all}#ft .mk-footer-blogs,#ft .mk-footer-online{padding:12px 0!important}" +
+      "@media(max-width:340px){#ft a.mk-line-a{font-size:12.5px}}";
+    document.head.appendChild(s);
+  }
+  function run() {
+    css(); var n = 0;
+    (function go() {
+      var f = document.getElementById("ft");
+      if (f) { [].forEach.call(f.querySelectorAll("p"), info); links(f.querySelector(".mk-footer-blogs")); links(f.querySelector(".mk-footer-online")); }
+      if (n++ < 12) setTimeout(go, 250);
+    })();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
+})();
