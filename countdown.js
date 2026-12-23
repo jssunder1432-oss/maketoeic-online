@@ -114,9 +114,9 @@
       if (!/온라인 수강 \(수업 녹화 강의/.test(r.textContent)) return;
       var m = r.getAttribute("data-make-course-month"); if (!m) return;
       r.setAttribute("data-mk-onpkg", "1"); r.removeAttribute("data-mk-pkg");
-      set(r.querySelector(".sct_a"), m + "월 온라인 풀패키지");
+      set(r.querySelector(".sct_a"), m + "월 온라인강의 등록");
       var a = r.querySelector(".mk-time-art");
-      if (a) { set(a.querySelector("small"), m + "월 온라인 수강"); set(a.querySelector("strong"), "온라인"); set(a.querySelector("span"), "온라인 풀패키지"); a.setAttribute("aria-label", m + "월 온라인 풀패키지"); }
+      if (a) { set(a.querySelector("small"), m + "월 온라인 수강"); set(a.querySelector("strong"), "온라인"); set(a.querySelector("span"), "온라인강의 등록"); a.setAttribute("aria-label", m + "월 온라인강의 등록"); }
       var pk = [].filter.call(r.parentNode.querySelectorAll("li.sct_li"), function (x) {
         return x !== r && x.getAttribute("data-make-course-month") === m && !x.getAttribute("data-mk-onpkg") && /풀패키지/.test(x.textContent);
       }), last = pk[pk.length - 1];
@@ -124,7 +124,7 @@
       var h = r.parentNode.querySelector('.mk-onpkg-heading[data-m="' + m + '"]');
       if (!h) {
         h = document.createElement("li"); h.className = "mk-month-heading mk-onpkg-heading"; h.setAttribute("data-m", m);
-        h.innerHTML = '<div class="mk-month-bar"><strong>' + m + "월 온라인 풀패키지</strong><small>현장에 오기 어려운 분 · 수업 녹화 강의 + 학습 앱 + 기출 RC 모의고사 10회 해설강의(수강기간 50일)</small></div>";
+        h.innerHTML = '<div class="mk-month-bar"><strong>' + m + "월 온라인강의 등록</strong><small>현장에 오기 어려운 분 · 정규강의 또는 풀패키지를 골라 결제해요.</small></div>";
       }
       if (last.nextElementSibling !== h) r.parentNode.insertBefore(h, last.nextSibling);
       if (h.nextElementSibling !== r) r.parentNode.insertBefore(r, h.nextSibling);
@@ -148,6 +148,92 @@
     });
   }
   function run() { [100, 360, 720, 1320, 2020, 3120, 5020].forEach(function (t) { setTimeout(fx, t); }); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
+  window.addEventListener("load", run);
+})();
+/* maketoeic.com 온라인강의 등록 (2026-12-23): 목록 표기(PC·휴대폰) + 결제 화면에서 과정(정규강의/풀패키지)과 교재비를 따로 고르게.
+   금액은 상품의 추가옵션(과정 · 교재비)에 저장된 값 — 여기서는 고르는 화면만 바꾸고, 안 불러와져도 원래 선택 상자로 결제 가능 */
+(function () {
+  if (!/(^|\.)maketoeic\.com$/.test(location.hostname)) return;
+  var won = function (n) { return String(n).replace(/\B(?=(\d{3})+$)/g, ",") + "원"; };
+  var set = function (e, t) { if (e && e.textContent !== t) e.textContent = t; };
+  function list() {
+    [].forEach.call(document.querySelectorAll("tr.sct_li,li.sct_li"), function (r) {
+      var t = r.textContent, m = r.getAttribute("data-make-course-month");
+      if (!m || !(r.hasAttribute("data-mk-onpkg") || /온라인 수강 \(수업 녹화 강의/.test(t))) return;
+      set(r.querySelector(".mk-card-title,.sct_a"), m + "월 온라인강의 등록");
+      set(r.querySelector(".mk-time-art span"), "온라인강의 등록");
+      [].forEach.call(r.querySelectorAll("div"), function (d) {
+        if (!d.children.length && d.textContent.trim() === "220,000원") d.innerHTML = "정규강의 220,000원<br>풀패키지 280,000원";
+      });
+    });
+    [].forEach.call(document.querySelectorAll(".mk-onpkg-heading"), function (h) {
+      var b = h.querySelector("strong"), k = b && b.textContent.match(/^(\d+)월/);
+      if (!k) return;
+      set(b, k[1] + "월 온라인강의 등록");
+      set(h.querySelector("small"), "현장에 오기 어려운 분 · 정규강의 또는 풀패키지를 골라 결제해요.");
+    });
+  }
+  function item() {
+    var f = document.querySelector("form[name=fitem]"), s = f && f.querySelector("select.it_supply");
+    if (!s || document.getElementById("mk-on-pick")) return;
+    var O = {}; // "과정|교재" → [선택 상자 순서, 추가 금액]
+    [].forEach.call(s.options, function (o, i) {
+      var v = o.value.split(","), k = v[0].match(/^(정규강의|풀패키지)(?: \+ (.+))?$/);
+      if (k) O[k[1] + "|" + (k[2] || "")] = [i, +v[1]];
+    });
+    var B = ["", "교재", "모의고사 교재", "교재 + 모의고사 교재"], base = 220000;
+    O["정규강의|"] = [0, 0];
+    for (var c = 0; c < 2; c++) for (var j = 0; j < 4; j++) if (!O[["정규강의", "풀패키지"][c] + "|" + B[j]]) return;
+    var box = s.closest("section"), w = document.createElement("div"), cur = "정규강의", bk = "";
+    var full = O["풀패키지|"][1];
+    w.id = "mk-on-pick";
+    w.innerHTML = '<style>#mk-on-pick{margin:18px 0;padding:22px 20px;border:1px solid #e5e8ee;border-radius:16px;background:#fff;color:#15233f;text-align:left;word-break:keep-all}'
+      + '#mk-on-pick h3{margin:0 0 12px;font-size:20px;font-weight:800;color:#15233f}#mk-on-pick h3+div+h3{margin-top:24px}'
+      + '#mk-on-pick label{display:flex;align-items:center;gap:12px;margin:0 0 10px;padding:14px;border:2px solid #dfe3ea;border-radius:12px;cursor:pointer;font-size:16px;line-height:1.45;background:#fff}'
+      + '#mk-on-pick label.on{border-color:#ff5a1f;background:#fff6f1}#mk-on-pick input{flex:none;width:20px;height:20px;margin:0;accent-color:#ff5a1f}'
+      + '#mk-on-pick span{flex:1;min-width:0}#mk-on-pick span b{display:block;font-weight:800}#mk-on-pick small{display:block;font-size:14px;color:#33415c}'
+      + '#mk-on-pick em{flex:none;font-style:normal;font-weight:800;white-space:nowrap}</style>'
+      + '<h3>과정 선택</h3><div data-g="c">'
+      + '<label><input type="radio" name="mk_on_c" value="정규강의"><span><b>정규강의</b><small>수업 녹화 강의 + 학습 앱</small></span><em>' + won(base) + '</em></label>'
+      + '<label><input type="radio" name="mk_on_c" value="풀패키지"><span><b>풀패키지</b><small>정규강의 + RC 모의고사 10회 해설강의</small></span><em>' + won(base + full) + '</em></label></div>'
+      + '<h3>교재비 선택</h3><div data-g="b">' + B.map(function (b) {
+        return '<label><input type="radio" name="mk_on_b" value="' + b + '"><span>' + (b || "교재 없이 수업료만") + '</span><em></em></label>';
+      }).join("") + "</div>";
+    box.parentNode.insertBefore(w, box);
+    box.style.setProperty("display", "none", "important");
+    function draw() {
+      [].forEach.call(w.querySelectorAll("input"), function (i) {
+        i.checked = i.value === (i.name === "mk_on_c" ? cur : bk);
+        i.closest("label").classList.toggle("on", i.checked);
+        if (i.name === "mk_on_b") set(i.closest("label").querySelector("em"), i.value ? "+" + won(O[cur + "|" + i.value][1] - O[cur + "|"][1]) : "0원");
+      });
+    }
+    function put() {
+      var n = O[cur + "|" + bk][0];
+      if (s.selectedIndex !== n) { s.selectedIndex = n; s.dispatchEvent(new Event("change", { bubbles: true })); }
+      draw(); card();
+    }
+    function card() {
+      var fee = f.querySelector(".mk-fee-section");
+      if (!fee) return;
+      [].forEach.call(fee.querySelectorAll("*"), function (e) {
+        if (e.children.length) return;
+        if (/^\d{3},000원$/.test(e.textContent.trim())) set(e, won(base + O[cur + "|"][1]));
+        else if (/^교재비는 아래에서/.test(e.textContent.trim())) set(e, "과정과 교재비를 아래에서 골라 주세요.");
+      });
+    }
+    w.addEventListener("change", function (e) {
+      e.stopPropagation();
+      if (e.target.name === "mk_on_c") cur = e.target.value; else bk = e.target.value;
+      put();
+    });
+    put(); setTimeout(card, 800); setTimeout(card, 2500);
+    window.addEventListener("pageshow", function (e) { if (e.persisted) put(); });
+  }
+  var P = location.pathname, go = /\/shop\/list\.php$/.test(P) ? list : /\/shop\/item\.php$/.test(P) ? item : null;
+  if (!go) return;
+  function run() { [50, 380, 760, 1360, 2060, 3160, 5060].forEach(function (t) { setTimeout(go, t); }); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
   window.addEventListener("load", run);
 })();
