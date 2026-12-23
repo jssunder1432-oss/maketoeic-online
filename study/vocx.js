@@ -3,30 +3,87 @@
    - 추가문제·학습실 문제의 단어(.gw)도 ☆ 단어장 저장 가능
    - PDF는 굿노트처럼: 모눈 종이 + 마스킹테이프 + 손글씨 느낌 글꼴(Gaegu · Gowun Dodum)
    - 날짜별로 그날 저장한 단어 + 그날 찍은 쪽 캡처(필기 노트)를 묶어서 한 번에 PDF 받기 */
-window.MKST_VOCX_VER = "20261219a";
+window.MKST_VOCX_VER = "20261223a";
 (function () {
 function T(f) { var s = f.toString(); return s.slice(s.indexOf("/*") + 2, s.lastIndexOf("*/")); }
 var FN = T(function () {/*// 내 단어장 업그레이드 — study/vocx.js
-// 단어가 나온 문장 찾기 (교재 쪽: 단어 목록 W 에서 앞뒤로 문장 끝까지)
-function ebSentW(W, i) {
+// 2026-12-23 전자책 쪽마다 미리 뽑아 둔 지문 문장(study/eb/{책}/s/{쪽}.json = [[문장, [[x0,y0,x1,y1]…]]…])
+var VXS = {};
+function vxSentPage(id, n) {
+  var k = id + ":" + n; if (VXS[k]) return VXS[k];
+  return (VXS[k] = fetch(EB_BASE + id + "/s/" + n + ".json?v=1223a").then(function (r) { if (r.status === 404) return []; if (!r.ok) throw new Error("s"); return r.json(); }).then(function (S) { S.forEach(function (x) { x[0] = x[0].replace(/-{4,}/g, "_______").replace(/-{2,}\s*(\d{1,3})\s*-{2,}/g, "___$1___"); }); return S; }).catch(function () { delete VXS[k]; return null; }));
+}
+function vxCore(t) { return String(t || "").toLowerCase().replace(/[^a-z0-9]/g, ""); }
+function vxWordRe(w, tail) { w = String(w || "").trim(); if (!w) return null; return new RegExp("(^|[^A-Za-z0-9])(" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/['’]/g, "['’]").replace(/\s+/g, "\\s+") + (tail ? "[a-z]*" : "") + ")(?![A-Za-z0-9])", "i"); }
+// 누른 단어의 자리로 문장 찾기 → 없으면(단어 목록 등) 같은 쪽에서 그 단어가 든 문장
+function vxSentPick(S, w) {
+  if (!S || !w) return "";
+  var cx = w[0] + w[2] / 2, cy = w[1] + w[3] / 2, c = vxCore(w[6]), best = null;
+  S.forEach(function (s) { s[1].forEach(function (b) { if (cx < b[0] - 0.003 || cx > b[2] + 0.003 || cy < b[1] - 0.003 || cy > b[3] + 0.003) return; var k = Math.abs(cy - (b[1] + b[3]) / 2) + (vxCore(s[0]).indexOf(c) >= 0 ? 0 : 1); if (!best || k < best[0]) best = [k, s[0]]; }); });
+  if (best && best[0] < 1) return best[1];
+  var re = c.length > 2 ? vxWordRe(String(w[6]).replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g, ""), true) : null, hit = "";
+  if (re) S.forEach(function (s) { if (!hit && /[A-Za-z]+\s+[A-Za-z]+\s+[A-Za-z]+/.test(s[0]) && re.test(s[0])) hit = vxStem(s[0], re); });
+  return hit;
+}
+// 단어가 문제 문장 안에 있으면 뒤에 붙은 선택지는 빼기
+function vxStem(t, re) { var q = t.split(" — (")[0]; return re.test(q) ? q : t; }
+function vxSentFill(vw, W, i) {
+  var id = (EB.cur || {}).id, n = (EB.cur || {}).n, w = W[i]; if (!id || !w) return;
+  vw.o = String(w[6] || "").replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g, ""); vw.s = "";
+  vxSentPage(id, n).then(function (S) {
+    vw.s = vxSentPick(S, w); if (!vw.s || !vw.t) return;
+    // 문장을 받기 전에 이미 '저장'을 눌렀으면 저장된 단어에도 넣기
+    var L = ebVoc(), ch = false; L.forEach(function (x) { if (x.t === vw.t && ebVocKey(x) === ebVocKey(vw) && !x.s) { x.s = vw.s; ch = true; } }); if (ch) ls("ebvoc", JSON.stringify(L));
+  });
+}
+// 예전에 저장한 단어: 지문이 없거나 뒤섞여 저장된 것(앞뒤 단어 뭉치)을 바른 문장으로 바꾸기
+function vxSentFix() {
+  var L = ebVoc(), ids = {}, jobs = [];
+  Object.keys(EB_BOOKS).forEach(function (k) { EB_BOOKS[k].forEach(function (b) { (ids[b.nm] = ids[b.nm] || []); if (ids[b.nm].indexOf(b.id) < 0) ids[b.nm].push(b.id); }); });
+  ids["교재3"] = ids["교재3"] || ["b3"];
+  L.forEach(function (v) {
+    if (v.sf || v.o || typeof v.p !== "number" || !v.p || !ids[v.b]) return;
+    var s = String(v.s || ""), tk = s.split(/\s+/).filter(Boolean); if (s && tk.length < 46 && /[.?!]["')\]]?$/.test(s)) return;
+    jobs.push(Promise.all(ids[v.b].map(function (id) { return vxSentPage(id, v.p); })).then(function (P) {
+      if (P.some(function (x) { return x === null; })) return null;   // 인터넷이 안 되면 다음에 다시
+      var w0 = String(v.w || "").replace(/^(be|to)\s+/, ""), re = vxWordRe(w0) || /$^/, st = w0.split(/\s+/)[0], re2 = st.length > 3 ? new RegExp("(^|[^A-Za-z])" + st.slice(0, Math.max(4, st.length - 2)).replace(/[^A-Za-z]/g, ".") + "[a-z]*", "i") : null;
+      var near = {}; tk.slice(Math.max(0, Math.min(45, tk.length) - 9), Math.min(45, tk.length) + 9).forEach(function (t) { t = vxCore(t); if (t) near[t] = 1; });
+      var B = null, books = 0; P.forEach(function (S) { var any = false; S.forEach(function (x) {
+        var h = re.test(x[0]) ? 2 : re2 && re2.test(x[0]) ? 1 : 0; if (!h) return; any = true;
+        var u = {}, o = 0; x[0].split(/\s+/).forEach(function (t) { t = vxCore(t); if (t && near[t] && !u[t]) { u[t] = 1; o++; } });
+        var sc = o * 3 + h - (x[0].indexOf(" — (") >= 0 ? 0.5 : 0); if (!B || sc > B[0]) B = [sc, vxStem(x[0], h === 2 ? re : re2), o];
+      }); if (any) books++; });
+      if (B && (tk.length ? B[2] > 0 : books === 1)) return [v.t, ebVocKey(v), B[1]];
+      return [v.t, ebVocKey(v), null];
+    }));
+  });
+  if (!jobs.length) return Promise.resolve(false);
+  return Promise.all(jobs).then(function (R) {
+    var N = ebVoc(), ch = false;
+    R.forEach(function (r) { if (r) N.forEach(function (x) { if (x.t === r[0] && ebVocKey(x) === r[1]) { x.sf = 1; ch = true; if (r[2]) x.s = r[2]; } }); });
+    if (ch) ls("ebvoc", JSON.stringify(N)); return ch;
+  }).catch(function () { return false; });
+}
+// 학습실 문제: 누른 단어 자리의 문장 (Mr. · a.m. 에서 끊지 않기), 선택지는 문제 문장까지
+function vxSplit(t) {
+  var out = [], st = 0, re = /[.?!]+["'”’)\]]*\s+/g, m;
+  while ((m = re.exec(t))) { var pre = t.slice(st, m.index + 1), nx = t.slice(re.lastIndex); if (/(^|[\s("“])(Mr|Ms|Mrs|Dr|Prof|St|Inc|Ltd|Co|Corp|No|vs|Jr|Sr|[A-Za-z]|[ap]\.m|[AP]\.M|U\.S|U\.K)\.$/.test(pre) && !(/([ap]\.m|[AP]\.M|Inc|Ltd|Corp)\.$/.test(pre) && /^(The|We|I|You|He|She|It|They|This|If|In|On|At|For|Please|Our|All)\b/.test(nx))) continue; if (/^\s*\d{1,3}\.$/.test(pre)) continue; if (/^[a-z]/.test(nx)) continue; out.push([st, re.lastIndex]); st = re.lastIndex; }
+  if (st < t.length) out.push([st, t.length]); return out;
+}
+function vxSentAt(root, el) {
   try {
-    var a = i, b = i, endRe = /[.?!]["')]?$/;
-    while (a > 0 && i - a < 45 && !endRe.test(W[a - 1][6] || "") && !/^\(?[A-D]\)$|^\d{1,3}\.$/.test(W[a - 1][6] || "")) a--;
-    while (b < W.length - 1 && b - i < 45 && !endRe.test(W[b][6] || "")) b++;
-    return W.slice(a, b + 1).map(function (w) { return w[6] || ""; }).join(" ").replace(/\s+([,.;:?!])/g, "$1").trim();
+    var t = root.textContent, r = document.createRange(); r.setStart(root, 0); r.setEndBefore(el); var at = r.toString().length, P = vxSplit(t), s = "";
+    P.forEach(function (p) { if (at >= p[0] && at < p[1]) s = t.slice(p[0], p[1]); }); s = (s || t).replace(/\s+/g, " ").trim().slice(0, 500);
+    var op = el.closest(".opt"), qb = el.closest(".qb"), q = op && qb ? qb.querySelector(".qt,.sent") : null;
+    if (q && !q.contains(el)) { var qt = q.textContent.replace(/\s+/g, " ").trim(), k = op.querySelector(".k"); if (/[A-Za-z]{2}/.test(qt)) s = qt + " — " + (k ? "(" + k.textContent.trim() + ") " : "") + s; }
+    return s;
   } catch (e) { return ""; }
 }
-function vxSentOf(text, word) {
-  text = String(text || "").replace(/\s+/g, " ").trim(); if (!text) return "";
-  var parts = text.match(/[^.?!]+[.?!]*["')]?/g) || [text], w = String(word || "").toLowerCase();
-  for (var i = 0; i < parts.length; i++) if (parts[i].toLowerCase().indexOf(w) >= 0) return parts[i].trim().slice(0, 400);
-  return parts[0].trim().slice(0, 400);
-}
 function vxDay(t) { var d = new Date(t || Date.now()); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
-function vxHi(s, w) {
-  s = esc(s || ""); w = String(w || "").trim(); if (!w) return s;
-  var re = new RegExp("(" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+") + "[a-z]*)", "i");
-  return s.replace(re, '<mark style="background:linear-gradient(transparent 45%,#FFE58A 45%);color:inherit;padding:0 1px">$1</mark>');
+function vxHi(s, w, o) {
+  s = String(s || ""); var m = null; [vxWordRe(o), vxWordRe(w), vxWordRe(w, true)].some(function (re) { m = re && re.exec(s); return m; });
+  if (!m) return esc(s); var i = m.index + m[1].length;
+  return esc(s.slice(0, i)) + '<mark style="background:linear-gradient(transparent 45%,#FFE58A 45%);color:inherit;padding:0 1px">' + esc(m[2]) + "</mark>" + esc(s.slice(i + m[2].length));
 }
 // 학습실 문제 단어(.gw) 팝업에도 '☆ 단어장 저장'
 document.addEventListener("click", function (e) {
@@ -38,7 +95,7 @@ function vxGwBtn(w) {
   try {
     var word = w.textContent.replace(/^[^A-Za-z0-9$%']+|[^A-Za-z0-9%']+$/g, ""), p = w.dataset.p || "", b = w.dataset.b || "";
     var host = w.closest(".passage") || w.closest(".sent,.qt") || w.parentNode;
-    var v = { w: b && /^(동사|과거분사|현재분사|동명사)/.test(p) ? b : word, ps: p, mn: w.dataset.m || "", bs: b, b: "학습실", p: (typeof Q !== "undefined" && Q && Q.sec ? Q.sec.title : "문제"), s: vxSentOf(host ? host.textContent : "", word) };
+    var v = { w: b && /^(동사|과거분사|현재분사|동명사)/.test(p) ? b : word, ps: p, mn: w.dataset.m || "", bs: b, b: "학습실", p: (typeof Q !== "undefined" && Q && Q.sec ? Q.sec.title : "문제"), o: word, s: vxSentAt(host || w, w) };
     var on = ebVocHas(v);
     return '<div style="margin-top:8px"><button data-gsv="' + esc(JSON.stringify(v)) + '" style="border:1.5px solid #E8B500;border-radius:999px;padding:6px 12px;font-weight:800;font-size:13.5px;background:' + (on ? "#E8B500" : "#fff") + ";color:" + (on ? "#fff" : "#7A5B00") + '">' + (on ? "★ 저장됨 (단어장)" : "☆ 단어장 저장") + "</button></div>";
   } catch (e) { return ""; }
@@ -103,12 +160,11 @@ function gnPdf(o) {
       }
     }
     function foot() { x.fillStyle = "#5B6573"; x.font = H(400, 26); x.textAlign = "center"; x.fillText("- " + pno + " -   MAKE TOEIC", PW / 2, PH - 40); x.textAlign = "left"; pages.push(cv.toDataURL("image/jpeg", 0.9)); }
-    function hiWord(line, word, X, Y, font) {
-      // 문장 속 그 단어 밑에 형광펜
-      if (!word) return; var low = line.toLowerCase(), wl = String(word).toLowerCase(), k = low.indexOf(wl), m = null;
-      if (k >= 0) m = [line.substr(k, wl.length)]; else { k = low.indexOf(wl.split(" ")[0].slice(0, Math.max(3, Math.min(5, wl.length)))); if (k < 0) return; m = line.slice(k).match(/^[A-Za-z'’-]+/); }
-      x.font = font; var a = x.measureText(line.slice(0, k)).width; var ww = x.measureText(m ? m[0] : word).width;
-      x.save(); x.globalAlpha = 0.55; x.fillStyle = "#FFE16A"; ebRR(x, X + a - 3, Y - 22, ww + 6, 30, 8); x.fill(); x.restore();
+    function hiWord(line, v, X, Y, font) {
+      // 문장 속 그 단어 밑에 형광펜 (표시했으면 true)
+      var m = null; [vxWordRe(v.o), vxWordRe(v.w), vxWordRe(v.w, true)].some(function (re) { m = re && re.exec(line); return m; }); if (!m) return false;
+      x.font = font; var a = x.measureText(line.slice(0, m.index + m[1].length)).width, ww = x.measureText(m[2]).width;
+      x.save(); x.globalAlpha = 0.55; x.fillStyle = "#FFE16A"; ebRR(x, X + a - 3, Y - 22, ww + 6, 30, 8); x.fill(); x.restore(); return true;
     }
     newPage(true);
     // 1) 단어 카드 — 2단 (2026-12-22): 두 단 중 덜 찬 쪽에 차례로 놓고, 카드는 쪽·단 사이에서 잘리지 않는다
@@ -134,7 +190,7 @@ function gnPdf(o) {
       yy += 10; x.fillStyle = INK; x.font = B(400, 28); mnL.forEach(function (t) { x.fillText(t, L0, yy + 28); yy += 37; });
       if (sL.length) {
         yy += 8; x.fillStyle = "#F7F4EC"; ebRR(x, L0 - 6, yy, tw + 12, sL.length * 32 + 16, 12); x.fill();
-        var sy = yy + 30; sL.forEach(function (t) { hiWord(t, v.w, L0 + 8, sy, B(400, 23)); x.fillStyle = "#26344F"; x.font = B(400, 23); x.fillText(t, L0 + 8, sy); sy += 32; }); yy += sL.length * 32 + 24;
+        var sy = yy + 30, hd = false; sL.forEach(function (t) { if (!hd) hd = hiWord(t, v, L0 + 8, sy, B(400, 23)); x.fillStyle = "#26344F"; x.font = B(400, 23); x.fillText(t, L0 + 8, sy); sy += 32; }); yy += sL.length * 32 + 24;
       }
       x.fillStyle = "#33404F"; x.font = B(400, 19); scL.forEach(function (t) { x.fillText(t, L0, yy + 20); yy += 26; });
       YC[c2] += h + 20;
@@ -191,8 +247,9 @@ function vxStyle() {
 function viewEbVoc() {
   ebStyle(); vxStyle(); var L = ebVoc();
   render(topbar("내 단어장") + '<div class="empty">불러오는 중…</div>'); bindCommon();
-  (typeof ebNotes === "function" ? ebNotes() : Promise.resolve([])).catch(function () { return []; }).then(function (NT) {
-    var days = {};
+  Promise.all([(typeof ebNotes === "function" ? ebNotes() : Promise.resolve([])).catch(function () { return []; }), Promise.race([vxSentFix(), new Promise(function (r) { setTimeout(r, 5000); })])]).then(function (RR) {
+    if (!/^#\/eb\/voc/.test(location.hash)) return;
+    var NT = RR[0], days = {}; L = ebVoc();
     L.forEach(function (v, i) { var k = vxDay(v.t); (days[k] = days[k] || { v: [], n: [] }).v.push({ v: v, i: i }); });
     (NT || []).forEach(function (n) { var k = vxDay(n.t); if (days[k]) days[k].n.push(n); });
     var keys = Object.keys(days).sort().reverse();
@@ -204,7 +261,7 @@ function viewEbVoc() {
           return `<div class="card" style="padding:10px 12px"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><b style="font-size:17px;color:#172844">📅 ${d.getMonth() + 1}월 ${d.getDate()}일 (${"일월화수목금토"[d.getDay()]})</b><small style="color:#33404F;font-weight:700">단어 ${D.v.length}개 · 캡처 ${D.n.length}장</small></div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0"><button class="btn" data-vday="${k}" data-sh="1" style="font-size:14px">📤 이 날 단어+캡처 PDF</button><button class="btn ghost" data-vday="${k}" style="font-size:14px">📄 PDF 저장</button></div>` +
             `<div class="vx-g">` + D.v.map(function (o) { var v = o.v; return `<div class="vx-c" data-vsay="${esc(v.w)}" role="button" tabindex="0" aria-label="${esc(v.w)} 발음 듣기"><b class="vx-t"${vxLong(v.w)}>${esc(v.w)}</b><div class="vx-w">${v.ps ? `<span class="vx-p">${esc(v.ps)}</span>` : "<span></span>"}<i><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500zM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg></i></div><div class="vx-m">${esc(v.mn || "")}${v.bs && v.bs !== v.w ? ` <small>(원형 ${esc(v.bs)})</small>` : ""}</div>` +
-              (v.s ? `<div class="vx-s">${vxHi(v.s, v.w)}</div>` : "") +
+              (v.s ? `<div class="vx-s">${vxHi(v.s, v.w, v.o)}</div>` : "") +
               `<div class="vx-f"><small>${esc(v.b || "")}${v.p ? " · " + esc(ebPg(v.p)) : ""}</small><button data-vd="${o.i}">삭제</button></div></div>`; }).join("") + `</div>` + `</div>`;
         }).join("") + `<div style="display:grid;gap:8px;margin-top:10px"><button class="btn ghost" id="eb-vclr">단어장 비우기</button></div>`
         : `<div class="empty">아직 저장한 단어가 없어요. 교재 쪽이나 문제에서 모르는 단어를 눌러 보세요.</div>`) +
@@ -232,9 +289,9 @@ window.MKST_PATCHES = (window.MKST_PATCHES || []).concat([
  ["function ebNotePdf(day, N, V, share, btn) {\n", "function ebNotePdf0(day, N, V, share, btn) {\n"],
  ["function viewEbVoc() {\n", FN + "\n"],
  // 교재 쪽 단어 저장: 그 단어가 나온 문장도 저장
- ["    var svb = pop.querySelector(\"[data-sv]\");\n    function svDraw()", "    if (vw) vw.s = ebSentW(W, +el.dataset.i);\n    var svb = pop.querySelector(\"[data-sv]\");\n    function svDraw()"],
+ ["    var svb = pop.querySelector(\"[data-sv]\");\n    function svDraw()", "    if (vw) vxSentFill(vw, W, +el.dataset.i);\n    var svb = pop.querySelector(\"[data-sv]\");\n    function svDraw()"],
  // 학습실 문장(fx) 단어 저장: 문장 저장
- ["  var svb = pop.querySelector(\"[data-sv]\");\n  function svDraw() { var on = ebVocHas(vw);", "  if (vw) vw.s = vxSentOf(root.textContent, word);\n  var svb = pop.querySelector(\"[data-sv]\");\n  function svDraw() { var on = ebVocHas(vw);"],
+ ["  var svb = pop.querySelector(\"[data-sv]\");\n  function svDraw() { var on = ebVocHas(vw);", "  if (vw) { vw.o = word; vw.s = vxSentAt(root, el); }\n  var svb = pop.querySelector(\"[data-sv]\");\n  function svDraw() { var on = ebVocHas(vw);"],
  // 학습실 문제 단어(.gw) 팝업에 저장 버튼
  ["'<div class=\"gpm\">' + esc(w.dataset.m) + \"</div>\";\n});", "'<div class=\"gpm\">' + esc(w.dataset.m) + \"</div>\" + (typeof vxGwBtn === \"function\" ? vxGwBtn(w) : \"\");\n});"]
 ]);
