@@ -327,9 +327,17 @@
 (function () {
   if (!/(^|\.)maketoeic\.com$/.test(location.hostname) || !/\/shop\/list\.php$/.test(location.pathname)) return;
   function fx() {
+    var p = function (e, k, v) { if (e) e.style.setProperty(k, v, "important"); };
+    var ref = document.querySelector("tr.mk-month-heading .mk-month-bar"); // PC: 온라인 칸은 제목 칸 모양이 빠져 있어 다른 칸 모양을 그대로 씀
+    if (ref) [].forEach.call(document.querySelectorAll("tr.mk-onpkg-heading .mk-month-bar"), function (b) {
+      [[ref, b], [ref.querySelector("strong"), b.querySelector("strong")], [ref.querySelector("small"), b.querySelector("small")], [ref.closest("td,th"), b.closest("td,th")]].forEach(function (x) {
+        if (!x[0] || !x[1]) return;
+        var c = getComputedStyle(x[0]);
+        ["display", "padding", "margin", "background-color", "border", "border-radius", "color", "font-size", "font-weight", "line-height", "letter-spacing", "text-align", "box-shadow"].forEach(function (k) { p(x[1], k, c.getPropertyValue(k)); });
+      });
+    });
     [].forEach.call(document.querySelectorAll(".mk-month-heading .mk-month-bar"), function (b) {
       if (!/^기타 등록/.test(b.textContent.trim())) return;
-      var p = function (e, k, v) { if (e) e.style.setProperty(k, v, "important"); };
       p(b, "background", "#152541"); p(b.querySelector("strong"), "color", "#fff"); p(b.querySelector("small"), "color", "#dce4f0");
     });
   }
