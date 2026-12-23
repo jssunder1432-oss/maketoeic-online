@@ -323,3 +323,17 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
   window.addEventListener("load", run);
 })();
+/* maketoeic.com 수강신청 목록: '기타 등록 · 상담' 제목 칸도 다른 칸과 같은 남색으로 (2026-12-23) */
+(function () {
+  if (!/(^|\.)maketoeic\.com$/.test(location.hostname) || !/\/shop\/list\.php$/.test(location.pathname)) return;
+  function fx() {
+    [].forEach.call(document.querySelectorAll(".mk-month-heading .mk-month-bar"), function (b) {
+      if (!/^기타 등록/.test(b.textContent.trim())) return;
+      var p = function (e, k, v) { if (e) e.style.setProperty(k, v, "important"); };
+      p(b, "background", "#152541"); p(b.querySelector("strong"), "color", "#fff"); p(b.querySelector("small"), "color", "#dce4f0");
+    });
+  }
+  function run() { [30, 360, 720, 1320, 2020, 3120, 5020].forEach(function (t) { setTimeout(fx, t); }); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
+  window.addEventListener("load", run);
+})();
