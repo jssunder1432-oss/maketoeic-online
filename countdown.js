@@ -188,7 +188,7 @@
     var box = s.closest("section"), w = document.createElement("div"), cur = "정규강의", bk = "";
     var full = O["풀패키지|"][1];
     w.id = "mk-on-pick";
-    w.innerHTML = '<style>#mk-on-pick{margin:18px 0;padding:22px 20px;border:1px solid #e5e8ee;border-radius:16px;background:#fff;color:#15233f;text-align:left;word-break:keep-all}'
+    w.innerHTML = '<style>#sit_sel_option{display:none!important}#mk-on-pick{margin:18px 0;padding:22px 20px;border:1px solid #e5e8ee;border-radius:16px;background:#fff;color:#15233f;text-align:left;word-break:keep-all}'
       + '#mk-on-pick h3{margin:0 0 12px;font-size:20px;font-weight:800;color:#15233f}#mk-on-pick h3+div+h3{margin-top:24px}'
       + '#mk-on-pick label{display:flex;align-items:center;gap:12px;margin:0 0 10px;padding:14px;border:2px solid #dfe3ea;border-radius:12px;cursor:pointer;font-size:16px;line-height:1.45;background:#fff}'
       + '#mk-on-pick label.on{border-color:#ff5a1f;background:#fff6f1}#mk-on-pick input{flex:none;width:20px;height:20px;margin:0;accent-color:#ff5a1f}'
