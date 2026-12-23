@@ -242,3 +242,72 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
   window.addEventListener("load", run);
 })();
+/* maketoeic.com 수강신청 목록(PC·휴대폰): 제목 칸마다 강의 설명 + 접기/펼치기 (2026-12-23)
+   - 맨 위 묶음만 펼친 채로 시작. 누른 상태는 그 방문 동안 기억
+   - 설명 문구는 아래 D만 고치면 됨 (제목에 앞의 단어가 들어 있으면 그 설명을 씀) */
+(function () {
+  if (!/(^|\.)maketoeic\.com$/.test(location.hostname) || !/\/shop\/list\.php$/.test(location.pathname)) return;
+  var D = [
+    ["온라인", ["수업 녹화 강의로 집에서 듣는 과정", "학습 앱으로 문제풀이와 복습까지", "정규강의·풀패키지 중 결제할 때 선택"]],
+    ["풀패키지", ["정규강의 전 과정 포함", "기출 RC 모의고사 10회 해설강의 (50일 수강)", "LC 실전 모의고사도 50일 동안 이용"]],
+    ["정규강의", ["기초이론 설명 + 문제풀이를 한 번에", "월~금 주 5일, 한 달 18일 현장 수업", "학습 앱·수업 다시보기는 수강하는 달까지", "기초강의는 수업이 끝나도 평생 무료"]]
+  ], KEY = "mk_fold", S = {}, busy;
+  try { S = JSON.parse(sessionStorage.getItem(KEY)) || {}; } catch (e) {}
+  function css() {
+    if (document.getElementById("mk-fold-css")) return;
+    var s = document.createElement("style"); s.id = "mk-fold-css";
+    s.textContent = ".sct_li.mk-folded{display:none!important}.mk-month-heading .mk-month-bar{display:block!important;height:auto!important;max-height:none!important;cursor:pointer}.mk-month-heading .mk-month-bar>strong,.mk-month-heading .mk-month-bar>small{display:block!important}" +
+      ".mk-month-bar ul.mk-fold-d{list-style:none;margin:14px 0 0;padding:0;text-align:left}" +
+      ".mk-month-bar ul.mk-fold-d li{position:relative;float:none;width:auto;height:auto;margin:0 0 7px;padding:0 0 0 22px;border:0;background:none;color:#fff;font-size:15px;font-weight:600;line-height:1.5;word-break:keep-all}" +
+      ".mk-month-bar ul.mk-fold-d li:before{content:'✓';position:absolute;left:0;top:0;color:#FF8A5C;font-weight:800}" +
+      ".mk-month-bar button.mk-fold-b{display:block;box-sizing:border-box;width:100%;min-height:46px;margin:14px 0 0;padding:10px;border:1px solid rgba(255,255,255,.65);border-radius:10px;background:transparent;color:#fff;font:inherit;font-size:16px;font-weight:800;line-height:1.4;text-align:center;cursor:pointer}" +
+      ".mk-month-bar button.mk-fold-b:focus-visible{outline:3px solid #FF8A5C;outline-offset:2px}";
+    document.head.appendChild(s);
+  }
+  function fx() {
+    var first = true;
+    [].forEach.call(document.querySelectorAll(".mk-month-heading"), function (h) {
+      var bar = h.querySelector(".mk-month-bar"), st = bar && bar.querySelector("strong");
+      if (!st) return;
+      var rows = [], n = h.nextElementSibling;
+      for (; n && !n.classList.contains("mk-month-heading"); n = n.nextElementSibling) if (n.classList.contains("sct_li")) rows.push(n);
+      if (!rows.length || h.style.display === "none") return;
+      var t = st.textContent.trim(), d = D.filter(function (x) { return t.indexOf(x[0]) >= 0; })[0];
+      // 이름이 나중에 바뀌는 제목(온라인)도 같은 묶음으로 기억
+      var k = (t.match(/^\d+월/) || [""])[0] + (d ? d[0] : t), open = k in S ? !!S[k] : first;
+      first = false;
+      var ul = bar.querySelector(".mk-fold-d");
+      if (ul && (!d || ul.getAttribute("data-k") !== d[0])) { ul.parentNode.removeChild(ul); ul = null; }
+      var b = bar.querySelector(".mk-fold-b");
+      if (!b) { b = document.createElement("button"); b.type = "button"; b.className = "mk-fold-b"; bar.appendChild(b); }
+      if (d && !ul) {
+        ul = document.createElement("ul"); ul.className = "mk-fold-d"; ul.setAttribute("data-k", d[0]);
+        d[1].forEach(function (x) { var l = document.createElement("li"); l.textContent = x; ul.appendChild(l); });
+        bar.insertBefore(ul, b);
+      }
+      var tx = open ? "접기 ▲" : "수강신청 펼치기 ▼";
+      if (b.textContent !== tx) b.textContent = tx;
+      b.setAttribute("aria-expanded", open); b.setAttribute("aria-label", t + " " + (open ? "접기" : "펼치기"));
+      bar.setAttribute("data-fold", k);
+      rows.forEach(function (r) { if (r.classList.contains("mk-folded") === open) r.classList.toggle("mk-folded", !open); });
+    });
+  }
+  function go() {
+    css(); fx();
+    if (busy) return;
+    var r = document.querySelector(".mk-month-heading");
+    if (!r || !window.MutationObserver) return;
+    busy = 1; // 다른 코드가 묶음을 옮기거나 새로 만들면 바로 다시 맞춤
+    new MutationObserver(fx).observe(r.parentNode, { childList: true });
+  }
+  document.addEventListener("click", function (e) {
+    var bar = e.target.closest && e.target.closest(".mk-month-bar[data-fold]");
+    if (!bar || e.target.closest("a")) return;
+    S[bar.getAttribute("data-fold")] = bar.querySelector(".mk-fold-b").getAttribute("aria-expanded") === "true" ? 0 : 1;
+    try { sessionStorage.setItem(KEY, JSON.stringify(S)); } catch (x) {}
+    fx();
+  });
+  function run() { [0, 110, 400, 780, 1380, 2080, 3180, 5080].forEach(function (t) { setTimeout(go, t); }); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
+  window.addEventListener("load", run);
+})();
