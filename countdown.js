@@ -188,15 +188,15 @@
     var box = s.closest("section"), w = document.createElement("div"), cur = "정규강의", bk = "";
     var full = O["풀패키지|"][1];
     w.id = "mk-on-pick";
-    w.innerHTML = '<style>#sit_sel_option{display:none!important}#mk-on-pick{margin:18px 0;padding:22px 20px;border:1px solid #e5e8ee;border-radius:16px;background:#fff;color:#15233f;text-align:left;word-break:keep-all}'
+    w.innerHTML = '<style>#sit_sel_option{display:none!important}#mk-on-pick{box-sizing:border-box;max-width:100%;margin:18px 0;padding:22px 18px;border:1px solid #e5e8ee;border-radius:16px;background:#fff;color:#15233f;text-align:left;word-break:keep-all}'
       + '#mk-on-pick h3{margin:0 0 12px;font-size:20px;font-weight:800;color:#15233f}#mk-on-pick h3+div+h3{margin-top:24px}'
       + '#mk-on-pick label{display:flex;align-items:center;gap:12px;margin:0 0 10px;padding:14px;border:2px solid #dfe3ea;border-radius:12px;cursor:pointer;font-size:16px;line-height:1.45;background:#fff}'
       + '#mk-on-pick label.on{border-color:#ff5a1f;background:#fff6f1}#mk-on-pick input{flex:none;width:20px;height:20px;margin:0;accent-color:#ff5a1f}'
       + '#mk-on-pick span{flex:1;min-width:0}#mk-on-pick span b{display:block;font-weight:800}#mk-on-pick small{display:block;font-size:14px;color:#33415c}'
       + '#mk-on-pick em{flex:none;font-style:normal;font-weight:800;white-space:nowrap}</style>'
       + '<h3>과정 선택</h3><div data-g="c">'
-      + '<label><input type="radio" name="mk_on_c" value="정규강의"><span><b>정규강의</b><small>수업 녹화 강의 + 학습 앱</small></span><em>' + won(base) + '</em></label>'
-      + '<label><input type="radio" name="mk_on_c" value="풀패키지"><span><b>풀패키지</b><small>정규강의 + RC 모의고사 10회 해설강의</small></span><em>' + won(base + full) + '</em></label></div>'
+      + '<label><input type="radio" name="mk_on_c" value="정규강의"><span><b>정규강의</b><small>녹화 강의 + 학습 앱</small></span><em>' + won(base) + '</em></label>'
+      + '<label><input type="radio" name="mk_on_c" value="풀패키지"><span><b>풀패키지</b><small>정규강의 +<br>RC 모의고사 10회</small></span><em>' + won(base + full) + '</em></label></div>'
       + '<h3>교재비 선택</h3><div data-g="b">' + B.map(function (b) {
         return '<label><input type="radio" name="mk_on_b" value="' + b + '"><span>' + (b || "교재 없이 수업료만") + '</span><em></em></label>';
       }).join("") + "</div>";
