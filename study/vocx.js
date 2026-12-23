@@ -11,7 +11,7 @@ var FN = T(function () {/*// 내 단어장 업그레이드 — study/vocx.js
 var VXS = {};
 function vxSentPage(id, n) {
   var k = id + ":" + n; if (VXS[k]) return VXS[k];
-  return (VXS[k] = fetch(EB_BASE + id + "/s/" + n + ".json?v=1223a").then(function (r) { if (r.status === 404) return []; if (!r.ok) throw new Error("s"); return r.json(); }).then(function (S) { S.forEach(function (x) { x[0] = x[0].replace(/-{4,}/g, "_______").replace(/-{2,}\s*(\d{1,3})\s*-{2,}/g, "___$1___"); }); return S; }).catch(function () { delete VXS[k]; return null; }));
+  return (VXS[k] = fetch(EB_BASE + id + "/s/" + n + ".json?v=1223b").then(function (r) { if (r.status === 404) return []; if (!r.ok) throw new Error("s"); return r.json(); }).then(function (S) { S.forEach(function (x) { x[0] = x[0].replace(/-{4,}/g, "_______").replace(/-{2,}\s*(\d{1,3})\s*-{2,}/g, "___$1___"); }); return S; }).catch(function () { delete VXS[k]; return null; }));
 }
 function vxCore(t) { return String(t || "").toLowerCase().replace(/[^a-z0-9]/g, ""); }
 function vxWordRe(w, tail) { w = String(w || "").trim(); if (!w) return null; return new RegExp("(^|[^A-Za-z0-9])(" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/['’]/g, "['’]").replace(/\s+/g, "\\s+") + (tail ? "[a-z]*" : "") + ")(?![A-Za-z0-9])", "i"); }
@@ -42,11 +42,11 @@ function vxSentFix() {
   Object.keys(EB_BOOKS).forEach(function (k) { EB_BOOKS[k].forEach(function (b) { (ids[b.nm] = ids[b.nm] || []); if (ids[b.nm].indexOf(b.id) < 0) ids[b.nm].push(b.id); }); });
   ids["교재3"] = ids["교재3"] || ["b3"];
   L.forEach(function (v) {
-    if (v.sf || v.o || typeof v.p !== "number" || !v.p || !ids[v.b]) return;
-    var s = String(v.s || ""), tk = s.split(/\s+/).filter(Boolean); if (s && tk.length < 46 && /[.?!]["')\]]?$/.test(s)) return;
+    if (v.sf === 2 || typeof v.p !== "number" || !v.p || !ids[v.b]) return;
+    var s = String(v.s || ""), tk = s.split(/\s+/).filter(Boolean); if (s && ((tk.length < 46 && /[.?!]["')\]]?$/.test(s) && !/^[a-z]/.test(s)) || s.indexOf(" — (") >= 0)) return;
     jobs.push(Promise.all(ids[v.b].map(function (id) { return vxSentPage(id, v.p); })).then(function (P) {
       if (P.some(function (x) { return x === null; })) return null;   // 인터넷이 안 되면 다음에 다시
-      var w0 = String(v.w || "").replace(/^(be|to)\s+/, ""), re = vxWordRe(w0) || /$^/, st = w0.split(/\s+/)[0], re2 = st.length > 3 ? new RegExp("(^|[^A-Za-z])" + st.slice(0, Math.max(4, st.length - 2)).replace(/[^A-Za-z]/g, ".") + "[a-z]*", "i") : null;
+      var w0 = String(v.o || v.w || "").replace(/^(be|to)\s+/, ""), re = vxWordRe(w0) || /$^/, st = w0.split(/\s+/)[0], re2 = st.length > 3 ? new RegExp("(^|[^A-Za-z])" + st.slice(0, Math.max(4, st.length - 2)).replace(/[^A-Za-z]/g, ".") + "[a-z]*", "i") : null;
       var near = {}; tk.slice(Math.max(0, Math.min(45, tk.length) - 9), Math.min(45, tk.length) + 9).forEach(function (t) { t = vxCore(t); if (t) near[t] = 1; });
       var B = null, books = 0; P.forEach(function (S) { var any = false; S.forEach(function (x) {
         var h = re.test(x[0]) ? 2 : re2 && re2.test(x[0]) ? 1 : 0; if (!h) return; any = true;
@@ -60,7 +60,7 @@ function vxSentFix() {
   if (!jobs.length) return Promise.resolve(false);
   return Promise.all(jobs).then(function (R) {
     var N = ebVoc(), ch = false;
-    R.forEach(function (r) { if (r) N.forEach(function (x) { if (x.t === r[0] && ebVocKey(x) === r[1]) { x.sf = 1; ch = true; if (r[2]) x.s = r[2]; } }); });
+    R.forEach(function (r) { if (r) N.forEach(function (x) { if (x.t === r[0] && ebVocKey(x) === r[1]) { x.sf = 2; ch = true; if (r[2]) x.s = r[2]; } }); });
     if (ch) ls("ebvoc", JSON.stringify(N)); return ch;
   }).catch(function () { return false; });
 }
