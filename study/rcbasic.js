@@ -9,6 +9,7 @@ var FN = T(function () {/*// RC 기초강의 — study/rcbasic.js
 function rcbD() { return window.MKST_RCB || { units: [], p: {} }; }
 function rcbBase() { return ((window.MKST_CONFIG || {}).audioBase || "").replace(/\/$/, "") + "/rcbasic/"; }
 function rcbPdfUrl(k) { if (k === "book") return "/study/eb/files/rcb_5746e2295d.pdf"; try { return ((window.MKST_CONFIG || {}).audioBase || "").replace(/\/$/, "") + "/" + atob(rcbD().p[k]).split("").reverse().join(""); } catch (e) { return ""; } }
+function rcbSrc(f) { return f.charAt(0) === "/" ? f : rcbBase() + f; }
 function rcbUnit(k, u) { return rcbD().units.filter(function (x) { return x.k === k && x.u === +u; })[0]; }
 function rcbBox() {
   var n = 0; rcbD().units.forEach(function (x) { n += x.v.length; });
@@ -46,7 +47,7 @@ function rcbView(p) {
     else {
       var up = a[0] + "/" + y.u;
       render(rcbTop((a[0] === "g" ? "문법" : "독해") + " Unit " + y.u + " · " + (i + 1) + "/" + y.v.length, up) +
-        '<div style="position:sticky;top:0;z-index:5;border-radius:14px;overflow:hidden;background:#000;margin-bottom:8px"><video id="rcb-v" src="' + esc(rcbBase() + v.f) + '" controls playsinline preload="metadata" data-rcbv="1" style="display:block;width:100%;aspect-ratio:16/9;background:#000"></video></div>' +
+        '<div style="position:sticky;top:0;z-index:5;border-radius:14px;overflow:hidden;background:#000;margin-bottom:8px"><video id="rcb-v" src="' + esc(rcbSrc(v.f)) + '" controls playsinline preload="metadata" data-rcbv="1" style="display:block;width:100%;aspect-ratio:16/9;background:#000"></video></div>' +
         '<div class="card" style="margin-bottom:8px"><b style="font-size:17px;color:#172844">' + esc(v.t) + '</b><small style="display:block;color:#33404F;font-weight:600;margin-top:2px">' + esc(y.nm || "") + '</small>' +
         '<div style="display:flex;gap:8px;margin-top:10px">' + (i > 0 ? '<button class="btn ghost sm" data-rcbgo="' + up + "/" + (i - 1) + '" style="flex:1">◀ 이전 강의</button>' : "") + (i < y.v.length - 1 ? '<button class="btn sm" data-rcbgo="' + up + "/" + (i + 1) + '" style="flex:1">다음 강의 ▶</button>' : "") + "</div></div>" +
         y.v.map(function (w, j) { return '<button class="row" data-rcbgo="' + up + "/" + j + '"' + (j === i ? ' style="border-color:#F26B1D;background:#FFF4EC"' : "") + '><span class="pill" style="background:' + (j === i ? "#F26B1D" : "#172844") + ';color:#fff">' + (j + 1) + '</span><span class="t"><b>' + esc(w.t) + "</b></span>" + (j === i ? "♪" : "▶") + "</button>"; }).join(""));
@@ -96,7 +97,7 @@ document.addEventListener("click", function (e) { var b = e.target.closest && e.
   var J = {};
   function pj(n) { return J[n] || (J[n] = fetch("/study/eb/bb/p/" + n + ".json").then(function (r) { return r.json(); }).catch(function () { return {}; })); }
   function esc2(t) { return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-  function play(f, t) { return playU(B() + f, t); }
+  function play(f, t) { return playU(f.charAt(0) === "/" ? f : B() + f, t); }
   function playU(src, t) {
     var root = document.querySelector(".mkst") || document.body, old = document.getElementById("rcb-pop"); if (old) old.remove();
     var d = document.createElement("div"); d.id = "rcb-pop";
@@ -111,7 +112,7 @@ document.addEventListener("click", function (e) { var b = e.target.closest && e.
     if (!h1 || !/기초 RC 입문 전자책/.test(h1.textContent) || document.getElementById("rcb-ebl")) return;
     var b = document.createElement("button"); b.id = "rcb-ebl"; b.className = "row";
     b.style.cssText = "padding:20px 18px;background:linear-gradient(125deg,#E95721,#FF8A3D);color:#fff;border:0";
-    b.innerHTML = '<span class="pill" style="background:#fff;color:#E95721">영상</span><span class="t"><b style="color:#fff;font-size:18px">🎬 기초 RC 해설강의 955개</b><small style="color:#fff">문법 Unit 02~18 · 독해 Unit 01~18 · 교재 위 해설 영상 폴더에서 강의를 선택하세요</small></span><span style="font-size:22px;color:#fff">›</span>';
+    b.innerHTML = '<span class="pill" style="background:#fff;color:#E95721">영상</span><span class="t"><b style="color:#fff;font-size:18px">🎬 기초 RC 해설강의 ' + ((window.MKST_RCB || {}).units || []).reduce(function (a, x) { return a + x.v.length; }, 0) + '개</b><small style="color:#fff">문법 Unit 01~18 · 독해 Unit 01~18 · 교재 위 해설 영상 폴더에서 강의를 선택하세요</small></span><span style="font-size:22px;color:#fff">›</span>';
     b.onclick = function () { location.hash = "#/rcb"; };
     (document.getElementById("eb-bookfd") || h1.closest(".card")).insertAdjacentElement("afterend", b); // 전자책 폴더 아래
   }
@@ -209,7 +210,7 @@ document.addEventListener("click", function (e) { var b = e.target.closest && e.
       if (!box.isConnected) return;
       var Q = d.q || [];
       box.innerHTML = '<div class="card" style="border:2px solid #0E7A5F"><b style="font-size:17px;color:#172844">이 쪽 해설강의</b>' +
-        (L.length ? L.map(function (v, i) { return '<button class="row" data-rcbp="' + i + '" style="margin-top:8px"><span class="pill" style="background:' + (v[0] >= 0 ? "#172844" : "#E95721") + ';color:#fff">▶</span><span class="t"><b>' + esc2(v[0] >= 0 && Q[v[0]] ? Q[v[0]].n + "번 · " : "") + esc2(v[2]) + '</b></span>›</button>'; }).join("") : '<p style="margin:6px 0 0;font-size:14px;color:#33404F;font-weight:600">' + (n < 32 ? '기초편 · 문법 Unit 01 명사는 해설강의가 아직 없어요. 문법 Unit 02부터 쪽마다 해설강의가 있어요.' : '이 쪽에는 해설강의가 없어요. 앞뒤 쪽에서 확인해 보세요.') + '</p>') +
+        (L.length ? L.map(function (v, i) { return '<button class="row" data-rcbp="' + i + '" style="margin-top:8px"><span class="pill" style="background:' + (v[0] >= 0 ? "#172844" : "#E95721") + ';color:#fff">▶</span><span class="t"><b>' + esc2(v[0] >= 0 && Q[v[0]] ? Q[v[0]].n + "번 · " : "") + esc2(v[2]) + '</b></span>›</button>'; }).join("") : '<p style="margin:6px 0 0;font-size:14px;color:#33404F;font-weight:600">' + (n < 20 ? '기초편은 해설강의가 없어요. 문법 Unit 01부터 쪽마다 해설강의가 있어요.' : '이 쪽에는 해설강의가 없어요. 앞뒤 쪽에서 확인해 보세요.') + '</p>') +
         '<button class="btn ghost" data-rcball="1" style="width:100%;margin-top:10px">📘 RC 기초강의 전체 목록</button></div>';
       box.querySelectorAll("[data-rcbp]").forEach(function (b) { b.onclick = function () { var v = L[+b.dataset.rcbp]; play(v[1], v[2]); }; });
       box.querySelector("[data-rcball]").onclick = function () { location.hash = "#/rcb"; };

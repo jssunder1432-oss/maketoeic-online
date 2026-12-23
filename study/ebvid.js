@@ -182,7 +182,7 @@ function ebvShortcuts(id,n,d,meta) {
   function number(q){return String(q.n).replace(/^P[234]-/,'')+'번';}
   if(id==='bb'){
     ((window.MKST_RCBP||{})[n]||[]).forEach(function(v){
-      offer(v[0]>=0&&Q[v[0]]?number(Q[v[0]]):v[2],v[2],rcbBase()+v[1]);
+      offer(v[0]>=0&&Q[v[0]]?number(Q[v[0]]):v[2],v[2],rcbSrc(v[1]));
     });
   }else if(id==='l7'){
     var r6=lctRd(n),R6=lc5L().find(function(r){return r.r===r6;});
