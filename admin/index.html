@@ -82,10 +82,10 @@ th{background:var(--bg);font-size:13px;color:var(--navy)}
 <div class="wrap" id="app"><div class="card">불러오는 중…</div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="/study/onote-core.js?v=9"></script>
-<script src="insight.js?v=1"></script>
+<script src="insight.js?v=2"></script>
 <script>
 /* 새 버전(ver.txt)이 올라가면 앱·브라우저에 열려 있던 관리자 화면도 자동으로 새로 받기 */
-(function () { var B = "a1224a"; function chk() { fetch("ver.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) { v = (v || "").trim(); if (!v || v === B) return; try { if (sessionStorage.getItem("mkad:rl") === v) return; sessionStorage.setItem("mkad:rl", v); } catch (e) { } location.replace(location.pathname + "?v=" + v + location.hash); }).catch(function () { }); }
+(function () { var B = "a1225a"; function chk() { fetch("ver.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) { v = (v || "").trim(); if (!v || v === B) return; try { if (sessionStorage.getItem("mkad:rl") === v) return; sessionStorage.setItem("mkad:rl", v); } catch (e) { } location.replace(location.pathname + "?v=" + v + location.hash); }).catch(function () { }); }
   chk(); document.addEventListener("visibilitychange", function () { if (!document.hidden) chk(); }); window.addEventListener("pageshow", function (e) { if (e.persisted) location.reload(); }); })();
 (function () {
 "use strict";
@@ -839,7 +839,8 @@ function viewDct(days, open) {
 }
 
 /* ---------- 🧠 심리 · 이용 분석 (2026-12-24): 본문은 admin/insight.js ---------- */
-function viewIns() { window.mkInsight({ app: app, rpc: rpc, esc: esc, render: render, head: head, bindHead: bindHead, modal: modal, on: function () { return view === "ins"; } }); }
+function viewIns() { window.mkInsight({ app: app, rpc: rpc, esc: esc, render: render, head: head, bindHead: bindHead, modal: modal, on: function () { return view === "ins"; },
+  ot: function () { return Promise.all(OT_TESTS.map(function (o) { return Promise.all([otLoadSecs(o), rpc("admin_ot_results", { p_prefix: o.id + "-p" })]).then(function (x) { return { o: o, secs: x[0], all: x[1] || {} }; }); })); } }); }
 
 /* ---------- 📊 이용 통계 (2026-11-08): usage_log — 날마다 어떤 강의 · 문제 · 화면을 몇 명이 썼는지 ---------- */
 var USE_Q = { "ot": "OT 오답노트", "lc-p": "LC Part 2 유형별", "lcm": "LC 실전 모의고사", "rc-p": "RC 교재 문제", "a": "A급 과제 RC", "a-r": "A급 과제 RC", "voca": "VOCA 단어", "att": "출석 도장", "dg:start": "매일 과제", "hw": "매일 과제", "hw:test": "매일 과제", "k": "교재 문제", "v": "교재 문제", "tp": "틀린 유형 맞춤 문제" };
