@@ -1,7 +1,7 @@
 /* maketoeic.com 첫 화면 조기할인 카운트다운 (2026-12-25 매달 규칙으로 변경) — .com 관리자 환경설정 '추가 메타태그'에서 불러옴
    - 수업 달(X월)마다 두 단계: ① 전달 24일 밤 12시까지 'X월 최대조기할인 시작 · 24일까지'(24일까지 가격)
      ② 전달 25일 ~ X월 3일 밤 12시까지 'X월 조기할인 모집중'(25일부터 가격). X월 4일 0시에 그 달 카드는 사라짐
-   - 아직 안 끝난 수업 달 중 가까운 두 달을 한 칸 안에 위아래로 보여 줌 (예: 12/25~1/3은 1월·2월, 1/4부터는 2월·3월)
+   - 아직 안 끝난 수업 달 중 가까운 두 달을 한 칸 안에 좌우로 나란히 보여 줌 (예: 12/25~1/3은 1월·2월, 1/4부터는 2월·3월)
    - 가격이 바뀌면 아래 ROWS(이름, 정가, [구분, 24일까지, 25일부터] …)만 고치면 됨 */
 (function () {
   if (window.MK_CD || !/(^|\.)maketoeic\.com$/.test(location.hostname) || !/^\/(index\.php)?$/.test(location.pathname)) return;
@@ -22,38 +22,40 @@
   }
   function css() {
     var s = document.createElement("style");
-    s.textContent = "#mk-cd,#mk-cd *{box-sizing:border-box}#mk-cd{max-width:640px;margin:20px auto}" +
-      "#mk-cd .mo+.mo .t{border-top:3px solid #fff}#mk-cd .cd{margin:0;border:2px solid #14264A;border-radius:18px;overflow:hidden;background:#fff;color:#14264A;font-family:inherit;text-align:left;line-height:1.4;word-break:keep-all;letter-spacing:-.02em}" +
-      "#mk-cd .t{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:2px 12px;background:#14264A;color:#fff;padding:14px 18px;font-size:16px;font-weight:800}" +
-      "#mk-cd .t b{font-size:19px;font-weight:800;color:#fff;white-space:nowrap;font-variant-numeric:tabular-nums}" +
-      "#mk-cd .p{padding:14px 16px;border-bottom:1px solid #DDE2EB}#mk-cd .h{display:flex;flex-wrap:wrap;gap:3px 8px;align-items:baseline;margin-bottom:9px;font-size:17px;font-weight:800}#mk-cd .h em{font-style:normal;font-size:13px;font-weight:700;letter-spacing:-.04em;color:#C23A14;white-space:nowrap}#mk-cd .h span{margin-left:auto;font-size:14px;font-weight:700}#mk-cd .h s{font-size:16px;font-weight:800}" +
-      "#mk-cd .g{display:flex;gap:7px}#mk-cd .g div{flex:1 1 0;min-width:0;border:1px solid #C9D1DE;border-radius:12px;overflow:hidden;text-align:center;font-weight:700}" +
-      "#mk-cd .g em,#mk-cd .g small,#mk-cd .g b,#mk-cd .g span{display:block;font-style:normal;color:#14264A;white-space:nowrap}#mk-cd .g em{padding:6px 2px;background:#EEF1F7;font-size:14px;font-weight:800}" +
-      "#mk-cd .g small{margin-top:7px;font-size:12.5px;font-weight:700}#mk-cd .g b{margin-bottom:7px;font-size:21px;line-height:1.25;font-weight:800;color:#D9441B}#mk-cd .g span{padding:7px 2px;border-top:1px dashed #B9C3D3;font-size:12.5px}#mk-cd .g span strong{display:block;font-size:16px;font-weight:800}" +
-      "#mk-cd .n{margin:8px 0 0;font-size:13px;font-weight:600;color:#14264A}" +
-      "#mk-cd a{display:block;margin:16px 18px 18px;padding:15px;border-radius:12px;background:#D9441B;color:#fff;text-align:center;font-size:16px;font-weight:800;line-height:1.3;text-decoration:none}" +
-      "@media(max-width:680px){#mk-cd{margin:16px}}";
+    s.textContent = "#mk-cd,#mk-cd *{box-sizing:border-box}#mk-cd{max-width:720px;margin:20px auto}" +
+      "#mk-cd .cd{border:2px solid #14264A;border-radius:18px;overflow:hidden;background:#fff;color:#14264A;font-family:inherit;text-align:left;line-height:1.35;word-break:keep-all;letter-spacing:-.03em}" +
+      "#mk-cd .row{display:grid;grid-template-columns:1fr 1fr}#mk-cd .mo{min-width:0}#mk-cd .mo+.mo{border-left:2px solid #14264A}" +
+      "#mk-cd .t{min-height:92px;background:#14264A;color:#fff;padding:11px 10px;font-size:14px;font-weight:800}#mk-cd .mo+.mo .t{border-left:1px solid #2E4470}" +
+      "#mk-cd .t span{display:block}#mk-cd .t b{display:block;margin-top:5px;white-space:nowrap;font-size:15px;font-weight:800;color:#FFB08F;font-variant-numeric:tabular-nums}" +
+      "#mk-cd .p{padding:10px 9px;border-bottom:1px solid #DDE2EB}#mk-cd .h{margin-bottom:7px;font-size:15px;font-weight:800}#mk-cd .h em{display:block;font-style:normal;font-size:11.5px;font-weight:700;color:#C23A14}#mk-cd .h span{display:block;font-size:12.5px;font-weight:700}#mk-cd .h s{font-weight:800}" +
+      "#mk-cd .g div{margin-bottom:6px;padding:6px 7px;border:1px solid #C9D1DE;border-radius:10px;font-weight:700}#mk-cd .g div:last-child{margin-bottom:0}" +
+      "#mk-cd .g em,#mk-cd .g small,#mk-cd .g b,#mk-cd .g span{font-style:normal;color:#14264A;white-space:nowrap}#mk-cd .g em{float:left;font-size:13px;font-weight:800;line-height:26px}" +
+      "#mk-cd .g b{display:block;text-align:right;font-size:18px;line-height:26px;font-weight:800;color:#D9441B}#mk-cd .g small{display:block;clear:both;font-size:11.5px;font-weight:700}" +
+      "#mk-cd .g span{display:block;margin-top:3px;padding-top:3px;border-top:1px dashed #B9C3D3;font-size:11.5px}#mk-cd .g span strong{float:right;font-size:13.5px;font-weight:800}" +
+      "#mk-cd .n{margin:6px 0 0;font-size:11.5px;font-weight:600;color:#14264A}" +
+      "#mk-cd a{display:block;margin:14px 14px 16px;padding:15px;border-radius:12px;background:#D9441B;color:#fff;text-align:center;font-size:16px;font-weight:800;line-height:1.3;text-decoration:none}" +
+      "@media(max-width:760px){#mk-cd{margin:16px}}@media(min-width:560px){#mk-cd .t{padding:14px 16px;font-size:16px}#mk-cd .t b{font-size:18px}#mk-cd .p{padding:14px 16px}}";
     document.head.appendChild(s);
   }
   function card(c) {
-    var pm = (c.m + 10) % 12 + 1, title = c.max ? c.m + "월 최대조기할인 시작 · " + pm + "월 24일까지" : c.m + "월 조기할인 모집중";
+    var pm = (c.m + 10) % 12 + 1, title = c.max ? c.m + "월 최대조기할인 시작<br>" + pm + "월 24일까지" : c.m + "월 조기할인 모집중<br>" + c.m + "월 3일까지";
     return '<div class="mo"><div class="t"><span>' + title + '</span><b role="timer"></b></div>' +
       ROWS.map(function (r) {
         return '<div class="p"><div class="h">' + c.m + "월 " + r[0] + (r[4] ? "<em>" + r[4] + "</em>" : "") + "<span>정가 <s>" + r[1] + '</s></span></div><div class="g">' + r[2].map(function (x) {
-          return c.max ? "<div><em>" + x[0] + "</em><small>" + pm + "월 24일까지</small><b>" + x[1] + "</b><span>" + pm + "월 25일부터<strong>" + x[2] + "</strong></span></div>"
-            : "<div><em>" + x[0] + "</em><small>" + c.m + "월 3일까지</small><b>" + x[2] + "</b></div>";
+          return c.max ? "<div><em>" + x[0] + "</em><b>" + x[1] + "</b><small>" + pm + "월 24일까지</small><span>" + pm + "월 25일부터<strong>" + x[2] + "</strong></span></div>"
+            : "<div><em>" + x[0] + "</em><b>" + x[2] + "</b><small>" + c.m + "월 3일까지</small></div>";
         }).join("") + "</div>" + (r[3] ? '<p class="n">' + r[3] + "</p>" : "") + "</div>";
       }).join("") + "</div>";
   }
   function fmt(ms) {
     var s = Math.floor(ms / 1000), z = function (n) { return ("0" + n).slice(-2); }, d = Math.floor(s / 86400);
-    return (d ? d + "일 " : "") + z(Math.floor(s / 3600) % 24) + "시간 " + z(Math.floor(s / 60) % 60) + "분 " + z(s % 60) + "초 남음";
+    return (d ? d + "일 " : "") + z(Math.floor(s / 3600) % 24) + ":" + z(Math.floor(s / 60) % 60) + ":" + z(s % 60) + " 남음";
   }
   function tick() {
     var b = document.getElementById("mk-cd");
     if (!b) return;
     var C = cards(), key = C.map(function (c) { return c.m + "-" + c.max; }).join();
-    if (b.getAttribute("data-k") !== key) { b.setAttribute("data-k", key); b.innerHTML = '<div class="cd">' + C.map(card).join("") + '<a href="' + LINK + '">조기할인 수강신청</a></div>'; } // 단계가 바뀌면 바로 새 카드로
+    if (b.getAttribute("data-k") !== key) { b.setAttribute("data-k", key); b.innerHTML = '<div class="cd"><div class="row">' + C.map(card).join("") + '</div><a href="' + LINK + '">조기할인 수강신청</a></div>'; } // 단계가 바뀌면 바로 새 카드로
     if (!C.length) { clearInterval(timer); b.parentNode.removeChild(b); return; }
     [].forEach.call(b.querySelectorAll(".mo"), function (e, n) { e.querySelector(".t b").textContent = fmt(C[n].left); });
   }
