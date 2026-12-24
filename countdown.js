@@ -1,15 +1,20 @@
 /* maketoeic.com 첫 화면 최대조기할인 마감 카운트다운 (2026-12-23) — .com 관리자 환경설정 '추가 메타태그'에서 불러옴
    - 한국 시간 매월 1일~24일에만 보이고, 24일 밤 12시(25일 0시)에 저절로 사라짐. 다음 달 1일에 다시 나옴
-   - 가격이 바뀌면 아래 ROWS(이름, 정가, [구분, 24일까지, 25일부터] …)만 고치면 됨 */
+   - 가격이 바뀌면 아래 ROWS(이름, 정가, [구분, 24일까지, 25일부터] …)만 고치면 됨
+   - EXT: 조기할인 연장(2026-12-25) — 그 기간엔 '25일부터' 가격을 조기할인가로 보여 주고 연장 마감일까지 셈 */
 (function () {
   if (window.MK_CD || !/(^|\.)maketoeic\.com$/.test(location.hostname) || !/^\/(index\.php)?$/.test(location.pathname)) return;
   window.MK_CD = 1;
   var ROWS = [["정규강의", "35만 원", [["1인", "26만 원", "29만 원"], ["2인 동반", "23만 원", "25만 원"], ["3인 동반", "22만 원", "24만 원"]], "동반할인은 1인당 금액입니다"],
     ["풀패키지", "43만 원", [["1인", "32만 원", "35만 원"]], "", "정규강의 + RC 모의고사 인강 10회"]],
     LINK = "/shop/list.php?ca_id=10", H9 = 324e5, timer;
+  var EXT = [[Date.UTC(2026, 11, 25) - H9, Date.UTC(2027, 0, 4) - H9, 1, "1월 3일까지"]]; // [시작, 끝(다음 날 0시), 수업 달, 문구]
   function info() {
-    var k = new Date(Date.now() + H9), y = k.getUTCFullYear(), m = k.getUTCMonth();
-    return { left: Date.UTC(y, m, 25) - H9 - Date.now(), m: m + 1, next: (m + 1) % 12 + 1 };
+    var now = Date.now(), x = EXT.filter(function (e) { return now >= e[0] && now < e[1]; })[0];
+    if (x) return { left: x[1] - now, next: x[2], ext: x[3] };
+    var k = new Date(now + H9), y = k.getUTCFullYear(), m = k.getUTCMonth(), end = Date.UTC(y, m, 25) - H9;
+    if (EXT.some(function (e) { return end > e[0] && end <= e[1] + 864e6; })) return { left: 0 }; // 연장 기간과 겹치는 달은 건너뜀
+    return { left: end - now, m: m + 1, next: (m + 1) % 12 + 1 };
   }
   function css() {
     var s = document.createElement("style");
@@ -38,10 +43,11 @@
     if (!at) return false;
     var i = info(), b = document.createElement("div");
     b.id = "mk-cd";
-    b.innerHTML = '<div class="t"><span>' + i.next + '월 최대조기할인 마감</span><b role="timer"></b></div>' +
+    b.innerHTML = '<div class="t"><span>' + i.next + (i.ext ? "월 조기할인 마감" : "월 최대조기할인 마감") + '</span><b role="timer"></b></div>' +
       ROWS.map(function (r) {
         return '<div class="p"><div class="h">' + i.next + "월 " + r[0] + (r[4] ? "<em>" + r[4] + "</em>" : "") + "<span>정가 <s>" + r[1] + '</s></span></div><div class="g">' + r[2].map(function (c) {
-          return "<div><em>" + c[0] + "</em><small>24일까지</small><b>" + c[1] + "</b><span>25일부터<strong>" + c[2] + "</strong></span></div>";
+          return i.ext ? "<div><em>" + c[0] + "</em><small>" + i.ext + "</small><b>" + c[2] + "</b></div>"
+            : "<div><em>" + c[0] + "</em><small>24일까지</small><b>" + c[1] + "</b><span>25일부터<strong>" + c[2] + "</strong></span></div>";
         }).join("") + "</div>" + (r[3] ? '<p class="n">' + r[3] + "</p>" : "") + "</div>";
       }).join("") + '<a href="' + LINK + '">조기할인 수강신청</a>';
     at.insertBefore(b, at.firstChild); tick(); timer = setInterval(tick, 1000); return true;
