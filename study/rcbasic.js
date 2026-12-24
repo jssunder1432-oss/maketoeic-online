@@ -9,7 +9,7 @@ var FN = T(function () {/*// RC 기초강의 — study/rcbasic.js
 function rcbD() { return window.MKST_RCB || { units: [], p: {} }; }
 function rcbBase() { return ((window.MKST_CONFIG || {}).audioBase || "").replace(/\/$/, "") + "/rcbasic/"; }
 function rcbPdfUrl(k) { if (k === "book") return "/study/eb/files/rcb_5746e2295d.pdf"; try { return ((window.MKST_CONFIG || {}).audioBase || "").replace(/\/$/, "") + "/" + atob(rcbD().p[k]).split("").reverse().join(""); } catch (e) { return ""; } }
-function rcbSrc(f) { return f.charAt(0) === "/" ? "https://pub-461f2400791f4f4ea5c7a14ea96c96cf.r2.dev" + f : rcbBase() + f; }
+function rcbSrc(f) { return /^https:/.test(f) ? f : f.charAt(0) === "/" ? "https://pub-461f2400791f4f4ea5c7a14ea96c96cf.r2.dev" + f : rcbBase() + f; }
 function rcbUnit(k, u) { return rcbD().units.filter(function (x) { return x.k === k && x.u === +u; })[0]; }
 function rcbBox() {
   var n = 0; rcbD().units.forEach(function (x) { n += x.v.length; });
