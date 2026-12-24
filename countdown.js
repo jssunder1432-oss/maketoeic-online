@@ -43,7 +43,7 @@
     if (!at) return false;
     var i = info(), b = document.createElement("div");
     b.id = "mk-cd";
-    b.innerHTML = '<div class="t"><span>' + i.next + (i.ext ? "월 조기할인 마감" : "월 최대조기할인 시작 · 24일까지") + '</span><b role="timer"></b></div>' +
+    b.innerHTML = '<div class="t"><span>' + i.next + (i.ext ? "월 조기할인 모집중" : "월 최대조기할인 시작 · 24일까지") + '</span><b role="timer"></b></div>' +
       ROWS.map(function (r) {
         return '<div class="p"><div class="h">' + i.next + "월 " + r[0] + (r[4] ? "<em>" + r[4] + "</em>" : "") + "<span>정가 <s>" + r[1] + '</s></span></div><div class="g">' + r[2].map(function (c) {
           return i.ext ? "<div><em>" + c[0] + "</em><small>" + i.ext + "</small><b>" + c[2] + "</b></div>"
