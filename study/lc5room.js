@@ -10,7 +10,7 @@ function lc5L() { return window.MKST_LC5 || []; }
 function lc5Base() { return ((window.MKST_CONFIG || {}).audioBase || "").replace(/\/$/, "") + "/lc5/"; }
 function lc5Q(x) { return String(x.q).indexOf("-") < 0 ? (+x.q < 10 ? "0" : "") + x.q : x.q; }
 var LC5G2 = { "1_P3_50-52": 1, "2_P3_47-49": 1, "5_P3_50-52": 1, "5_P3_53-55": 1, "5_P4_95-97": 1 }; // 빈 소리 구간을 잘라 낸 영상(2026-12-22) — tb2/
-function lc5Src(r, x) { var k = r + "_P" + x.p + "_" + x.q; if (LC5G2[k]) return "/tb2/lc5_" + k + "_g2.mp4"; return lc5Base() + r + "/P" + x.p + "_" + lc5Q(x) + ".mp4"; }
+function lc5Src(r, x) { var k = r + "_P" + x.p + "_" + x.q; if (LC5G2[k]) return "https://pub-461f2400791f4f4ea5c7a14ea96c96cf.r2.dev/tb2/lc5_" + k + "_g2.mp4"; return lc5Base() + r + "/P" + x.p + "_" + lc5Q(x) + ".mp4"; }
 function lc5Nm(x) { return "PART " + x.p + " · " + x.q + "번"; }
 function lc5Min(L) { var s = 0; L.forEach(function (x) { s += x.d || 0; }); return Math.max(1, Math.round(s / 60)) + "분"; }
 function lc5Box() {

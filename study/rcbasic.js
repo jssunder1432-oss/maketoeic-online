@@ -9,7 +9,7 @@ var FN = T(function () {/*// RC 기초강의 — study/rcbasic.js
 function rcbD() { return window.MKST_RCB || { units: [], p: {} }; }
 function rcbBase() { return ((window.MKST_CONFIG || {}).audioBase || "").replace(/\/$/, "") + "/rcbasic/"; }
 function rcbPdfUrl(k) { if (k === "book") return "/study/eb/files/rcb_5746e2295d.pdf"; try { return ((window.MKST_CONFIG || {}).audioBase || "").replace(/\/$/, "") + "/" + atob(rcbD().p[k]).split("").reverse().join(""); } catch (e) { return ""; } }
-function rcbSrc(f) { return f.charAt(0) === "/" ? f : rcbBase() + f; }
+function rcbSrc(f) { return f.charAt(0) === "/" ? "https://pub-461f2400791f4f4ea5c7a14ea96c96cf.r2.dev" + f : rcbBase() + f; }
 function rcbUnit(k, u) { return rcbD().units.filter(function (x) { return x.k === k && x.u === +u; })[0]; }
 function rcbBox() {
   var n = 0; rcbD().units.forEach(function (x) { n += x.v.length; });
@@ -97,7 +97,7 @@ document.addEventListener("click", function (e) { var b = e.target.closest && e.
   var J = {};
   function pj(n) { return J[n] || (J[n] = fetch("/study/eb/bb/p/" + n + ".json").then(function (r) { return r.json(); }).catch(function () { return {}; })); }
   function esc2(t) { return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-  function play(f, t) { return playU(f.charAt(0) === "/" ? f : B() + f, t); }
+  function play(f, t) { return playU(f.charAt(0) === "/" ? "https://pub-461f2400791f4f4ea5c7a14ea96c96cf.r2.dev" + f : B() + f, t); }
   function playU(src, t) {
     var root = document.querySelector(".mkst") || document.body, old = document.getElementById("rcb-pop"); if (old) old.remove();
     var d = document.createElement("div"); d.id = "rcb-pop";

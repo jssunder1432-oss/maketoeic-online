@@ -21,7 +21,7 @@ function viewTbl() {
   bindCommon();
 }
 function tblQs(l) { return l.qs || []; }
-function tbSrc(B, f) { return (window.MKST_TB2 || {})[f] ? "/tb2/" + f.replace(/\//g, "_") + ".mp4" : B + f + ".mp4"; }   // 원음으로 새로 만든 PART 2 영상(tb2)이 있으면 그걸 재생
+function tbSrc(B, f) { return (window.MKST_TB2 || {})[f] ? "https://pub-461f2400791f4f4ea5c7a14ea96c96cf.r2.dev/tb2/" + f.replace(/\//g, "_") + ".mp4" : B + f + ".mp4"; }   // 원음으로 새로 만든 PART 2 영상(tb2)이 있으면 그걸 재생
 function viewTblPlay(ser, ci, li) {
   if (allowedSeries().indexOf(ser) < 0) { render(topbar("교재 강의") + '<div class="empty">이 Season은 수강 기간에 포함되지 않았어요.</div>'); bindCommon(); return; }
   var c = tblOf(ser)[ci], l = c && c.l[li];
