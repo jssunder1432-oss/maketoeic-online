@@ -197,6 +197,83 @@ function typeSum(P) {                                      // 카드에 바로 �
 }
 function tip(o) { var ot = o.ot[o.ot.length - 1], a = ot && ot.top.filter(function (t) { return /^PART 5/.test(t); })[0]; return TIP[o.st] + (o.low5 && a ? " 시작은 OT에서 많이 틀린 '" + a.replace("PART 5 ", "") + "' 유형이 좋아요." : ""); }
 
+/* ---------- 👤 개인 분석: 한 학생을 한 장으로 (원장용 화면 + 학생에게 줄 출력본) ---------- */
+var LC_TIP = {
+  "사진 묘사": "사람 사진은 동작(동사), 사물 사진은 위치·상태(is/are being + p.p., have been p.p.)를 먼저 확인하고, 사진에 없는 명사가 나오면 바로 지워요.",
+  "Who 의문문": "사람 이름·직책·부서가 답이 돼요. 첫 단어 Who를 놓치지 않게 질문 첫 3단어에 집중!",
+  "What 의문문": "What 바로 뒤 명사(What time / What kind)가 무엇을 묻는지 결정해요. What + 명사까지 듣고 답을 정해요.",
+  "When 의문문": "시점 표현(yesterday, next week, by Friday)이 답. 과거 질문에 미래 응답 같은 시제 함정을 조심해요.",
+  "Where 의문문": "장소·위치·출처가 답. 전치사 in/on/at/from + 장소, 또는 사람 이름(에게 있다)도 정답이 될 수 있어요.",
+  "Why 의문문": "Because 없이 이유만 말하는 응답이 많아요. 질문 단어를 그대로 반복하는 보기는 함정!",
+  "How 의문문": "How 뒤 형용사·부사(How long / How often / How much)까지 들어야 묻는 내용이 정해져요.",
+  "부정 의문문": "not은 없다고 생각하고 일반 의문문처럼 풀어요. 사실이면 Yes, 아니면 No.",
+  "부가 의문문": "꼬리(isn't it?)는 무시하고 앞 문장 내용이 사실인지만 판단해요.",
+  "선택 의문문": "A or B 중 하나, 둘 다, 둘 다 아님, 제3의 선택이 답. Yes/No로 시작하는 보기는 대부분 오답!",
+  "제안·요청 의문문": "Sure / I'd love to / Sorry, but ~ 같은 수락·거절 응답이 정답. 질문 단어 반복 보기는 함정.",
+  "일반(Yes/No) 의문문": "Yes/No를 생략한 응답, 되묻는 응답(Do you need it today?)도 정답이 돼요. 내용 연결로 판단해요.",
+  "평서문": "정해진 답이 없어요. 상황에 맞는 맞장구·해결책·되묻기를 고르고, 비슷한 발음 보기는 지워요.",
+  "기타 의문문": "질문 첫 3단어 + 핵심 명사를 듣고, 비슷한 발음·같은 단어 반복 보기를 먼저 지워요.",
+  "화자 의도": "인용 문장 앞뒤 문맥이 정답 포인트. 인용문만 해석하지 말고 바로 앞 상대방 말을 꼭 들어요.",
+  "시각 정보": "보기에 있는 정보(이름·숫자)는 음성에 안 나오고, 표의 다른 칸 정보가 들려요. 들리는 칸 → 옆 칸 연결!",
+  "주제·목적": "정답 포인트는 대화·담화 처음 1~2문장. 시작 부분을 놓치면 바로 틀려요.",
+  "화자·장소": "직업·장소는 한 단어가 아니라 관련 어휘(patients → 병원, menu → 식당)로 추론해요.",
+  "다음 행동": "마지막 1~2문장(I'll ~ / Let me ~)이 정답 포인트. 문제 미리 읽고 끝까지 집중!",
+  "요청·제안": "Could you ~ / Why don't you ~ / I suggest ~ 가 나오는 문장이 정답 포인트. 누가 누구에게 하는지 확인해요.",
+  "문제점": "but / unfortunately / I'm afraid ~ 뒤가 정답 포인트예요.",
+  "세부 사항": "문제의 핵심 명사를 미리 보고, 그 단어(또는 패러프레이즈)가 들리는 순간 답을 골라요."
+};
+function adviceOf(n, t) { var A = (window.MKONOTE || {}).adv || {}, a = A["PART " + n + " · " + t] || (+n === 5 ? A[t] : null); return +n <= 4 ? ["", LC_TIP[t] || ""] : (a || ["", ""]); }
+function rank(P, ks) { var L = []; Object.keys(P).forEach(function (n) { typeRows(P[n]).forEach(function (t) { if (ks.indexOf(t.k) >= 0) L.push({ p: n, t: t }); }); }); return L.sort(function (a, b) { return ks.indexOf(a.t.k) - ks.indexOf(b.t.k) || b.t.w - a.t.w; }); }
+function personal(o, rows, T) {
+  var W = [0, 1, 2, 3].map(function () { return { d: {}, q: 0 }; }), wd = [0, 0, 0, 0, 0, 0, 0], sd = {};
+  rows.forEach(function (x) { var g = gap(T, x.d), i = 3 - Math.floor(g / 7); if (g < 0 || i < 0) return; W[i].d[x.d] = 1; if (x.k === "q" && !NOTQ.test(x.r)) W[i].q += x.n; if (!sd[x.d]) { sd[x.d] = 1; wd[new Date(x.d + "T00:00:00Z").getUTCDay()]++; } });
+  var R = { W: W.map(function (w) { return { d: Object.keys(w.d).length, q: w.q }; }), wd: wd, days: Object.keys(sd).length };
+  R.weak = rank(o.ty, ["weak", "mix"]).slice(0, 3); R.slip = rank(o.ty, ["slip"]).slice(0, 3); R.few = rank(o.ty, ["few"]).slice(0, 3);
+  var H = o.s.hours || [], sl = [["새벽(0~5시)", 0, 6], ["오전(6~11시)", 6, 12], ["오후(12~17시)", 12, 18], ["저녁 · 밤(18~23시)", 18, 24]].map(function (z) { return [z[0], sum(H.slice(z[1], z[2]))]; }).sort(function (a, b) { return b[1] - a[1]; });
+  R.slot = sl[0] && sl[0][1] >= 10 ? sl[0][0] : "";
+  R.n = sum(Object.keys(o.ty).map(function (n) { return o.ty[n].n; })); R.ok = sum(Object.keys(o.ty).map(function (n) { return o.ty[n].ok; }));
+  var ps = Object.keys(o.ty).filter(function (n) { return o.ty[n].n >= 10; }).sort(function (a, b) { return o.ty[b].ok / o.ty[b].n - o.ty[a].ok / o.ty[a].n; });
+  var full = ps.filter(function (n) { return o.ty[n].blank < (o.ty[n].n + o.ty[n].blank) * 0.2; }); /* 많이 못 푼 파트는 잘하는 파트로 치지 않음 */
+  R.best = ps.length > 1 && full.length ? full[0] : ""; R.worst = ps.length > 1 ? ps[ps.length - 1] : "";
+  var ot = o.ot[o.ot.length - 1], D = R.todo = [], quiet = o.q14 < 10;
+  if (R.weak[0]) D.push("PART " + R.weak[0].p + " '" + R.weak[0].t.t + "' 유형을 하루 " + (quiet ? 5 : 10) + "문제씩 풀기");
+  if (R.weak[1]) D.push("PART " + R.weak[1].p + " '" + R.weak[1].t.t + "' 틀린 문제만 골라 해설 읽고 다시 풀기");
+  if (ot && ot.blank >= 10) D.push("PART 7은 시간을 재고 풀기 (OT에서 " + ot.blank + "문제를 못 풀었어요)");
+  if (R.slip[0]) D.push("PART " + R.slip[0].p + " '" + R.slip[0].t.t + "' 유형은 답을 고르기 전에 한 번 더 확인하기");
+  if (!D.length) D.push("매일 과제에서 하루 5문제씩 풀기 (문제를 풀어야 약한 유형을 찾을 수 있어요)");
+  if (!o.ot.length) D.push("OT 오답노트에 답 입력하기");
+  if (o.days < 5) D.push("일주일에 3일 이상 학습실에 들어오기");
+  R.todo = D.slice(0, 4);
+  var hasP = R.weak[0], nm = o.s.name + "님은 ";
+  R.sum = !R.n ? nm + "아직 푼 문제가 없어 유형 분석을 할 수 없어요." : R.n < 10 ? nm + "유형을 나눌 수 있는 문제를 " + R.n + "개만 풀어서 아직 분석하기 일러요." :
+    nm + (R.best && R.worst && R.best !== R.worst ? "PART " + R.best + (/[245]/.test(R.best) ? "를" : "을") + " 가장 잘하고, PART " + R.worst + " 정답률이 가장 낮아요. " : "지금까지 " + R.n + "문제를 풀어 " + pct(R.ok, R.n) + "%를 맞혔어요. ") +
+    (hasP ? "먼저 PART " + hasP.p + " '" + hasP.t.t + "' 유형부터 잡으면 좋아요." : "아직 뚜렷한 약점 유형은 없어요.");
+  return R;
+}
+function secT(t) { return '<div class="grp" style="margin-top:18px">' + t + "</div>"; }
+function line(a, b, w, col) { return '<div style="margin-top:8px"><div style="display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--navy,#172844)"><b>' + a + '</b><span style="font-weight:700;white-space:nowrap">' + b + '</span></div><div style="height:9px;background:#E3E7EF;border-radius:99px;overflow:hidden;margin-top:4px"><i style="display:block;height:100%;width:' + w + "%;background:" + (col || "#FF581F") + '"></i></div></div>'; }
+function personHtml(o, R, stu) {                            // stu=true: 학생에게 줄 출력본 (심리 신호 · 원장용 말 제외)
+  var ot = o.ot[o.ot.length - 1], WN = ["3주 전", "2주 전", "지난주", "이번 주"], mq = Math.max.apply(null, R.W.map(function (w) { return w.q; }).concat([1])), WD = ["일", "월", "화", "수", "목", "금", "토"], mw = Math.max.apply(null, R.wd);
+  var box = "background:#F4F6FA;border-radius:10px;padding:10px 12px;margin-top:8px;font-size:14.5px;line-height:1.6;color:#172844";
+  function wk(x) { var a = adviceOf(x.p, x.t.t); return '<div style="border:1.5px solid #C9D1DE;border-radius:10px;padding:10px 12px;margin-top:8px;font-size:14px;line-height:1.6;color:#172844;break-inside:avoid"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b style="font-size:15px">PART ' + x.p + " " + esc0(x.t.t) + "</b>" + ktag(x.t.k) + "</div><div><b>" + x.t.n + "개 중 " + x.t.w + "개 틀림</b> (정답률 " + pct(x.t.ok, x.t.n) + "%)" + (x.t.re ? " · 다시 풀어도 틀린 문제 " + x.t.re + "개" : "") + "</div>" + (a[0] && !stu ? "<div><b>왜 틀리나</b> " + esc0(a[0]) + "</div>" : "") + (a[1] ? "<div><b>고치는 방법</b> " + esc0(a[1]) + "</div>" : "") + "</div>"; }
+  return '<div style="' + box + ';font-weight:700">' + esc0(R.sum) + "</div>" +
+    (stu ? "" : secT("🧠 학습 신호 " + '<span class="tag" style="background:' + ST[o.st][2] + ";color:" + ST[o.st][3] + '">' + ST[o.st][0] + " " + ST[o.st][1] + "</span>") + '<div style="' + box + '"><b>근거</b> ' + esc0(o.why.join(" · ")) + (o.tags.length ? "<br><b>특징</b> " + esc0(o.tags.join(" · ")) : "") + "<br><b>대응</b> " + esc0(tip(o)) + "</div>") +
+    secT("📈 최근 4주 공부량") + R.W.map(function (w, i) { return line(WN[i], w.d + "일 접속 · " + w.q + "문제", Math.round(w.q / mq * 100)); }).join("") +
+    secT("🎯 파트별 정답률") + (Object.keys(o.ty).length ? Object.keys(o.ty).sort().map(function (n) { var p = o.ty[n], a = pct(p.ok, p.n) || 0; return line("PART " + n, a + "% (" + p.ok + "/" + p.n + ")" + (p.blank ? " · 안 푼 문제 " + p.blank : ""), a, a < 50 ? "#C8321E" : a < 70 ? "#F2A100" : "#1F8A5B"); }).join("") : '<div class="note">아직 푼 문제가 없어요.</div>') +
+    (ot ? secT("📝 OT 결과") + '<div style="' + box + '"><b>' + ot.ok + " / " + ot.tot + "</b> · " + [5, 6, 7].filter(function (n) { return ot.p[n]; }).map(function (n) { return "PART " + n + " " + ot.p[n].k + "/" + ot.p[n].n; }).join(" · ") + (ot.blank ? "<br>못 푼 문제 " + ot.blank + "개" : "") + (o.after != null ? "<br>OT 이후 RC 정답률 " + pct(ot.ok, ot.tot) + "% → <b>" + o.after + "%</b> (" + o.s.rcn + "문제)" : "") + "</div>" : "") +
+    (R.weak.length ? secT("🔎 먼저 잡을 유형") + R.weak.map(wk).join("") : "") +
+    (R.slip.length ? secT("⚠️ 알지만 실수하는 유형") + R.slip.map(wk).join("") : "") +
+    (!R.weak.length && !R.slip.length && R.few.length ? secT("🔎 틀린 유형") + '<div style="' + box + '">' + R.few.map(function (x) { return "PART " + x.p + " " + esc0(x.t.t) + " " + x.t.w + "개"; }).join(", ") + "<br>유형마다 5문제 이상 풀면 약점인지 실수인지 나눠 볼 수 있어요.</div>" : "") +
+    secT("⏰ 공부 습관") + '<div style="' + box + '">최근 4주 중 <b>' + R.days + "일</b> 접속" + (mw >= 2 ? " · 많이 들어오는 요일 <b>" + WD[R.wd.indexOf(mw)] + "요일</b>" : "") + (R.slot ? " · 문제를 많이 푸는 시간 <b>" + R.slot + "</b>" : "") + (o.top.length ? "<br>최근 2주에 많이 한 것 <b>" + o.top.slice(0, 3).map(function (t) { return esc0(t[0]); }).join(", ") + "</b>" : "") + "</div>" +
+    secT("✅ 이번 주 할 일") + '<ol style="margin:8px 0 0;padding-left:22px;font-size:15px;line-height:1.75;font-weight:700;color:#172844">' + R.todo.map(function (t) { return "<li>" + esc0(t) + "</li>"; }).join("") + "</ol>";
+}
+function personPrint(list, T) {
+  var w = window.open("", "_blank"); if (!w) { alert("팝업이 막혀 있어요. 팝업을 허용해 주세요."); return; }
+  w.document.write('<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>메이크토익 개인 학습 분석' + (list.length === 1 ? " " + esc0(list[0][0].s.name) : "") + '</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><style>*{-webkit-print-color-adjust:exact;print-color-adjust:exact;box-sizing:border-box}body{font-family:"Pretendard Variable",sans-serif;color:#111;margin:0;background:#fff;word-break:keep-all}.bar0{position:sticky;top:0;background:#172844;padding:10px;text-align:center}.bar0 button{font:inherit;font-weight:800;border:0;border-radius:8px;padding:10px 18px;background:#FF581F;color:#fff}.pg{max-width:760px;margin:0 auto;padding:22px 18px;break-after:page}.pg:last-child{break-after:auto}.hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #172844;padding-bottom:8px}.hd small{font-weight:800;color:#C23C08}.hd h1{font-size:22px;margin:2px 0 0;color:#172844}.grp{font-size:16px;font-weight:800;color:#172844;break-after:avoid}.tag{display:inline-block;border-radius:99px;padding:3px 9px;font-size:12.5px;font-weight:800;white-space:nowrap}.note{font-size:14px;color:#111}@media print{.bar0{display:none}.pg{padding:0}}@page{size:A4;margin:12mm}</style></head><body><div class="bar0"><button onclick="print()">🖨 출력 · PDF 저장</button></div>' +
+    list.map(function (x) { return '<section class="pg"><div class="hd"><div><small>MAKE TOEIC · 메이크토익</small><h1>' + esc0(x[0].s.name) + ' 님 개인 학습 분석</h1></div><b>' + T.replace(/-/g, ".") + "</b></div>" + personHtml(x[0], x[1], true) + "</section>"; }).join("") + "</body></html>");
+  w.document.close();
+}
+
 window.mkInsight = function (C, days, fil) {
   days = days || 14; fil = fil || "all"; var esc = C.esc;
   C.render(C.head() + '<div class="card">분석하는 중…</div>'); C.bindHead();
@@ -243,9 +320,10 @@ window.mkInsight = function (C, days, fil) {
       <p class="note" style="margin:8px 0 0">이용 중인 수강생 ${S.length}명. 앱 기록으로 본 <b>학습 신호</b>이며 성격이나 정신 상태 진단이 아니에요. 종이 교재로만 공부하는 학생은 실제보다 낮게 나올 수 있으니 수업 때 모습과 같이 봐 주세요.</p>
       <div class="chips"><button data-in-j="stu">🧠 학생별</button><button data-in-j="ot">📝 OT</button><button data-in-j="ty">🔎 파트별 유형</button><button data-in-j="use">📊 많이 쓰는 것</button></div>
       <details style="margin-top:8px;font-size:14px"><summary style="font-weight:800;cursor:pointer;color:var(--navy)">판단 기준 보기</summary><div style="${box}">🔴 7일 이상 앱에 안 들어옴<br>🟠 이번 주 푼 문제가 지난주의 절반 미만(지난주 20개 이상), 또는 4~6일 안 들어옴<br>🟡 최근 2주 정답률 50% 미만이거나 15%p 이상 하락(30문제 이상), 또는 OT PART 5가 15개 미만인데 다른 신호가 없음<br>🟣 새벽 1~5시에 푼 문제가 40% 이상(40문제 이상)<br>🟤 2주 중 2일 이하로 들어왔거나 푼 문제가 10개 미만<br>🟢 2주 중 8일 이상 들어오고 20문제 이상 풂<br>🔵 위에 해당 없음<br>⚪ 수업 시작 5일 미만<br>학생별 판단은 위에서 고른 기간과 상관없이 최근 2주 기준이에요. OT는 날짜와 상관없이 가장 최근 것을 쓰고, 2주 문제 수와 정답률에는 넣지 않아요.</div></details></div>
+    <div class="card"><p class="sec">👤 개인 분석 바로 보기</p><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">${L.map(function (o, i) { return [o.s.name, i, o.st]; }).sort(function (a, b) { return a[0].localeCompare(b[0], "ko"); }).map(function (x) { return '<button class="btn ghost sm" data-in-t="' + x[1] + '" style="padding:10px 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + ST[x[2]][0] + " " + esc(x[0]) + "</button>"; }).join("")}</div>${L.length ? '<button class="btn navy" data-in-all="1" style="width:100%;margin-top:10px">🖨 전체 학생용 한 번에 출력 · PDF</button>' : ""}</div>
     <div class="card" data-in-sec="stu"><p class="sec">학생별 신호 · 먼저 챙길 순서</p>
       <div class="chips"><button class="${fil === "all" ? "on" : ""}" data-in-f="all">전체 ${L.length}</button>${ORDER.filter(function (k) { return cnt[k]; }).map(function (k) { return '<button class="' + (fil === k ? "on" : "") + '" data-in-f="' + k + '">' + ST[k][0] + " " + ST[k][1] + " " + cnt[k] + "</button>"; }).join("")}</div>
-      ${L.map(function (o, i) { return '<div class="st" data-in-s="' + o.st + '"' + (fil !== "all" && fil !== o.st ? ' style="display:none"' : "") + '><div class="top"><span class="nm">' + esc(o.s.name) + "</span>" + badge(o.st) + '</div><div class="info" style="font-weight:700">' + esc(o.why.join(" · ")) + '</div><div class="prog"><span>2주 접속 ' + o.days + "일</span><span>출석 도장 " + (o.s.att || 0) + "일</span><span>푼 문제 " + o.q14 + "개</span>" + (o.acc !== null && o.s.n1 >= 10 ? "<span>정답률 " + o.acc + "%</span>" : "") + "</div>" + (o.top.length ? '<div class="info"><b>많이 하는 것</b> ' + o.top.map(function (t) { return esc(t[0]) + " " + t[1] + "일"; }).join(", ") + "</div>" : "") + otBox(o) + typeSum(o.ty) + (o.tags.length ? '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">' + o.tags.map(function (t) { return '<span class="tag full" style="white-space:normal">' + esc(t) + "</span>"; }).join("") + "</div>" : "") + '<div style="' + box + '"><b>이렇게 해 보세요</b><br>' + esc(tip(o)) + '</div><div class="acts"><button class="btn ghost sm" data-in-m="' + i + '">💬 보낼 문구 보기</button><button class="btn navy sm" data-in-t="' + i + '">🔎 파트별 유형 분석</button></div></div>'; }).join("") || '<div class="note">이용 중인 수강생이 없어요.</div>'}</div>
+      ${L.map(function (o, i) { return '<div class="st" data-in-s="' + o.st + '"' + (fil !== "all" && fil !== o.st ? ' style="display:none"' : "") + '><div class="top"><span class="nm">' + esc(o.s.name) + "</span>" + badge(o.st) + '</div><div class="info" style="font-weight:700">' + esc(o.why.join(" · ")) + '</div><div class="prog"><span>2주 접속 ' + o.days + "일</span><span>출석 도장 " + (o.s.att || 0) + "일</span><span>푼 문제 " + o.q14 + "개</span>" + (o.acc !== null && o.s.n1 >= 10 ? "<span>정답률 " + o.acc + "%</span>" : "") + "</div>" + (o.top.length ? '<div class="info"><b>많이 하는 것</b> ' + o.top.map(function (t) { return esc(t[0]) + " " + t[1] + "일"; }).join(", ") + "</div>" : "") + otBox(o) + typeSum(o.ty) + (o.tags.length ? '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">' + o.tags.map(function (t) { return '<span class="tag full" style="white-space:normal">' + esc(t) + "</span>"; }).join("") + "</div>" : "") + '<div style="' + box + '"><b>이렇게 해 보세요</b><br>' + esc(tip(o)) + '</div><div class="acts"><button class="btn ghost sm" data-in-m="' + i + '">💬 보낼 문구 보기</button><button class="btn navy sm" data-in-t="' + i + '">👤 개인 분석</button></div></div>'; }).join("") || '<div class="note">이용 중인 수강생이 없어요.</div>'}</div>
     <div class="card" data-in-sec="ot"><p class="sec">📝 OT 결과 전체</p>${oL.length ? '<div class="stat"><div><b>' + oL.length + "명</b>응시</div><div><b>" + oAvg(5) + "</b>P5 / 30</div><div><b>" + oAvg(6) + "</b>P6 / 16</div><div><b>" + oAvg(7) + '</b>P7 / 54</div></div><p class="note" style="margin:10px 0 0">PART 5 기초 부족(' + OT_CUT + "개 미만) <b>" + L.filter(function (o) { return o.low5; }).length + "명</b> · OT 기록 없음 <b>" + (L.length - oL.length) + '명</b></p><div class="grp">많이 틀린 유형</div>' + oT.map(function (t, i) { return '<div style="margin-top:9px"><div style="display:flex;justify-content:space-between;gap:8px;font-size:14.5px"><b>' + (i + 1) + ". " + esc(t) + '</b><span style="white-space:nowrap;font-weight:700">' + oU[t] + "명 · " + oW[t] + '개</span></div><div class="bar" style="margin-top:4px"><i style="width:' + Math.round(oW[t] / oW[oT[0]] * 100) + '%"></i></div></div>'; }).join("") + '<p class="note" style="margin:10px 0 0">학생마다 가장 최근 OT 1개로 계산했어요. 안 푼 문제는 유형에서 뺐어요.</p>' : '<div class="note">OT를 본 수강생이 없어요.</div>'}</div>
     <div class="card" data-in-sec="ty"><p class="sec">🔎 파트별 · 어떤 유형을 틀리나 (전체)</p>${tyNote()}${typeHtml(tyA, true)}</div>
     <div class="card" data-in-sec="use"><p class="sec">✏️ 많이 푸는 문제 · 최근 ${days}일</p>${bars("q", "문제")}</div>
@@ -257,9 +335,13 @@ window.mkInsight = function (C, days, fil) {
     var app = C.app;
     app.querySelectorAll("[data-in-d]").forEach(function (b) { b.onclick = function () { window.mkInsight(C, +b.dataset.inD, fil); }; });
     app.querySelectorAll("[data-in-f]").forEach(function (b) { b.onclick = function () { fil = b.dataset.inF; app.querySelectorAll("[data-in-f]").forEach(function (x) { x.classList.toggle("on", x === b); }); app.querySelectorAll("[data-in-s]").forEach(function (x) { x.style.display = fil === "all" || x.dataset.inS === fil ? "" : "none"; }); }; });
+    var pa = app.querySelector("[data-in-all]"); if (pa) pa.onclick = function () { personPrint(L.map(function (o) { return [o, personal(o, by[o.s.id], T)]; }), T); };
     app.querySelectorAll("[data-in-j]").forEach(function (b) { b.onclick = function () { app.querySelector('[data-in-sec="' + b.dataset.inJ + '"]').scrollIntoView({ behavior: "smooth", block: "start" }); }; });
     app.querySelectorAll("[data-in-t]").forEach(function (b) { b.onclick = function () {
-      var o = L[+b.dataset.inT], m = C.modal("<h2>" + esc(o.s.name) + '님 파트별 유형 분석</h2>' + tyNote() + typeHtml(o.ty) + '<button class="btn ghost" data-x="z" style="width:100%;margin-top:14px">닫기</button>');
+      var o = L[+b.dataset.inT], P = personal(o, by[o.s.id], T);
+      var m = C.modal('<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2>' + esc(o.s.name) + '님 개인 분석</h2><button class="btn ghost sm" data-x="z">닫기</button></div>' + personHtml(o, P) +
+        '<details style="margin-top:18px;font-size:14px"><summary style="font-weight:800;cursor:pointer;color:var(--navy)">파트별 유형 전체 보기</summary><div style="margin-top:8px">' + tyNote() + typeHtml(o.ty) + '</div></details><button class="btn" data-x="p" style="width:100%;margin-top:16px;padding:14px">🖨 학생용 출력 · PDF</button><p class="note" style="margin:8px 0 0">학생용에는 학습 신호와 원장님용 대응 방법이 들어가지 않아요.</p>');
+      m.querySelector("[data-x=p]").onclick = function () { personPrint([[o, P]], T); };
       m.querySelector("[data-x=z]").onclick = function () { m.remove(); };
     }; });
     app.querySelectorAll("[data-in-m]").forEach(function (b) { b.onclick = function () {
