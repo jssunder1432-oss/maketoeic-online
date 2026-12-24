@@ -64,10 +64,21 @@
     if (!at) return false;
     var b = document.createElement("div");
     b.id = "mk-cd";
-    at.insertBefore(b, at.firstChild); tick(); timer = setInterval(tick, 1000); return true;
+    var act = at.querySelector(".mk-home-actions"); // 인스타·블로그 버튼과 수강신청 버튼 사이에
+    at.insertBefore(b, act && act.parentNode === at ? act : at.firstChild); tick(); timer = setInterval(tick, 1000); return true;
   }
   if (!cards().length) return;
   css(); var n = 0; (function go() { if (!put() && n++ < 40) setTimeout(go, 250); })();
+})();
+/* maketoeic.com 첫 화면: 인스타그램·블로그·수업상담 등 버튼 줄을 맨 위로 (2026-12-25) */
+(function () {
+  if (!/(^|\.)maketoeic\.com$/.test(location.hostname) || !/^\/(index\.php)?$/.test(location.pathname)) return;
+  var n = 0;
+  (function go() {
+    var h = document.querySelector(".mk-social-home"), nav = h && h.querySelector(".mk-social-nav");
+    if (nav && nav.parentNode === h) { if (h.firstElementChild !== nav) h.insertBefore(nav, h.firstChild); return; }
+    if (n++ < 40) setTimeout(go, 250);
+  })();
 })();
 /* maketoeic.com '강의 설명' 페이지(bbs/content.php?co_id=make_course)에 앱 화면 설명 3개 추가 (2026-12-23)
    - 01 기초강의 다음에 02 평생 제공 · 03 단어 암기장 · 04 단어 해설강의를 넣고, 원래 02~04는 05~07로 */
