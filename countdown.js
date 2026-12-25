@@ -46,8 +46,8 @@
       }).join("") + "</div>";
   }
   function fmt(ms) {
-    var s = Math.floor(ms / 1000), z = function (n) { return ("0" + n).slice(-2); }, d = Math.floor(s / 86400);
-    return (d ? d + "일 " : "") + z(Math.floor(s / 3600) % 24) + ":" + z(Math.floor(s / 60) % 60) + ":" + z(s % 60) + " 남음";
+    var s = Math.floor(ms / 1000), z = function (n) { return ("0" + n).slice(-2); };
+    return Math.floor(s / 3600) + "시간 " + z(Math.floor(s / 60) % 60) + "분 " + z(s % 60) + "초 남음";
   }
   function tick() {
     var b = document.getElementById("mk-cd");
