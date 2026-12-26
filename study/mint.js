@@ -92,6 +92,7 @@
     if(shelf && shelf.parentElement!==course && lc.parentElement===course){
       var grp=shelf.parentElement, rc=course.querySelector('[data-room="RC"]');
       grp.appendChild(lc); if(rc&&rc.parentElement===course)grp.appendChild(rc);
+      var sal=course.querySelector('[data-salrow]'); if(sal&&sal.parentElement===course)grp.appendChild(sal);
       var gt=grp.querySelector('div:first-child b'); if(gt)gt.lastChild.data!==undefined&&(gt.lastChild.data=gt.lastChild.data.replace('교재 전자책','교재 · 학습실'));
       var gs=grp.querySelector('div:first-child small'); if(gs)gs.textContent='통합 교재 전자책 · LC 학습실 · RC 학습실';
     }
@@ -115,7 +116,7 @@
       if(!pill||!b)return;
       var name=b.textContent;
       var k=row.dataset.room==='LC'?'head':row.dataset.room==='RC'?'book':
-        /무료강의/.test(name)?'gift':/VOCA/.test(name)?'cards':/PDF/.test(name)?'pdf':
+        row.dataset.salrow?'video':/무료강의/.test(name)?'gift':/VOCA/.test(name)?'cards':/PDF/.test(name)?'pdf':
         /모의고사/.test(name)?'note':/녹화|다시보기/.test(name)?'video':
         /오답노트/.test(name)?'pen':/매일 과제/.test(name)?'task':/결제/.test(name)?'pay':
         /교재/.test(name)?'book':null;
