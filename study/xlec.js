@@ -1,5 +1,5 @@
 /* 추가 강의 폴더 (2026-12-26)
-   - 첫 화면 '교재 · 학습실' 맨 아래: 📁 나의 살 2키로를 바친 RC 자료 → #/sal (전 시즌 같은 영상, RC 교재를 볼 수 있는 학생)
+   - 첫 화면 '교재 · 학습실' 맨 아래: 📁 RC 동의어 정리 → #/sal (전 시즌 같은 영상, RC 교재를 볼 수 있는 학생)
    - RC 실전 모의고사(#/rcm) PDF 받기 아래: 📁 파트7 패러프레이즈 강의 → #/rcp (그 시즌 영상, 풀패키지)
    - 목록 = xlec-data.js. mkpkg.js · rcmock.js 다음(맨 뒤)에 불러와야 한다. */
 (function () {
@@ -8,7 +8,7 @@ var FN = T(function () {/*// 추가 강의 폴더 — study/xlec.js
 function xlMin(d) { var m = Math.floor(d / 60), h = Math.floor(m / 60), s = Math.round(d % 60); return h ? h + "시간 " + (m % 60) + "분" : m + "분" + (s && s < 60 ? " " + s + "초" : ""); }
 function salRow() {
   if (!(window.MKST_XL || {}).sal || !hasCat("rcbook") || (typeof payPart === "function" && payPart())) return "";
-  return '<button class="row" data-go="#/sal" data-salrow="1" style="padding:24px 20px;background:linear-gradient(125deg,#14233E,#233C5C);color:#fff;border:0"><span class="pill" style="background:#fff;color:#172844;font-size:15px;padding:6px 14px">강의</span><span class="t"><b style="color:#fff;font-size:20px">📁 나의 살 2키로를 바친 RC 자료</b><small style="color:#fff">파트7 동의어 · 패러프레이즈 해설강의</small></span>›</button>';
+  return '<button class="row" data-go="#/sal" data-salrow="1" style="padding:24px 20px;background:linear-gradient(125deg,#14233E,#233C5C);color:#fff;border:0"><span class="pill" style="background:#fff;color:#172844;font-size:15px;padding:6px 14px">강의</span><span class="t"><b style="color:#fff;font-size:20px">📁 RC 동의어 정리</b><small style="color:#fff">파트7 동의어 · 패러프레이즈 해설강의</small></span>›</button>';
 }
 function rcpRow(ser) {
   var L = ((window.MKST_XL || {}).rcp || {})[ser]; if (!L) return "";
@@ -41,7 +41,7 @@ function viewXl(title, kicker, sub, G, key) {
 }
 function viewSal() {
   if (!(window.MKST_XL || {}).sal) return go("#/");
-  viewXl("나의 살 2키로를 바친 RC 자료", "MAKE TOEIC · 전 시즌 공통", "파트7에 자주 나오는 동의어를 주제별로 모은 해설강의예요. 보고 싶은 강의를 누르면 바로 재생돼요.", window.MKST_XL.sal, "sal");
+  viewXl("RC 동의어 정리", "MAKE TOEIC · 전 시즌 공통", "파트7에 자주 나오는 동의어를 주제별로 모은 해설강의예요. 보고 싶은 강의를 누르면 바로 재생돼요.", window.MKST_XL.sal, "sal");
 }
 function viewRcp() {
   var ser = curSer(), L = ((window.MKST_XL || {}).rcp || {})[ser];
