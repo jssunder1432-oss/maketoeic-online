@@ -47,7 +47,7 @@ function viewRcp() {
   var ser = curSer(), L = ((window.MKST_XL || {}).rcp || {})[ser];
   if (!hasRcm()) return rcmLocked();
   if (!L || allowedSeries().indexOf(ser) < 0) return viewRcm(0);
-  viewXl("파트7 패러프레이즈 강의", "RC 기출모의고사 시즌" + ser, "지문 표현이 문제에서 어떻게 바뀌는지, 어디를 착각하기 쉬운지 회차별로 정리했어요.", [{ h: "", l: L }], "rcp" + ser);
+  viewXl("파트7 패러프레이즈 강의", "RC 기출모의고사 시즌" + ser, "지문 표현이 문제에서 어떻게 바뀌는지, 왜 같은 뜻인지 회차별로 정리했어요.", [{ h: "", l: L }], "rcp" + ser);
 }
 function viewRcm(r) {
 */});
