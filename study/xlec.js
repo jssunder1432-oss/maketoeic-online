@@ -8,7 +8,7 @@ var FN = T(function () {/*// 추가 강의 폴더 — study/xlec.js
 function xlMin(d) { var m = Math.floor(d / 60), h = Math.floor(m / 60), s = Math.round(d % 60); return h ? h + "시간 " + (m % 60) + "분" : m + "분" + (s && s < 60 ? " " + s + "초" : ""); }
 function salRow() {
   if (!(window.MKST_XL || {}).sal || !hasCat("rcbook") || (typeof payPart === "function" && payPart())) return "";
-  return '<button class="row" data-go="#/sal" data-salrow="1" style="padding:24px 20px;background:linear-gradient(125deg,#14233E,#233C5C);color:#fff;border:0"><span class="pill" style="background:#fff;color:#172844;font-size:15px;padding:6px 14px">강의</span><span class="t"><b style="color:#fff;font-size:20px">📁 나의 살 2키로를 바친 RC 자료</b><small style="color:#fff">문장의 형식 · 품사별 동의어 · 파트7 동의어 해설강의</small></span>›</button>';
+  return '<button class="row" data-go="#/sal" data-salrow="1" style="padding:24px 20px;background:linear-gradient(125deg,#14233E,#233C5C);color:#fff;border:0"><span class="pill" style="background:#fff;color:#172844;font-size:15px;padding:6px 14px">강의</span><span class="t"><b style="color:#fff;font-size:20px">📁 나의 살 2키로를 바친 RC 자료</b><small style="color:#fff">파트7 동의어 · 패러프레이즈 해설강의</small></span>›</button>';
 }
 function rcpRow(ser) {
   var L = ((window.MKST_XL || {}).rcp || {})[ser]; if (!L) return "";
@@ -41,7 +41,7 @@ function viewXl(title, kicker, sub, G, key) {
 }
 function viewSal() {
   if (!(window.MKST_XL || {}).sal) return go("#/");
-  viewXl("나의 살 2키로를 바친 RC 자료", "MAKE TOEIC · 전 시즌 공통", "꼭 외워야 할 RC 내용을 모은 해설강의예요. 보고 싶은 강의를 누르면 바로 재생돼요.", window.MKST_XL.sal, "sal");
+  viewXl("나의 살 2키로를 바친 RC 자료", "MAKE TOEIC · 전 시즌 공통", "파트7에 자주 나오는 동의어를 주제별로 모은 해설강의예요. 보고 싶은 강의를 누르면 바로 재생돼요.", window.MKST_XL.sal, "sal");
 }
 function viewRcp() {
   var ser = curSer(), L = ((window.MKST_XL || {}).rcp || {})[ser];
