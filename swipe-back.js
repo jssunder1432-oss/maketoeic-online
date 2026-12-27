@@ -40,7 +40,7 @@
     var t = e.touches[0];
     if (t.clientX > EDGE) return;
     var fs = document.fullscreenElement || document.webkitFullscreenElement;
-    if (document.querySelector(".gn-sc.dr")) return; // 단어장 노트에 필기 중엔 안 씀
+    if (document.querySelector(".gn-sc.dr,.mkst .eb-ink.on:not(.hand)")) return; // 단어장 노트·교재에 필기 중엔 안 씀
     if (fs) return; // 전체화면 영상 재생 중엔 안 씀
     on = true; x0 = t.clientX; y0 = t.clientY;
   }, { capture: true, passive: true });
