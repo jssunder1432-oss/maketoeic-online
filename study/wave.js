@@ -54,7 +54,7 @@ function build(host, getA, plBtn, cls) {
     if (p && (abs(p[0][0]) === x.src || abs(p[1][0]) === x.src) && (!g1 || [p[0], p[1]].some(function (q) { return abs(q[0]) === abs(g1[0]) && (+q[1] || 0) === g1[1]; }))) return p;
     return g1 && g1[2] && abs(g1[0]) === x.src ? [g1] : null;   // 한 구간만 트는 음원: 그 구간만
   }
-  function part(sr, ct) { if (!data || !data.parts) return null; var m = data.parts.filter(function (q) { return q.src === sr; }); if (m.length > 1 && ct != null) { for (var i = m.length - 1; i >= 0; i--) if (ct >= m[i].st - 0.05) return m[i]; } return m[0] || null; }
+  function part(sr, ct) { if (!data || !data.parts) return null; if (data.rev) return data.parts[(window.MKST_EBSEG || [])[5] ? 1 : 0]; var m = data.parts.filter(function (q) { return q.src === sr; }); if (m.length > 1 && ct != null) { for (var i = m.length - 1; i >= 0; i--) if (ct >= m[i].st - 0.05) return m[i]; } return m[0] || null; }
   function now() {
     var x = au(); if (!x) return 0;
     if (data && data.parts) { var q = part(x.src, x.currentTime); return q ? q.off + Math.max(0, Math.min(q.len, x.currentTime - q.st)) : 0; }
@@ -65,6 +65,7 @@ function build(host, getA, plBtn, cls) {
     if (!(data && data.parts)) { try { x.currentTime = t; } catch (e) { } if (play) x.play().then(function () { setPl("❚❚"); }).catch(function () { }); return; }
     var P = data.parts, q = P[P.length - 1];
     for (var i = 0; i < P.length; i++) if (t < P[i].off + P[i].len) { q = P[i]; break; }
+    if (data.rev && window.MKST_EBSEG) window.MKST_EBSEG[5] = q === P[1] ? 1 : 0;
     var at = q.st + Math.max(0, t - q.off);
     function go() { try { x.currentTime = at; } catch (e) { } if (play) x.play().then(function () { setPl("❚❚"); }).catch(function () { }); }
     if (x.src !== q.src) { x.pause(); x.dataset.src = q.raw; x.src = q.raw; x.preload = "auto"; x.addEventListener("loadedmetadata", function f() { x.removeEventListener("loadedmetadata", f); go(); }); x.load(); }
@@ -91,7 +92,13 @@ function build(host, getA, plBtn, cls) {
           if (i === 0 && cb.length > 1) { var gn = Math.max(4, Math.round(GAP / len * (b - a))); for (var k = 0; k < gn; k++) P.push(0); off += GAP; }
         });
         if (P.length > 700) { var Z = [], k2 = P.length / 700; for (var z = 0; z < 700; z++) { var mz = 0; for (var y = Math.floor(z * k2); y < Math.floor((z + 1) * k2) || y === Math.floor(z * k2); y++) if (P[y] > mz) mz = P[y]; Z.push(mz); } P = Z; }
-        data = { p: P, dur: off, parts: parts, mid: cb.length === 1 && cb[0][3] > cb[0][1] ? cb[0][3] - cb[0][1] : 0, nm: String(cb[0][4] || "").split("|") }; draw();
+        var rv = cb.length === 1 && cb[0][3] > cb[0][1] && /^문제/.test(cb[0][4] || ""), mlen = 0;
+        if (rv) {   // 지문 → 문제 순서로 바꿔 그림
+          var ql = cb[0][3] - cb[0][1], tl = parts[0].len - ql, cut = Math.round(P.length * ql / parts[0].len), z0 = parts[0];
+          P = P.slice(cut).concat(P.slice(0, cut)); mlen = tl;
+          parts = [{ src: z0.src, raw: z0.raw, st: cb[0][3], len: tl, off: 0 }, { src: z0.src, raw: z0.raw, st: z0.st, len: ql, off: tl }];
+        }
+        data = { p: P, dur: off, parts: parts, one: cb.length === 1, rev: rv, mid: rv ? mlen : cb.length === 1 && cb[0][3] > cb[0][1] ? cb[0][3] - cb[0][1] : 0, nm: rv ? String(cb[0][4]).split("|").reverse() : String(cb[0][4] || "").split("|") }; draw();
       }).catch(function () { if (src === key) lab.textContent = "음파를 불러오지 못했어요 · 음성 듣기는 그대로 돼요"; });
       return;
     }
@@ -120,7 +127,7 @@ function build(host, getA, plBtn, cls) {
     if (data && data.mid && D) {
       var gm = data.mid / D * W; g.fillStyle = "#8FA0BA"; g.fillRect(gm - 0.5, 4, 1, H - 8); g.font = "bold 11px sans-serif"; g.fillStyle = "#172844"; g.fillText(data.nm[0] || "", 6, H - 6); g.fillStyle = "#1E8E5A"; g.fillText(data.nm[1] || "", gm + 4, H - 6);
     }
-    if (data && data.parts && data.parts.length > 1 && D) {
+    if (data && data.parts && !data.one && D) {
       var q2 = data.parts[1], gx = (q2.off - 0.3) / D * W; g.fillStyle = "#D5DBE5"; g.fillRect(gx - 0.5, 4, 1, H - 8);
       g.font = "bold 11px sans-serif"; g.fillStyle = "#172844"; g.fillText("질문", 6, H - 6); g.fillStyle = "#1E8E5A"; g.fillText("정답", q2.off / D * W + 4, H - 6);
     }
@@ -144,10 +151,11 @@ function build(host, getA, plBtn, cls) {
     load();
     var x = au();
     if (bPP && x) { var pg = !x.paused; if (bPP._on !== pg) { bPP._on = pg; bPP.innerHTML = pg ? '<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z"/></svg>' : '<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M8 5l11 7-11 7z"/></svg>'; bPP.setAttribute("aria-label", pg ? "일시정지" : "재생"); } }
-    if (!range && x && data && data.parts && data.parts.length === 1 && !x.paused && x.src === data.parts[0].src && x.currentTime >= data.parts[0].st + data.parts[0].len + 0.25) x.pause();   // 구간 끝에서 멈춤
-    if (cont && !range && x && data && data.parts && data.parts.length > 1 && !x.paused) { var p0 = data.parts[0]; if (x.src === p0.src && x.currentTime >= p0.st + p0.len - 0.03) { cont = false; x.pause(); setTimeout(function () { seek(data.parts[1].off, true); }, 450); } }
-    if (cont && !range && x && data && data.parts && data.parts.length > 1 && x.ended && x.src === data.parts[0].src) { cont = false; setTimeout(function () { seek(data.parts[1].off, true); }, 450); }
-    if (range && x && S.a != null && !x.paused && data && data.parts && data.parts.length > 1 && S.b > data.parts[1].off && x.src === data.parts[0].src && x.currentTime >= data.parts[0].st + data.parts[0].len - 0.03) { x.pause(); clearTimeout(wait); wait = setTimeout(function () { if (range) seek(data.parts[1].off, true); }, 450); }
+    if (!range && x && data && data.parts && data.one && !data.rev && !x.paused && x.src === data.parts[0].src && x.currentTime >= data.parts[0].st + data.parts[0].len + 0.25) x.pause();   // 구간 끝에서 멈춤
+    if (!range && x && data && data.rev && !x.paused && !x.seeking && !x.ontimeupdate) { var rq = part(); if (x.currentTime >= rq.st + rq.len - 0.03) { if (rq === data.parts[0]) seek(data.parts[1].off, true); else x.pause(); } }
+    if (cont && !range && x && data && data.parts && !data.one && !x.paused) { var p0 = data.parts[0]; if (x.src === p0.src && x.currentTime >= p0.st + p0.len - 0.03) { cont = false; x.pause(); setTimeout(function () { seek(data.parts[1].off, true); }, 450); } }
+    if (cont && !range && x && data && data.parts && !data.one && x.ended && x.src === data.parts[0].src) { cont = false; setTimeout(function () { seek(data.parts[1].off, true); }, 450); }
+    if (range && x && S.a != null && !x.paused && data && data.parts && data.parts.length > 1 && S.b > data.parts[1].off && x.src === data.parts[0].src && !x.seeking && (!data.rev || part() === data.parts[0]) && x.currentTime >= data.parts[0].st + data.parts[0].len - 0.03) { x.pause(); clearTimeout(wait); wait = setTimeout(function () { if (range) seek(data.parts[1].off, true); }, 450); }
     if (range && x && S.a != null && !x.paused && now() >= S.b) {
       x.pause(); setPl("▶");
       if (S.loop) { clearTimeout(wait); wait = setTimeout(function () { if (range && S.loop && document.contains(cv)) { seek(S.a, true); } }, 400); }
@@ -160,9 +168,9 @@ function build(host, getA, plBtn, cls) {
   function playFrom(t, asRange) {
     var x = au(); if (!x) return; range = !!asRange; clearTimeout(wait); if (cls === "tm") window.MKST_WSYNC = 1;
     x.muted = false; if (cls === "eb") x.onseeked = null;
-    if (cls === "eb" && !asRange && data && data.parts && data.parts.length === 1) { cont = false; seek(t, true); return; }   // 묶음 재생 순서는 그대로 두고 위치만 옮김
+    if (cls === "eb" && !asRange && data && data.parts && data.one) { cont = false; seek(t, true); return; }   // 묶음 재생 순서는 그대로 두고 위치만 옮김
     if (cls === "eb") { x.ontimeupdate = null; x.onended = null; x.onseeked = null; }
-    if (data && data.parts) { cont = !asRange && data.parts.length > 1 && t < data.parts[1].off; seek(t, true); return; }
+    if (data && data.parts) { cont = !asRange && !data.one && t < data.parts[1].off; seek(t, true); return; }
     try { x.currentTime = t; } catch (e) { }
     x.play().then(function () { setPl("❚❚"); }).catch(function () { });
   }

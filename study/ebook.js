@@ -438,11 +438,14 @@ function ebPlay(m, a, onEnd) {
   var au = ebAudio(); if (!au || !a) return;
   stopPlay();
   var src = ebSrc(m, a[0]), st = +a[1] || 0, en = +a[2] || 0, run = ++EBP.stop;
-  window.MKST_EBSEG = [src, st, en, +a[3] || 0, a[4] || ""];   // 음파 창: 지금 트는 구간만 보여 주기
+  var mid = +a[3] || 0, rev = mid > st && /^문제/.test(a[4] || "");   // 원본은 문제가 먼저 녹음된 묶음: 지문 → 문제 순서로 들려준다 (2026-12-27)
+  var SG = window.MKST_EBSEG = [src, st, en, mid, a[4] || "", 0]; if (rev) st = mid;   // 음파 창: 지금 트는 구간만 보여 주기
   // 파일 앞부분이 잠깐 들렸다 끊기지 않게: 시작 위치로 옮길 때까지 소리를 끄고, 옮긴 뒤 켠다 (2026-12-27)
   function on() { au.muted = false; var p = au.play(); if (p && p.catch) p.catch(function () { }); }
   function seekPlay() { au.pause(); var tries = 0; au.onseeked = function () { if (run !== EBP.stop) return; if (Math.abs(au.currentTime - st) > 0.25 && tries++ < 3) { try { au.currentTime = st; } catch (e) { } return; } au.onseeked = null; on(); }; try { au.currentTime = st; } catch (e) { } if (Math.abs(au.currentTime - st) < 0.05 && au.readyState >= 2) { au.onseeked = null; on(); } }
-  au.ontimeupdate = function () { if (run !== EBP.stop) return; if (en && au.currentTime >= en) { au.pause(); if (onEnd) onEnd(); } };
+  au.ontimeupdate = function () { if (run !== EBP.stop || au.seeking) return;
+    if (rev && SG[5] === 1) { if (au.currentTime >= mid - 0.06) { au.pause(); if (onEnd) onEnd(); } return; }
+    if (en && au.currentTime >= en) { au.pause(); if (rev) { SG[5] = 1; setTimeout(function () { if (run !== EBP.stop || SG[5] !== 1) return; try { au.currentTime = SG[1]; } catch (e) { } on(); }, 500); return; } if (onEnd) onEnd(); } };
   au.onended = function () { if (run === EBP.stop && onEnd) onEnd(); };
   if (au.dataset.src !== src) { au.dataset.src = src; au.src = src; au.preload = "auto"; au.onloadedmetadata = function () { au.onloadedmetadata = null; if (run !== EBP.stop) return; if (st < 0.05) { on(); return; } seekPlay(); }; au.muted = st >= 0.05; au.load(); var p = au.play(); if (p && p.catch) p.catch(function () { }); }
   else seekPlay();
@@ -721,7 +724,7 @@ function ebAltShow(pop, word, g) {
 }
 // 이 쪽 음원 받기: 듣기 묶음 구간을 원본 음원에서 잘라 순서대로 이어 MP3 한 파일로
 function ebAudDl(m, segs, btn) {
-  segs = (segs || []).filter(Boolean); if (!segs.length) return;
+  segs = [].concat.apply([], (segs || []).filter(Boolean).map(function (a) { return +a[3] > +a[1] && /^문제/.test(a[4] || "") ? [[a[0], a[3], a[2]], [a[0], a[1], a[3]]] : [a]; })); if (!segs.length) return;
   var old = btn.textContent; btn.disabled = true; btn.textContent = "음원 준비 중…";
   var R = 22050, Ctx = window.OfflineAudioContext || window.webkitOfflineAudioContext, cache = {};
   function dec(url) {

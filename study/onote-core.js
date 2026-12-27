@@ -4,14 +4,40 @@
   if (window.MKONOTE) return;
   var L = ["A", "B", "C", "D"];
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-  var LB = /^(유형|정답 근거|정답|오답 분석|오답|암기|해석|어휘|의식의 흐름|보기 정리|지문 개요|발음|함정|Paraphrase|패러프레이즈|POINT|핵심)/;
+  var LB = /^(유형|틀렸다면|구조|정답 근거|정답|오답 분석|오답|암기|해석|어휘|의식의 흐름|보기 정리|지문 개요|발음|함정|Paraphrase|패러프레이즈|POINT|핵심)/;
   function fmt(t) {
     return String(t || "").split(/\n+/).map(function (ln) {
-      ln = ln.trim(); if (!ln || /^유형\s*:/.test(ln)) return "";
+      ln = ln.trim(); if (!ln || /^유형\s*:/.test(ln)) return ""; if (/^오답은 왜 오답인가/.test(ln)) return "<p><b>오답은 왜 오답인가</b></p>"; if (/^구조\s*[:：]?\s*\[/.test(ln)) return '<p class="gz"><b>구조</b> ' + bkRaw(ln.replace(/^구조\s*[:：]?\s*/, "")) + "</p>";
       var m = ln.match(LB), body = esc(m ? ln.slice(m[0].length).replace(/^\s*:?\s*/, "") : ln);
       if (m && /^오답 분석/.test(m[0])) body = body.split(/\s+\/\s+(?=\([A-D]\))/).join("<br>");
       return "<p>" + (m ? "<b>" + esc(m[0]) + "</b> " : "") + body + "</p>";
     }).join("");
+  }
+  /* 지문 분석 [ ] (2026-12-27) — eb/<책>/t/<쪽>.json : 해설지처럼 문장마다 [주어 …] [동사 …]로 나눠 보여 준다
+     글자 약속: [라벨|낱말] = 묶음, \ue001…\ue002 = 빈칸에 들어간 정답 */
+  function ansMark(h) { return h.replace(/\ue001/g, '<u class="fa">').replace(/\ue002/g, "</u>").replace(/\ue003/g, "[").replace(/\ue004/g, "]"); }
+  function bk(s) {
+    return ansMark(esc(s).replace(/\[([^\[\]|]{1,32})\|([^\[\]]*)\]/g, function (m, l, t) { return t ? '<span class="bk' + (/^동사/.test(l) ? " v" : "") + '">[<i>' + l + "</i> " + t + "]</span>" : '<span class="bk om">[<i>' + l + "</i>]</span>"; }));
+  }
+  var BKL = /^((?:주어|동사|목적어|보어|전치사|부사|형용사|명사|접속사|명령문|관계|분사|현재분사|과거분사|동명사|to부정사|목적격|직접|간접|가주어|진주어|동격|등위|상관|유도|의미상|완료|비교|시간|생략|재귀|빈칸)[가-힣+()·\s\d]*?)\s+(?=[A-Za-z$“"'’\d_~…-])/;
+  function bkRaw(s) {
+    return esc(s).replace(/\[([^\[\]]+)\]/g, function (m, t) {
+      var a = t.match(BKL), z = t.match(/^(.*[A-Za-z0-9.,’'”"%)…-])\s+((?:[가-힣]|to부정사|전치사)[가-힣+()·a-zA-Z\s]*)$/);
+      var l = a ? a[1] : z ? z[2] : "", x = a ? t.slice(a[0].length) : z ? z[1] : t;
+      return '<span class="bk' + (/^동사/.test(l) ? " v" : "") + '">[' + (l ? "<i>" + l + "</i> " : "") + x + "]</span>";
+    });
+  }
+  function ntHtml(P, tag) {
+    var n = 0;
+    return P.s.map(function (pr) {
+      var sp = pr[0] ? "<b>" + ({ M: "남", W: "여" }[pr[0]] || esc(pr[0])) + "</b> " : "";
+      return "<p>" + sp + pr.slice(1).map(function (x) { var k = n++, t = tag[k]; return (t ? '<span class="ev"><b class="pt">★ ' + t.join("·") + "번</b> " + bk(x) + "</span>" : bk(x)); }).join(" ") + "</p>";
+    }).join("");
+  }
+  /* 원래 문장 풀이: 생략·변형된 구문을 원래 문장부터 순서대로 적는다 */
+  function rsHtml(w) {
+    if (!w || !w.length) return "";
+    return '<div class="rs"><p><b>생략·변형된 문장 — 원래 문장부터</b></p>' + w.map(function (t) { return "<p>▸ " + t.split(" → ").map(function (z, i, a) { z = esc(z); return i === 0 || i === a.length - 1 ? "<b>" + z + "</b>" : z; }).join(" → ") + "</p>"; }).join("") + "</div>";
   }
   function blankTxt(s) { return esc(s).replace(/_{3,}|-{4,}/g, '<span class="bl"></span>'); }
   function psg(s) { return esc(s || "").replace(/-{2,}(\d{3})-{2,}/g, '<b class="bn">($1)</b>').replace(/\n\n=====\n\n/g, '\n<hr>\n'); }
@@ -33,21 +59,24 @@
     + '#mk-onote .ps{border:1px solid #000;padding:10px 12px;margin:0 0 8px;white-space:pre-wrap;font-size:12.5px;line-height:1.55;break-inside:auto}#mk-onote .ps hr{border:0;border-top:1px dashed #000}'
     + '#mk-onote .tr{font-size:12.5px;margin:0 0 10px;padding:8px 12px;border-left:3px solid #000;background:#f2f2f2;white-space:pre-wrap}'
     + '#mk-onote .bl{display:inline-block;min-width:60px;border-bottom:2px solid #000}#mk-onote .bn{text-decoration:underline}'
+    + '#mk-onote .nt{border:1px solid #000;padding:8px 12px;margin:0 0 8px;font-size:13.5px;line-height:1.95}#mk-onote .nt p{margin:0 0 7px}#mk-onote .bk i{font-style:normal;font-weight:800;font-size:10.5px;letter-spacing:-.02em;margin-right:1px;white-space:nowrap}#mk-onote .bk.v{font-weight:800}#mk-onote .bk.om{white-space:nowrap}#mk-onote .fa{font-weight:900;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}'
+    + '#mk-onote .ev{background:#FFF1A8;box-decoration-break:clone;-webkit-box-decoration-break:clone}#mk-onote .pt{white-space:nowrap}#mk-onote .gz{line-height:1.95;font-size:13.5px;margin:6px 0}#mk-onote .q .en{font-weight:700}#mk-onote .lg{font-size:12px;margin:0 0 6px;break-after:avoid;page-break-after:avoid}'
+    + '#mk-onote .rs{border-top:1px dashed #000;margin-top:6px;padding-top:6px;font-size:12.5px;line-height:1.7}#mk-onote .rs p{margin:0 0 4px;break-inside:avoid}'
     + '#mk-onote .none{border:1px solid #000;padding:14px;text-align:center;font-weight:700}'
     + '@media print{@page{size:A4;margin:12mm}body>*:not(#mk-onote){display:none!important}html,body{background:#fff!important}#mk-onote{position:static;overflow:visible}#mk-onote .tb{display:none}#mk-onote .pg{max-width:none;padding:0}#mk-onote .q,#mk-onote .tr{background:#fff}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}';
   function why(q, mine) {
     var ex = String(q.explain || ""), a = q.answer, h = "";
     function seg(k) {
       var re = new RegExp("\\(" + L[k] + "\\)\\s*([^\\n]*?)(?=\\s+/\\s+\\([A-D]\\)|\\n|$)", "g"), m, r = "";
-      var oi = ex.search(/오답(\s*분석)?\s*[:：\n]/), src = oi >= 0 ? ex.slice(oi) : ex;
+      var oi = ex.search(/오답(\s*분석)?\s*[:：\n]|오답은 왜 오답인가/), src = oi >= 0 ? ex.slice(oi) : ex;
       function scan(t) { re.lastIndex = 0; while ((m = re.exec(t))) { var pre = t.slice(Math.max(0, m.index - 4), m.index); if (/정답\s*$/.test(pre)) continue; return m[1]; } return ""; }
       var noTr = ex.replace(/^\s*보기 해석[^\n]*$/m, "");
-      r = scan(oi >= 0 ? noTr.slice(Math.max(0, noTr.search(/오답(\s*분석)?\s*[:：\n]/))) : noTr) || scan(noTr);
+      r = scan(oi >= 0 ? noTr.slice(Math.max(0, noTr.search(/오답(\s*분석)?\s*[:：\n]|오답은 왜 오답인가/))) : noTr) || scan(noTr);
       if (!r) { var tm = ex.match(/보기 해석[^\n]*/); var mm = tm && tm[0].match(new RegExp("\\(" + L[k] + "\\)\\s*([^/\\n]+)")); r = (mm ? "'" + mm[1].trim() + "' — " : "") + "지문의 정답 포인트와 맞지 않는 보기예요. 아래 정답 근거를 보세요."; }
       return r.trim();
     }
     function point() {
-      var m = ex.match(/(?:정답 근거|의식의 흐름|정답 포인트)\s*[:：—-]?\s*([^\n]+)/); return m ? m[1].trim() : "";
+      var m = ex.match(/(?:정답 근거|의식의 흐름|정답 포인트)\s*[:：—-]?\s*([^\n]+)/) || ex.match(/(?:^|\n)정답 \([A-D]\)\s*[·—-]\s*([^\n]+)/) || ex.match(/(?:^|\n)해설\s+([^\n]+)/); return m ? m[1].trim() : "";
     }
     var op = q.options || [];
     if (mine == null || mine < 0) h += '<p><b>✕ 답을 고르지 않음</b></p>';
@@ -81,6 +110,14 @@
     "PART 7 · 추론": ["지문에 직접 없는 내용을 상상으로 고르고 있어요.", "추론도 근거 문장이 반드시 있어요. 정답 포인트 문장을 찾고, 그 문장에서 한 걸음만 나아간 보기를 고르세요."],
     "PART 7 · 의도 파악": ["인용문 앞뒤 대화를 안 보고 문장 뜻만으로 고르고 있어요.", "인용문 바로 앞 사람의 말에 대한 대답이에요. 앞 1줄 + 뒤 1줄을 읽고 상황을 정하세요."],
     "PART 7 · 문장 삽입": ["주어진 문장의 연결 단서(this·they·also·however)를 먼저 보지 않고 있어요.", "주어진 문장의 지시어·접속부사부터 표시하고, 그 대상이 바로 앞에 있는 위치를 고르세요."],
+    "PART L · 주제·목적": ["첫 문장을 놓치고 뒤에서 답을 찾고 있어요.", "주제·목적은 첫 1~2문장에서 끝나요. 음원이 나오기 전에 첫 문제를 먼저 읽어 두세요."],
+    "PART L · 장소·직업": ["단어 하나만 듣고 장소·직업을 단정하고 있어요.", "인사말의 회사 이름과 업종 단어를 함께 들으세요. 한 단어에서 떠오르는 보기는 함정일 때가 많아요."],
+    "PART L · 요청·제안": ["요청 표현 뒤의 동사를 놓치고 있어요.", "Could you / Please / Why don't you / I'd suggest 바로 뒤 동사가 정답이에요. 누가 누구에게 하는 말인지도 확인하세요."],
+    "PART L · 다음 할 일": ["마지막 문장을 놓치고 있어요.", "미래를 나타내는 말(I'll, Let me, next)이 나오는 마지막 한두 문장에 집중하세요."],
+    "PART L · 의도 파악": ["인용된 문장의 뜻만 보고 고르고 있어요.", "인용문 바로 앞 문장에 답이 있어요. 앞사람의 말에 대한 반응으로 해석하세요."],
+    "PART L · 시각 정보": ["표만 보고 고르고 있어요.", "보기에 없는 쪽 정보(이름·시간·금액)를 듣고 표에서 짝을 찾으세요."],
+    "PART L · 문제점·걱정": ["문제를 말하는 신호를 놓치고 있어요.", "but, unfortunately, I'm afraid, problem 뒤 문장을 들으세요."],
+    "PART L · 세부 사항": ["질문의 핵심어를 미리 잡지 않고 듣고 있어요.", "질문에서 이름·시간·장소를 먼저 표시하고, 그 단어가 들리는 문장에서 답을 고르세요. 정답은 다른 말로 바꿔 나와요."],
     "PART 7 · 동의어": ["사전 뜻으로 고르고 문맥 뜻을 확인하지 않고 있어요.", "해당 단어를 보기로 바꿔 넣어 문장 뜻이 그대로인지 확인하세요. 가장 흔한 뜻은 오히려 함정."]
   };
   function analysis(parts, types, tl) {
@@ -93,7 +130,7 @@
       + (pr.length > 1 ? " — 가장 약한 곳은 <b>PART " + weakP.part + "</b>" + (strongP.part !== weakP.part ? ", 가장 강한 곳은 PART " + strongP.part : "") + "." : "") + "</p>";
     h += "<p><b>약점 TOP " + top.length + "</b> " + top.map(function (t, i) { return (i + 1) + ". " + esc(t) + " (" + types[t] + "개)"; }).join(" / ") + "</p>";
     h += top.map(function (t, i) {
-      var a = ADV[t] || ["이 유형의 판단 순서가 아직 잡히지 않았어요.", "틀린 문제의 해설을 다시 읽고, 정답 근거 문장을 직접 표시하며 한 번 더 풀어 보세요."];
+      var a = ADV[t] || ADV[t.replace(/^PART [34]/, "PART L")] || ["이 유형의 판단 순서가 아직 잡히지 않았어요.", "틀린 문제의 해설을 다시 읽고, 정답 근거 문장을 직접 표시하며 한 번 더 풀어 보세요."];
       return '<div class="an-i"><p><b>' + (i + 1) + ". " + esc(t) + "</b></p><p>▸ 개선해야 할 점: " + esc(a[0]) + "</p><p>▸ 개선 방법: " + esc(a[1]) + "</p></div>";
     }).join("");
     h += "<p><b>다음 공부 순서</b> ① 아래 틀린 문제의 '틀린 이유'를 읽고 ② 해설 없이 다시 풀고 ③ 약점 1순위 유형부터 같은 유형 문제를 더 풀어 보세요.</p></div>";
@@ -118,12 +155,17 @@
       var lastSet = null;
       wrong.forEach(function (x) {
         var q = x.q, set = x.set;
-        if (set && set !== lastSet) {
+        if (set && set.nt && set !== lastSet) {
+          var tag = {}; wrong.forEach(function (y) { if (y.set === set) (y.ev || []).forEach(function (k) { (tag[k] = tag[k] || []).push(String(y.q.no).replace(/^P\d-/, "")); }); });
+          out += '<p style="margin:12px 0 4px;font-weight:900;break-after:avoid;page-break-after:avoid">■ ' + esc(set.nt.h.replace(/\s*지문$/, "")) + " 지문 분석" + (set.nt.t ? " — " + esc(set.nt.t) : "") + '</p><p class="lg"><b>[ ]</b> 문장 구조 · <b>★</b> 정답 포인트 문장' + (/\ue001/.test(JSON.stringify(set.nt.s)) ? " · <u class=\"fa\">밑줄</u> 빈칸 정답" : "") + '</p><div class="nt">' + ntHtml(set.nt, tag) + rsHtml(set.nt.w) + "</div>" + (set.nt.ko ? '<div class="tr"><b>지문 해석</b>\n' + esc(set.nt.ko) + "</div>" : "");
+          lastSet = set;
+        } else if (set && set !== lastSet) {
           out += '<p style="margin:12px 0 4px;font-weight:900">■ ' + esc(set.range || "") + "번 지문</p>" + '<div class="ps">' + psg(set.passage) + "</div>" + (set.tr || set.translation ? '<div class="tr"><b>지문 해석</b>\n' + esc(set.tr || set.translation) + "</div>" : "");
           lastSet = set;
         }
-        out += '<div class="q">' + (x.type ? '<span class="ty">' + esc(x.type) + "</span>" : "") + '<span class="no">' + esc(q.no != null ? q.no : "") + ".</span>" + (q.q ? blankTxt(q.q) : "") + "<ol>"
+        out += '<div class="q">' + (x.type ? '<span class="ty">' + esc(x.type) + "</span>" : "") + '<span class="no">' + esc(q.no != null ? q.no : "") + ".</span>" + (q.q ? '<span class="en">' + blankTxt(q.q) + "</span>" : "") + "<ol>"
           + (q.options || []).map(function (op, k) { return '<li class="' + (k === q.answer ? "ok" : k === x.mine ? "me" : "") + '">(' + L[k] + ") " + esc(op) + "</li>"; }).join("") + "</ol>"
+          + (x.br ? '<p class="gz"><b>구조</b> ' + bk(x.br) + "</p>" : "") + rsHtml(x.rs)
           + why(q, x.mine)
           + '<div class="ex">' + (q.translation && !/(^|\n)\s*해석\s*[:：]/.test(q.explain || "") ? "<p><b>해석</b> " + esc(q.translation) + "</p>" : "") + fmt(q.explain) + "</div></div>";
       });
@@ -227,7 +269,7 @@
   }
   /* 교재 전자책 한 쪽(eb/<책>/p/<쪽>.json) + 학생이 고른 답 → 오답노트 parts (2026-12-16)
      PART 5는 쪽 글자 위치(w·qp)로 문장·보기를 다시 만들고, 못 찾으면 해설의 (A)~(D) 줄로 보기를 채움 */
-  function ebPartOf(n) { n = +String(n).replace(/\D/g, "") || 0; return n >= 147 ? 7 : n >= 131 ? 6 : n >= 101 ? 5 : 0; }
+  function ebPartOf(n) { var lc = String(n).match(/^P([34])-/); if (lc) return +lc[1]; n = +String(n).replace(/\D/g, "") || 0; return n >= 147 ? 7 : n >= 131 ? 6 : n >= 101 ? 5 : 0; }
   function ebRec(d, i) {
     var W = d.w || [], q = (d.q || [])[i] || {}, P = (d.qp || [])[i], k = q.k || 4;
     if (!P || P.c || typeof P[0] !== "number") return null;
@@ -266,23 +308,46 @@
     var pt = ch.area === "LC" ? 0 : /PART 6/.test(t) ? 6 : /PART 7|독해/.test(t) ? 7 : /PART 5|문법|어휘|KEY POINT/.test(t) ? 5 : 0;
     (d.q || []).forEach(function (q) {
       var k = +String(q.n).replace(/\D/g, "") || 0;
+      var lc = String(q.n).match(/^P([34])-/); if (lc) { q._pt = +lc[1]; q.y = ""; return; }
       q._pt = q.part===5 ? 5 : k >= 101 ? (k >= 147 ? 7 : k >= 131 ? 6 : 5) : pt;
       if (q._pt === 5 && EB_T5.indexOf(q.y) < 0) q.y = ebGuessY(q, t);
       if (q._pt && !q.y) q.y = "PART " + q._pt + " · 독해";
     });
   }
   
-  function ebParts(d, ans, key) {
-    var P = {};
+  // PART 3·4 유형 (영어 질문으로 구분)
+  function lcType(s, p) {
+    s = String(s || ""); var h = "PART " + p + " · ";
+    if (/look at the graphic/i.test(s)) return h + "시각 정보";
+    if (/(mean|imply|suggest|say) when|why does the (man|woman|speaker) say/i.test(s)) return h + "의도 파악";
+    if (/next|will .* (do|happen)|going to do|plan(ning)? to do/i.test(s)) return h + "다음 할 일";
+    if (/ask|request|suggest|recommend|advise|encourage|offer|remind|should|instruct|invite|propose/i.test(s)) return h + "요청·제안";
+    if (/purpose|main(ly)?|topic|(being )?(discuss|advertis|announc)|about\?|why is .* call/i.test(s)) return h + "주제·목적";
+    if (/^(who|where)|(kind|type) of (business|company|store|organization|job)|occupation|profession|work\?/i.test(s)) return h + "장소·직업";
+    if (/problem|concern|worr|wrong|complain/i.test(s)) return h + "문제점·걱정";
+    return h + "세부 사항";
+  }
+  /* 지문 분석 자료 (없으면 null — 예전 오답노트 그대로) */
+  var NT = {};
+  function ebNt(id, n) {
+    var k = id + "/" + n; if (NT[k]) return NT[k];
+    if (!/^b[123]$/.test(id)) return Promise.resolve(null);
+    return NT[k] = fetch("/study/eb/" + id + "/t/" + n + ".json?v=" + (window.MKST_EB_VER || new Date().toISOString().slice(0, 10))).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { delete NT[k]; return null; });
+  }
+  function ebParts(d, ans, key, nt) {
+    var P = {}, sets = nt ? nt.P.map(function (p) { return { nt: p }; }) : [];
     (d.q || []).forEach(function (q, i) {
       var pt = q._pt != null ? q._pt : ebPartOf(q.n); if (!pt) return;
-      var mine = ans[i] == null ? -1 : +ans[i], r = pt === 5 ? ebRec(d, i) : null, op = q.options || (r ? r.o : ebOpts(q.ex, q.k));
+      var t = nt && nt.Q[i] || {}, lc = pt < 5;
+      var mine = ans[i] == null ? -1 : +ans[i], r = pt === 5 && !(t.s && t.o) ? ebRec(d, i) : null, op = t.o || q.options || (r ? r.o : ebOpts(q.ex, q.k));
+      op = op.slice();
       if (op[q.a] === "" ) { var mm = String(q.ex || "").match(/의식의 흐름[^\n]*?([A-Za-z][A-Za-z' -]*)\.\s*$/m); if (mm) op[q.a] = mm[1].trim(); }
       if (op.filter(Boolean).length < 2) op = [];
-      (P[pt] = P[pt] || []).push({ key: key + ":" + (q.uid || q.n), mine: mine, ok: mine === q.a, type: q.y || "",
-        q: { no: q.label || q.n, q: q.s || (r ? r.q : ""), options: op, answer: q.a, explain: q.ex || "", translation: q.tr || "" } });
+      (P[pt] = P[pt] || []).push({ key: key + ":" + (q.uid || q.n), mine: mine, ok: mine === q.a, type: lc ? lcType(t.s, pt) : q.y || "",
+        set: t.p != null ? sets[t.p] : null, ev: t.e || [], br: t.b || "", rs: t.w || null,
+        q: { no: q.label || q.n, q: t.s || q.s || (r ? r.q : ""), options: op, answer: q.a, explain: q.ex || "", translation: q.tr || "" } });
     });
     return Object.keys(P).sort().map(function (p) { return { part: +p, title: "", list: P[p] }; });
   }
-  window.MKONOTE = { open: open, openSet: openSet, html: html, guess: onGuess, itemsOf: itemsOf, adv: ADV, ebParts: ebParts, ebPrep: ebPrep };
+  window.MKONOTE = { open: open, openSet: openSet, html: html, guess: onGuess, itemsOf: itemsOf, adv: ADV, ebParts: ebParts, ebPrep: ebPrep, ebNt: ebNt };
 })();

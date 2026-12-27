@@ -2,7 +2,7 @@
    - 제출 기록을 서버에 저장 → 관리자 수강생 진도 화면 '📖 전자책 오답노트'에서 다시 열어 블로그용으로 사용
      문항: save_progress p_item "eb:<책>:<쪽>:<문제번호>" (p_chosen 고른 답, 안 풀면 -1)
      제출: save_progress p_item "ebs:<책>:<쪽>:<YYYYMMDD>" (p_chosen = 맞은 수 × 1000 + 문항 수) */
-window.MKST_EB_VER = "202612271930";
+window.MKST_EB_VER = "202612272230";
 (function () {
 function T(f) { var s = f.toString(); return s.slice(s.indexOf("/*") + 2, s.lastIndexOf("*/")); }
 var FN = T(function () {/*// 전자책 오답노트 · 제출 기록 — study/ebnote.js
@@ -14,7 +14,9 @@ function ebNoteTitle(id, n) {
 function ebNoteOpen(id, n, d, st) {
   if (!window.MKONOTE || !MKONOTE.ebParts) { alert("오답노트를 준비 중이에요. 잠시 뒤 다시 눌러 주세요."); return; }
   var t = new Date();
-  MKONOTE.open({ name: (S.profile || {}).name || "", title: ebNoteTitle(id, n), date: t.getFullYear() + "." + (t.getMonth() + 1) + "." + t.getDate(), parts: MKONOTE.ebParts(d, st.p || {}, "eb:" + id + ":" + n) });
+  MKONOTE.ebNt(id, n).then(function (nt) {
+    MKONOTE.open({ name: (S.profile || {}).name || "", title: ebNoteTitle(id, n), date: t.getFullYear() + "." + (t.getMonth() + 1) + "." + t.getDate(), parts: MKONOTE.ebParts(d, st.p || {}, "eb:" + id + ":" + n, nt) });
+  });
 }
 function ebNoteSave(id, n, Q, st) {
   if (!S.token) return;
@@ -71,6 +73,7 @@ function ebFill(id, n, d) {
   var m = EB.meta[id] || {}, ch = (m.toc || []).filter(function (c) { return n >= c.p && n <= c.e; })[0] || {}, t = String(ch.t || "");
   var pt = ch.area === "LC" ? 0 : /PART 6/.test(t) ? 6 : /PART 7|독해/.test(t) ? 7 : /PART 5|문법|어휘|KEY POINT/.test(t) ? 5 : 0;
   (d.q || []).forEach(function (q) {
+    var lc = String(q.n).match(/^P([34])-/); if (lc) { q._pt = +lc[1]; q.y = ""; return; }
     var k = +String(q.n).replace(/\D/g, "") || 0;
     q._pt = q.part===5 ? 5 : k >= 101 ? (k >= 147 ? 7 : k >= 131 ? 6 : 5) : pt;
     if (q._pt === 5 && EB_T5.indexOf(q.y) < 0) q.y = ebGuessY(q, t);
