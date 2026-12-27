@@ -438,10 +438,13 @@ function ebPlay(m, a, onEnd) {
   var au = ebAudio(); if (!au || !a) return;
   stopPlay();
   var src = ebSrc(m, a[0]), st = +a[1] || 0, en = +a[2] || 0, run = ++EBP.stop;
-  function seekPlay() { au.pause(); var tries = 0; au.onseeked = function () { if (run !== EBP.stop) return; if (Math.abs(au.currentTime - st) > 0.25 && tries++ < 3) { try { au.currentTime = st; } catch (e) { } return; } au.onseeked = null; var p = au.play(); if (p && p.catch) p.catch(function () { }); }; try { au.currentTime = st; } catch (e) { } if (Math.abs(au.currentTime - st) < 0.05 && au.readyState >= 2) { au.onseeked = null; var p = au.play(); if (p && p.catch) p.catch(function () { }); } }
+  window.MKST_EBSEG = [src, st, en, +a[3] || 0, a[4] || ""];   // 음파 창: 지금 트는 구간만 보여 주기
+  // 파일 앞부분이 잠깐 들렸다 끊기지 않게: 시작 위치로 옮길 때까지 소리를 끄고, 옮긴 뒤 켠다 (2026-12-27)
+  function on() { au.muted = false; var p = au.play(); if (p && p.catch) p.catch(function () { }); }
+  function seekPlay() { au.pause(); var tries = 0; au.onseeked = function () { if (run !== EBP.stop) return; if (Math.abs(au.currentTime - st) > 0.25 && tries++ < 3) { try { au.currentTime = st; } catch (e) { } return; } au.onseeked = null; on(); }; try { au.currentTime = st; } catch (e) { } if (Math.abs(au.currentTime - st) < 0.05 && au.readyState >= 2) { au.onseeked = null; on(); } }
   au.ontimeupdate = function () { if (run !== EBP.stop) return; if (en && au.currentTime >= en) { au.pause(); if (onEnd) onEnd(); } };
   au.onended = function () { if (run === EBP.stop && onEnd) onEnd(); };
-  if (au.dataset.src !== src) { au.dataset.src = src; au.src = src; au.preload = "auto"; au.onloadedmetadata = function () { if (run === EBP.stop) seekPlay(); }; au.load(); var p = au.play(); if (p && p.catch) p.catch(function () { }); }
+  if (au.dataset.src !== src) { au.dataset.src = src; au.src = src; au.preload = "auto"; au.onloadedmetadata = function () { au.onloadedmetadata = null; if (run !== EBP.stop) return; if (st < 0.05) { on(); return; } seekPlay(); }; au.muted = st >= 0.05; au.load(); var p = au.play(); if (p && p.catch) p.catch(function () { }); }
   else seekPlay();
 }
 // 문장을 누르면 그 문항(질문·정답 등) 원음을 한 번씩만 순서대로 — 같은 구간은 다시 틀지 않는다(반복 없음)
