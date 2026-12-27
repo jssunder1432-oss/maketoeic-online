@@ -16,8 +16,11 @@
   function blankTxt(s) { return esc(s).replace(/_{3,}|-{4,}/g, '<span class="bl"></span>'); }
   function psg(s) { return esc(s || "").replace(/-{2,}(\d{3})-{2,}/g, '<b class="bn">($1)</b>').replace(/\n\n=====\n\n/g, '\n<hr>\n'); }
   var CSS = '#mk-onote{position:fixed;inset:0;z-index:100000;background:#fff;overflow:auto;-webkit-overflow-scrolling:touch;color:#000;font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}'
-    + '#mk-onote .tb{position:sticky;top:0;display:flex;gap:8px;padding:10px 12px;background:#172844;z-index:2}'
-    + '#mk-onote .tb button{flex:1;border:0;border-radius:10px;padding:12px;font:inherit;font-weight:800;font-size:15px;background:#FF581F;color:#fff}#mk-onote .tb .x{flex:none;background:#fff;color:#172844;padding:12px 16px}'
+    + '#mk-onote .tb{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top,0px));background:#fff;border-bottom:1px solid #e2e8f0}'
+    + '#mk-onote .tb button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border:0;border-radius:12px;padding:10px 16px;font:inherit;font-size:15px;font-weight:750;line-height:1.4;letter-spacing:-.025em;cursor:pointer;transition:transform .12s ease}'
+    + '#mk-onote .tb .pr{background:#172e52;color:white;box-shadow:0 2px 5px #162a481a}#mk-onote .tb .pr svg{flex:none;color:#ff935e}'
+    + '#mk-onote .tb .x{background:#f1f4f8;color:#172e52;white-space:nowrap}#mk-onote .tb button:active{transform:scale(.97)}#mk-onote .tb button:focus-visible{outline:3px solid #ee692e;outline-offset:2px}'
+    + '@media(max-width:380px){#mk-onote .tb button{font-size:14px;padding:10px;gap:6px}}@media(prefers-reduced-motion:reduce){#mk-onote .tb button:active{transform:none}}'
     + '#mk-onote .pg{max-width:780px;margin:0 auto;padding:18px 16px 60px;font-size:14px;line-height:1.6}'
     + '#mk-onote .hd{border:2px solid #000;padding:14px 16px;margin-bottom:14px}#mk-onote .hd small{display:block;letter-spacing:.18em;font-weight:800;font-size:11px}'
     + '#mk-onote .hd h1{margin:4px 0 6px;font-size:22px;font-weight:900}#mk-onote .hd .mt{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px}'
@@ -132,7 +135,7 @@
     if (!document.getElementById("mk-onote-css")) { var st = document.createElement("style"); st.id = "mk-onote-css"; st.textContent = CSS; document.head.appendChild(st); }
     var old = document.getElementById("mk-onote"); if (old) old.remove();
     var d = document.createElement("div"); d.id = "mk-onote";
-    d.innerHTML = '<div class="tb"><button type="button" class="pr">🖨 출력 · PDF로 저장</button><button type="button" class="x">닫기</button></div><div class="pg">' + html(o) + "</div>";
+    d.innerHTML = '<div class="tb"><button type="button" class="pr"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M6 8V3h12v5M6 18H3V9a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v9h-3M6 14h12v7H6zM17 11h1"/></svg><span>출력 · PDF 저장</span></button><button type="button" class="x">닫기</button></div><div class="pg">' + html(o) + "</div>";
     document.body.appendChild(d);
     var t0 = document.title;
     d.querySelector(".pr").onclick = function () { document.title = "메이크토익_" + (o.title || "오답노트").replace(/\s+/g, "_") + "_오답노트_" + (o.name || ""); window.print(); setTimeout(function () { document.title = t0; }, 1500); };
@@ -218,7 +221,7 @@
     var d = open({ title: o.title, parts: [] });
     d.querySelector(".pg").innerHTML = setHtml(o);
     var t0 = document.title;
-    d.querySelector(".pr").textContent = "🖨 문제+해설 출력 · PDF로 저장";
+    d.querySelector(".pr span").textContent = "문제+해설 출력 · PDF 저장";
     d.querySelector(".pr").onclick = function () { document.title = "메이크토익_" + (o.title || "추가문제").replace(/\s+/g, "_") + "_" + (o.name || ""); window.print(); setTimeout(function () { document.title = t0; }, 1500); };
     return d;
   }
