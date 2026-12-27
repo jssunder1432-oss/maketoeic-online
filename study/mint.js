@@ -254,7 +254,7 @@
   function libraryUI(w){
     var hero=w.querySelector('.hero h1');
     if(hero)stripPrefix(hero);
-    var voc=location.hash.split('?')[0]==='#/eb/voc';
+    var voc=/^#\/eb\/voc(\/list)?$/.test(location.hash.split('?')[0]);
     w.classList.toggle('mr-vocab',voc);
     if(voc&&hero&&!hero.querySelector('.mr-count')){
       var match=hero.textContent.trim().match(/^내 단어장\s*(\d+)개$/);
