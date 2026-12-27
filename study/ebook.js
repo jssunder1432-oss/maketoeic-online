@@ -14,7 +14,7 @@ var EB_RMSZ = {"1": ["3MB", "9MB"], "2": ["3MB", "3MB"], "3": ["3MB", "8MB"]};
 function ebRmPdf(ser) {
   var c = (S.profile || {}).cats || [], Z = EB_RMSZ[ser];
   if (!Z || !(isOwner() || (hasRcm() && c.indexOf("rcmock") >= 0))) return "";
-  return `<div class="eb-fd" id="eb-rmpdf"><b>📁 RC 모의고사 PDF 받기 <small>Season ${ser} · 풀패키지</small></b>${[["book", "교재", "#172844"], ["ans", "해설지", "#1E8E5A"]].map(function (f, i) { return `<a class="row" href="${EB_BASE}files/rm${ser}_${f[0]}.pdf?v=1222t" download="메이크토익_RC기출모의고사_시즌${ser}_${f[1]}.pdf"><span class="pill" style="background:${f[2]};color:#fff">${f[1]}</span><span class="t"><b>RC 기출모의고사 시즌${ser} ${f[1]} PDF</b><small>1~10회 · ${Z[i]} · 누르면 내려받아요</small></span>⬇</a>`; }).join("")}</div>`;
+  return `<div class="eb-fd" id="eb-rmpdf"><b>📁 RC 모의고사 PDF 받기 <small>Season ${ser} · 풀패키지</small></b>${[["book", "교재", "#172844"], ["ans", "해설지", "#1E8E5A"]].map(function (f, i) { return `<a class="row" href="${EB_BASE}files/rm${ser}_${f[0]}.pdf?v=1227a" download="메이크토익_RC기출모의고사_시즌${ser}_${f[1]}.pdf"><span class="pill" style="background:${f[2]};color:#fff">${f[1]}</span><span class="t"><b>RC 기출모의고사 시즌${ser} ${f[1]} PDF</b><small>1~10회 · ${Z[i]} · 누르면 내려받아요</small></span>⬇</a>`; }).join("")}</div>`;
 }
 function ebPdfFolder(ser) {
   if (ls("ebtab") === "2") return ebRmPdf(ser);
