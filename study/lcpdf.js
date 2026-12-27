@@ -84,6 +84,32 @@ var LCX_TIP = {
 function lcxScript(lines) {
   return (lines || []).map(function (l) { return '<div style="margin:3px 0"><b>' + esc(l.spk || "") + '</b> ' + esc(l.en || "") + (l.ko ? '<div style="color:#172844;font-size:12.5px">' + esc(l.ko) + '</div>' : "") + "</div>"; }).join("");
 }
+// 오답노트 지문 분석 [ ] (2026-12-27) — eb/lcm/<단원>.json : 스크립트 문장마다 [시작, 끝, 라벨번호]만 저장(문장은 학습실 자료 그대로 사용)
+var LCB = {}, LCB_T = {};
+function lcxHash(t) { var x = 5381; for (var i = 0; i < t.length; i++) x = (Math.imul(x, 33) ^ t.charCodeAt(i)) >>> 0; return x.toString(16); }
+function lcxBrLoad(D) {
+  var ids = {}; (D.list || []).forEach(function (x) { var i = x.sec && x.sec.id; if (/^lcm/.test(i || "")) ids[i] = 1; });
+  return Promise.all(Object.keys(ids).map(function (i) {
+    if (LCB[i]) return LCB[i];
+    return LCB[i] = fetch("/study/eb/lcm/" + i + ".json?v=" + (window.MKST_EB_VER || "1")).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (j) Object.keys(j.T).forEach(function (h) { LCB_T[h] = [j.L, j.T[h]]; }); }).catch(function () { delete LCB[i]; });
+  }));
+}
+function lcxBrLine(en) {
+  var z = LCB_T[lcxHash(en)]; if (!z) return esc(en);
+  var L = z[0], f = z[1][0], o = "", p = 0;
+  for (var i = 0; i < f.length; i += 3) {
+    var a = f[i], b = f[i + 1], l = L[f[i + 2]]; if (a < p) continue;
+    o += esc(en.slice(p, a)) + (a === p && a ? " " : "") + '<span style="' + (/^동사/.test(l) ? "font-weight:800" : "") + '">[<span style="font-weight:800;font-size:10.5px;white-space:nowrap">' + esc(l) + "</span>" + (b > a ? " " + esc(en.slice(a, b)) : "") + "]</span>" + (b > a ? "" : " "); p = b;
+  }
+  return o + esc(en.slice(p));
+}
+function lcxBrNotes(lines) {
+  var w = []; (lines || []).forEach(function (l) { var z = LCB_T[lcxHash(l.en || "")]; ((z && z[1][1]) || []).forEach(function (t) { if (w.indexOf(t) < 0) w.push(t); }); });
+  return w.length ? '<div style="border-top:1px dashed #172844;margin-top:6px;padding-top:4px;font-size:12.5px"><b>생략·변형된 문장 — 원래 문장부터</b>' + w.map(function (t) { return '<div style="margin:2px 0">▸ ' + t.split(" → ").map(function (z, i, a) { return i === 0 || i === a.length - 1 ? "<b>" + esc(z) + "</b>" : esc(z); }).join(" → ") + "</div>"; }).join("") + "</div>" : "";
+}
+function lcxScriptBr(lines) {
+  return '<div style="line-height:1.85">' + (lines || []).map(function (l) { return '<div style="margin:3px 0"><b>' + esc(l.spk || "") + '</b> ' + lcxBrLine(l.en || "") + (l.ko ? '<div style="color:#172844;font-size:12.5px;line-height:1.5">' + esc(l.ko) + '</div>' : "") + "</div>"; }).join("") + "</div>" + lcxBrNotes(lines);
+}
 var LCX_LIB = null;
 function lcxLibs() {
   if (LCX_LIB) return LCX_LIB;
@@ -272,13 +298,13 @@ function lcxReportBlocks(D, R, who) {
       if (q.translation) body += '<div style="font-size:13px;margin-top:3px"><b>해석</b> ' + esc(q.translation) + "</div>";
       if (q.explain) body += '<div style="font-size:13px;margin-top:3px;white-space:pre-line">' + esc(String(q.explain).trim()) + "</div>";
       if (q.vocab) body += '<div style="font-size:13px;margin-top:3px"><b>어휘</b> ' + esc(q.vocab) + "</div>";
-      if (q.script && q.script.length) body += '<div style="font-size:13px;margin-top:4px;border-top:1px dashed #172844;padding-top:3px">' + lcxScript(q.script) + "</div>";
+      if (q.script && q.script.length) body += '<div style="font-size:13px;margin-top:4px;border-top:1px dashed #172844;padding-top:3px">' + lcxScriptBr(q.script) + "</div>";
       B.push('<div style="border:1.5px solid #172844;border-radius:8px;padding:8px 12px;margin:0 0 9px">' + head + body + "</div>");
       if (x.set && shown.indexOf(x.set) < 0 && (x.set.script || x.set.translation)) {
         var last = D.list.filter(function (y) { return y.set === x.set; }).pop();
         if (wrong.filter(function (w) { return w.x.set === x.set; }).pop() === r) {
           shown.push(x.set);
-          B.push('<div style="border:1.5px dashed #172844;border-radius:8px;padding:8px 12px;margin:-2px 0 12px;font-size:13px"><b style="color:#172844">📜 ' + esc(String(D.list.filter(function (y) { return y.set === x.set; })[0].n)) + "–" + last.n + "번 스크립트</b>" + lcxImg(x.set.image, 360) + (x.set.script ? lcxScript(x.set.script) : "") + (x.set.translation && !x.set.script ? '<div>' + esc(x.set.translation) + "</div>" : "") + "</div>");
+          B.push('<div style="border:1.5px dashed #172844;border-radius:8px;padding:8px 12px;margin:-2px 0 12px;font-size:13px"><b style="color:#172844">📜 ' + esc(String(D.list.filter(function (y) { return y.set === x.set; })[0].n)) + "–" + last.n + "번 지문 분석</b> <span style=\"font-size:12px\">[ ] 문장 구조</span>" + lcxImg(x.set.image, 360) + (x.set.script ? lcxScriptBr(x.set.script) : "") + (x.set.translation && !x.set.script ? '<div>' + esc(x.set.translation) + "</div>" : "") + "</div>");
         }
       }
     });
@@ -286,6 +312,7 @@ function lcxReportBlocks(D, R, who) {
   return B;
 }
 function lcxReportView(D, R, ans, back) {
+  if (!D.brOk) { D.brOk = 1; lcxBrLoad(D).then(function () { lcxReportView(D, R, ans, back); }); return; }
   var blocks = lcxReportBlocks(D, R, (S.profile || {}).name);
   render(topbar(D.g + " 오답 분석") + `<div style="display:grid;gap:8px;margin-bottom:12px"><button class="btn" id="lcx-save">📄 오답 분석 PDF 저장</button><button class="btn navy" id="lcx-print">🖨 인쇄용으로 열기</button>${back ? `<button class="btn ghost" id="lcx-again">답 고쳐서 다시 채점</button>` : ""}<button class="btn ghost" data-go="#/full">다른 회차</button></div>
     <div class="card" style="padding:14px;overflow-x:auto;font-size:14px;line-height:1.55;color:#111">${blocks.join("")}</div>`);

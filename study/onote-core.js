@@ -331,7 +331,7 @@
   var NT = {};
   function ebNt(id, n) {
     var k = id + "/" + n; if (NT[k]) return NT[k];
-    if (!/^b[123]$/.test(id)) return Promise.resolve(null);
+    if (!/^[br][123]$/.test(id)) return Promise.resolve(null);
     return NT[k] = fetch("/study/eb/" + id + "/t/" + n + ".json?v=" + (window.MKST_EB_VER || new Date().toISOString().slice(0, 10))).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { delete NT[k]; return null; });
   }
   function ebParts(d, ans, key, nt) {
