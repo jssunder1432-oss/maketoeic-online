@@ -188,11 +188,7 @@ function lcxCover(D, sub) {
 }
 function lcxImg(src, w) { return src ? '<img crossorigin="anonymous" src="' + esc(audioUrl(src)) + '" style="display:block;max-width:' + w + 'px;max-height:330px;border:1px solid #172844;border-radius:6px;margin:6px 0">' : ""; }
 // 회차 문제지 PDF
-function lcxQuestionPdf(ser, g, btn) {
-  var old = btn.textContent; btn.disabled = true; btn.textContent = "문제 불러오는 중…";
-  lcxLoad(ser, g).then(function (D) {
-    btn.disabled = false; btn.textContent = old;
-    if (!D.list.length) return alert("문제를 불러오지 못했어요.");
+function lcxPaperBlocks(D){
     var blocks = [lcxCover(D, "LC 문제지 · " + D.list.length + "문항 · 이름 ____________")], lastPart = 0, seenSet = [];
     D.list.forEach(function (x) {
       var q = x.q, opts = q.options || [];
@@ -200,15 +196,23 @@ function lcxQuestionPdf(ser, g, btn) {
       if (x.set) {
         if (seenSet.indexOf(x.set) >= 0) return; seenSet.push(x.set);
         var qs = D.list.filter(function (y) { return y.set === x.set; });
-        blocks.push('<div style="margin:0 0 14px;padding:10px 12px;border:1.5px solid #172844;border-radius:8px"><div style="font-weight:900;color:#172844;margin-bottom:4px">Questions ' + qs[0].n + (qs.length > 1 ? "–" + qs[qs.length - 1].n : "") + '</div>' + lcxImg(x.set.image, 460) + qs.map(function (y) {
-          return '<div style="margin:6px 0 2px"><b>' + y.n + '.</b> ' + esc(y.q.q || "") + '</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:1px 14px;padding-left:22px">' + (y.q.options || []).map(function (o, k) { return "<div>(" + L[k] + ") " + esc(o) + "</div>"; }).join("") + "</div>";
+        blocks.push('<div data-question="'+x.n+'" style="margin:0 0 14px;padding:10px 12px;border:1.5px solid #172844;border-radius:8px"><div style="font-weight:900;color:#172844;margin-bottom:4px">Questions ' + qs[0].n + (qs.length > 1 ? "–" + qs[qs.length - 1].n : "") + '</div>' + lcxImg(x.set.image, 460) + qs.map(function (y) {
+          return '<div data-stem="'+y.n+'" style="margin:6px 0 2px"><b>' + y.n + '.</b> ' + esc(y.q.q || "") + '</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:1px 14px;padding-left:22px">' + (y.q.options || []).map(function (o, k) { return "<div>(" + L[k] + ") " + esc(o) + "</div>"; }).join("") + "</div>";
         }).join("") + "</div>");
       } else if (x.part === 1) {
-        blocks.push('<div style="margin:0 0 14px"><b style="font-size:16px">' + x.n + '.</b>' + lcxImg(q.image, 420) + '<div style="font-weight:700;letter-spacing:.2em">' + opts.map(function (o, k) { return "(" + L[k] + ")"; }).join("  ") + "</div></div>");
+        blocks.push('<div data-question="'+x.n+'" style="margin:0 0 14px"><b style="font-size:16px">' + x.n + '.</b>' + lcxImg(q.image, 420) + '<div style="font-weight:700;letter-spacing:.2em">' + opts.map(function (o, k) { return "(" + L[k] + ")"; }).join("  ") + "</div></div>");
       } else {
-        blocks.push('<div style="margin:0 0 9px;display:flex;gap:10px;align-items:baseline"><b style="font-size:15px;min-width:30px">' + x.n + '.</b><span>Mark your answer on your answer sheet.</span><b style="margin-left:auto;letter-spacing:.2em">' + (opts.length ? opts : [0, 0, 0]).map(function (o, k) { return "(" + L[k] + ")"; }).join(" ") + "</b></div>");
+        blocks.push('<div data-question="'+x.n+'" style="margin:0 0 9px;display:flex;gap:10px;align-items:baseline"><b style="font-size:15px;min-width:30px">' + x.n + '.</b><span>Mark your answer on your answer sheet.</span><b style="margin-left:auto;letter-spacing:.2em">' + (opts.length ? opts : [0, 0, 0]).map(function (o, k) { return "(" + L[k] + ")"; }).join(" ") + "</b></div>");
       }
     });
+    return blocks;
+}
+function lcxQuestionPdf(ser, g, btn) {
+  var old = btn.textContent; btn.disabled = true; btn.textContent = "문제 불러오는 중…";
+  lcxLoad(ser, g).then(function (D) {
+    btn.disabled = false; btn.textContent = old;
+    if (!D.list.length) return alert("문제를 불러오지 못했어요.");
+    var blocks=lcxPaperBlocks(D);
     // 답안지(OMR) — 25문항씩 한 줄
     var omr = '<div style="margin-top:6px"><div style="font-size:18px;font-weight:900;color:#172844;margin-bottom:8px">ANSWER SHEET · 답안지</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:0 10px;border:2px solid #172844;border-radius:8px;padding:8px 10px">';
     var cols = [[], [], [], []], per = Math.ceil(D.list.length / 4);
@@ -324,6 +328,16 @@ function lcxReportView(D, R, ans, back) {
   scrollTop();
 }
 // #/lcx/시즌/회차 — 답안지에 정답 입력
+function lcxSubmit(D,ans,draw){
+        var left = D.list.filter(function (x) { return ans[x.key] == null; }).length;
+        if (left && !confirm("아직 답을 안 넣은 문제가 " + left + "개 있어요. 그대로 채점할까요? (빈칸은 오답 처리)")) return;
+        D.list.forEach(function (y) {
+          var c = ans[y.key] != null ? ans[y.key] : -1, ok = c === y.q.answer, prev = S.prog[y.key];
+          S.prog[y.key] = [c, ok, prev ? prev[2] + 1 : 1];
+          api("save_progress", { p_token: S.token, p_item: y.key, p_chosen: c, p_correct: ok }).catch(function () { });
+        });
+        lcxReportView(D, lcxGrade(D, ans), ans, draw);
+}
 function viewLcx(ser, g) {
   if (allowedSeries().indexOf(ser) < 0) { render(topbar("정답 입력") + '<div class="empty">이 Season은 수강 기간에 포함되지 않았어요.</div>'); bindCommon(); return; }
   render('<div class="empty">답안지를 준비하는 중…</div>');
@@ -350,14 +364,7 @@ function viewLcx(ser, g) {
       });
       document.getElementById("lcx-clear").onclick = function () { if (confirm("입력한 답을 모두 지울까요?")) { ans = {}; exSet(sid, null); draw(); } };
       document.getElementById("lcx-go").onclick = function () {
-        var left = D.list.filter(function (x) { return ans[x.key] == null; }).length;
-        if (left && !confirm("아직 답을 안 넣은 문제가 " + left + "개 있어요. 그대로 채점할까요? (빈칸은 오답 처리)")) return;
-        D.list.forEach(function (y) {
-          var c = ans[y.key] != null ? ans[y.key] : -1, ok = c === y.q.answer, prev = S.prog[y.key];
-          S.prog[y.key] = [c, ok, prev ? prev[2] + 1 : 1];
-          api("save_progress", { p_token: S.token, p_item: y.key, p_chosen: c, p_correct: ok }).catch(function () { });
-        });
-        lcxReportView(D, lcxGrade(D, ans), ans, draw);
+        lcxSubmit(D,ans,draw);
       };
     }
     draw();
