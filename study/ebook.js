@@ -117,6 +117,17 @@ html body :is(#mk-host,.mkst) #eb-pg #eb-ov .eb-w.on.eb-head-word{background:rgb
 .mkst .eb-pop{touch-action:none;user-select:none;-webkit-user-select:none}.mkst .eb-pop.drag{transition:none!important;animation:none!important;box-shadow:0 18px 44px rgba(23,40,68,.35)}.mkst .eb-pop .eb-grip{display:flex;justify-content:center;margin:-8px 0 4px;padding:4px 0;cursor:grab;touch-action:none}.mkst .eb-pop.drag .eb-grip{cursor:grabbing}.mkst .eb-pop .eb-grip i{display:block;width:44px;height:5px;border-radius:9px;background:#C9D0DA}
 .mkst .eb-pop .x{position:absolute;right:8px;top:6px;border:0;background:none;font-size:22px;color:#5B6573;padding:4px 8px}
 .mkst .eb-pop .wd{font-family:Georgia,'Times New Roman',serif;font-size:22px;font-weight:700;color:#172844;margin-right:8px}
+.mkst .eb-pop .eb-expansion{margin:10px 0;padding:11px 13px;border:1px solid #cfe1fb;border-radius:13px;background:#f9fbff;box-shadow:0 2px 5px #34579015;line-height:1.5}
+.mkst .eb-expansion strong{display:block;color:#124fa6;font-size:13px;font-weight:800}
+.mkst .eb-expansion div[lang]{margin:5px 0;font-size:16px;font-weight:550;color:#122a4b;overflow-wrap:anywhere}
+.mkst .eb-expansion b{font-weight:800;color:#0b54be;background:#e1efff;border-radius:4px}
+.mkst .eb-expansion small{display:block;font-size:13px;color:#395373;word-break:keep-all}
+.mkst .eb-pop .eb-role{display:inline-block;vertical-align:middle;margin:3px 0 3px 5px;border-radius:9px;padding:4px 9px;font-size:13px;font-weight:800;line-height:1.4;white-space:normal;word-break:keep-all;max-width:100%;box-sizing:border-box}
+.mkst .eb-pop .eb-role-subject{background:#1358bf;color:#fff}
+.mkst .eb-pop .eb-role-verb{background:#e8e3ff;color:#50329b}
+.mkst .eb-pop .eb-role-prep{background:#ffebd6;color:#8d4109}
+.mkst .eb-pop .eb-role-note{margin:7px 0 3px;color:#364e70;font-size:14px;font-weight:600}
+.mkst .eb-pop .eb-role-note b{color:#133c7e}
 .mkst .eb-pop .ps{display:inline-block;background:#FFF1E6;color:#C2410C;border-radius:99px;padding:3px 10px;font-size:13px;font-weight:800;vertical-align:4px}
 .mkst .eb-pop .bs{display:inline-block;margin-left:6px;color:#33404F;font-size:13px;font-weight:700;vertical-align:4px}
 .mkst .eb-pop .mn{margin-top:6px;font-size:17px;font-weight:700;color:#172844}
@@ -725,7 +736,7 @@ function ebAltShow(pop, word, g) {
     if (!rest.length) return;
     var box = document.createElement("div"); box.className = "eb-alt";
     box.innerHTML = `<div class="h">이 문장에서는 <b>${esc(g[0])}</b></div><div class="eb-alt-title">다른 쓰임</div>` + rest.map(function (r, i) { return `<div class="r"><span class="n">${i + 2}</span><span class="p">${esc(r[0])}</span><span class="m">${esc(r[1])}</span></div>`; }).join("");
-    var mn = pop.querySelector(".mn"); if (mn) { mn.insertAdjacentHTML("afterbegin", '<span class="eb-no1">1</span>'); mn.after(box); } else pop.appendChild(box);
+    var mn = pop.querySelector(":scope > .mn") || pop.querySelector(".mn"); if (mn) { mn.insertAdjacentHTML("afterbegin", '<span class="eb-no1">1</span>'); (pop.querySelector(".eb-expansion,.eb-role-note") || mn).after(box); } else pop.appendChild(box);
     if (pop.style.transform) ebPopFollow(pop);
   });
 }
@@ -809,7 +820,7 @@ function ebPopDrag(pop) {
   if (window.visualViewport) { var V = window.visualViewport, re = function () { if (!pop.isConnected) { V.removeEventListener("resize", re); V.removeEventListener("scroll", re); return; } requestAnimationFrame(function () { ebPopApply(pop); }); }; V.addEventListener("resize", re); V.addEventListener("scroll", re); }
   var st = null;
   pop.addEventListener("pointerdown", function (e) {
-    if (e.button > 0 || e.target.closest("button,a,input,select,textarea,.eb-alt,.ps")) return;
+    if (e.button > 0 || e.target.closest("button,a,input,select,textarea,.eb-alt,.ps,.eb-role,.eb-role-note")) return;
     if (pop.scrollHeight > pop.clientHeight + 2 && !e.target.closest(".eb-grip")) return; // 내용이 길어 스크롤되는 팝업은 손잡이로만
     st = { id: e.pointerId, x: e.clientX, y: e.clientY, ox: ebPopXY.x, oy: ebPopXY.y };
     try { pop.setPointerCapture(e.pointerId); } catch (_) {}
@@ -1257,8 +1268,191 @@ function ebDraw(m, d) {
   Object.keys(quant.heads).forEach(function(k){ ROLE[k]="주어"; RRUN[k]=[+k]; });
   Object.keys(quant.tail).forEach(function(k){ if (ROLE[k]==="주어") delete ROLE[k]; });
   // 접속사 뒤 형용사류(pp·형용사) → 2형식(주어 + be동사) 생략 설명 / 부사절 접속사 → 동사 2개
-  function ebRules(ix, g) {
-    var L = []; if (ROLE[ix] && !g[4]) L.push("이 문장에서 <b>" + ROLE[ix] + "</b>" + (ROLE[ix] === "주어" ? " — 명사 + 동사로 연결해서 해석" : ROLE[ix] === "동사의 목적어" ? " — 동사 뒤 명사 = 동사의 목적어" : " — 전치사 뒤 명사 = 전치사의 목적어 (전치사 + 명사는 부사류)"));
+  // Prefer local clause annotations. For unannotated pages only use adjacent words.
+  function ebNounRole(i) {
+    function tag(j) { return String((W[j] && G[W[j][4]] || [])[0] || ""); }
+    function token(j) { return String(W[j] && W[j][6] || ""); }
+    function noun(j) { return /^(명사(?!절)|복합명사|대명사|고유명사|동명사)/.test(tag(j)); }
+    function near(j) {
+      var a=W[j-1], b=W[j];
+      if (!a || !b || /[.,;:!?]$/.test(token(j-1)) || /^\([A-D]\)$/i.test(token(j))) return false;
+      var h=Math.max(a[3],b[3]), gap=b[0]-a[0]-a[2];
+      return Math.abs(a[1]-b[1])<h*.55 && gap>=-.004 && gap<.017 && !(a[5]>=0 && b[5]>=0 && a[5]!==b[5]);
+    }
+    var S="주어", O="동사의 목적어", P="전치사의 목적어";
+    if (!noun(i) && !quant.heads[i]) return null;
+    if (/^(?:\([A-D]\)|[a-z]+[’\x27]s)$/i.test(token(i))) return null;
+    var h=i, first=i, r="", link=-1, inferred=false;
+    // A noun inside a prepositional modifier has its own role, even in a long subject.
+    while (near(h+1) && noun(h+1) && !/^대명사|^동명사/.test(tag(h+1)) &&
+           !/^대명사/.test(tag(h)) && !/['’]s$/i.test(token(h)) && !/^(Mr|Mrs|Ms|Dr)\.?$/i.test(token(h+1)) && !/^동명사/.test(tag(h)) && !ROLE[h] && h-i<6) h++;
+    while (first>0 && near(first) && first>i-8 &&
+           /^(명사(?!절)|고유명사|복합명사|형용사|숫자|현재분사|과거분사)/.test(tag(first-1)) &&
+           !/^\([A-D]\)$/i.test(token(first-1))) first--;
+    var pair=(d.c||[]).concat(d.pn||[]).find(function(p){
+      return p[0].indexOf(i)>=0 && p[0].length>1 && (p[1]==="복합명사" || /명$/.test(p[1])) &&
+        p[0].every(function(j,k){return !k || (j===p[0][k-1]+1 && Math.abs(W[j][1]-W[j-1][1])<W[j][3]*1.9);});
+    });
+    if (pair) { first=Math.min(first,pair[0][0]); h=pair[0][pair[0].length-1]; }
+    var prev=first-1, next=h+1;
+    SVD.forEach(function(s) {
+      (s[2] || []).forEach(function(pp) {
+        if (pp[1].indexOf(h)>=0 && noun(h)) { r=P; link=pp[0][pp[0].length-1]; }
+      });
+      (s[1] || []).forEach(function(c) {
+        if (r===P) return;
+        if (c[0].indexOf(h)>=0 && ROLE[h]===S && !c[4]) { r=S; link=c[1][0]; }
+        if (c[2] && c[2].indexOf(h)>=0 && ROLE[h]===O && (!c[3] || c[3]===1)) {
+          r=O; link=c[1][c[1].length-1];
+        }
+      });
+    });
+    if (!r && near(first) && (/^전치사/.test(tag(prev)) || quant.cuts[prev])) {
+      r=P; link=prev;
+    }
+    if (!r && quant.heads[h]) r=S;
+    if (!r && ROLE[h]===S && !quant.tail[h] && nounSpans[h] && nounSpans[h].head===h) {
+      r=S; inferred=true;
+    }
+    if (!r && ROLE[h]===O) { r=O; inferred=true; }
+    if (!r && !quant.tail[h] && !/^동명사/.test(tag(prev)) && near(next) && /^(조동사|동사)/.test(tag(next)) &&
+        !/명령문|원형/.test(tag(next)) && !/^전치사/.test(tag(prev))) {
+      r=S; link=next; inferred=true;
+    }
+    if (!r && near(first) && /^(동사|동명사|to부정사)/.test(tag(prev)) &&
+        !/수동태|자동사|2형식/.test(tag(prev)) &&
+        !/^(am|is|are|was|were|be|been|being|become|becomes|became|remain|remains|seem|seems|to)$/i.test(token(prev))) {
+      r=O; link=prev; inferred=true;
+    }
+    if (!r || (r===S && quant.tail[h])) return null;
+    if (link<0 && r===P && near(first) && /^전치사/.test(tag(prev))) link=prev;
+    if (link<0 && r===O && near(first) && /^동사/.test(tag(prev))) link=prev;
+    if (link<0 && r===S && near(next) && /^(조동사|동사)/.test(tag(next))) link=next;
+    return {role:r, head:h, link:token(link), inferred:inferred};
+  }
+  function ebRoleTag(i,info) {
+    if (!info) return "";
+    var r=info.role, kind=r==="주어" ? "subject" : r==="동사의 목적어" ? "verb" : "prep";
+    var phrase=info.head!==i && !(G[W[i][4]] || [])[4] ? "명사구 · " : "";
+    return '<span class="eb-role eb-role-'+kind+'">'+phrase+r+(info.inferred ? ' (추정)' : '')+'</span>';
+  }
+  // Restore the clicked clause inside the definition popup. Do not fill test blanks.
+  function ebExpansion(ix) {
+    function w(i){return String(W[i] && W[i][6] || "");}
+    function lower(i){return w(i).toLowerCase().replace(/^[^a-z]+|[^a-z]+$/g,"");}
+    function entry(i){return W[i] && G[W[i][4]] || [];}
+    function tag(i){return String(entry(i)[0] || "");}
+    function close(i) {
+      var a=W[i-1], b=W[i]; if (!a || !b || /[.!?;:]$/.test(w(i-1))) return false;
+      var h=Math.max(a[3],b[3]), gap=b[0]-a[0]-a[2], dy=b[1]-a[1];
+      return (Math.abs(dy)<.55*h && gap>=-.004 && gap<.018) ||
+        (dy>.6*h && dy<1.69*h && b[0]<a[0] && !/^\([A-D]\)$/i.test(w(i)));
+    }
+    function bold(t){return "<b>"+esc(t)+"</b>";}
+    function box(kind,t,detail) {
+      return '<div class="eb-expansion"><strong>'+kind+' · 복원 예문</strong><div lang="en">'+t+'</div><small>'+esc(detail)+'</small></div>';
+    }
+    var rel="관계대명사절 축약", adv="부사절 축약", x=lower(ix), label=tag(ix);
+    var conj=/^(when|while|before|after|since|if|unless|once|until|though|although|whenever|whereas)$/;
+    var j=conj.test(x) && close(ix+1) ? ix+1 : ix, t=lower(j), p=tag(j);
+    var ing=/ing$/.test(t), pp=/과거분사|형용사\(pp|관계대명사 축약/.test(p) || /ed$/.test(t);
+    if (!ing && !pp) return "";
+    var prev=close(j) ? lower(j-1) : "", c=conj.test(prev) ? prev : "";
+    var context=W.slice(Math.max(0,j-1),j+9).map(function(z){return z[6];}).join(" ").toLowerCase();
+    // Reviewed clauses where the PDF text layer skips articles, blanks or punctuation.
+    if (t==="left" && /items left in the building/.test(context)) return box(rel,"Any personal items "+bold("that are")+" left in the building that are not ______ within one week will be discarded.","left는 leave의 과거분사로, 앞의 items를 꾸며요.");
+    if (t==="connecting" && /concourse connecting the hotel/.test(context)) return box(rel,"A concourse "+bold("that connects")+" the hotel to the conference center is available for ______ by our guests.","connecting은 앞의 concourse를 꾸며요. 단수이므로 connects를 써요.");
+    if (t==="painted" && /hand painted by well-known graffiti/.test(context)) return box(rel,"Styleso ______ T-shirts "+bold("that are")+" hand-painted by well-known graffiti artists.","T-shirts가 그림이 그려지는 대상이므로 수동태로 풀어요.");
+    if (t==="seeking" && /seeking new sources of income many regional orchards/.test(context)) return box(adv,bold("While many regional orchards were")+" seeking new sources of income, they ______ catering to tourists in the last few years.","주절과 부사절의 주어가 같아요. 동시 동작으로 보고 while로 풀었어요.");
+    if (t==="approved" && /if approved by the planning board/.test(context)) return box(adv,"If "+bold("the ______ is")+" approved by the planning board, it will occur in March.","if는 남고 주어와 be동사가 생략됐어요. 빈칸이 포함된 주어를 짧게 표시했어요.");
+    if (t==="choosing" && /while choosing the right apartment/.test(context)) return box(adv,"Our expert housing agents help clients remain within ______ budgets while "+bold("the clients are")+" choosing the right apartment.","아파트를 고르는 사람은 clients예요.");
+    if (t==="combining" && /combining humor and musical talents/.test(context)) return box(adv,bold("Because the ______ by the Arieli Sisters combine")+" humor and musical talents, they have attracted large audiences to Café Baron.","이유로 해석해 because를 쓴 예문이에요.");
+    if (t==="hiring" && /after hiring an additional manager/.test(context)) return box(adv,"After "+bold("the company hired")+" an additional manager, employee productivity increased ______.","채용한 주체를 회사로 가정해 쓴 예문이에요.");
+    if (t==="trying" && /before trying to install your new/.test(context)) return box(adv,"Please read carefully through all ______ materials before "+bold("you try")+" to install your new Simplematch word processing software.","명령문의 생략된 주어 you를 넣고 trying을 try로 풀었어요.");
+    if (t==="attending" && /since attending the seminar four months ago/.test(context)) return box(adv,"Salespeople at Lindsey Automotive have steadily increased ______ level of service since "+bold("they attended")+" the seminar four months ago.","since 뒤에 주절의 주어를 받는 they를 넣고 과거 시제로 풀었어요.");
+    if(t==="containing" && prev==="spreadsheet") return box(rel,"The spreadsheet "+bold("which contains")+" data …","containing은 spreadsheet를 수식해요. 상태를 나타내는 contain은 여기서 단순현재로 풀어요.");
+    if(t==="presenting" && /while presenting the annual budget/.test(context))return box(adv,"Ms. Asik faced some technical difficulties while "+bold("she was")+" presenting the annual budget.","주절의 주어 Ms. Asik을 she로 받아요.");
+    if(t==="interviewing" && /after interviewing job candidates/.test(context))return box(adv,"After "+bold("we interviewed")+" job candidates for the editorial position all day, we …","주절과 부사절의 주어가 we로 같아요.");
+    if(t==="signing" && /agreement/.test(lower(j-2)) && c==="before")return box(adv,"… before "+bold("they sign")+" the agreement.","계약서에 서명하는 고객들을 they로 받아요.");
+    if(t==="shipped" && /packages shipped via express mail/.test(context))return box(rel,"… oversized packages "+bold("which are")+" shipped via express mail.","발송되는 대상인 packages를 수식해요.");
+    if(t==="manufactured" && /products manufactured by saulsberry/.test(context))return box(rel,"… several products "+bold("which are")+" manufactured by Saulsberry Optical.","제조되는 대상인 products를 수식해요.");
+    if(t==="representing" && /letters to the editor$/i.test(W.slice(Math.max(0,j-4),j).map(function(y){return y[6];}).join(" ")))return box(rel,"The Singapore Times welcomes letters to the editor "+bold("that represent")+" a ______ variety of viewpoints.","representing은 editor가 아닌 letters를 수식해요.");
+    if(t==="based" && /planners based in lilongwe/.test(context))return box(rel,"… Maravi Urban Planners, "+bold("which is")+" based in Lilongwe, …","회사 이름 전체를 단수로 보고 풀어 쓴 예문이에요.");
+    if(t==="leaving" && c==="before" && lower(j-2)==="to")return box(adv,"Before "+bold("you leave")+", …","주어를 you로 가정한 절의 예시예요.");
+    if(t==="depending" || /^(including|according|regarding|excluding)$/.test(t))return "";
+    if (/hearing protection devices/.test(context) && t==="hearing") return "";
+    if (SVD.some(function(s){return s[1].some(function(a){return a[1].indexOf(j)>=0 && !/축약|분사구문/.test(p);});})) return "";
+    if (/^(is|am|are|was|were|be|been|have|has|had|being|will|would|could|should|to)$/.test(prev)) return "";
+    var named=/관계대명사.*(축약|생략)|관계절 축약/.test(p), adverb=/부사절 축약|분사구문/.test(p);
+    if (!named && !adverb && !c && !/^(현재분사|과거분사|형용사\(pp|형용사\(과거분사)/.test(p) && !(ing && /^동명사/.test(p))) return "";
+    if (!named && !adverb && /^(복합명사|전치사|접속사|명사|부사|숙어)/.test(p)) return "";
+    var plural=function(n){return /^(we|you|they|those|these|people|children|men|women|personnel|staff)$/.test(n) || /s$/.test(n) && !/(ss|us|is|news)$/.test(n);};
+    function be(n,past){return past ? (plural(n)?"were":"was") : n==="i"?"am":plural(n)?"are":"is";}
+    function tail(stop) {
+      var out=[];
+      for(var k=j+1;k<stop && k<=j+12 && close(k);k++){
+        if (/[,;:]$/.test(w(k-1)) || /^(조동사|관계대명사|관계부사|등위접속사)/.test(tag(k)) || (/^동사/.test(tag(k)) && lower(k-1)!=="to") || /^\([A-D]\)$/.test(w(k))) break;
+        if (k>j+1 && /^(which|that|who|if|when|unless|while|before|after|please)$/i.test(lower(k)))break;
+        if (k>j+1 && /^(형용사|부사)/.test(tag(k)) && /^(명사|부사)/.test(tag(k-1)) && !/^(the|a|an|my|his|its|her|their|our)$/.test(lower(k)))break;
+        out.push(w(k).replace(/[.,;:!?]+$/,""));
+      }
+      while(out.length && /^(and|or|the|a|an|of|to|in|for|by|with)$/i.test(out[out.length-1]))out.pop();
+      return out.length?" "+esc(out.join(" ")):"";
+    }
+    if (!named && !adverb && !c && (!close(j+1) || /^\([A-D]\)$/i.test(w(j-1)) || /^(have|has|had|get|got|keep|kept|make|made|find|found)$/.test(lower(j-2)))) return "";
+    if(!named && !adverb && !c && /^(형용사|과거분사)/.test(p) && /^(명사|고유명사|형용사|과거분사)/.test(tag(j+1)))return "";
+    if(!named && !adverb && !c && !ing && !/^(by|in|on|at|for|with|from|during|via|under|between|through|before|after|since|as)$/.test(lower(j+1)) && !/^(조동사|동사)/.test(tag(j+1)))return "";
+    if (!c && !named && !adverb && /^(have|has|had|get|got|keep|kept|make|made|find|found)$/.test(lower(j-3)))return "";
+    if (c || adverb || (!prev && /^(현재분사|과거분사)/.test(p) && !/^(starting|including|according|following|regarding)$/.test(t) && W.slice(j,j+8).some(function(z,k){return /,$/.test(z[6]) && close(j+k);}))) {
+      var subject="", head="", past=false, stop=j+13;
+      var sv=SVD.find(function(s){return s[0].indexOf(j)>=0;});
+      var main=sv && sv[1].find(function(a){return a[4] || a[0].some(function(k){return /[a-z]/i.test(w(k)) && k!==j;});});
+      if(main && main[4]) {subject=head="you"; if(main[1][0]>j)stop=main[1][0];}
+      else if(main) {
+        var ids=main[0].filter(function(k){return /[a-z]/i.test(w(k));}).sort(function(a,b){return a-b;});
+        if(ids.length && ids.indexOf(j)<0 && ids.length<=8) {
+          subject=ids.map(w).join(" "); head=lower(ids.find(function(k){return ROLE[k]==="주어";}) || ids[ids.length-1]);
+          if(ids[0]>j)stop=ids[0];
+          past=/^(was|were|had|did|made|went|took|found|said|began|came|saw)$|ed$/.test(lower(main[1][0]));
+        }
+      }
+      if(!subject) {
+        for(var z=j+1;z<j+14 && close(z);z++) {
+          if (/^(i|we|they|he|she|it|you)$/.test(lower(z)) && /^(동사|조동사)/.test(tag(z+1))) {subject=w(z);head=lower(z);stop=z;break;}
+          if (/^(please)$/.test(lower(z)) || /명령문/.test(tag(z))) {subject=head="you";stop=z;break;}
+        }
+      }
+      var unknown=!subject;
+      if(unknown) {subject=ing?"they":"it";head=subject;}
+      if (t==="having" && /과거분사/.test(tag(j+1))) return box(adv,"After "+bold(subject+" had")+" "+esc(lower(j+1))+" …","having + 과거분사는 주절보다 앞선 동작을 나타내요.");
+      if(t==="having" && (!close(j+1) || lower(j+1)==="having" || !c))return "";
+      if(adverb && !c && !close(j+1)) return "";
+      if(subject!=="I" && /^(The |A |An |They$|We$|She$|He$|It$|You$)/.test(subject))subject=subject[0].toLowerCase()+subject.slice(1);
+      var con=c || (ing?"while":"when"), base=String(entry(j)[2]||"").split(/[\s,(]/)[0];
+      if (unknown && !c && adverb && !/^[A-Z]/.test(w(j))) return "";
+      var aux=be(head,past);
+      var body=bold(subject+" "+aux)+" "+esc(t);
+      if(ing && /^(before|after|since)$/.test(con) && /^[a-z]+$/.test(base) && !past && !unknown && (plural(head)||head==="i")) body=bold(subject+" "+base);
+      if (unknown && ing && /^(before|after|since)$/.test(con)) {
+        var fallback={beginning:"begin",signing:"sign",leaving:"leave",ordering:"order",trying:"try",taking:"take",writing:"write",making:"make",submitting:"submit"};
+        var stem=base || fallback[t];
+        if (stem && /^[a-z]+$/.test(stem))body=bold(subject+" "+stem);
+      }
+      var lead=con[0].toUpperCase()+con.slice(1);
+      return box(adv,(c?esc(lead):bold(lead))+" "+body+tail(stop)+", …",unknown?"주어를 "+subject+"로 가정한 절의 예시예요.":c?"남아 있는 접속사 뒤에 주절과 같은 주어를 넣어 풀었어요.":"생략된 접속사를 "+con+"로 가정한 예문이에요.");
+    }
+    var n=lower(j-1);
+    if (!named && !tail(j+13) && !/^(동사|조동사)/.test(tag(j+1))) return "";
+    if (!prev || /[,;]$/.test(w(j-1)) || !n || /^(i|we|they|you|he|she|it|him|her|us|them)$/.test(n)) return "";
+    if(!named && !/^(those|anyone|someone)$/.test(n) && /^(동명사|형용사)/.test(p) && !/^(명사|고유명사|복합명사)/.test(tag(j-1)))return "";
+    if(!named && n!=="those" && (!/^(명사(?!절)|복합명사|고유명사|대명사)/.test(tag(j-1)) || /^(keep|kept|find|found|make|made|leave|left|have|has|had|get|got)$/.test(lower(j-2)))) return "";
+    if(!named && !ing && /^(a|an|the|my|your|his|our|their|its)$/.test(lower(j+1)))return "";
+    if(!named && /^동명사/.test(p) && !/^(조동사|동사)/.test(tag(j+1)) && !W.slice(j+1,j+8).some(function(z){return /^(will|can|must|are|is|were|was)$/i.test(z[6]);})) return "";
+    var human=/^(those|anyone|someone|people|person|men|women|children|staff|artists?|attendees?|employees?|customers?|passengers?|members?|guests?|visitors?|residents?|applicants?|participants?|candidates?|workers?|clients?|patrons?|students?|managers?|users?|drivers?|travelers?|technicians?|representatives?)$/.test(n);
+    return box(rel,esc(w(j-1))+" "+bold((human?"who":"which")+" "+be(n,false))+" "+esc(t)+tail(j+13)+" …","앞 명사 "+w(j-1)+" 수식 · "+(ing?"능동 진행형으로 풀어 쓴 예문이에요.":"관계대명사와 be동사를 넣어 수동태로 풀었어요."));
+  }
+  function ebRules(ix, g, expanded) {
+    var L = [];
     var P = function (j) { var z = W[j]; return z && z[4] >= 0 && G[z[4]] ? G[z[4]] : null; };
     var wd = function (j) { return W[j] ? String(W[j][6]).toLowerCase().replace(/[^a-z'-]/g, "") : ""; };
     var raw = function (j) { return W[j] ? String(W[j][6]).replace(/[^A-Za-z'-]/g, "") : ""; };
@@ -1287,10 +1481,10 @@ function ebDraw(m, d) {
     else if (!g[4] && /^(과거분사|형용사)/.test(g[0]) && isC(P(ix - 1)) && isA(ix)) { cw = raw(ix - 1); aw = raw(ix); ci = ix - 1; }
     else if (g[4] && g[3]) { var mm = /^(than|as|if|when|once|unless|while|though|although|until|before|after|where|whenever)\s+(\w+ed|forecast|usual|normal|necessary|possible|needed|applicable|available|appropriate)$/i.exec(String(g[3]).trim()); if (mm) { cw = mm[1]; aw = mm[2]; } }
     if (/부사절 접속사/.test(g[0]) || cw) L.push("부사절 접속사 → 주어 + 동사, 주어 + 동사 (동사 2개 나옴)");
-    if (cw) L.push("2형식 생략: " + esc(cw) + " <b>(주어 + be동사)</b> " + esc(aw) + " — 접속사 다음에 형용사류(pp·형용사)가 혼자 오면 2형식의 주어 + be동사가 생략된 것. 형용사가 단독으로 남는 형식은 2형식뿐");
+    if (cw && !expanded) L.push("2형식 생략: " + esc(cw) + " <b>(주어 + be동사)</b> " + esc(aw) + " — 접속사 다음에 형용사류(pp·형용사)가 혼자 오면 2형식의 주어 + be동사가 생략된 것. 형용사가 단독으로 남는 형식은 2형식뿐");
     // after·before·while·when·since + ing → 분사구문
     var c5 = ADV5.test(w0) && /ing$/.test(wd(ix + 1)) ? ix : (/ing$/.test(w0) && ADV5.test(wd(ix - 1)) ? ix - 1 : -1);
-    if (c5 >= 0 && !g[4]) L.push("after · before · while · when · since 뒤엔 ing — " + esc(raw(c5)) + " <b>(주어)</b> + 동사 → 주절이 중요한 문장이라 주절 주어는 못 지우고, 덧붙이는 부사절의 주어가 주절 주어와 같아서 지운 뒤 주어가 있었다는 표시로 동사를 ing로 바꾼 분사구문. ing 뒤에 명사가 없으면 being pp(→ pp)");
+    if (c5 >= 0 && !expanded && !g[4]) L.push("접속사 뒤의 -ing는 주절과 주어가 같은지 확인하세요.");
     // 두 단어 이상 한 덩어리 전치사 (because of · due to · instead of …)
     if (g[4] && /^전치사/.test(g[0]) && /\s/.test(String(g[3] || "").trim())) L.push("<b>" + esc(String(g[3]).trim()) + "</b>까지가 한 단어 — 전치사 → 뒤에 명사 (전치사의 목적어), 동사가 바로 못 옴" + (/^because of$/i.test(String(g[3]).trim()) ? " · because + 주어 + 동사(부사절 접속사) / because of + 명사(전치사)" : /^(due|owing) to$|^thanks to$/i.test(String(g[3]).trim()) ? " · to는 to부정사의 to가 아니라 전치사의 일부" : /^instead of$/i.test(String(g[3]).trim()) ? " · instead 혼자면 부사" : ""));
     // 명사절 접속사
@@ -1303,14 +1497,14 @@ function ebDraw(m, d) {
     // 감정동사
     if (!g[4] && EMO.test(w0)) L.push("감정동사 ing / ed — 꾸며 주는 대상이 <b>사물이면 ing, 사람이면 ed</b>");
     // 명사 앞 ing/ed (명사 바로 앞)
-    else if (!cw && isPart(ix) && !(c5 >= 0) && !(pj >= 0) && isN(P(ix + 1)) && !(P(ix - 1) && /^(동사|조동사)/.test(P(ix - 1)[0]) && /^(is|are|was|were|be|been|being|am|has|have|had)$/.test(wd(ix - 1))) && (/^(현재분사|과거분사|형용사)/.test(g[0]))) L.push("명사 바로 앞 ing / ed — <b>자동사면 ing, 아니면 pp</b> (자동사 예: remain · expire · exist · exit · last · occur · surround · act)");
+    else if (!expanded && !cw && isPart(ix) && !(c5 >= 0) && !(pj >= 0) && isN(P(ix + 1)) && !(P(ix - 1) && /^(동사|조동사)/.test(P(ix - 1)[0]) && /^(is|are|was|were|be|been|being|am|has|have|had)$/.test(wd(ix - 1))) && (/^(현재분사|과거분사|형용사)/.test(g[0]))) L.push("명사 바로 앞 ing / ed — <b>자동사면 ing, 아니면 pp</b> (자동사 예: remain · expire · exist · exit · last · occur · surround · act)");
     // 명사 뒤 ing / pp (관계대명사 생략)
-    else if (!cw && isPart(ix) && /^(현재분사|과거분사)/.test(g[0]) && isN(P(ix - 1)) && !endP(ix - 1) && !(pj >= 0) && !(c5 >= 0)) {
+    else if (!expanded && !cw && isPart(ix) && /^(현재분사|과거분사)/.test(g[0]) && isN(P(ix - 1)) && !endP(ix - 1) && !(pj >= 0) && !(c5 >= 0)) {
       if (/ing$/.test(w0)) L.push("명사 뒤 ing = 관계대명사 생략 — 명사 + (관계사) + 동사에서 관계사가 앞 명사를 반복해서 생략되고, 관계사가 있었다는 표시로 동사를 ing로 바꾼 것");
       else L.push("명사 뒤 pp = 관계대명사 생략 — 명사 + (관계사 + be동사) + pp에서 pp는 형용사, 형용사가 단독으로 쓰이는 형식은 2형식뿐이라 의미 없는 be동사도 함께 생략 (being pp → being 생략)");
     }
     // those + pp / ing
-    if (!g[4] && /^those$/.test(wd(ix - 1)) && /(ing|ed)$/.test(w0)) L.push("those + " + esc(raw(ix)) + " = Those who are " + esc(raw(ix)) + " → being → being 생략");
+    if (!expanded && !g[4] && /^those$/.test(wd(ix - 1)) && /(ing|ed)$/.test(w0)) L.push("those + " + esc(raw(ix)) + " = Those who are " + esc(raw(ix)) + " → being → being 생략");
     // 5형식 + to부정사 / be pp to
     if (/5형식 수동태/.test(g[0])) L.push(/관계대명사 생략/.test(g[0]) ? "5형식 수동태 be pp + to부정사 = 명령문 → <b>「~해야만 한다」</b> · 명사 + (관계사 + be동사) + pp + to부정사에서 관계사 + be동사 생략" : "5형식 수동태 be pp + to부정사 = 명령문 (관계사 생략 아님) → <b>「주어가 ~해야만 한다」</b> · 동사 뒤 목적어(명사) 없음 → 수동");
     else if (g[4] && g[3] && V5.test(g[3]) && /\bto$/i.test(String(g[3]).trim())) L.push("5형식: 명사 + to부정사 / be pp + to부정사 → <b>「(명사)가 ~해야만 한다」</b>로 해석");
@@ -1322,55 +1516,6 @@ function ebDraw(m, d) {
     if ((w0 === "for" && wd(ix - 1) === "order" && wd(ix - 2) === "in") || (g[4] && /^in order for\b/i.test(String(g[3] || "")))) L.push("in order for = in order to 사이에 for + 의미상의 주어 → 「(의미상의 주어)가 ~하기 위해서」");
     // 명령문
     if (w0 === "please" && !g[4]) L.push("명령문 — you must가 생략된 문장");
-    // ---- 원문 복원 (관계대명사 생략 · 분사구문 · 2형식 생략) ----
-    var R = [];
-    var contig = function (a, b) { return nb(a, b); };
-    var tail = function (j, stop, mx) { var o = [], k = j; mx = mx || 5; if (stop >= 0 && stop <= j) stop = -1; while (W[k + 1] && o.length < mx && contig(k, k + 1) && !/[.,;:!?]$/.test(W[k][6]) && !(stop >= 0 && k + 1 >= stop)) { k++; if (/^(They|We|I|You|He|She|It|The|This|These|Those|Our|Please|If|When|For|In|To)$/.test(String(W[k][6]).replace(/[^A-Za-z]/g, ""))) break; var e = _P(k); if (!stop && e && /^(동사|조동사)/.test(e[0]) && !/분사/.test(e[0])) break; o.push(W[k][6].replace(/[,.;:]$/, "")); } while (o.length && /^(and|or|but|so|the|a|an)$/i.test(o[o.length - 1])) o.pop(); return o.join(" "); };
-    var txt = function (ix2) { return ix2.slice().sort(function (a, b) { return a - b; }).map(function (j) { return W[j][6]; }).join(" ").replace(/[,.;:]$/, ""); };
-    var svOf = function (j) { for (var k = 0; k < SVD.length; k++) if (SVD[k][0].indexOf(j) >= 0) return SVD[k]; return null; };
-    var mainC = function (j, lo, hi) { var sv = svOf(j); if (!sv) return null; var c = (sv[1] || []).filter(function (c) { return c[0] && c[0].length && c[0][0] > hi || (c[0] && c[0].length && c[0][c[0].length - 1] < lo); })[0]; return c || null; };
-    var past = function (c) { return c && c[1].some(function (v) { var t = String(W[v][6]).toLowerCase(); return /ed$/.test(t) && !/^(need|feed|speed|exceed|proceed|succeed)$/.test(t) || /^(was|were|did|had|made|took|went|came|got|gave|said|told|saw|found|left|sent|held|kept|began|became|ran|brought|bought|caught|felt|met|paid|put|set|sold|spent|stood|won|wrote|chose|grew|knew|rose|fell|led|built|drove)$/.test(t); }); };
-    var plural = function (t) { t = String(t).toLowerCase().replace(/[^a-z]/g, ""); return /^(they|we|you|those|these|i)$/.test(t) || (/s$/.test(t) && !/(ss|us|is|news)$/.test(t)); };
-    var lem = function (j) { var e = _P(j); var b = e && e[2] ? String(e[2]).split(/[\s,(]/)[0] : String(W[j][6]).toLowerCase().replace(/[^a-z]/g, "").replace(/ing$/, ""); return b; };
-    var v3 = function (b, pl, ps) { if (ps) return b === "be" ? (pl ? "were" : "was") : (/e$/.test(b) ? b + "d" : /[^aeiou]y$/.test(b) ? b.slice(0, -1) + "ied" : b + "ed"); if (b === "be") return pl ? "are" : "is"; if (b === "have") return pl ? "have" : "has"; if (pl) return b; return /(s|sh|ch|x|o)$/.test(b) ? b + "es" : /[^aeiou]y$/.test(b) ? b.slice(0, -1) + "ies" : b + "s"; };
-    var who = function (t) { return /(er|or|ist|ant|ent|ee|people|person|staff|employee|employees|customers|member|members|guests|visitors|residents|applicants|participants|those|anyone|candidates|workers|clients|patrons|attendees|students)s?$/i.test(String(t).replace(/[^A-Za-z]/g, "")) ? "who" : "which"; };
-    var B = function (t) { return "<b>" + esc(t) + "</b>"; };
-    var subjOf = function (j, lo, hi) { var sv = svOf(j), c = mainC(j, lo, hi); if (!c) SVD.forEach(function (x) { (x[1] || []).forEach(function (cc) { if (!c && cc[0] && cc[0].length && cc[0][0] > hi && cc[0][0] - hi <= 12 && !cc[4]) c = cc; }); }); if (c) return { t: txt(c[0]), pl: plural(W[c[0][c[0].length - 1]][6]), ps: past(c), st: c[0][0] }; var im = sv && (sv[1] || []).filter(function (c) { return c[4]; })[0]; if (im) return { t: "you", pl: true, ps: false, st: im[1][0], imp: 1 }; for (var k = hi + 1; k < Math.min(W.length, hi + 14); k++) { var e = _P(k); if (e && /^(동사|조동사)/.test(e[0]) && !/분사|수동|진행|완료/.test(e[0])) { var t = String(W[k][6]).replace(/[^A-Za-z]/g, ""); if (/^[a-z]/i.test(t) && !/(s|ed|ing)$/.test(t.toLowerCase()) && !(ROLE[k - 1] === "주어")) return { t: "you", pl: true, ps: false, st: k, imp: 1 }; return null; } } return null; };
-    // 명사 뒤 ing / pp → 관계대명사 생략
-    var pv = P(ix - 1), nx1 = P(ix + 1), pvw = W[ix - 1] ? String(W[ix - 1][6]) : "";
-    var isVerbOfClause = SVD.some(function (sv) { return (sv[1] || []).some(function (c) { return c[1].indexOf(ix) >= 0; }); });
-    var relOK = !isVerbOfClause && pv && /명사/.test(pv[0]) && !/대명사|고유|소유/.test(pv[0]) && !/['’]s$|^(i|im|he|she|we|they|you|it)$/i.test(pvw.replace(/[^A-Za-z'’]/g, "")) && !/^[A-Z]/.test(W[ix][6]) && !(/ed$|en$/.test(w0) && nx1 && (/(명사|관사)/.test(nx1[0]) || /^(the|a|an|his|her|their|its|our|my|your)$/.test(wd(ix + 1)))) && !/^(keep|keeps|kept|keeping|find|finds|found|make|makes|made|leave|leaves|left|consider|considers|considered|have|has|had|get|gets|got)$/.test(wd(ix - 2));
-    if (relOK && !g[4] && /^(현재분사|과거분사)/.test(g[0]) && !endP(ix - 1) && !(pj >= 0) && !(c5 >= 0) && !cw && !/^those$/.test(wd(ix - 1))) {
-      var nn = raw(ix - 1), pl = plural(W[ix - 1][6]), rel = who(nn);
-      if (/ing$/.test(w0)) R.push(esc(nn) + " " + B(rel) + " " + B(v3(lem(ix), pl, false)) + " " + esc(tail(ix)) + "<br><small>→ " + esc(rel) + " 생략, 관계사가 있었다는 표시로 동사를 ing로: " + esc(nn) + " " + esc(raw(ix)) + " " + esc(tail(ix)) + "</small>");
-      else R.push(esc(nn) + " " + B(rel + " " + (pl ? "are" : "is")) + " " + esc(raw(ix)) + " " + esc(tail(ix)) + "<br><small>→ " + esc(rel) + " " + (pl ? "are" : "is") + " → being " + esc(raw(ix)) + " → being 생략</small>");
-    }
-    // those + ing / pp
-    if (!g[4] && /^those$/.test(wd(ix - 1)) && /(ing|ed)$/.test(w0)) {
-      if (/ing$/.test(w0)) R.push("Those " + B("who " + v3(lem(ix), true, false)) + " " + esc(tail(ix)) + "<br><small>→ who 생략, 동사를 ing로: Those " + esc(raw(ix)) + "</small>");
-      else R.push("Those " + B("who are") + " " + esc(raw(ix)) + " " + esc(tail(ix)) + "<br><small>→ who are → being → being 생략</small>");
-    }
-    // 접속사 + pp·형용사 → 2형식 생략
-    if (cw && ci >= 0) {
-      var so = subjOf(ci, ci, ci + 1), cmp = /^(than|as)$/i.test(raw(ci)), sj = cmp || !so ? "it" : so.t, ps = so ? so.ps : false, pl2 = cmp || !so ? false : so.pl;
-      R.push(esc(raw(ci)) + " " + B(sj + " " + (ps ? (pl2 ? "were" : "was") : (pl2 ? "are" : "is"))) + " " + esc(raw(ci + 1)) + (cmp ? "" : (function () { var t = tail(ci + 1, so ? so.st : -1); return (t ? " " + esc(t) : "") + (so ? ", " + esc(so.imp ? "(you must) …" : so.t + " …") : ""); })()) + "<br><small>→ " + (cmp ? "비교 대상 it + be동사" : "주절 주어와 같은 주어 + be동사") + "(2형식)를 지움: " + esc(raw(ci)) + " " + esc(raw(ci + 1)) + "</small>");
-    }
-    // after·before·while·when·since + ing → 분사구문
-    if (c5 >= 0 && !g[4]) {
-      var ii = c5 + 1, so2 = subjOf(c5, c5, ii), sj2 = so2 ? so2.t : "(주어)", ps2 = so2 ? so2.ps : false, pl3 = so2 ? so2.pl : true;
-      R.push(esc(raw(c5)) + " " + B(sj2 + " " + v3(lem(ii), pl3, ps2)) + (function () { var t = tail(ii, so2 ? so2.st : -1); return (t ? " " + esc(t) : "") + (so2 ? ", " + esc(so2.imp ? "(you must) …" : so2.t + " …") : ""); })() + "<br><small>→ " + (so2 && so2.imp ? "주절은 you must가 생략된 명령문 — 주어 you가 같아서 지우고" : (so2 ? "주어가 주절 주어(" + esc(sj2) + ")와 같아서 지우고" : "부사절 주어가 주절 주어와 같아서 지우고")) + ", 주어가 있었다는 표시로 동사를 ing로: " + esc(raw(c5)) + " " + esc(raw(ii)) + "</small>");
-    }
-    // 문두 ing / pp (접속사 없는 분사구문)
-    var first = !W[ix - 1] || !contig(ix - 1, ix) || /[.!?:]$/.test(W[ix - 1][6]);
-    if (!g[4] && first && /^(현재분사|과거분사|동사)/.test(g[0]) && /(ing|ed)$/.test(w0) && w0.length > 4 && !/^(according|including|following|regarding|considering|based)$/.test(w0)) {
-      var mc3 = mainC(ix, ix, ix + 1);
-      if (mc3) {
-        var sj3 = txt(mc3[0]), ps3 = past(mc3), pl4 = plural(W[mc3[0][mc3[0].length - 1]][6]);
-        if (/ing$/.test(w0)) R.push(B("(접속사) " + sj3 + " " + v3(lem(ix), pl4, ps3)) + " " + esc(tail(ix)) + ", " + esc(sj3) + " …<br><small>→ 접속사 지우기 → 주절과 같은 주어 지우기 → 동사를 ing로: " + esc(raw(ix)) + " " + esc(tail(ix)) + "</small>");
-        else R.push(B("(접속사) " + sj3 + " " + (ps3 ? (pl4 ? "were" : "was") : (pl4 ? "are" : "is"))) + " " + esc(raw(ix)) + " " + esc(tail(ix)) + ", " + esc(sj3) + " …<br><small>→ 접속사 지우기 → 같은 주어 지우기 → be동사를 being으로 → being pp에서 being 생략</small>");
-      }
-    }
-    R.forEach(function (t) { L.push("원문: " + t); });
     return L.map(function (t) { return '<div class="rl">' + t + "</div>"; }).join("");
   }
   // 🔤 품사 버튼: 쪽 위 모든 단어 아래에 품사 + 문장 구조(주어·동사·목적어)를 한꺼번에 표시
@@ -1465,9 +1610,16 @@ function ebDraw(m, d) {
     if (CK && CK.dc) gT = ckT; // 쪽 데이터에 든 묶음이 우선
     try { ebRelMark(W, +el.dataset.i, gT || ckT || word); } catch (_) {}
     var pop = document.createElement("div"); pop.className = "eb-pop";
+    var tapped=+el.dataset.i, expansion=PNK?"":ebExpansion(tapped), roleInfo=expansion?null:ebNounRole(tapped), roleTag=ebRoleTag(tapped,roleInfo);
+    var roleNote="";
+    if (roleInfo && roleInfo.link && !roleInfo.inferred) {
+      var governing=esc(roleInfo.link);
+      if (roleInfo.role==="동사의 목적어") roleNote='<div class="eb-role-note">동사 <b>'+governing+'</b>의 목적어</div>';
+      if (roleInfo.role==="전치사의 목적어") roleNote='<div class="eb-role-note">전치사 <b>'+governing+'</b>의 목적어</div>';
+    }
     pop.innerHTML = `<button class="x" aria-label="닫기">×</button>` + groupInfo +
-      (CK ? `<div class="eb-ck"><div><span class="wd">${esc(ckT)}</span><span class="ps">${esc(CK.lab)}</span></div>${CK.mn ? `<div class="mn">${esc(CK.mn)}</div>` : ""}</div>` : "") +
-      (PNK ? ebRules((PNK.ix.filter(function (j) { return ROLE[j]; })[0] || PNK.ix[PNK.ix.length - 1]), ["고유명사", "", "", "", 0]) : g ? `<div><span class="wd">${esc(g[4] ? g[3] : word)}</span><span class="ps">${esc(g[0])}</span>${g[2] ? `<span class="bs">원형 ${esc(g[2])}</span>` : ""}</div><div class="mn">${esc(g[1])}</div>${ebRules(+el.dataset.i, g)}` : `<div><span class="wd">${esc(word)}</span></div>`) +
+      (CK ? `<div class="eb-ck"><div><span class="wd">${esc(ckT)}</span><span class="ps">${esc(CK.lab)}</span>${PNK ? roleTag : ""}</div>${CK.mn ? `<div class="mn">${esc(CK.mn)}</div>` : ""}</div>` : "") +
+      (PNK ? roleNote + ebRules((PNK.ix.filter(function (j) { return ROLE[j]; })[0] || PNK.ix[PNK.ix.length - 1]), ["고유명사", "", "", "", 0]) : g ? `<div><span class="wd">${esc(g[4] ? g[3] : word)}</span><span class="ps">${esc(g[0])}</span>${roleTag}${g[2] ? `<span class="bs">원형 ${esc(g[2])}</span>` : ""}</div><div class="mn">${esc(expansion ? String(g[1]||"").split(/ · (?:부사절 축약|명사 뒤|분사구문)/)[0] : g[1])}</div>${roleNote}${expansion}${ebRules(+el.dataset.i, g, expansion)}` : `<div><span class="wd">${esc(word)}</span></div>`) +
       `<div class="pl">${a ? `<button data-p="1">▶ 이 문장 다시 듣기</button><button class="g" data-p="0">■ 멈춤</button>` : ((g || word) ? `<button class="nv" data-nv="1">🔊 발음 듣기</button>` : "")}${g || (CK && CK.sv) ? `<button class="g sv" data-sv="1">☆ 단어장 저장</button>` : ""}</div>`;
     app.appendChild(pop); ebPopFollow(pop); ebPopDrag(pop);
     if (g && !g[4] && !PNK) ebAltShow(pop, word, g);
