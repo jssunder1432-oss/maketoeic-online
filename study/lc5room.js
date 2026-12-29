@@ -16,7 +16,7 @@ function lc5Min(L) { var s = 0; L.forEach(function (x) { s += x.d || 0; }); retu
 function lc5Box() {
   var L = lc5L(); if (!L.length) return "";
   var n = 0; L.forEach(function (r) { n += r.l.length; });
-  return '<button class="row" data-go="#/lc5" style="padding:24px 20px;background:linear-gradient(125deg,#5B2A86,#8E4FC4);color:#fff;border:0"><span class="pill" style="background:#fff;color:#5B2A86;font-size:15px;padding:6px 14px">LC</span><span class="t"><b style="color:#fff;font-size:20px">🎧 LC 5회 실전문제 + 해설강의</b><small style="color:#fff">' + '45분 실전 모의고사 ' + L.length + '회 · 문제별 해설영상 ' + n + '개 · 정답·해설 전자책</small></span><span style="font-size:22px;color:#fff">›</span></button>';
+  return '<button class="row" data-go="#/lc5" style="padding:24px 20px;background:linear-gradient(125deg,#5B2A86,#8E4FC4);color:#fff;border:0"><span class="pill" style="background:#fff;color:#5B2A86;font-size:15px;padding:6px 14px">LC</span><span class="t"><b style="color:#fff;font-size:20px">🎧 LC 5회 실전문제 + 해설강의</b><small style="color:#fff">' + '45분 실전 모의고사 ' + L.length + '회 · 문제별 해설영상 ' + n + '개 · 채점 후 정답·해설</small></span><span style="font-size:22px;color:#fff">›</span></button>';
 }
 function lc5View(p) {
   stopPlay && stopPlay();
@@ -25,10 +25,8 @@ function lc5View(p) {
   if (!R) {
     render(topbar("LC 5회 실전문제 + 해설강의") +
       '<div class="card hero"><span class="kicker">MAKE TOEIC · LC 모의고사</span><h1>🎧 LC 5회 실전문제 + 해설강의</h1><p>45분 실전 모의고사를 먼저 풀고, 틀린 문제부터 해설영상을 보세요. 문제마다 <b>설명 → 정답 → 빠른 반복 청취</b> 순서로 나와요.</p></div>' +
-      L.map(function (r) { var E = ((window.MKST_LC5EB || {}).r || {})[r.r]; return '<div class="grp">' + r.r + '회</div><button class="row" data-go="#/lc5/' + r.r + '"><span class="pill" style="background:#5B2A86;color:#fff">🎬</span><span class="t"><b>LC 모의고사 ' + r.r + '회 해설강의</b><small>문제 ' + r.l.length + '개 · 모두 ' + lc5Min(r.l) + '</small></span>›</button>' +
-        ((window.MKST_LC7 || {})[r.r] ? (function () { var S = lctS(r.r); return '<button class="row" data-go="#/lct/' + r.r + '" style="border:2px solid #E95721;background:#FFF4EC"><span class="pill" style="background:#E95721;color:#fff">45분</span><span class="t"><b>⏱ LC 실전 모의고사 ' + r.r + '회 풀기</b><small>' + (S ? S.s === "done" ? "점수 " + S.ok + " / 100 · 결과 보기" : "푸는 중 · 남은 시간 " + lctMs(lctTot(r.r) - (S.t || 0)) : "PART 1~4 · 100문항 · 시험처럼 처음부터 끝까지") + '</small></span>›</button>'; })() : "") +
-        (E ? '<button class="row" data-go="#/eb/l5/' + E.s + '" style="border:2px solid #5B2A86;background:#F6F0FC"><span class="pill" style="background:#5B2A86;color:#fff">전자책</span><span class="t"><b>📖 LC 모의고사 ' + r.r + '회 전자책</b><small>정답·해설 · 단어 누르면 품사·뜻 · 문장 누르면 원본 음원</small></span>›</button>' +
-          '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:-2px 0 12px">' + ["PART 2", "PART 3", "PART 4"].map(function (t, k) { return '<button class="btn sm ghost" data-go="#/eb/l5/' + E.p[k] + '" style="color:#5B2A86;border-color:#5B2A86">📖 ' + t + '</button>'; }).join("") + '</div>' : ""); }).join(""));
+      L.map(function (r) { return '<div class="grp">' + r.r + '회</div><button class="row" data-go="#/lc5/' + r.r + '"><span class="pill" style="background:#5B2A86;color:#fff">🎬</span><span class="t"><b>LC 모의고사 ' + r.r + '회 해설강의</b><small>문제 ' + r.l.length + '개 · 모두 ' + lc5Min(r.l) + '</small></span>›</button>' +
+        ((window.MKST_LC7 || {})[r.r] ? (function () { var S = lctS(r.r); return '<button class="row" data-go="#/lct/' + r.r + '" style="border:2px solid #E95721;background:#FFF4EC"><span class="pill" style="background:#E95721;color:#fff">45분</span><span class="t"><b>⏱ LC 실전 모의고사 ' + r.r + '회 풀기</b><small>' + (S ? S.s === "done" ? "점수 " + S.ok + " / 100 · 결과 보기" : "푸는 중 · 남은 시간 " + lctMs(lctTot(r.r) - (S.t || 0)) : "PART 1~4 · 100문항 · 시험처럼 처음부터 끝까지") + '</small></span>›</button>'; })() : ""); }).join(""));
     bindCommon(); window.scrollTo(0, 0); return;
   }
   var i = a[1] ? +a[1] : -1, ls_ = "lc5:" + R.r;

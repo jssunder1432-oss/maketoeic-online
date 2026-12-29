@@ -55,7 +55,7 @@ function lc5Quiz(n, d, st, box) {
   }
 }
 // 실전 모의고사 l7 (2026-12-22): 1~100번 · 원본 음원을 처음부터 끝까지(약 45분) 이어 틀고, 다 풀면 한 번에 채점
-var LCT = { r: 0, au: null, i: -1, cue: -1, auto: true, by: false, seek: null };
+var LCT = { r: 0, au: null, i: -1, cue: -1, by: false, seek: null };
 function lctD(r) { return (window.MKST_LC7 || {})[r]; }
 function lctRd(n) { var R = window.MKST_LC7 || {}; for (var r in R) if (n >= R[r].s && n <= R[r].e) return +r; return 1; }
 function lctIn(id, a, b) { if (id !== "l7") return true; var D = lctD(lctRd(a)); return !D || (b >= D.s && b <= D.e); }
@@ -89,11 +89,10 @@ function lctPlay(t) {
 function lctWake() { try { if (navigator.wakeLock) navigator.wakeLock.request("screen").then(function (w) { LCT.wl = w; }).catch(function () { }); } catch (e) { } }
 function lctSave() { var S = LCT.r && lctS(LCT.r); if (S && S.s === "run" && LCT.i >= 0 && LCT.seek == null) { S.t = Math.round(lctPos() * 10) / 10; lctS(LCT.r, S); LCT.sv = Date.now(); } }
 function lctTick() {
-  if (!LCT.r) return; var t = lctPos(), k = lctCue(LCT.r, t), C = lctD(LCT.r).c;
+  if (!LCT.r) return; var t = lctPos(), k = lctCue(LCT.r, t);
   if (Date.now() - (LCT.sv || 0) > 3000) lctSave();
   if (k !== LCT.cue) {
-    var pv = LCT.cue >= 0 ? C[LCT.cue][1] : 0; LCT.cue = k; lctMark();
-    if (LCT.auto && lctHere() && pv !== C[k][1] && lctHere() !== C[k][1]) { ebHide(); location.replace("#/eb/l7/" + C[k][1]); }
+    LCT.cue = k; lctMark();
   }
   lctBar();
 }
@@ -112,10 +111,9 @@ function lctBar() {
   if (!on) { if (b) b.remove(); return; }
   if (!b) {
     b = document.createElement("div"); b.id = "lcx-bar";
-    b.innerHTML = '<b class="t"></b><span class="q"></span><button type="button" class="p">▶ 이어서 듣기</button><button type="button" class="a"></button><button type="button" class="s">제출</button>';
+    b.innerHTML = '<b class="t"></b><span class="q"></span><button type="button" class="p">▶ 이어서 듣기</button><button type="button" class="s">제출</button>';
     document.body.appendChild(b);
     b.querySelector(".p").onclick = function () { var R = lctRd(lctHere()); if (LCT.r !== R) { LCT.r = R; LCT.cue = -1; } var Z = lctS(R); lctPlay((Z && Z.t) || 0); lctBar(); };
-    b.querySelector(".a").onclick = function () { LCT.auto = !LCT.auto; if (LCT.auto && LCT.cue >= 0) { var g = lctD(LCT.r).c[LCT.cue][1]; if (g !== lctHere()) { ebHide(); location.replace("#/eb/l7/" + g); } } lctBar(); };
     b.querySelector(".s").onclick = function () { lctSubmit(lctRd(lctHere())); };
   }
   var play = LCT.r === r && lctOn(), t = LCT.r === r && LCT.i >= 0 ? lctPos() : S.t || 0, c = lctD(r).c[lctCue(r, t)];
@@ -123,7 +121,6 @@ function lctBar() {
   tx(".t", S.e ? "듣기 끝" : "⏱ " + lctMs(lctTot(r) - t));
   tx(".q", S.e ? "답안을 확인하고 제출하세요" : "PART " + c[2] + (c[3] ? " · " + c[3] + (c[4] > c[3] ? "–" + c[4] : "") + "번" : " · 안내"));
   tx(".p", LCT.err ? "⚠ 다시 연결" : t < 1 ? "▶ 시작" : "▶ 이어서"); b.querySelector(".p").style.display = play || S.e ? "none" : "";
-  tx(".a", LCT.auto ? "자동넘김 ✓" : "자동넘김 ✕"); b.querySelector(".a").style.display = play && window.innerWidth >= 360 ? "" : "none";
 }
 function lctSubmit(r) {
   var c = lctDone(r), S = lctS(r); if (!S) return;
@@ -148,7 +145,7 @@ function lctBind(el) {
   el.querySelectorAll("[data-l5]").forEach(function (b) { b.onclick = function () { LC5_SEE[+b.dataset.l5] = true; go("#/eb/l5/" + b.dataset.l5); }; });
 }
 function lctStart(r, t) {
-  LCT.r = r; LCT.cue = -1; LCT.auto = true; if (!lctS(r)) lctS(r, { s: "run", t: 0 });
+  LCT.r = r; LCT.cue = -1; if (!lctS(r)) lctS(r, { s: "run", t: 0 });
   lctPlay(t); go("#/eb/l7/" + lctD(r).c[lctCue(r, t)][1]);
 }
 function viewLct(p) {
@@ -165,7 +162,7 @@ function viewLct(p) {
     var c = S ? lctDone(r) : 0;
     render(topbar("LC 실전 모의고사 " + r + "회") +
       '<div class="card hero"><span class="kicker">MAKE TOEIC · LC</span><h1>⏱ 실전 모의고사 ' + r + '회</h1><p>PART 1~4 · 100문항 · 약 ' + tot + '분<br>시험처럼 음원이 처음부터 끝까지 이어서 나와요.</p></div>' +
-      '<div class="card" style="line-height:1.8;font-size:15.5px;margin-bottom:10px"><b style="display:block;font-size:17px;margin-bottom:4px">시작하기 전에</b>· 이어폰과 소리 크기를 먼저 확인하세요.<br>· 문제에 맞춰 쪽이 저절로 넘어가요. 끄려면 위쪽 <b>자동넘김</b>을 누르세요.<br>· 문제 옆 <b>A B C D</b>로 답을 고르고, 필기도 할 수 있어요.<br>· 정답과 해설은 <b>제출한 뒤</b>에 한꺼번에 나와요.<br>· 중간에 나가도 듣던 자리와 답이 저장돼요.</div>' +
+      '<div class="card" style="line-height:1.8;font-size:15.5px;margin-bottom:10px"><b style="display:block;font-size:17px;margin-bottom:4px">시작하기 전에</b>· 이어폰과 소리 크기를 먼저 확인하세요.<br>· 음원은 계속 재생돼요. 문제지는 <b>직접 넘겨 주세요.</b><br>· 문제 옆 <b>A B C D</b>로 답을 고르고, 필기도 할 수 있어요.<br>· 정답과 해설은 <b>제출한 뒤</b>에 한꺼번에 나와요.<br>· 중간에 나가도 듣던 자리와 답이 저장돼요.</div>' +
       (S ? (S.e ? '<button class="btn" data-lcx="mark" style="padding:16px;font-size:18px;width:100%">답안 확인하고 제출하기 (' + c + ' / 100)</button>' : '<button class="btn" data-lcx="go" style="padding:16px;font-size:18px;width:100%">▶ 이어서 풀기 · 남은 시간 ' + lctMs(lctTot(r) - (S.t || 0)) + '</button>') + '<button class="btn ghost" data-lcx="re" style="width:100%;margin-top:8px">처음부터 다시 풀기</button>'
         : '<button class="btn" data-lcx="new" style="padding:18px;font-size:19px;width:100%">▶ 시험 시작</button>') +
       '<div style="display:flex;gap:6px;margin-top:14px">' + [1, 2, 3, 4, 5].map(function (i) { return '<button class="btn sm ' + (i === r ? "" : "ghost") + '" data-go="#/lct/' + i + '" style="flex:1;padding:8px 4px">' + i + '회</button>'; }).join("") + '</div>');
