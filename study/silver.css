@@ -167,3 +167,47 @@ html.mint body :is(#mk-host,.mkst) .wrap :is(.eb-grp-hd,.mt-bookfd-hd,.eb-fold-h
  html.mint body :is(#mk-host,.mkst) .wrap :is(.eb-grp-hd,.mt-bookfd-hd,.eb-fold-hd,.mt-toc button,.eb-cat>summary,.seg button,.dc-mode button,.dc-tab,.ql-toggle,.eb-tabs button):active{scale:.985}
 }
 }
+
+/* Ebook resume and word details, shared across books */
+@media screen {
+html.mint body :is(#mk-host,.mkst) .mt-cover{background:radial-gradient(circle at 80% 56%,transparent 32%,#ffffff85 32.3%,transparent 32.9%,transparent 41%,#ffffff80 41.3%,transparent 42%),linear-gradient(112deg,#fcfdff 2%,#e9f2ff 50%,#b7d4ff)!important;border:1px solid #fff!important;box-shadow:var(--s-rise)!important;color:var(--s-ink)!important}
+html.mint body :is(#mk-host,.mkst) .mt-cover>span{color:#405d83!important;font-weight:700!important}
+html.mint body :is(#mk-host,.mkst) .mt-cover>strong{color:var(--s-ink)!important;text-shadow:0 1px white!important}
+html.mint body :is(#mk-host,.mkst) .mt-cover>svg{width:48%!important;right:2%!important;filter:drop-shadow(0 7px 6px #123d863e)!important}
+html.mint body :is(#mk-host,.mkst) .mt-cover #mt-leather stop:nth-child(1){stop-color:#71b8ff}
+html.mint body :is(#mk-host,.mkst) .mt-cover #mt-leather stop:nth-child(2){stop-color:#287df8}
+html.mint body :is(#mk-host,.mkst) .mt-cover #mt-leather stop:nth-child(3){stop-color:#124ec8}
+html.mint body :is(#mk-host,.mkst) .mt-cover #mt-leather stop:nth-child(4){stop-color:#092e87}
+html.mint body :is(#mk-host,.mkst) .mt-cover #mt-paper stop{stop-color:#f8fbff}
+html.mint body :is(#mk-host,.mkst) .mt-cover #mt-paper stop:is(:first-child,:last-child){stop-color:#9eb2d1}
+html.mint body :is(#mk-host,.mkst) .mt-cover #mt-paper stop:nth-child(3){stop-color:#dae7fb}
+html.mint body :is(#mk-host,.mkst) .mt-cover>svg>path:nth-of-type(1){fill:#103d9b}
+html.mint body :is(#mk-host,.mkst) .mt-cover>svg>path:nth-of-type(3){stroke:#5372a5}
+html.mint body :is(#mk-host,.mkst) .mt-cover>svg>path:nth-of-type(4){fill:#104aba}
+html.mint body :is(#mk-host,.mkst) .mt-cover>svg>path:nth-of-type(5){stroke:#6aaaff}
+html.mint body :is(#mk-host,.mkst) .mt-cover>svg>g text:last-child{opacity:.36}
+html.mint body :is(#mk-host,.mkst) .eb-pop:has(.wd){background:var(--s-panel)!important;border:1px solid #fff!important;color:var(--s-ink)!important;box-shadow:0 12px 34px #16396638,inset 0 1px 2px white!important;overflow-wrap:anywhere}
+html.mint body :is(#mk-host,.mkst) .eb-pop:has(.wd) .eb-grip i{background:#a9bfdc!important}
+html.mint body :is(#mk-host,.mkst) .eb-pop:has(.wd) .wd{color:#102953!important;letter-spacing:-.035em}
+html.mint body :is(#mk-host,.mkst) .eb-pop:has(.wd) .ps{display:inline-block;background:#deecff!important;color:#104fab!important;border:1px solid #c4dbff!important;border-radius:9px!important;vertical-align:middle}
+html.mint body :is(#mk-host,.mkst) .eb-pop:has(.wd) .mn{font-weight:750!important;color:#12376e!important}
+html.mint body :is(#mk-host,.mkst) .eb-pop:has(.wd) .eb-no1{background:var(--s-blue)!important;color:white!important;box-shadow:0 2px 4px #1f55be33}
+html.mint body :is(#mk-host,.mkst) .eb-pop:has(.wd) .eb-alt{border-top:1px solid #cbdaf0!important}
+html.mint body :is(#mk-host,.mkst) .eb-pop:has(.wd) .eb-alt .h{color:#475e7e!important}
+html.mint body :is(#mk-host,.mkst) .eb-pop:has(.wd) .eb-alt .h b,html.mint body :is(#mk-host,.mkst) .eb-pop:has(.wd) .eb-alt .p{color:#1056b8!important;font-weight:750!important}
+html.mint body :is(#mk-host,.mkst) .eb-pop:has(.wd) .eb-alt .n{color:#365781!important;background:#e0ebfa!important;box-shadow:inset 1px 1px 2px #9ebae155,1px 1px 2px white;flex-shrink:0}
+html.mint body :is(#mk-host,.mkst) .eb-pop:has(.wd) .eb-alt .m{color:#203757!important;min-width:0}
+html.mint body :is(#mk-host,.mkst) .eb-pop:has(.wd) .rl{background:#f8fbff!important;border-left:3px solid #2679f7!important;color:#214875!important;border-radius:8px!important;box-shadow:0 2px 5px #6889ba17}
+html.mint body :is(#mk-host,.mkst) .eb-pop:has(.wd) button.x,html.mint body :is(#mk-host,.mkst) .eb-pop:has(.wd) .pl button{background:var(--s-button)!important;color:var(--s-accent)!important;box-shadow:var(--s-key)!important;border:1px solid #fff9!important}
+html.mint body :is(#mk-host,.mkst) .mt-cover>button,html.mint body :is(#mk-host,.mkst) .eb-pop:has(.wd) .pl button:is([data-p="1"],[data-nv],.sv.on,.sv[aria-pressed="true"]){background:var(--s-blue)!important;color:white!important;box-shadow:var(--s-lit)!important;border:1px solid #438cff!important;text-shadow:0 1px 2px #16449c70}
+html.mint body :is(#mk-host,.mkst) .mt-cover>button>svg[viewBox="0 0 14 18"] path{fill:white!important}
+html.mint body :is(#mk-host,.mkst) .mt-cover>button:active,html.mint body :is(#mk-host,.mkst) .eb-pop:has(.wd) button:is(.x,[data-p],[data-nv],[data-sv]):active{filter:brightness(.89)!important;box-shadow:inset 0 3px 6px #0c367748!important}
+@media(prefers-reduced-motion:no-preference){
+ html.mint body :is(#mk-host,.mkst) .mt-cover>button,html.mint body :is(#mk-host,.mkst) .eb-pop:has(.wd) button{transition:scale .13s,filter .13s,box-shadow .13s}
+ html.mint body :is(#mk-host,.mkst) .mt-cover>button:active,html.mint body :is(#mk-host,.mkst) .eb-pop:has(.wd) button:active{scale:.97}
+}
+@media(max-width:360px){
+ html.mint body :is(#mk-host,.mkst) .mt-cover>svg{width:44%!important;right:1%!important}
+ html.mint body :is(#mk-host,.mkst) .mt-cover>button{padding-inline:10px!important;gap:6px!important}
+}
+}
