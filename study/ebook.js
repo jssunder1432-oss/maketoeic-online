@@ -105,6 +105,12 @@ var EB_CSS = `
 .mkst .eb-w{position:absolute;border-radius:2px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .mkst .eb-w.au{border-bottom:1.5px solid rgba(233,87,33,.35)}
 .mkst .eb-w.on{background:rgba(255,145,60,.38);outline:1.5px solid #E95721}
+.mkst .eb-w.on.eb-head-word{background:rgba(88,165,255,.34);outline:1.5px solid #1062da;box-shadow:inset 0 -2px #1062da}
+.mkst .eb-pop .eb-noun-info{padding:9px 12px;margin:2px 24px 10px 0;background:#e2eeff;border-radius:12px;color:#1654aa;font-size:13px;font-weight:750}
+.mkst .eb-noun-info>div{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
+.mkst .eb-noun-info span{color:#465e80;font-weight:550}
+.mkst .eb-noun-info b{color:#0b54bb;font-weight:800}
+.mkst .eb-noun-info strong{display:block;margin-top:4px;color:#11284d;font-size:18px;line-height:1.3}
 .mkst .eb-w.play{background:rgba(23,40,68,.13)}
 .mkst .eb-w.rel{background:rgba(255,230,0,.55);outline:1.5px solid #E0B800;border-radius:2px}
 .mkst .eb-pop{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));z-index:2147483000;width:min(560px,calc(100vw - 20px));background:#fff;border:1.5px solid #172844;border-radius:16px;box-shadow:0 12px 34px rgba(23,40,68,.25);padding:14px 16px 12px}
@@ -870,6 +876,90 @@ function ebPhrase(d, i) {
   for (var k = 0; k < L.length; k++) if (L[k][0].indexOf(i) >= 0) return { ix: L[k][0], lab: L[k][1], mn: L[k][2], tx: L[k][3] || "", dc: 1, sv: !!L[k][2] && /^(표현|명사 표현|복합명사|전치사|부사절)/.test(L[k][1]) };
   return null;
 }
+// Resolve one local noun span per occurrence; never group by glossary ID across a page.
+function ebNounSpans(d) {
+  var W = d.w || [], G = d.g || [], spans = [], clauses = [], linked = {}, named = {}, subjects = {}, verbs = {}, compound = {};
+  function raw(i) { return String(W[i] && W[i][6] || ""); }
+  function pos(i) { return String((W[i] && G[W[i][4]] || [])[0] || ""); }
+  function noun(i) { return named[i] || /^(명사(?!절)|고유명사|복합명사|대명사)/.test(pos(i)); }
+  function poss(i) { return /['’]s$|s['’]$/i.test(raw(i)) || /소유격/.test(pos(i)); }
+  function det(i) { return /^(a|an|the|our|his|her|my|your|their|its|this|these|those|that|each|every|any|all|some)$/i.test(raw(i)); }
+  function adj(i) { return /^(형용사|숫자|현재분사|과거분사)/.test(pos(i)) && !/부사절|분사구문/.test(pos(i)); }
+  function connect(ix) {
+    ix.forEach(function(i,k) { if (k && ix[k-1]+1 === i) linked[i] = true; });
+  }
+  (d.pn || []).forEach(function(p) { connect(p[0]); p[0].forEach(function(i){named[i] = true;}); });
+  (d.c || []).forEach(function(p) {
+    if (!/^(복합명사|명사 표현)/.test(p[1])) return;
+    connect(p[0]); p[0].forEach(function(i){compound[i] = true;});
+  });
+  (d.sv || []).forEach(function(s) {
+    (s[1] || []).forEach(function(c) {
+      (c[1] || []).forEach(function(i){ verbs[i] = true; });
+      if (c[4]) return;
+      var ix = (c[0] || []).filter(function(i){return /[a-z]/i.test(raw(i));}).sort(function(a,b){return a-b;});
+      if (ix.length) clauses.push(ix);
+      connect(ix); ix.forEach(function(i){ subjects[i] = true; });
+    });
+  });
+  function near(i) {
+    var a=W[i-1], b=W[i];
+    if (!a || !b || /[!?;:,]$/.test(raw(i-1)) || (/\.$/.test(raw(i-1)) && !/^(Mr|Mrs|Ms|Dr|St|Inc|Co|Ltd)\.$/i.test(raw(i-1)))) return false;
+    var h=Math.max(a[3],b[3]), gap=b[0]-a[0]-a[2], dy=b[1]-a[1];
+    if (a[5]>=0 && b[5]>=0 && a[5]!==b[5]) return false;
+    if (Math.abs(dy)<h*.55) return gap>=-.004 && gap<Math.min(.016,h*.85);
+    return dy>0 && dy<h*1.85 && b[0]<a[0] && (linked[i] || (a[4]===b[4] && /^복합명사/.test(pos(i-1))));
+  }
+  function part(i) {
+    return !verbs[i] && !/^\([A-D]\)$/i.test(raw(i)) && /[a-z]/i.test(raw(i)) && (noun(i) || compound[i] || adj(i) || poss(i));
+  }
+  function finite(i) {
+    return verbs[i] || /^조동사|^동사(?!원형|구)/.test(pos(i)) && !/명령문/.test(pos(i)) ||
+      /^(is|are|was|were|has|have|had|will|would|can|could|must|should|may|might)$/i.test(raw(i));
+  }
+  for (var i=0; i<W.length;) {
+    if (!part(i)) { i++; continue; }
+    var start=i, head=-1, count=0, known=false, sub=false;
+    do {
+      if (noun(i) || compound[i]) { head=i; count++; }
+      known = known || compound[i] || /^복합명사/.test(pos(i));
+      sub = sub || !!subjects[i];
+      i++;
+      if (!part(i) || !near(i)) break;
+      if (linked[i] || (W[i][4]===W[i-1][4] && /^복합명사/.test(pos(i)))) continue;
+      if (/^(Mr|Mrs|Ms|Dr)\.?$/i.test(raw(i)) || det(i) || /대명사/.test(pos(i)) || /대명사/.test(pos(i-1))) break;
+      if (head>=0 && !poss(head) && !noun(i) && !poss(i)) break;
+      if (head>=0 && !poss(head) && /^(him|her|us|them|me|today|tomorrow|yesterday)$/i.test(raw(i))) break;
+    } while (true);
+    if (head<0 || poss(head)) continue;
+    var end=head+1;
+    if (!sub && near(end) && finite(end) && !/^전치사/.test(pos(start-1))) sub=true;
+    if (!sub && !known && count<2) continue;
+    if (!sub) while (start<head && !noun(start) && !compound[start] && !poss(start)) start++;
+    if (start===head) continue;
+    var span={ix:[], head:head, subject:sub};
+    for (var j=start;j<=head;j++) { span.ix.push(j); spans[j]=span; }
+  }
+  // In an annotated subject, the noun before a prepositional modifier is the head.
+  clauses.forEach(function(ix) {
+    var first=ix[0], last=ix[ix.length-1];
+    if (spans[first] && spans[first].subject) first=spans[first].ix[0];
+    if (spans[last]) last=Math.max(last,spans[last].head);
+    if (first===last || last-first>ix.length+10) return;
+    var whole=[], main=-1, modifier=false;
+    for (var p=first;p<=last;p++) {
+      if (!W[p] || verbs[p] || !/[a-z0-9]/i.test(raw(p))) return;
+      if (p>first && !near(p)) return;
+      if (/^전치사|관계대명사|관계부사/.test(pos(p))) modifier=true;
+      if (!modifier && (noun(p) || compound[p]) && !poss(p)) main=p;
+      whole.push(p);
+    }
+    if (main<0) return;
+    var full={ix:whole,head:main,subject:true};
+    whole.forEach(function(k){spans[k]=full;});
+  });
+  return spans;
+}
 function ebChunk(W, G, i) {
   function T(j) { var w = W[j]; if (!w) return ""; var g = w[4] >= 0 ? G[w[4]] : null; return String(w[6] || (g && g[3]) || "").toLowerCase().replace(/[’]/g, "'").replace(/^[^a-z']+|[^a-z']+$/g, ""); }
   function P(j) { var w = W[j]; var g = w && w[4] >= 0 ? G[w[4]] : null; return g ? String(g[0] || "") : ""; }
@@ -963,7 +1053,7 @@ function ebRelMark(W, i0, phrase) {
   });
   return hit;
 }
-function ebHide() { var p = document.querySelector(".mkst .eb-pop"); if (p) p.remove(); document.querySelectorAll(".mkst .eb-ft.on").forEach(function (x) { x.classList.remove("on"); x.textContent = x.textContent.replace(/^■ /, "▶ ").replace(/ 멈춤$/, ""); }); app.querySelectorAll(".eb-w.on,.eb-w.play,.eb-w.rel").forEach(function (x) { x.classList.remove("on"); x.classList.remove("play"); x.classList.remove("rel"); }); }
+function ebHide() { var p = document.querySelector(".mkst .eb-pop"); if (p) p.remove(); document.querySelectorAll(".mkst .eb-ft.on").forEach(function (x) { x.classList.remove("on"); x.textContent = x.textContent.replace(/^■ /, "▶ ").replace(/ 멈춤$/, ""); }); app.querySelectorAll(".eb-w.on,.eb-w.play,.eb-w.rel,.eb-head-word").forEach(function (x) { x.classList.remove("on"); x.classList.remove("play"); x.classList.remove("rel","eb-head-word"); }); }
 function ebDraw(m, d) {
   var ov = app.querySelector("#eb-ov"); if (!ov) return;
   var W = d.w || [], G = d.g || [], A = d.a || [];
@@ -1103,6 +1193,7 @@ function ebDraw(m, d) {
     ov.parentNode.insertBefore(L, ov);
   }
   // 문장 성분: 주어 / 동사의 목적어 / 전치사의 목적어 (명사 덩어리의 마지막 명사 = 중심 명사에만)
+  var nounSpans = ebNounSpans(d);
   var ROLE = {}, RRUN = {};
   (function () {
     var isNn = function (j) { var z = W[j], e = z && z[4] >= 0 ? G[z[4]] : null; return e && /(명사|대명사)/.test(e[0]) && !/접속사|관계/.test(e[0]); };
@@ -1118,6 +1209,10 @@ function ebDraw(m, d) {
     SVD.forEach(function (sv) { (sv[1] || []).forEach(function (c) { if (c[2] && c[2].length) { if (!c[3] || c[3] === 1) set(c[2], "동사의 목적어"); else { var o2 = c[2].slice().sort(function (x, y) { return x - y; }), run2 = []; for (var q = 0; q < o2.length; q++) { var f2 = W[o2[q]][4] >= 0 ? G[W[o2[q]][4]] : null; if (!f2 || !/(명사|형용사|숫자)/.test(f2[0]) || /접속사|관계/.test(f2[0])) break; run2.push(o2[q]); } if (run2.length) set(run2, "동사의 목적어"); } } }); });
     SVD.forEach(function (sv) { (sv[1] || []).forEach(function (c) { if (c[0] && c[0].length) set(c[0], "주어"); }); });
   })();
+  nounSpans.forEach(function(span,i) {
+    if (span.subject && span.head===i) ROLE[i]="주어";
+    else if (span.subject && ROLE[i]==="주어") delete ROLE[i];
+  });
   // 접속사 뒤 형용사류(pp·형용사) → 2형식(주어 + be동사) 생략 설명 / 부사절 접속사 → 동사 2개
   function ebRules(ix, g) {
     var L = []; if (ROLE[ix] && !g[4]) L.push("이 문장에서 <b>" + ROLE[ix] + "</b>" + (ROLE[ix] === "주어" ? " — 명사 + 동사로 연결해서 해석" : ROLE[ix] === "동사의 목적어" ? " — 동사 뒤 명사 = 동사의 목적어" : " — 전치사 뒤 명사 = 전치사의 목적어 (전치사 + 명사는 부사류)"));
@@ -1287,11 +1382,33 @@ function ebDraw(m, d) {
     else if (svOn !== "all" && svOn >= 0) { svOn = -1; ebSvDraw(); }
     ebHide();
     el.classList.add("on");
+    var group = nounSpans[+el.dataset.i];
+    if (group) ov.querySelectorAll(".eb-w").forEach(function(x) {
+      var j=+x.dataset.i;
+      if (group.ix.indexOf(j)>=0) x.classList.add("on");
+      if (j===group.head) x.classList.add("eb-head-word");
+    });
     var PNK = null; try { PNK = ebPhrase(d, +el.dataset.i); if (PNK && !PNK.pn) PNK = null; } catch (_) { PNK = null; }
-    if (!PNK && g && g[4]) ov.querySelectorAll(".eb-w").forEach(function (x) { var y = W[+x.dataset.i]; if (y[4] === w[4]) x.classList.add("on"); });
+    if (!PNK && g && g[4] && (!group || !/^복합명사/.test(g[0]))) ov.querySelectorAll(".eb-w").forEach(function (x) { var y = W[+x.dataset.i]; if (y[4] === w[4]) x.classList.add("on"); });
     if (a) { var gi = (d.aq && d.aq[w[5]]) || [w[5]]; ov.querySelectorAll(".eb-w").forEach(function (x) { if (gi.indexOf(W[+x.dataset.i][5]) >= 0 && !x.classList.contains("on")) x.classList.add("play"); }); }
     var word = w[6] || (g && g[3]) || "";
     var CK = null; try { CK = ebPhrase(d, +el.dataset.i); if (!CK && !(g && g[4])) CK = ebChunk(W, G, +el.dataset.i); } catch (_) { CK = null; }
+    // Drop a dictionary match that straddles unrelated answer columns.
+    if (CK && /^복합명사/.test(CK.lab) && CK.ix.some(function(j,k) {
+      if (!k) return false;
+      var prev=W[CK.ix[k-1]], next=W[j];
+      return !prev || !next || Math.abs(next[1]-prev[1])>Math.max(prev[3],next[3])*2.5;
+    })) CK=null;
+    var groupText = "", groupInfo = "";
+    if (group) {
+      groupText = group.ix.map(function(j){ return String(W[j][6] || ""); }).join(" ").replace(/[.,;:!?]+$/, "");
+      var headText = String(W[group.head][6] || "").replace(/[.,;:!?]+$/, "");
+      var same = CK && CK.ix.length===group.ix.length && CK.ix.every(function(j){return group.ix.indexOf(j)>=0;});
+      var sameGloss = g && g[4] && String(g[3]||"").toLowerCase()===groupText.toLowerCase();
+      groupInfo = '<div class="eb-noun-info"><div>' + (group.subject ? '주어 전체' : '복합명사') +
+        ' <span>중심 명사 <b>' + esc(headText) + '</b></span></div>' +
+        (same || sameGloss ? '' : '<strong>' + esc(groupText) + '</strong>') + '</div>';
+    }
     if (CK) ov.querySelectorAll(".eb-w").forEach(function (x) { if (CK.ix.indexOf(+x.dataset.i) >= 0) x.classList.add("on"); });
     var ckT = CK && CK.tx ? CK.tx : CK ? CK.ix.map(function (j) { var y = W[j], gy = y[4] >= 0 ? G[y[4]] : null; return String(y[6] || (gy && gy[3]) || "").replace(/^[^A-Za-z']+|[^A-Za-z']+$/g, ""); }).join(" ") : "";
     // 2026-12-21 아래쪽 관련 표현(표·목록)에 같은 표현이 있으면 형광 표시
@@ -1299,7 +1416,7 @@ function ebDraw(m, d) {
     if (CK && CK.dc) gT = ckT; // 쪽 데이터에 든 묶음이 우선
     try { ebRelMark(W, +el.dataset.i, gT || ckT || word); } catch (_) {}
     var pop = document.createElement("div"); pop.className = "eb-pop";
-    pop.innerHTML = `<button class="x" aria-label="닫기">×</button>` +
+    pop.innerHTML = `<button class="x" aria-label="닫기">×</button>` + groupInfo +
       (CK ? `<div class="eb-ck"><div><span class="wd">${esc(ckT)}</span><span class="ps">${esc(CK.lab)}</span></div>${CK.mn ? `<div class="mn">${esc(CK.mn)}</div>` : ""}</div>` : "") +
       (PNK ? ebRules((PNK.ix.filter(function (j) { return ROLE[j]; })[0] || PNK.ix[PNK.ix.length - 1]), ["고유명사", "", "", "", 0]) : g ? `<div><span class="wd">${esc(g[4] ? g[3] : word)}</span><span class="ps">${esc(g[0])}</span>${g[2] ? `<span class="bs">원형 ${esc(g[2])}</span>` : ""}</div><div class="mn">${esc(g[1])}</div>${ebRules(+el.dataset.i, g)}` : `<div><span class="wd">${esc(word)}</span></div>`) +
       `<div class="pl">${a ? `<button data-p="1">▶ 이 문장 다시 듣기</button><button class="g" data-p="0">■ 멈춤</button>` : ((g || word) ? `<button class="nv" data-nv="1">🔊 발음 듣기</button>` : "")}${g || (CK && CK.sv) ? `<button class="g sv" data-sv="1">☆ 단어장 저장</button>` : ""}</div>`;
