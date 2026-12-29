@@ -31,6 +31,7 @@
   // (앱 화면 안의 fixed 버튼은 부모 transform 때문에 화면 밖으로 나갈 수 있어서)
   function clearProx() { document.querySelectorAll(".mk-fab-px,.mk-fab-lb").forEach(function (x) { x.remove(); }); }
   function clearLabels() { clearProx(); }
+  function glyph(path){return '<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="'+path+'"/></svg>';}
   function icon(b) {
     var sv = b.querySelector("svg"); if (sv) return sv.outerHTML;
     var t = (b.textContent || "").trim(), m = t.match(/\p{Extended_Pictographic}/u);
@@ -66,7 +67,7 @@
       var base = fab.getBoundingClientRect(), gap = 10, y = window.innerHeight - base.top + gap;
       var list = items.map(function (b) { return { html: icon(b), lb: label(b), act: function () { b.classList.remove("mk-fab-hide"); b.click(); b.classList.add("mk-fab-hide"); } }; });
       if (window.MK_ASK && window.MK_QNAME && window.MK_QNAME()) list.unshift({ html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4a8.5 7.5 0 1 1-4.6 13.8L3.5 19l1.2-3.6A7.5 7.5 0 0 1 12 4z"/><path d="M9.8 9.6a2.2 2.2 0 1 1 3.2 2c-.7.4-1 .8-1 1.5M12 15.6v.1"/></svg>', lb: "질문", act: window.MK_ASK });
-      if (lecEl()) list.unshift({ html: "<b>🎬</b>", lb: "해설강의", act: openLec });
+      if (lecEl()) list.unshift({ html: glyph("M2 4h20v16H2zM10 8l6 4-6 4z"), lb: "해설강의", act: openLec });
       list.forEach(function (it) {
         var px = document.createElement("button"); px.type = "button"; px.className = "mk-fab-px";
         px.innerHTML = '<span class="ic">' + it.html + "</span>";
@@ -82,7 +83,7 @@
   function setOpen(v) {
     open = v; if (!fab) return;
     fab.classList.toggle("open", open);
-    fab.innerHTML = open ? "<b>✕</b><small>닫기</small>" : "<b>☰</b><small>도구</small>";
+    fab.innerHTML = open ? glyph("M6 6l12 12M18 6L6 18")+"<small>닫기</small>" : glyph("M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z")+"<small>도구</small>";
     if (open && !dim) { dim = document.createElement("div"); dim.className = "mk-fab-dim"; dim.onclick = function () { hap(); setOpen(false); }; document.body.appendChild(dim); }
     if (!open && dim) { dim.remove(); dim = null; }
     layout();

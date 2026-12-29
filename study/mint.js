@@ -165,7 +165,7 @@
     w.querySelectorAll('[data-mybox] button:not(.mi-tile)').forEach(function(b){
       b.classList.add('mi-tile');
       stripPrefix(b.querySelector('b'));
-      b.insertAdjacentHTML('afterbegin',ic(b.dataset.go==='#/eb/voc'?'star':'note',24));
+      b.insertAdjacentHTML('afterbegin',ic(b.dataset.go==='#/eb/voc'?'cards':'note',24));
     });
     stripPrefix(w.querySelector('[data-mynote]'));
     w.querySelectorAll('[data-lvgo]:not(.mi-live)').forEach(function(b){
@@ -183,7 +183,7 @@
       else if(row.dataset.mkgo)kind=row.dataset.mkgo==='LC'?'head':'book';
       else if(roomIcons[route])kind=roomIcons[route];
       else if(route==='#/eb/note')kind='note';
-      else if(route==='#/eb/voc')kind='star';
+      else if(route==='#/eb/voc')kind='cards';
       else if(row.id==='eb-pdf')kind='pdf';
       else if(route==='#/dict')kind='mic';
       else if(route==='#/tbl'||route==='#/rec')kind='video';
@@ -194,6 +194,7 @@
         kind=/단어|VOCA/.test(title)?'cards':/과제/.test(title)?'task':/오답|필기/.test(title)?'pen':/강의|영상|녹화/.test(title)?'video':/듣기|LC/.test(title)?'head':'book';
       }
       if(!kind){
+        if(row.classList.contains('mt-glyph'))return;
         if(/^[📖📚📂📘🎧🎥📝✍️📑📁📒🎬📅🎯🔊⭐]/u.test(title))inlineIcon(b,keyOf(title)||(/✍|📝/.test(title)?'pen':/🎥|🎬/.test(title)?'video':'book'));
         return;
       }
@@ -311,6 +312,36 @@
   P.save='M6 3h12v18l-6-4-6 4z';
   P.back10='M11 6l-7 6 7 6zM20 6l-7 6 7 6z';
   P.fwd10='M4 6l7 6-7 6zM13 6l7 6-7 6z';
+  // Shared resource icons for dynamically mounted rows, including PDF anchors.
+  P.video='M5 4h14a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3ZM10 8l6 3.5-6 3.5z';
+  P.book='M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14M5 9q2-.6 4 .3M15 9.3q2-.9 4-.3';
+  P.note='M19 13v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8M2 8h4m-4 5h4m-4 5h4M10 15l1-4 8-8 3 3-8 8z';
+  P.solution='M6 3h9l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM14 3v6h6M8 14l3 3 5-5';
+  P.pdf='M8 2h8l5 5v11H8zM15 2v6h6M3 6v16h13M11 12h6m-6 3h4';
+  P.pay='M5 4h14a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3ZM2 9h20M6 15h4m4 0h1';
+  P.cards='M7 6h14v15H7zM3 16V2h13M10.5 17l3.5-8 3.5 8M12 14h4';
+  P.bank='M2 8l10-6 10 6zM5 11v6m5-6v6m4-6v6m5-6v6M3 21h18';
+  P.copy='M9 8h12v13H9zM4 16H3V3h12v1';
+  function resourceIcons(root){
+    root.querySelectorAll('.row:not(.mt-glyph):is(#rcb-ebl,#eb-pdf,[data-go="#/eb/note"],[data-go="#/eb/voc"],[data-rcbdl],[download],a[href*=".pdf"],[data-sp],.ms-entry)').forEach(function(row){
+      var p=row.querySelector(':scope>.pill'), b=row.querySelector(':scope>.t b');
+      if(!p||!b||row.querySelector('input,select,video'))return;
+      var title=b.textContent, label=p.getAttribute('aria-label')||p.textContent.trim();
+      var dl=row.matches('a[download],a[data-rcbdl],a[href*=".pdf"]');
+      var k=dl?(/해설|정답|풀이/.test(title+label)?'solution':/교재|문제지/.test(title+label)?'book':'pdf'):
+        row.id==='rcb-ebl'?'video':row.id==='eb-pdf'?'pdf':row.dataset.go==='#/eb/voc'?'cards':
+        row.dataset.go==='#/eb/note'?'note':row.hasAttribute('data-sp')?'pay':
+        /^(영상|강의|녹화|해설|🎬)$/.test(label)?'video':label==='PDF'?'pdf':null;
+      if(!k)return;
+      row.classList.add('mt-glyph');p.innerHTML=ic(k,23);p.setAttribute('aria-hidden','true');p.removeAttribute('aria-label');
+      b.querySelectorAll('.mt-ic').forEach(function(el){el.remove()});
+      var end=row.lastChild;
+      if(end&&end.nodeType===3&&/^[⬇↓›→❯️]+$/.test(end.data.trim()))end.remove();
+      if(end&&end.nodeName==='SPAN'&&/^[›→❯]$/.test(end.textContent.trim()))end.remove();
+      row.querySelectorAll(':scope>svg.mt-ic').forEach(function(el){el.remove()});
+      row.insertAdjacentHTML('beforeend',ic(dl?'download':'next',19));
+    });
+  }
   function controls(root){
     root.querySelectorAll('.row:not(.mt-entry):not(.mi-tile):not(.ms-entry)').forEach(function(row){
       var pill=row.querySelector(':scope>.pill'), title=row.querySelector(':scope>.t b');
@@ -345,6 +376,8 @@
       else if(/^(?:■|⏹|멈춤|정지)/.test(t))k='stop';
       else if(/^(?:▶|▷|재생|전체 듣기)/.test(t))k='play';
       else if(/^(?:❚❚|⏸|일시 정지)/.test(t))k='pause';
+      else if(b.hasAttribute('data-spcp'))k='copy';
+      else if(b.hasAttribute('data-spsms'))k='chat';
       else if(/^(?:⬇|다운로드)|(?:음원 받기|PDF 받기)$/.test(t))k='download';
       else if(/^(?:다시 풀기|다시 듣기|다시 도전)/.test(t))k='replay';
       else if(/^(?:제출하고 채점|채점하기|정답 확인)/.test(t))k='check';
@@ -427,7 +460,7 @@
     if(next!==raw)t.data=next;
   }
   function flushUI(){dirty.forEach(tidyUI);dirty.clear();}
-  function decoSoon() { if (decoQ) return; decoQ = requestAnimationFrame(function () { decoQ = 0; try { var menu=document.querySelector(".mkst .wrap"); if(menu)seasonMenu(menu); decoAll(); } catch (e) { } try { controls(document); } catch(e) { } flushUI(); }); }
+  function decoSoon() { if (decoQ) return; decoQ = requestAnimationFrame(function () { decoQ = 0; try { var menu=document.querySelector(".mkst .wrap"); if(menu)seasonMenu(menu); decoAll(); } catch (e) { } try { controls(document); resourceIcons(document); } catch(e) { } flushUI(); }); }
 
   /* ---------- 전자책 진행 막대 (몇 쪽 / 전체) ---------- */
   function ebProg(w) { var s = w.querySelector && w.querySelector("#eb-sel"); if (s && s.options.length) w.style.setProperty("--ebp", ((s.selectedIndex + 1) / s.options.length * 100).toFixed(1) + "%"); }
