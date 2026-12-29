@@ -101,7 +101,5 @@ window.MKST_PATCHES = (window.MKST_PATCHES || []).concat([
   // 아직 다 안 푼 채점표 주소는 문제 화면으로 바꿔치기 (뒤로가기가 되돌이표가 되지 않게)
   ["return !S.prog[x.key]; })) return go(\"#/s/\" + encodeURIComponent(id));", "return !S.prog[x.key]; })) return location.replace(\"#/s/\" + encodeURIComponent(id));"],
   ["ebHide(); ebSideClose(); location.replace(\"#/eb/\" + id + \"/\" + p);", "ebHide(); ebSideClose(); mkFlip(\"#/eb/\" + id + \"/\" + p);"],
-  ["ebHide(); location.replace(\"#/eb/l7/\" + C[k][1]);", "ebHide(); mkFlip(\"#/eb/l7/\" + C[k][1]);"],
-  ["ebHide(); location.replace(\"#/eb/l7/\" + g);", "ebHide(); mkFlip(\"#/eb/l7/\" + g);"]
 ]);
 })();
