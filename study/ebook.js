@@ -105,7 +105,7 @@ var EB_CSS = `
 .mkst .eb-w{position:absolute;border-radius:2px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .mkst .eb-w.au{border-bottom:1.5px solid rgba(233,87,33,.35)}
 .mkst .eb-w.on{background:rgba(255,145,60,.38);outline:1.5px solid #E95721}
-.mkst .eb-w.on.eb-head-word{background:rgba(88,165,255,.34);outline:1.5px solid #1062da;box-shadow:inset 0 -2px #1062da}
+html body :is(#mk-host,.mkst) #eb-pg #eb-ov .eb-w.on.eb-head-word{background:rgba(88,165,255,.28)!important;outline:1.5px solid #1062da!important;box-shadow:inset 0 -2px #1062da!important}
 .mkst .eb-pop .eb-noun-info{padding:9px 12px;margin:2px 24px 10px 0;background:#e2eeff;border-radius:12px;color:#1654aa;font-size:13px;font-weight:750}
 .mkst .eb-noun-info>div{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
 .mkst .eb-noun-info span{color:#465e80;font-weight:550}
