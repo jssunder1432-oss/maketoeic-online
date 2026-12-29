@@ -118,7 +118,7 @@ function lcxLibs() {
   return LCX_LIB;
 }
 // blocks(HTML 조각)를 A4 페이지에 차례로 채운다 — 한 조각은 절대 두 페이지로 나누지 않음
-function lcxPdf(title, blocks, filename, btn, mode) {
+function lcxPdf(title, blocks, filename, btn, mode, preview) {
   var old = btn ? btn.textContent : "";
   function st(t) { if (btn) btn.textContent = t; }
   if (btn) btn.disabled = true; st("PDF 준비 중…");
@@ -140,7 +140,7 @@ function lcxPdf(title, blocks, filename, btn, mode) {
     if (cur.scrollHeight > cur.clientHeight + 1 && cur.children.length > 1) { cur.removeChild(el); var pv = cur, lk = pv.lastElementChild; cur = newPage(); if (lk && lk.getAttribute("data-keep") && pv.children.length > 1) cur.appendChild(lk); cur.appendChild(el); }
   });
   var imgs = [].slice.call(host.querySelectorAll("img"));
-  return Promise.all([lcxLibs(), document.fonts ? document.fonts.ready : 0].concat(imgs.map(function (im) {
+  return Promise.all([preview ? 0 : lcxLibs(), document.fonts ? document.fonts.ready : 0].concat(imgs.map(function (im) {
     return im.complete && im.naturalWidth ? 0 : new Promise(function (ok) { im.onload = im.onerror = ok; setTimeout(ok, 15000); });
   }))).then(function () {
     // 이미지가 실린 뒤 다시 넘침 확인 — 넘친 조각은 다음 페이지로
@@ -155,6 +155,7 @@ function lcxPdf(title, blocks, filename, btn, mode) {
       }
     }
     pages.forEach(function (pg, k) { var sp = pg.lastElementChild.lastElementChild; if (sp) sp.textContent = title + " · " + (k + 1) + " / " + pages.length; });
+    if(preview)return preview(pages);
     var pdf = new window.jspdf.jsPDF({ unit: "mm", format: "a4", compress: true }), k = 0;
     function one() {
       if (k >= pages.length) return Promise.resolve();
@@ -207,18 +208,22 @@ function lcxPaperBlocks(D){
     });
     return blocks;
 }
-function lcxQuestionPdf(ser, g, btn) {
-  var old = btn.textContent; btn.disabled = true; btn.textContent = "문제 불러오는 중…";
-  lcxLoad(ser, g).then(function (D) {
-    btn.disabled = false; btn.textContent = old;
-    if (!D.list.length) return alert("문제를 불러오지 못했어요.");
+function lcxPrintBlocks(D){
     var blocks=lcxPaperBlocks(D);
     // 답안지(OMR) — 25문항씩 한 줄
     var omr = '<div style="margin-top:6px"><div style="font-size:18px;font-weight:900;color:#172844;margin-bottom:8px">ANSWER SHEET · 답안지</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:0 10px;border:2px solid #172844;border-radius:8px;padding:8px 10px">';
     var cols = [[], [], [], []], per = Math.ceil(D.list.length / 4);
     D.list.forEach(function (x, i) { cols[Math.min(3, Math.floor(i / per))].push(x); });
-    omr += cols.map(function (c) { return "<div>" + c.map(function (x) { var n = (x.q.options || []).length || 4; return '<div style="display:flex;align-items:center;gap:4px;height:21px;font-size:12.5px"><b style="width:26px;text-align:right">' + x.n + '</b>' + L.slice(0, n).map(function (l) { return '<span style="display:inline-flex;width:16px;height:16px;border:1.3px solid #172844;border-radius:50%;align-items:center;justify-content:center;font-size:9.5px;font-weight:800">' + l + "</span>"; }).join("") + "</div>"; }).join("") + "</div>"; }).join("");
+    omr += cols.map(function (c) { return "<div>" + c.map(function (x) { var n = (x.q.options || []).length || 4; return '<div data-omr="'+x.n+'" style="display:flex;align-items:center;gap:4px;height:21px;font-size:12.5px"><b style="width:26px;text-align:right">' + x.n + '</b>' + L.slice(0, n).map(function (l) { return '<span style="display:inline-flex;width:16px;height:16px;border:1.3px solid #172844;border-radius:50%;align-items:center;justify-content:center;font-size:9.5px;font-weight:800">' + l + "</span>"; }).join("") + "</div>"; }).join("") + "</div>"; }).join("");
     blocks.push(omr + '</div><div style="font-size:12px;margin-top:6px">채점은 학습실 → 실전 모의고사 → <b>✍ 정답 입력 · 오답 분석</b>에서 답을 입력하면 바로 돼요.</div></div>');
+    return blocks;
+}
+function lcxQuestionPdf(ser, g, btn) {
+  var old = btn.textContent; btn.disabled = true; btn.textContent = "문제 불러오는 중…";
+  lcxLoad(ser, g).then(function (D) {
+    btn.disabled = false; btn.textContent = old;
+    if (!D.list.length) return alert("문제를 불러오지 못했어요.");
+    var blocks=lcxPrintBlocks(D);
     lcxPdf(D.g + " 문제지", blocks, lcxName(D) + "_문제지", btn);
   }).catch(function () { btn.disabled = false; btn.textContent = old; });
 }
