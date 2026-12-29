@@ -276,3 +276,11 @@ html.mint body :is(#mk-host,.mkst) .wrap [data-spbox] button[data-sppt]{flex-wra
 html.mint body :is(#mk-host,.mkst) .wrap [data-spbox] button[data-sppt]>b:last-child{margin-left:auto}
 }
 }
+
+/* Shared lecture controls, including fullscreen and LC speed options */
+html.mint body .mkp-ctl,html.mint body .mkp-sp{border:1px solid #cfdef3;border-radius:15px;background:#f0f6ff}
+html.mint body .mkp-in .mkp-ctl{background:#142440;border:0}
+html.mint body .mkp-row .mkp-b,html.mint body button.mk-lcr.ms-icon,html.mint body button.mk-speed.ms-icon,html.mint body .mkp-spi.on{display:inline-flex;align-items:center;justify-content:center;gap:4px;border:1px solid #d2e1f6!important;background:linear-gradient(#fff,#e6effc)!important;color:#1456aa!important;border-radius:12px!important;box-shadow:0 3px 7px #14396618}
+html.mint body .mkp-row .mkp-b.on,html.mint body .mkp-spi.on,html.mint body button.mk-lcr.ms-icon,html.mint body button.mk-speed.ms-icon,html.mint body :is(.mk-lcr-m,.mk-speed) button[style*="242, 107, 29"]{background:linear-gradient(150deg,#2187fa,#0846bc)!important;color:white!important;border-color:#2372db!important}
+html.mint body :is(.mkp-b,.mkp-spi,.mk-lcr,.mk-speed,.mkp-fx,.mkp-big) .mt-ic{pointer-events:none;color:inherit!important;margin:0!important;flex-shrink:0}
+html.mint body .row.ms-entry>.mt-ic:last-child{color:#1765cd;flex-shrink:0}
