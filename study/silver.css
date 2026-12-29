@@ -89,3 +89,35 @@ html.mint body :is(#mk-host,.mkst) .wrap [data-att] button.att-day.is-stamped .a
 html.mint body :is(#mk-host,.mkst) .wrap .card.hero.mk-select-intro .kicker{color:var(--s-accent)!important}
 html.mint body :is(#mk-host,.mkst) .wrap .card.hero.mk-select-intro .kicker:before{background:#146cf8!important}
 }
+
+/* 맞춤 문제 개수와 시작 버튼 */
+@media screen {
+html.mint body .mkst .wrap #wp-n button.btn[data-wpn] {
+  min-width:0;min-height:46px!important;border-radius:14px!important;
+  font-size:clamp(12px,3.55vw,16px)!important;white-space:nowrap;letter-spacing:-.04em;
+  transition:box-shadow .16s,filter .16s;
+}
+html.mint body .mkst .wrap #wp-n button.btn[data-wpn][aria-pressed=true],
+html.mint body .mkst .wrap #wp-go.btn {
+  background:linear-gradient(155deg,#267bf2,#115edb 54%,#103fae)!important;
+  color:white!important;border-color:#1866df!important;box-shadow:var(--s-lit)!important;
+}
+html.mint body .mkst .wrap #wp-n button.btn[data-wpn][aria-pressed=true]::before {
+  content:"";display:inline-block;width:.56em;height:.29em;margin:0 .26em .23em 0;
+  border:solid currentColor;border-width:0 0 2px 2px;transform:rotate(-45deg);
+}
+html.mint body .mkst .wrap #wp-go.btn,
+html.mint body .mkst .wrap #wp-go.btn + button.btn.ghost {
+  border-radius:16px!important;min-height:48px!important;
+}
+html.mint body .mkst .wrap #wp-go.btn + button.btn.ghost {
+  margin-top:12px!important;background:var(--s-button)!important;box-shadow:var(--s-key)!important;color:#174c9e!important;
+}
+html.mint body .mkst .wrap #wp-n button.btn[data-wpn]:active,
+html.mint body .mkst .wrap #wp-go.btn:active,
+html.mint body .mkst .wrap #wp-go.btn + button.btn.ghost:active {
+  filter:brightness(.93)!important;box-shadow:var(--s-press)!important;
+}
+@media(max-width:360px){html.mint body .mkst .wrap #wp-n{gap:5px!important;grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+@media(prefers-reduced-motion:reduce){html.mint body .mkst .wrap #wp-n button.btn[data-wpn]{transition:none}}
+}

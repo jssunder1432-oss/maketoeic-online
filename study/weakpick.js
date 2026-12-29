@@ -122,13 +122,13 @@ function wpIntro(part, pick, back, start) {
   render(topbar("유형별 강화 추가문제") +
     `<div class="card hero"><span class="kicker">PART ${part} · 취약 유형 분석</span><h1>틀린 ${A.tot}문제 분석 결과</h1><p>틀린 문제의 유형을 나눠서, 많이 틀린 유형일수록 문제를 더 많이 넣어요. ${part === 5 ? "2022~2026 정기토익 기출에서 같은 유형만 골랐어요." : ""}</p></div>` +
     `<div class="card"><b style="font-size:16px">📊 취약 유형</b>${rows}</div>` +
-    `<div class="card"><b style="font-size:16px">✏️ 몇 문제 풀까요?</b><p style="margin:4px 0 8px;font-size:13.5px;color:#33404F">고른 개수 안에서도 많이 틀린 유형이 더 많이 나와요.</p><div id="wp-n" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">` +
+    `<div class="card"><b style="font-size:16px">✏️ 몇 문제 풀까요?</b><p style="margin:4px 0 8px;font-size:13.5px;color:#33404F">고른 개수 안에서도 많이 틀린 유형이 더 많이 나와요.</p><div id="wp-n" role="group" aria-label="맞춤 문제 수" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">` +
       WP_NS.filter(function (n, i) { return n <= pick.length || i === 0; }).concat(pick.length > 10 && WP_NS.indexOf(pick.length) < 0 ? [pick.length] : []).map(function (n) { n = Math.min(n, pick.length); return `<button class="btn ghost" data-wpn="${n}" style="padding:12px 0;font-size:16px;font-weight:900">${n}문제</button>`; }).join("") + `</div></div>` +
-    `<button class="btn" id="wp-go" style="padding:15px;font-size:16px">🎯 맞춤 문제 풀기 시작</button><button class="btn ghost" data-go="${back}">돌아가기</button>`);
+    `<button class="btn" id="wp-go" aria-live="polite" style="padding:15px;font-size:16px">🎯 맞춤 문제 풀기 시작</button><button class="btn ghost" data-go="${back}">돌아가기</button>`);
   bindCommon();
   var sel = Math.min(WP_DEF, pick.length), g = document.getElementById("wp-go");
   function mark() {
-    app.querySelectorAll("[data-wpn]").forEach(function (b) { var on = +b.dataset.wpn === sel; b.style.background = on ? "#172844" : ""; b.style.color = on ? "#fff" : ""; });
+    app.querySelectorAll("[data-wpn]").forEach(function (b) { var on = +b.dataset.wpn === sel; b.setAttribute("aria-pressed", String(on)); });
     if (g) g.textContent = "🎯 맞춤 " + sel + "문제 풀기 시작";
   }
   app.querySelectorAll("[data-wpn]").forEach(function (b) { b.onclick = function () { sel = +b.dataset.wpn; try { ls("wpn", String(sel)); } catch (e) { } mark(); }; });
