@@ -117,7 +117,9 @@ async function recordings(n){
  parsed.querySelectorAll('[data-a]').forEach(el=>{
    const url=urls[el.dataset.a];if(!url)return;
    el.querySelectorAll('i').forEach(i=>i.remove());
-   const label=el.textContent.trim(),tokens=words(label);if(!tokens.length)return;
+   const label=el.textContent.trim();
+   if(el.closest('.wl'))(map.table ||= []).push({label,url});
+   const tokens=words(label);if(!tokens.length)return;
    const key=tokens.join(' ');
    if(!map.has(key))map.set(key,{label,url});
  });
@@ -153,21 +155,63 @@ async function attachAudio(page,v,id,num){
   }
  }
  const frag=document.createDocumentFragment();
+ const aliases=new Map();
+ for(const [key,clip] of map){
+   const compact=key.replace(/[^a-z0-9]/g,'');
+   for(const k of [compact,compact.replace(/ffi|ffl|fi|fl|ff/g,'')]){
+     if(k.length>2)aliases.set(k,aliases.has(k)&&aliases.get(k)!==clip?null:clip);
+   }
+ }
+ function add(t,right,clip){
+   const b=document.createElement('button'),{label,url}=clip;
+   b.type='button';b.setAttribute('aria-label',label+' 발음 듣기');b.title=label;
+   const pct=(x,total)=>100*x/total+'%';
+   Object.assign(b.style,{left:pct(t.left-1,v.width),top:pct(t.y-t.h*1.02,v.height),width:pct(right-t.left+2,v.width),height:pct(t.h*1.4,v.height)});
+   b.onclick=()=>pronounce(b,label,url);
+   frag.appendChild(b);
+ }
+ let tableBottom=0;
+ if(starts[n]===num&&map.table){
+   const groups=[[],[],[]];
+   for(const t of text.items){
+     const [x,y]=v.convertToViewportPoint(t.transform[4],t.transform[5]);
+     const col=Math.round((x/v.width-.235)/.298);
+     if(col<0||col>2||Math.abs(x/v.width-.235-col*.298)>.012||y/v.height<.126||!/[가-힣]/.test(t.str))continue;
+     groups[col].push(y);
+   }
+   const rows=[];
+   groups[0].forEach(y=>{
+     if(rows.some(r=>Math.abs(y-r)<3))return;
+     if(groups[1].some(b=>Math.abs(y-b)<3)&&groups[2].some(b=>Math.abs(y-b)<3))rows.push(y);
+   });
+   rows.sort((a,b)=>a-b);
+   const size=map.table.length;
+   if(size%3&&rows.length===Math.floor(size/3)){
+     const y=groups[0].find(y=>y>rows[rows.length-1]+5);
+     if(y)rows.push(y);
+   }
+   if(rows.length===Math.ceil(size/3)&&rows.every((y,i)=>!i||y-rows[i-1]<42)){
+     const points=map.table.map((clip,i)=>{
+       const x=(.092+.298*(i%3))*v.width,y=rows[Math.floor(i/3)];
+       const cells=tokens.filter(t=>Math.abs(t.y-y)<3&&t.left>x-4&&t.left<x+v.width*.135);
+       return {left:x,y,h:9,right:Math.max(x+19,...cells.map(t=>t.right)),clip};
+     });
+     if(points.filter(t=>tokens.some(u=>Math.abs(u.y-t.y)<3&&Math.abs(u.left-t.left)<4&&words(t.clip.label)[0]===u.key)).length>size*.55){
+       points.forEach(t=>add(t,t.right,t.clip));tableBottom=rows.at(-1)+4;
+     }
+   }
+ }
  for(let i=0;i<tokens.length;i++){
-   const t=tokens[i];let best=null,key='';
+   const t=tokens[i];if(t.y<=tableBottom)continue;let best=null,key='';
    for(let j=i;j<Math.min(tokens.length,i+24);j++){
      const u=tokens[j],prev=tokens[j-1];
      if(j>i&&(Math.abs(u.y-t.y)>t.h*.4||u.left-prev.right>t.h*1.3||u.left<prev.left))break;
      key+=(key?' ':'')+u.key;
-     if(map.has(key))best={j,clip:map.get(key)};
+     const found=map.get(key)||aliases.get(key.replace(/[^a-z0-9]/g,''));
+     if(found)best={j,clip:found};
    }
    if(!best)continue;
-   const b=document.createElement('button'),{label,url}=best.clip;
-   b.type='button';b.setAttribute('aria-label',label+' 발음 듣기');b.title=label;
-   const pct=(x,total)=>100*x/total+'%';
-   Object.assign(b.style,{left:pct(t.left-1,v.width),top:pct(t.y-t.h*1.02,v.height),width:pct(tokens[best.j].right-t.left+2,v.width),height:pct(t.h*1.4,v.height)});
-   b.onclick=()=>pronounce(b,label,url);
-   frag.appendChild(b);i=best.j;
+   add(t,tokens[best.j].right,best.clip);i=best.j;
  }
  layer.replaceChildren(frag);hint();
  }catch(e){if(id===serial)cue.textContent='음원 목록을 열지 못했어요. 성우 음성 · 단어를 이용해 주세요.'}
