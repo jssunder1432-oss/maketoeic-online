@@ -1310,12 +1310,18 @@ function ebDraw(m, d) {
     if (!r && near(first) && (/^전치사/.test(tag(prev)) || quant.cuts[prev])) {
       r=P; link=prev;
     }
+    var outer=nounSpans[h], embedded=outer && outer.subject && outer.head<h &&
+      outer.ix.some(function(k){return k>outer.head && k<h && /^(관계대명사|관계부사)/.test(tag(k));});
+    if (embedded && near(first) && /^동사/.test(tag(prev)) &&
+        !/수동태|자동사|2형식/.test(tag(prev)) && !/^(is|am|are|were|was|be|been|being|become|remain)$/i.test(token(prev))) {
+      r=O; link=prev;
+    }
     if (!r && quant.heads[h]) r=S;
     if (!r && ROLE[h]===S && !quant.tail[h] && nounSpans[h] && nounSpans[h].head===h) {
       r=S; inferred=true;
     }
     if (!r && ROLE[h]===O) { r=O; inferred=true; }
-    if (!r && !quant.tail[h] && !/^동명사/.test(tag(prev)) && near(next) && /^(조동사|동사)/.test(tag(next)) &&
+    if (!r && !embedded && !quant.tail[h] && !/^동명사/.test(tag(prev)) && near(next) && /^(조동사|동사)/.test(tag(next)) &&
         !/명령문|원형/.test(tag(next)) && !/^전치사/.test(tag(prev))) {
       r=S; link=next; inferred=true;
     }
@@ -1611,6 +1617,16 @@ function ebDraw(m, d) {
     try { ebRelMark(W, +el.dataset.i, gT || ckT || word); } catch (_) {}
     var pop = document.createElement("div"); pop.className = "eb-pop";
     var tapped=+el.dataset.i, expansion=PNK?"":ebExpansion(tapped), roleInfo=expansion?null:ebNounRole(tapped), roleTag=ebRoleTag(tapped,roleInfo);
+    var meaning=g && g[1];
+    if (expansion && g) {
+      meaning=String(meaning||"").split(/ · (?:부사절 축약|명사 뒤|분사구문)/)[0];
+      var focus=String(word).toLowerCase();
+      if (focus==="left" && /items.*left in the building/.test(expansion)) meaning="두고 간, 남겨진";
+      if (focus==="approved" && /planning board/.test(expansion)) meaning="승인된";
+      if (focus==="connecting" && /concourse/.test(expansion)) meaning="연결하는";
+      if (focus==="seeking" && /orchards/.test(expansion)) meaning="찾으면서";
+      if (focus==="painted" && /T-shirts/.test(expansion)) meaning="그려진";
+    }
     var roleNote="";
     if (roleInfo && roleInfo.link && !roleInfo.inferred) {
       var governing=esc(roleInfo.link);
@@ -1619,7 +1635,7 @@ function ebDraw(m, d) {
     }
     pop.innerHTML = `<button class="x" aria-label="닫기">×</button>` + groupInfo +
       (CK ? `<div class="eb-ck"><div><span class="wd">${esc(ckT)}</span><span class="ps">${esc(CK.lab)}</span>${PNK ? roleTag : ""}</div>${CK.mn ? `<div class="mn">${esc(CK.mn)}</div>` : ""}</div>` : "") +
-      (PNK ? roleNote + ebRules((PNK.ix.filter(function (j) { return ROLE[j]; })[0] || PNK.ix[PNK.ix.length - 1]), ["고유명사", "", "", "", 0]) : g ? `<div><span class="wd">${esc(g[4] ? g[3] : word)}</span><span class="ps">${esc(g[0])}</span>${roleTag}${g[2] ? `<span class="bs">원형 ${esc(g[2])}</span>` : ""}</div><div class="mn">${esc(expansion ? String(g[1]||"").split(/ · (?:부사절 축약|명사 뒤|분사구문)/)[0] : g[1])}</div>${roleNote}${expansion}${ebRules(+el.dataset.i, g, expansion)}` : `<div><span class="wd">${esc(word)}</span></div>`) +
+      (PNK ? roleNote + ebRules((PNK.ix.filter(function (j) { return ROLE[j]; })[0] || PNK.ix[PNK.ix.length - 1]), ["고유명사", "", "", "", 0]) : g ? `<div><span class="wd">${esc(g[4] ? g[3] : word)}</span><span class="ps">${esc(g[0])}</span>${roleTag}${g[2] ? `<span class="bs">원형 ${esc(g[2])}</span>` : ""}</div><div class="mn">${esc(meaning)}</div>${roleNote}${expansion}${ebRules(+el.dataset.i, g, expansion)}` : `<div><span class="wd">${esc(word)}</span></div>`) +
       `<div class="pl">${a ? `<button data-p="1">▶ 이 문장 다시 듣기</button><button class="g" data-p="0">■ 멈춤</button>` : ((g || word) ? `<button class="nv" data-nv="1">🔊 발음 듣기</button>` : "")}${g || (CK && CK.sv) ? `<button class="g sv" data-sv="1">☆ 단어장 저장</button>` : ""}</div>`;
     app.appendChild(pop); ebPopFollow(pop); ebPopDrag(pop);
     if (g && !g[4] && !PNK) ebAltShow(pop, word, g);
