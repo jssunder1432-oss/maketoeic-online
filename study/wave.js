@@ -253,6 +253,13 @@ function scan() {
   }
 }
 // 3) 교재(전자책) 예문 음원: 화면 아래에 음파 (예문을 누르면 그 음원이 보여요)
+// 사용자가 직접 재생할 때만 연다. 자동 반복, 정지, 구간 이동에는 개입하지 않는다.
+document.addEventListener("click", function (e) {
+  var play = e.target.closest && e.target.closest("#eb-tall, .mkst button[data-tk], #eb-xall");
+  if (!play || play.disabled || play.matches("[data-tk].on")) return;
+  var panel = document.getElementById("mkw-eb");
+  if (panel && panel.revealWave) panel.revealWave();
+}, true);
 function ebScan() {
   var au = document.getElementById("eb-au"), root = au && au.closest(".mkst");
   var old = document.getElementById("mkw-eb");
@@ -263,13 +270,26 @@ function ebScan() {
   box.innerHTML = '<div class="mkw-hd" style="display:flex;align-items:center;gap:8px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none"><span style="font-size:15px;color:#8A94A6;letter-spacing:-2px">⠿⠿</span><b style="font-size:13px;color:#172844;flex:1">🎧 예문 음파 <small style="font-weight:600;color:#5B6573">· 끌어서 옮기기</small></b><button class="mkw-mn" style="border:0;background:#EEF2F8;border-radius:8px;font-size:12px;font-weight:900;color:#172844;padding:4px 8px;cursor:pointer">접기</button><button class="mkw-x" style="border:0;background:none;font-size:16px;cursor:pointer">✕</button></div>';
   (root || document.body).appendChild(box);
   var w = build(box, function () { return document.getElementById("eb-au"); }, null, "eb"); w.style.marginTop = "4px";
-  // 떠 있는 음파 창: 머리줄을 끌어서 자유롭게 옮기기 · 접기 (위치·접힘 기억) (2026-12-21)
+  // 떠 있는 음파 창: 머리줄을 끌어서 자유롭게 옮기기 · 접기 (위치만 기억) (2026-12-21)
   (function () {
-    var hd = box.querySelector(".mkw-hd"), mn = box.querySelector(".mkw-mn"), K = "mkst:mkwxy", KM = "mkst:mkwmin";
+    var hd = box.querySelector(".mkw-hd"), mn = box.querySelector(".mkw-mn"), K = "mkst:mkwxy";
     function clamp(x, y) { var r = box.getBoundingClientRect(); return [Math.max(4, Math.min(innerWidth - r.width - 4, x)), Math.max(4, Math.min(innerHeight - r.height - 4, y))]; }
     function place(x, y) { var c = clamp(x, y); box.style.left = c[0] + "px"; box.style.top = c[1] + "px"; box.style.bottom = "auto"; box.style.transform = "none"; }
-    function setMin(m) { w.style.display = m ? "none" : ""; mn.textContent = m ? "펼치기" : "접기"; try { localStorage.setItem(KM, m ? "1" : "0"); } catch (_) {} }
-    var mi = false; try { mi = localStorage.getItem(KM) === "1"; } catch (_) {} setMin(mi);
+    // 접기는 현재 재생 중에만 유지한다. 이전 버전의 저장된 접힘 값은 무시한다.
+    function setMin(m) {
+      w.style.display = m ? "none" : "";
+      mn.textContent = m ? "펼치기" : "접기";
+      mn.setAttribute("aria-expanded", String(!m));
+      if (!m && box.style.top && box.style.top !== "auto" && box.offsetWidth && getComputedStyle(box).position === "fixed") {
+        var r = box.getBoundingClientRect();
+        if (r.bottom > innerHeight) place(r.left, r.top);
+      }
+    }
+    setMin(false);
+    box.revealWave = function () {
+      hid = "";
+      if (w.style.display === "none") setMin(false);
+    };
     mn.onclick = function (e) { e.stopPropagation(); setMin(w.style.display !== "none"); };
     var saved = null; try { saved = JSON.parse(localStorage.getItem(K) || "null"); } catch (_) {}
     if (saved) { var t0 = setInterval(function () { if (!document.contains(box)) return clearInterval(t0); if (box.style.display !== "none") { clearInterval(t0); place(saved[0], saved[1]); } }, 200); }
