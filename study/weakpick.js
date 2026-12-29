@@ -3,7 +3,7 @@
    - 문제은행: 2022~2026 정기토익 PART 5 (드롭박스 기출 파트5 + 해설) /study/gx5/<회차>.json · 목록 /study/gx5idx.json
    - 출제 순서: ① 틀린 문제의 변형 문제 ② 같은 세부 유형 기출 ③ 같은 큰 유형 기출 ④ 기존 방식(부족할 때만)
    - 저장해 둔 50문제는 '틀린 문제 목록'이 같을 때만 다시 씀 (다시 풀어 틀린 문제가 바뀌면 새로 출제) */
-window.MKST_WP_VER = "20261219a";
+window.MKST_WP_VER = "20261229a";
 (function () {
 function T(f) { var s = f.toString(); return s.slice(s.indexOf("/*") + 2, s.lastIndexOf("*/")); }
 var FN = T(function () {/*// 유형별 강화 추가문제 — study/weakpick.js
@@ -109,32 +109,81 @@ function wpNum(pick) {
   var n = 0;
   return pick.map(function (x) { if (x.set) return x; n++; var y = {}; for (var k in x) y[k] = x[k]; y.q = {}; for (var j in x.q) y.q[j] = x.q[j]; y.q.no = n; y.q.label = String(n); return y; });
 }
-// 취약 유형 분석 화면 → 시작
+// PART 5: 고른 유형만 드롭박스 정기토익 기출 문제은행(gx5)에서 출제 (2026-12-29)
+//  - 안 푼 문제 → 전에 틀린 문제 → 맞힌 문제 순, 유형마다 돌아가며 틀린 개수만큼 가중치
+function wpFromBank(part, subs, n) {
+  var A = WP_AN[part], w = {}, mine = {};
+  (A ? A.subs : []).forEach(function (o) { w[o.s] = o.n; });
+  (ON_PL[part] || []).forEach(function (x) { mine[x.key] = 1; });
+  function st(k) { var p = S.prog[k]; return !p ? 0 : !p[1] ? 1 : 2; }
+  return wpIdx().then(function (by) {
+    var q = {}, keys = [];
+    subs.forEach(function (s) {
+      q[s] = (by[s] || []).filter(function (k) { return !mine[k]; }).map(function (k) { return { k: k, st: st(k), r: Math.random() }; })
+        .sort(function (a, b) { return a.st - b.st || a.r - b.r; }).map(function (o) { return o.k; });
+    });
+    var ord = subs.slice().sort(function (a, b) { return (w[b] || 0) - (w[a] || 0); });
+    while (keys.length < n && ord.some(function (s) { return q[s].length; }))
+      ord.forEach(function (s) { var k = Math.max(1, w[s] || 1); while (k-- > 0 && q[s].length && keys.length < n) keys.push(q[s].shift()); });
+    return wpLoadKeys(keys, part).then(function (out) { return shuffle(out); });
+  });
+}
+// 취약 유형 분석 화면 → 유형 고르기 → 시작
 function wpIntro(part, pick, back, start) {
-  var A = WP_AN[part] || wpAnalyze(part, null), cnt = {};
-  pick.forEach(function (x) { var s = part === 5 ? (x.q && x.q.sub) || wpSub({ q: x.q, type: x.q && x.q.qtype }) : (x.q && x.q.qtype) || ""; cnt[s] = (cnt[s] || 0) + 1; });
-  var mx = Math.max.apply(null, A.subs.map(function (o) { return o.n; }).concat([1]));
+  var A = WP_AN[part] || wpAnalyze(part, null), bank = part === 5, by = null;
+  function sOf(x) { return bank ? (x.q && x.q.sub) || wpSub({ q: x.q, type: x.q && x.q.qtype }) : (x.q && x.q.qtype) || (x.set && x.set.qtype) || ""; }
+  var pc = {}; pick.forEach(function (x) { var s = sOf(x); if (s) pc[s] = (pc[s] || 0) + 1; });
+  var weak = A.subs.map(function (o) { return o.s; }), on = {}, mx = Math.max.apply(null, A.subs.map(function (o) { return o.n; }).concat([1]));
+  // PART 6·7은 받은 문제에 실제로 있는 유형만 고를 수 있다
+  var canSel = bank || weak.some(function (s) { return pc[s]; });
+  var rest = bank && window.MKWPC ? Object.keys(MKWPC.SUB2T).filter(function (s) { return weak.indexOf(s) < 0; }) : Object.keys(pc).filter(function (s) { return weak.indexOf(s) < 0; });
+  weak.forEach(function (s) { if (bank || pc[s]) on[s] = 1; });
+  function nm(s) { return esc(String(s).replace(/^PART \d · /, "")); }
+  function box(s) { return `<i data-wpc="${esc(s)}" aria-hidden="true" style="flex:0 0 24px;height:24px;border-radius:7px;border:2px solid #1F4E8C;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-weight:900;font-size:15px;line-height:1;color:#fff"></i>`; }
   var rows = A.subs.map(function (o, i) {
-    return `<div style="padding:9px 0;border-bottom:1px solid #EEF1F5"><div style="display:flex;align-items:center;gap:8px;font-size:15px"><b style="flex:1;color:${i === 0 ? "#C8202B" : "#172844"}">${i + 1}. ${esc(String(o.s).replace(/^PART \d · /, ""))}</b><span style="font-weight:800;color:#A13A2C">틀림 ${o.n}</span><span style="font-weight:800;color:#1F4E8C"></span></div>` +
-      `<div style="height:8px;background:#EEF1F5;border-radius:6px;margin-top:6px;overflow:hidden"><i style="display:block;height:100%;width:${Math.round(o.n / mx * 100)}%;background:${i === 0 ? "#E95721" : "#F2B33D"}"></i></div>` +
-      (part === 5 && o.t && o.t !== o.s ? `<div style="font-size:12.5px;color:#5B6573;margin-top:4px">${esc(o.t)}${o.nos.length ? " · 틀린 번호 " + esc(o.nos.join(", ")) : ""}</div>` : "") + `</div>`;
+    var ok = canSel && (bank || pc[o.s]);
+    return `<button type="button" ${ok ? `data-wps="${esc(o.s)}" aria-pressed="true"` : "disabled"} style="display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #EEF1F5;padding:11px 0;color:inherit;font:inherit;box-shadow:none"><span style="display:flex;align-items:center;gap:10px;font-size:15px">${ok ? box(o.s) : ""}<b style="flex:1;color:${i === 0 ? "#C8202B" : "#172844"}">${i + 1}. ${nm(o.s)}</b><span style="font-weight:800;color:#A13A2C">틀림 ${o.n}</span></span>` +
+      `<span style="display:block;height:8px;background:#EEF1F5;border-radius:6px;margin-top:7px;overflow:hidden"><i style="display:block;height:100%;width:${Math.round(o.n / mx * 100)}%;background:${i === 0 ? "#E95721" : "#F2B33D"}"></i></span>` +
+      `<span style="display:block;font-size:12.5px;color:#33404F;margin-top:5px">${bank ? `<span data-wpb="${esc(o.s)}"></span>` : ""}${o.nos.length ? (bank ? " · " : "") + "틀린 번호 " + esc(o.nos.join(", ")) : ""}</span></button>`;
   }).join("");
+  var more = canSel && rest.length ? `<button type="button" class="btn ghost" id="wp-more" aria-expanded="false" style="margin-top:12px">＋ 다른 유형도 고르기</button><div id="wp-rest" style="display:none;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">` +
+    rest.map(function (s) { return `<button type="button" data-wps="${esc(s)}" aria-pressed="false" style="display:flex;align-items:center;gap:8px;text-align:left;background:#fff;border:1px solid #D5DEE9;border-radius:12px;padding:10px;font:inherit;font-size:14px;color:#172844;box-shadow:none">${box(s)}<span><b>${nm(s)}</b>${bank ? `<br><small data-wpb="${esc(s)}" style="color:#33404F"></small>` : ""}</span></button>`; }).join("") + `</div>` : "";
   render(topbar("유형별 강화 추가문제") +
-    `<div class="card hero"><span class="kicker">PART ${part} · 취약 유형 분석</span><h1>틀린 ${A.tot}문제 분석 결과</h1><p>틀린 문제의 유형을 나눠서, 많이 틀린 유형일수록 문제를 더 많이 넣어요. ${part === 5 ? "2022~2026 정기토익 기출에서 같은 유형만 골랐어요." : ""}</p></div>` +
-    `<div class="card"><b style="font-size:16px">📊 취약 유형</b>${rows}</div>` +
-    `<div class="card"><b style="font-size:16px">✏️ 몇 문제 풀까요?</b><p style="margin:4px 0 8px;font-size:13.5px;color:#33404F">고른 개수 안에서도 많이 틀린 유형이 더 많이 나와요.</p><div id="wp-n" role="group" aria-label="맞춤 문제 수" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">` +
-      WP_NS.filter(function (n, i) { return n <= pick.length || i === 0; }).concat(pick.length > 10 && WP_NS.indexOf(pick.length) < 0 ? [pick.length] : []).map(function (n) { n = Math.min(n, pick.length); return `<button class="btn ghost" data-wpn="${n}" style="padding:12px 0;font-size:16px;font-weight:900">${n}문제</button>`; }).join("") + `</div></div>` +
-    `<button class="btn" id="wp-go" aria-live="polite" style="padding:15px;font-size:16px">🎯 맞춤 문제 풀기 시작</button><button class="btn ghost" data-go="${back}">돌아가기</button>`);
+    `<div class="card hero"><span class="kicker">PART ${part} · 취약 유형 분석</span><h1>틀린 ${A.tot}문제 분석 결과</h1><p>${canSel ? "풀고 싶은 유형을 눌러서 고르세요. 고른 유형의 문제만 나와요." : "틀린 문제의 유형을 나눠서, 많이 틀린 유형일수록 문제를 더 많이 넣어요."}${bank ? " 문제는 모두 2022~2026 정기토익 기출에서 뽑아요." : ""}</p></div>` +
+    `<div class="card"><div style="display:flex;align-items:center;gap:8px"><b style="font-size:16px;flex:1">${canSel ? "유형 고르기" : "취약 유형"}</b>${canSel ? `<button type="button" id="wp-all" style="background:#fff;border:1px solid #1F4E8C;border-radius:10px;padding:7px 11px;font:inherit;font-size:13px;font-weight:800;color:#1F4E8C;box-shadow:none">모두 해제</button>` : ""}</div>${rows}${more}</div>` +
+    `<div class="card"><b style="font-size:16px">몇 문제 풀까요?</b><p style="margin:4px 0 8px;font-size:13.5px;color:#33404F">여러 유형을 고르면 많이 틀린 유형이 더 많이 나와요.</p><div id="wp-n" role="group" aria-label="맞춤 문제 수" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px"></div></div>` +
+    `<button class="btn" id="wp-go" aria-live="polite" style="padding:15px;font-size:16px">맞춤 문제 풀기 시작</button><button class="btn ghost" data-go="${back}">돌아가기</button>`);
   bindCommon();
-  var sel = Math.min(WP_DEF, pick.length), g = document.getElementById("wp-go");
-  function mark() {
-    app.querySelectorAll("[data-wpn]").forEach(function (b) { var on = +b.dataset.wpn === sel; b.setAttribute("aria-pressed", String(on)); });
-    if (g) g.textContent = "🎯 맞춤 " + sel + "문제 풀기 시작";
+  var want = WP_DEF, sel = 0, busy = false, g = document.getElementById("wp-go"), box0 = document.getElementById("wp-n");
+  function subs() { return Object.keys(on).filter(function (s) { return on[s]; }); }
+  function avail() {
+    if (!canSel) return pick.length;
+    var mine = {}; (ON_PL[part] || []).forEach(function (x) { mine[x.key] = 1; });
+    return subs().reduce(function (a, s) { return a + (bank ? (by ? (by[s] || []).filter(function (k) { return !mine[k]; }).length : 0) : pc[s] || 0); }, 0);
   }
-  app.querySelectorAll("[data-wpn]").forEach(function (b) { b.onclick = function () { sel = +b.dataset.wpn; try { ls("wpn", String(sel)); } catch (e) { } mark(); }; });
-  if (!app.querySelector('[data-wpn="' + sel + '"]')) { var f = app.querySelector("[data-wpn]"); if (f) sel = +f.dataset.wpn; }
+  function mark() {
+    app.querySelectorAll("[data-wps]").forEach(function (b) { b.setAttribute("aria-pressed", String(!!on[b.dataset.wps])); });
+    app.querySelectorAll("[data-wpc]").forEach(function (b) { var o = !!on[b.dataset.wpc]; b.style.background = o ? "#1F4E8C" : "#fff"; b.textContent = o ? "✓" : ""; });
+    var al = document.getElementById("wp-all"); if (al) al.textContent = subs().length ? "모두 해제" : "취약 유형 모두 선택";
+    var m = avail(), ns = WP_NS.filter(function (n) { return n < m; }); if (m > 0 && ns.length < 4) ns.push(m); ns = ns.slice(0, 4);
+    sel = ns.indexOf(want) >= 0 ? want : ns.filter(function (n) { return n <= want; }).pop() || ns[0] || 0;
+    box0.innerHTML = ns.map(function (n) { return `<button class="btn ghost" data-wpn="${n}" aria-pressed="${n === sel}" style="padding:12px 0;font-size:16px;font-weight:900">${n}문제</button>`; }).join("");
+    box0.querySelectorAll("[data-wpn]").forEach(function (b) { b.onclick = function () { want = +b.dataset.wpn; WP_DEF = want; try { ls("wpn", String(want)); } catch (e) { } mark(); }; });
+    if (g) { g.disabled = !sel || busy; g.textContent = busy ? "문제를 불러오는 중…" : bank && !by ? "문제은행을 불러오는 중…" : !subs().length && canSel ? "유형을 하나 이상 골라 주세요" : "맞춤 " + sel + "문제 풀기 시작"; }
+  }
+  app.querySelectorAll("[data-wps]").forEach(function (b) { b.onclick = function () { on[b.dataset.wps] = on[b.dataset.wps] ? 0 : 1; mark(); }; });
+  var al = document.getElementById("wp-all"); if (al) al.onclick = function () { var any = subs().length; on = {}; if (!any) weak.forEach(function (s) { if (bank || pc[s]) on[s] = 1; }); mark(); };
+  var mo = document.getElementById("wp-more"); if (mo) mo.onclick = function () { var r = document.getElementById("wp-rest"), o = r.style.display === "none"; r.style.display = o ? "grid" : "none"; mo.setAttribute("aria-expanded", String(o)); mo.textContent = o ? "－ 다른 유형 접기" : "＋ 다른 유형도 고르기"; };
   mark();
-  if (g) g.onclick = function () { start(wpCut(part, pick, sel)); };
+  if (bank) wpIdx().then(function (r) { by = r || {}; app.querySelectorAll("[data-wpb]").forEach(function (e) { e.textContent = "기출 " + (by[e.dataset.wpb] || []).length + "문제"; }); if (!Object.keys(by).length) { WP_IDX = null; bank = false; canSel = false; } mark(); });
+  if (g) g.onclick = function () {
+    if (busy || !sel) return;
+    if (!canSel) return start(wpCut(part, pick, sel));
+    var L = subs();
+    if (!bank) return start(wpCut(part, pick.filter(function (x) { return L.indexOf(sOf(x)) >= 0; }), sel));
+    busy = true; mark();
+    wpFromBank(part, L, sel).then(function (out) { busy = false; if (out && out.length) start(out); else { mark(); g.textContent = "문제를 불러오지 못했어요. 다시 눌러 주세요"; } }, function () { busy = false; mark(); g.textContent = "문제를 불러오지 못했어요. 다시 눌러 주세요"; });
+  };
 }
 // 고른 개수만큼: 세부 유형 비율을 지키며 줄인다
 var WP_NS = [10, 20, 30, 50], WP_DEF = 20;
