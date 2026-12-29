@@ -21,7 +21,7 @@ function vocTop(t, back) {
 }
 function vocEb(n, t) {
   var old = document.getElementById("voc-eb"); if (old) old.remove();
-  var src = "/study/voca-reader.html?v=202612291839-voca&lesson=" + n;
+  var src = "/study/voca-reader.html?v=202612291921-pdf&lesson=" + n;
   var d = document.createElement("div"); d.id = "voc-eb";
   d.style.cssText = "position:fixed;inset:0;z-index:9999;background:#fff;display:flex;flex-direction:column";
   d.innerHTML = '<div class="voc-head" style="display:flex;align-items:center;gap:8px;padding:10px 12px;background:#14264a;color:#fff;font-weight:800;font-size:15px"><span style="flex:1;min-width:0;word-break:keep-all">' + esc(t) + '</span><a href="' + esc(src) + '" target="_blank" rel="noopener" style="color:#fff;font-size:13px;text-decoration:underline"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 4h7v7m0-7L10 14M9 5H4v15h15v-5"/></svg>새 창</a><button id="voc-eb-x" style="border:0;background:#fff;color:#1D4E89;border-radius:10px;padding:7px 12px;font-weight:900">✕ 닫기</button></div><iframe title="VOCA 교재" src="' + esc(src) + '" style="flex:1;width:100%;border:0" allow="autoplay"></iframe>';
@@ -39,7 +39,7 @@ function vocView(p) {
   if (a[0] === "t" && a[1]) { vtypView(+a[1]); return; }
   if (a[0] === "eb") {
     render(vocTop("📖 VOCA 교재 전자책", "__ex") +
-      '<div class="card hero"><span class="kicker">MAKE TOEIC · VOCA 교재</span><h1>📖 VOCA 교재 전자책</h1><p>해설강의에서 설명한 내용을 회차별로 정리한 교재예요. 영어 버튼이나 노란 표시를 누르면 <b>토익 성우 목소리</b>로 들을 수 있어요. <b>가입한 학생은 평생 무료</b>예요.</p></div>' +
+      '<div class="card hero"><span class="kicker">MAKE TOEIC · VOCA 교재</span><h1>📖 VOCA 교재 전자책</h1><p>해설강의에서 설명한 내용을 회차별로 정리한 교재예요. 회차를 누르면 원본 PDF가 열려요. 성우 음성 · 단어에서 영어 버튼이나 노란 표시를 누르면 <b>토익 성우 목소리</b>로 들을 수 있어요. <b>가입한 학생은 평생 무료</b>예요.</p></div>' +
       '<a class="row" href="' + esc(vocBase() + "MAKE_TOEIC_VOCA_교재.pdf") + '" target="_blank" rel="noopener" style="border:1.5px dashed #172844;text-decoration:none;color:inherit"><span class="pill" style="background:#172844;color:#fff">PDF</span><span class="t"><b>📁 VOCA 교재 PDF 받기</b><small>1~30회 전체 · 인쇄용 2단</small></span>›</a>' +
       L.map(function (x) { return '<button class="row" data-voceb="' + x.n + '"><span class="pill" style="background:#1D4E89;color:#fff">' + x.n + '회</span><span class="t"><b>📖 ' + esc(x.t) + '</b><small>단어 ' + x.w + '개 · 누르면 성우 음성</small></span>›</button>'; }).join(""));
     if (!S.vocEx) bindCommon();

@@ -59,7 +59,79 @@ button.say>i:before{content:"";width:16px;height:16px;background:currentColor;ma
 @media(max-width:560px){.wl .wr{gap:0}.card{padding:13px}.wl .wr>.wm{padding:0 0 3px}.intro{padding:13px 15px}}
 }
 </style></template>
-<p role="status">교재를 여는 중…</p>
+<style>
+body{display:flex;flex-direction:column;height:100dvh;overflow:hidden;background:#dce7f7}
+nav,footer{display:flex;justify-content:center;align-items:center;gap:6px;background:#f0f6ff;padding:7px;flex-wrap:wrap}
+button,a,select{font:700 14px system-ui;color:#1557ac;text-decoration:none;border:1px solid #dae5f6;border-radius:11px;background:linear-gradient(white,#e7f0ff);padding:8px;box-shadow:0 2px 6px #193f7415;cursor:pointer}
+button:active{transform:scale(.96)}button[aria-pressed=true]{background:linear-gradient(#2985f6,#0950bf);color:white}
+button:disabled{opacity:.45}#paper,body>iframe{flex:1;min-height:0;position:relative;overflow:auto;overscroll-behavior:contain}
+#page{display:block;margin:8px auto;box-shadow:0 3px 12px #25487926}
+#msg{text-align:center;padding:20px;font-size:14px}#msg:empty,[hidden]{display:none!important}
+footer{font-size:13px;font-weight:700}#pos{width:75px;text-align:center}nav button{flex:1;max-width:200px}nav a{font-size:13px}
+</style>
+<nav><button id="book" aria-pressed="true">PDF 교재</button><button id="listen" aria-pressed="false">성우 음성 · 단어</button><a id="original" target="_blank" rel="noopener">원본 열기</a></nav>
+<div id="paper"><div id="msg" role="status">PDF에서 회차를 찾고 있어요…</div><canvas id="page" hidden></canvas></div>
+<footer hidden><button id="prev">이전</button><select id="pos" aria-label="교재 쪽"></select><button id="next">다음</button><button id="zoom" aria-label="확대 비율">100%</button><button id="fit">맞춤</button></footer>
+<script>
+(async()=>{
+const $=id=>document.getElementById(id), lesson=Number(new URLSearchParams(location.search).get('lesson'));
+if(!(lesson>=1&&lesson<=30&&Number.isInteger(lesson)))return;
+const url='https://pub-461f2400791f4f4ea5c7a14ea96c96cf.r2.dev/voca30/MAKE_TOEIC_VOCA_교재.pdf';
+const msg=$('msg'),box=$('paper'),foot=document.querySelector('footer'),canvas=$('page');
+let doc,current=1,zoom=1,fit=true,serial=0,task,ready=false;
+$('original').href=url;
+function mode(pdf){
+ box.hidden=!pdf;foot.hidden=!pdf||!ready;
+ $('book').setAttribute('aria-pressed',String(pdf));$('listen').setAttribute('aria-pressed',String(!pdf));
+ const frame=document.querySelector('body>iframe');if(frame)frame.hidden=pdf;
+ if(pdf&&ready)draw();
+}
+$('book').onclick=()=>mode(true);$('listen').onclick=()=>mode(false);
+function fail(){msg.textContent='PDF를 불러오지 못했어요. 원본 열기 또는 성우 음성 · 단어를 이용해 주세요.'}
+async function draw(){
+ const id=++serial;if(task)task.cancel();
+ if(box.hidden)return;
+ try{
+ const p=await doc.getPage(current);if(id!==serial)return;
+ const v=p.getViewport({scale:1}),w=Math.max(100,Math.min(box.clientWidth-12,fit?(box.clientHeight-16)*v.width/v.height:1100)*zoom);
+ const vp=p.getViewport({scale:Math.min(3000,w*Math.max(2,devicePixelRatio))/v.width});
+ canvas.width=vp.width;canvas.height=vp.height;canvas.style.width=w+'px';canvas.hidden=false;
+ $('prev').disabled=current===1;$('next').disabled=current===doc.numPages;$('pos').value=current;
+ $('zoom').textContent=fit?'확대':Math.round(100*zoom)+'%';
+ $('original').href=url+'#page='+current;
+ task=p.render({canvasContext:canvas.getContext('2d'),viewport:vp});await task.promise;
+ }catch(e){if(id===serial)fail()}
+}
+function go(n){current=Math.max(1,Math.min(doc.numPages,n));box.scrollTo(0,0);draw()}
+$('prev').onclick=()=>go(current-1);$('next').onclick=()=>go(current+1);$('pos').onchange=e=>go(+e.target.value);
+$('zoom').onclick=()=>{zoom=fit||zoom>=3?1:zoom+.5;fit=false;draw()};
+$('fit').onclick=()=>{fit=true;zoom=1;go(current)};
+window.addEventListener('resize',()=>{if(ready)draw()});
+try{
+ const cdn='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/';
+ const pdf=await import(cdn+'pdf.min.mjs');pdf.GlobalWorkerOptions.workerSrc=cdn+'pdf.worker.min.mjs';
+ doc=await pdf.getDocument({url,isEvalSupported:false,disableRange:true}).promise;
+ const key='voc-pages:'+doc.fingerprints[0];let starts={};
+ try{starts=JSON.parse(localStorage.getItem(key)||'{}')}catch{}
+ async function scan(i){
+ const p=await doc.getPage(i),t=await p.getTextContent();
+ const h=t.items.slice(0,24).map(x=>x.str).join('').replace(/\s/g,'');
+ const m=h.match(/MAKETOEICVOCA(\d{1,2})회/i);
+ if(m)starts[+m[1]]=i;
+ }
+ if(!starts[lesson]){
+ for(let i=4;i<=doc.numPages&&!starts[lesson];i+=6){
+ await Promise.all(Array.from({length:Math.min(6,doc.numPages-i+1)},(_,j)=>scan(i+j)));
+ }
+ try{localStorage.setItem(key,JSON.stringify(starts))}catch{}
+ }
+ msg.textContent=starts[lesson]?'':'회차를 찾지 못해 목차를 열었어요.';
+ for(let i=1;i<=doc.numPages;i++)$('pos').add(new Option(i+'쪽',i));
+ ready=true;foot.hidden=box.hidden;go(starts[lesson]||2);
+}catch(e){fail()}
+})();
+</script>
+<p role="status" hidden>교재를 여는 중…</p>
 <script>
 (async function(){
   const lesson=Number(new URLSearchParams(location.search).get('lesson'));
@@ -80,7 +152,7 @@ button.say>i:before{content:"";width:16px;height:16px;background:currentColor;ma
     frame.removeAttribute('sandbox');
     frame.src=src;
   }
-  status.replaceWith(frame);
+  frame.hidden=!document.getElementById('paper').hidden;status.replaceWith(frame);
 })();
 </script>
 </html>
