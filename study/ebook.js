@@ -736,7 +736,7 @@ function ebAltShow(pop, word, g) {
     if (!rest.length) return;
     var box = document.createElement("div"); box.className = "eb-alt";
     box.innerHTML = `<div class="h">이 문장에서는 <b>${esc(g[0])}</b></div><div class="eb-alt-title">다른 쓰임</div>` + rest.map(function (r, i) { return `<div class="r"><span class="n">${i + 2}</span><span class="p">${esc(r[0])}</span><span class="m">${esc(r[1])}</span></div>`; }).join("");
-    var mn = pop.querySelector(":scope > .mn") || pop.querySelector(".mn"); if (mn) { mn.insertAdjacentHTML("afterbegin", '<span class="eb-no1">1</span>'); (pop.querySelector(".eb-expansion,.eb-role-note") || mn).after(box); } else pop.appendChild(box);
+    var mn = pop.querySelector(":scope > .mn") || pop.querySelector(".mn"); if (mn) { mn.insertAdjacentHTML("afterbegin", '<span class="eb-no1">1</span>'); (pop.querySelector(".eb-expansion") || pop.querySelector(".eb-use") || pop.querySelector(".eb-role-note") || mn).after(box); } else pop.appendChild(box);
     if (pop.style.transform) ebPopFollow(pop);
   });
 }
@@ -1364,6 +1364,10 @@ function ebDraw(m, d) {
     var ing=/ing$/.test(t), pp=/과거분사|형용사\(pp|관계대명사 축약/.test(p) || /ed$/.test(t);
     if (!ing && !pp) return "";
     var prev=close(j) ? lower(j-1) : "", c=conj.test(prev) ? prev : "";
+    // 문장 분석 용법(d.u)이 있으면 그 기준으로: 진행형·수동태·완료·동명사는 축약 복원을 하지 않는다
+    var uc=String(d.u && d.u[j] || "").split("|")[0];
+    if (/^(ing_be|pp_be|pp_hv|ger_|pp_caus|past|v5p)/.test(uc) && !/축약|분사구문/.test(p) && !conj.test(prev)) return "";
+    if (/^(ing_adv|pp_adv)$/.test(uc) && prev && !c) return "";
     var context=W.slice(Math.max(0,j-1),j+9).map(function(z){return z[6];}).join(" ").toLowerCase();
     // Reviewed clauses where the PDF text layer skips articles, blanks or punctuation.
     if (t==="left" && /items left in the building/.test(context)) return box(rel,"Any personal items "+bold("that are")+" left in the building that are not ______ within one week will be discarded.","left는 leave의 과거분사로, 앞의 items를 꾸며요.");
@@ -1503,9 +1507,9 @@ function ebDraw(m, d) {
     // 감정동사
     if (!g[4] && EMO.test(w0)) L.push("감정동사 ing / ed — 꾸며 주는 대상이 <b>사물이면 ing, 사람이면 ed</b>");
     // 명사 앞 ing/ed (명사 바로 앞)
-    else if (!expanded && !cw && isPart(ix) && !(c5 >= 0) && !(pj >= 0) && isN(P(ix + 1)) && !(P(ix - 1) && /^(동사|조동사)/.test(P(ix - 1)[0]) && /^(is|are|was|were|be|been|being|am|has|have|had)$/.test(wd(ix - 1))) && (/^(현재분사|과거분사|형용사)/.test(g[0]))) L.push("명사 바로 앞 ing / ed — <b>자동사면 ing, 아니면 pp</b> (자동사 예: remain · expire · exist · exit · last · occur · surround · act)");
+    else if (!/^(ing_adv|pp_adv|ing_post|pp_post|ger_|ing_be|pp_be|pp_hv|past)/.test(String(d.u && d.u[ix] || "")) && !expanded && !cw && isPart(ix) && !(c5 >= 0) && !(pj >= 0) && isN(P(ix + 1)) && !(P(ix - 1) && /^(동사|조동사)/.test(P(ix - 1)[0]) && /^(is|are|was|were|be|been|being|am|has|have|had)$/.test(wd(ix - 1))) && (/^(현재분사|과거분사|형용사)/.test(g[0]))) L.push("명사 바로 앞 ing / ed — <b>자동사면 ing, 아니면 pp</b> (자동사 예: remain · expire · exist · exit · last · occur · surround · act)");
     // 명사 뒤 ing / pp (관계대명사 생략)
-    else if (!expanded && !cw && isPart(ix) && /^(현재분사|과거분사)/.test(g[0]) && isN(P(ix - 1)) && !endP(ix - 1) && !(pj >= 0) && !(c5 >= 0)) {
+    else if (!/^(ing_adv|pp_adv|ger_|ing_be|pp_be|pp_hv|past)/.test(String(d.u && d.u[ix] || "")) && !expanded && !cw && isPart(ix) && /^(현재분사|과거분사)/.test(g[0]) && isN(P(ix - 1)) && !endP(ix - 1) && !(pj >= 0) && !(c5 >= 0)) {
       if (/ing$/.test(w0)) L.push("명사 뒤 ing = 관계대명사 생략 — 명사 + (관계사) + 동사에서 관계사가 앞 명사를 반복해서 생략되고, 관계사가 있었다는 표시로 동사를 ing로 바꾼 것");
       else L.push("명사 뒤 pp = 관계대명사 생략 — 명사 + (관계사 + be동사) + pp에서 pp는 형용사, 형용사가 단독으로 쓰이는 형식은 2형식뿐이라 의미 없는 be동사도 함께 생략 (being pp → being 생략)");
     }
@@ -1633,9 +1637,12 @@ function ebDraw(m, d) {
       if (roleInfo.role==="동사의 목적어") roleNote='<div class="eb-role-note">동사 <b>'+governing+'</b>의 목적어</div>';
       if (roleInfo.role==="전치사의 목적어") roleNote='<div class="eb-role-note">전치사 <b>'+governing+'</b>의 목적어</div>';
     }
+    var useTx = window.ebUse && !(roleInfo && /^n_/.test(String(d.u && d.u[tapped] || ""))) ? window.ebUse(d, tapped) : "";
+    var useRow = useTx ? `<div class="rl eb-use"><b>용법</b> ${useTx}</div>` : "";
     pop.innerHTML = `<button class="x" aria-label="닫기">×</button>` + groupInfo +
       (CK ? `<div class="eb-ck"><div><span class="wd">${esc(ckT)}</span><span class="ps">${esc(CK.lab)}</span>${PNK ? roleTag : ""}</div>${CK.mn ? `<div class="mn">${esc(CK.mn)}</div>` : ""}</div>` : "") +
-      (PNK ? roleNote + ebRules((PNK.ix.filter(function (j) { return ROLE[j]; })[0] || PNK.ix[PNK.ix.length - 1]), ["고유명사", "", "", "", 0]) : g ? `<div><span class="wd">${esc(g[4] ? g[3] : word)}</span><span class="ps">${esc(g[0])}</span>${roleTag}${g[2] ? `<span class="bs">원형 ${esc(g[2])}</span>` : ""}</div><div class="mn">${esc(meaning)}</div>${roleNote}${expansion}${ebRules(+el.dataset.i, g, expansion)}` : `<div><span class="wd">${esc(word)}</span></div>`) +
+      (CK && !PNK && window.ebMore ? window.ebMore(d, tapped, CK).map(function (c) { return `<div class="eb-ck"><div><span class="wd" style="font-size:.92em">${esc(c[3] || c[0].map(function (j) { return String(W[j][6] || "").replace(/^[^A-Za-z0-9']+|[^A-Za-z0-9']+$/g, ""); }).join(" "))}</span><span class="ps">${esc(c[1])}</span></div>${c[2] ? `<div class="mn">${esc(c[2])}</div>` : ""}</div>`; }).join("") : "") +
+      (PNK ? roleNote + ebRules((PNK.ix.filter(function (j) { return ROLE[j]; })[0] || PNK.ix[PNK.ix.length - 1]), ["고유명사", "", "", "", 0]) : g ? `<div><span class="wd">${esc(g[4] ? g[3] : word)}</span><span class="ps">${esc(g[0])}</span>${roleTag}${g[2] ? `<span class="bs">원형 ${esc(g[2])}</span>` : ""}</div><div class="mn">${esc(meaning)}</div>${roleNote}${useRow}${expansion}${ebRules(+el.dataset.i, g, expansion)}` : `<div><span class="wd">${esc(word)}</span></div>`) +
       `<div class="pl">${a ? `<button data-p="1">▶ 이 문장 다시 듣기</button><button class="g" data-p="0">■ 멈춤</button>` : ((g || word) ? `<button class="nv" data-nv="1">🔊 발음 듣기</button>` : "")}${g || (CK && CK.sv) ? `<button class="g sv" data-sv="1">☆ 단어장 저장</button>` : ""}</div>`;
     app.appendChild(pop); ebPopFollow(pop); ebPopDrag(pop);
     if (g && !g[4] && !PNK) ebAltShow(pop, word, g);
