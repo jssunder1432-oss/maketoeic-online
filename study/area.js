@@ -113,7 +113,7 @@ function fullGroups(ser) {
 function fullSecs(ser, g) { return S.catalog.sections.filter(function (s) { return s.area === "LC" && s.group === g && seasonOf([s]) === ser; }); }
 function viewFullList() {
   var ser = curSer(), gs = fullGroups(ser);
-  render(topbar("실전 모의고사 전체 풀기") + `<div class="card hero"><span class="kicker">SERIES ${ser} · LC 실전 모의고사</span><h1>🎯 회차 전체 풀기</h1><p>한 회차의 PART 1~4를 실제 시험처럼 처음부터 끝까지 한 번에 풀어요. 음성이 끝나면 자동으로 다음 문제로 넘어가요.</p></div>` +
+  render(topbar("실전 모의고사 전체 풀기") + `<div class="card hero"><span class="kicker">SERIES ${ser} · LC 실전 모의고사</span><h1>🎯 회차 전체 풀기</h1><p>한 회차의 PART 1~4를 실제 시험처럼 처음부터 끝까지 한 번에 풀어요. 실전 듣기에서는 음원이 이어지고 PDF 쪽은 직접 넘겨요.</p></div>` +
     (gs.length ? gs.map(function (g) {
       var secs = fullSecs(ser, g), tt = 0, dd = 0; secs.forEach(function (s) { var t = secStats(s); tt += t.total; dd += t.done; });
       var sv = exGet("full:" + ser + ":" + g);
@@ -143,8 +143,8 @@ function viewFull(ser, g) {
     var F = { id: id, ser: ser, g: g, secs: secs, list: list, pages: pages, i: 0, ans: {} };
     render(topbar(g + " 전체") + `<div class="card hero"><span class="kicker">SERIES ${ser} · 실전 모의고사</span><h1>${esc(g)} 전체 풀기</h1>
       <p>${Object.keys(parts).map(function (pp) { return "PART " + pp + " " + parts[pp] + "문항"; }).join(" · ")} · 총 ${list.length}문항</p></div>
-      <div class="card" style="font-size:14px;line-height:1.7">· 실제 시험처럼 음성이 끝나고 몇 초 뒤 <b>자동으로 다음 문제</b>로 넘어가요. (PART 1·2: 5초, PART 3·4: 문제당 8초)<br>· 남은 시간은 문제 위에 초로 보여요. <b>잠시 멈춤</b>과 <b>다음 문제</b> 버튼도 있어요.<br>· 다 풀면 PART별 점수가 나오고, 틀린 문제 해설을 바로 볼 수 있어요.<br>· 중간에 나가도 푼 곳까지 저장돼요.</div>
-      <div style="display:grid;gap:8px">${sv.ans ? `<button class="btn" id="fu-cont">이어서 풀기 (${(sv.i || 0) + 1}번째 화면부터)</button><button class="btn ghost" id="fu-new">처음부터 다시 풀기</button>` : `<button class="btn" id="fu-new">시작하기</button>`}</div>`);
+      <div class="card" style="font-size:14px;line-height:1.7">· <b>실전 전체 듣기</b>를 누르면 PDF 문제지가 열리고 음원이 이어져요. 문제지에 직접 답을 표시하고 쪽은 직접 넘겨 주세요.<br>· <b>문항별 풀기</b>에서는 한 문제씩 자동으로 넘어가며 잠시 멈추거나 다음 문제로 이동할 수 있어요.<br>· 다 풀면 PART별 점수가 나오고, 틀린 문제 해설을 바로 볼 수 있어요.<br>· 중간에 나가도 푼 곳까지 저장돼요.</div>
+      <div style="display:grid;gap:8px">${sv.ans ? `<button class="btn" id="fu-cont">이어서 풀기 (${(sv.i || 0) + 1}번째 화면부터)</button><button class="btn ghost" id="fu-new">처음부터 다시 풀기</button>` : `<button class="btn" id="fu-new">문항별 풀기 시작하기</button>`}</div>`);
     bindCommon();
     var c = document.getElementById("fu-cont"); if (c) c.onclick = function () { F.ans = sv.ans || {}; F.i = Math.min(sv.i || 0, pages.length - 1); fullPage(F); };
     document.getElementById("fu-new").onclick = function () { exSet(id, null); F.ans = {}; F.i = 0; fullPage(F); };

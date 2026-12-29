@@ -80,6 +80,6 @@ window.MKST_PATCHES = (window.MKST_PATCHES || []).concat([
   ["function fullPage(F) {\n", EXAM + "\nfunction fullPage(F) {\n"],
   ["    document.getElementById(\"fu-new\").onclick = function () { exSet(id, null); F.ans = {}; F.i = 0; fullPage(F); };\n",
    "    document.getElementById(\"fu-new\").onclick = function () { exSet(id, null); F.ans = {}; F.i = 0; fullPage(F); };\n" +
-   "    (function () { var nb = document.getElementById(\"fu-new\"), bx = document.createElement(\"button\"); bx.className = \"btn navy\"; bx.innerHTML = \"🎧 실제 시험처럼 한 번에 듣기 <small style=\\\"display:block;font-weight:600;opacity:.85;font-size:12px\\\">PART 1~4 음성이 멈추지 않고 끝까지 · 답안지에 마킹</small>\"; nb.parentNode.insertBefore(bx, nb.parentNode.firstChild); bx.onclick = function () { exSet(id, null); examRun(F); }; })();\n"]
+   "    (function () { var nb = document.getElementById(\"fu-new\"), bx = document.createElement(\"button\"); bx.className = \"btn navy\"; bx.style.cssText = \"display:grid;gap:4px;width:100%;padding:14px 8px;line-height:1.4;text-align:center\"; bx.innerHTML = \"<span>실전 전체 듣기 · PDF 전자책</span><small style=\\\"display:block;font-weight:600;opacity:.85;font-size:12px\\\">PART 1~4 연속 재생 · 직접 답 표시 · 수동 넘김</small>\"; nb.parentNode.insertBefore(bx, nb.parentNode.firstChild); bx.onclick = function () { stopPlay(); go(\"#/bk/\" + F.ser + \"/\" + encodeURIComponent(F.g) + \"/listen\"); }; })();\n"]
 ]);
 })();
