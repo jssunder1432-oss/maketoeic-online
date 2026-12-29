@@ -141,12 +141,18 @@ function fxTap(el, e) {
   ebHide(); document.querySelectorAll(".mkst .fxr .on,.mkst .fxr .ck").forEach(function (x) { x.classList.remove("on"); x.classList.remove("ck"); });
   el.classList.add("on");
   var p = el.dataset.p || "", m = el.dataset.m || "", b = el.dataset.b || "", L = X.F.L || [], extra = [];
-  var ph = el.closest(".gph"), phT = ph ? ph.textContent.replace(/^[^A-Za-z0-9$%']+|[,.;:?!"')]+$/g, "") : "";
+  // 이름(업체명·제품명·인명 등)은 여러 단어라도 한 덩어리로 (2026-12-29) — x.pn = [[처음, 끝, F.N 순번]…]
+  var NM = (X.pn || []).filter(function (q) { return ti >= q[0] && ti <= q[1]; })[0] || null, NV = NM ? (X.F.N || [])[NM[2]] : null;
+  if (NV) {
+    word = []; for (var ni = NM[0]; ni <= NM[1]; ni++) { var ne = root.querySelector('[data-ti="' + ni + '"]'); if (ne) { ne.classList.add("on"); word.push(ne.textContent.trim()); } }
+    word = word.join(" ").replace(/^[^A-Za-z0-9$]+|[^A-Za-z0-9.]+$/g, "").replace(/([^.A-Z][a-z]{2,}|\s\w{3,})\.$/, "$1"); p = NV[0]; m = NV[1]; b = "";
+  }
+  var ph = NV ? null : el.closest(".gph"), phT = ph ? ph.textContent.replace(/^[^A-Za-z0-9$%']+|[,.;:?!"')]+$/g, "") : "";
   if (ph) { ph.classList.add("on"); if (p || m) extra.push("· <b>" + esc(word) + "</b> " + esc(p) + " " + esc(m) + (b ? " (원형 " + esc(b) + ")" : "")); }
   var BL = {}, hide = root.dataset.bl && !fxGraded(root);
   if (hide) root.querySelectorAll(".gx").forEach(function (g) { if (/_{3,}|-{4,}|-{2,}\d{3}/.test(g.textContent) || g.querySelector("span")) BL[g.dataset.ti] = 1; });
   function hasBl(L2) { return hide && L2.some(function (i) { return BL[i]; }); }
-  (X.ck || []).forEach(function (c) { if (c[0].indexOf(ti) < 0 || hasBl(c[0])) return; var ws = c[0].map(function (i) { var t = root.querySelector('[data-ti="' + i + '"]'); if (t) t.classList.add("ck"); return t ? fxWord(t) : ""; }).join(" "); extra.push("🧩 <b>" + esc(L[c[1]] || "") + "</b> · " + esc(ws)); });
+  (NV ? [] : X.ck || []).forEach(function (c) { if (c[0].indexOf(ti) < 0 || hasBl(c[0])) return; var ws = c[0].map(function (i) { var t = root.querySelector('[data-ti="' + i + '"]'); if (t) t.classList.add("ck"); return t ? fxWord(t) : ""; }).join(" "); extra.push("🧩 <b>" + esc(L[c[1]] || "") + "</b> · " + esc(ws)); });
   (X.rd || []).forEach(function (r) { if (r[0] === ti && !hasBl([ti])) extra.push("🔗 <b>" + esc((L[r[1]] || "").split(" — ")[0]) + "</b> — " + esc((L[r[1]] || "").split(" — ").slice(1).join(" — "))); });
   var sk = fxSentOf(X, ti); if (sk >= 0 && X.sv[sk][1].some(function (cl) { return cl[4] && cl[1].indexOf(ti) >= 0; })) extra.push("📢 <b>명령문</b> — 주어(You)가 생략되고 동사원형으로 시작하는 문장");
   var pop = document.createElement("div"); pop.className = "eb-pop";
@@ -156,7 +162,7 @@ function fxTap(el, e) {
 
     '<div class="pl">' + (au ? '<button data-fp="1">▶ 이 문장 듣기</button><button class="g" data-fp="0">■ 멈춤</button>' : (typeof ebSayWord === "function" && /[A-Za-z]/.test(ph ? phT : word) ? '<button class="nv" data-nv="1">🔊 발음 듣기</button>' : "")) + (m || ph ? '<button class="g sv" data-sv="1">☆ 단어장 저장</button>' : "") + "</div>";
   (document.querySelector(".mkst") || document.body).appendChild(pop); if (typeof ebPopFollow === "function") ebPopFollow(pop); if (typeof ebPopDrag === "function") ebPopDrag(pop);
-  if (p && m && !ph) ebAltShow(pop, word, [p, m, b]);
+  if (p && m && !ph && !NV) ebAltShow(pop, word, [p, m, b]);
   var vw = ph ? { w: phT, ps: "표현", mn: ph.dataset.pm, bs: "", b: "학습실", p: (Q && Q.sec ? Q.sec.title : "문제") } : m ? { w: b && /^(동사|과거분사|현재분사|동명사)/.test(p) ? b : word, ps: p, mn: m, bs: b, b: "학습실", p: (Q && Q.sec ? Q.sec.title : "문제") } : null;
   var svb = pop.querySelector("[data-sv]");
   function svDraw() { var on = ebVocHas(vw); svb.classList.toggle("on", on); svb.textContent = on ? "★ 저장됨 (단어장)" : "☆ 단어장 저장"; }
