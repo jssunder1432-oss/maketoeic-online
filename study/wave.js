@@ -255,8 +255,18 @@ function scan() {
 // 3) 교재(전자책) 예문 음원: 화면 아래에 음파 (예문을 누르면 그 음원이 보여요)
 // 사용자가 직접 재생할 때만 연다. 자동 반복, 정지, 구간 이동에는 개입하지 않는다.
 document.addEventListener("click", function (e) {
-  var play = e.target.closest && e.target.closest("#eb-tall, .mkst button[data-tk], #eb-xall");
-  if (!play || play.disabled || play.matches("[data-tk].on")) return;
+  if (!e.target.closest) return;
+  if (e.target.closest("#eb-ov .eb-w")) {
+    // 단어 뜻만 열었을 때는 음파를 펼치지 않는다. 실제로 새 구간을 재생했는지 확인한다.
+    var before = window.MKST_EBSEG;
+    setTimeout(function () {
+      var panel = document.getElementById("mkw-eb");
+      if (panel && panel.revealWave && window.MKST_EBSEG && window.MKST_EBSEG !== before) panel.revealWave();
+    }, 0);
+    return;
+  }
+  var play = e.target.closest('#eb-tall, .mkst button[data-tk], #eb-xall, .mkst .eb-ft[data-k], .eb-pop button[data-p="1"]');
+  if (!play || play.disabled || play.matches("[data-tk].on, .eb-ft.on")) return;
   var panel = document.getElementById("mkw-eb");
   if (panel && panel.revealWave) panel.revealWave();
 }, true);
