@@ -79,6 +79,102 @@ footer{font-size:13px;font-weight:700}#pos{width:75px;text-align:center}nav butt
 <div id="paper"><div id="msg" role="status">PDF에서 회차를 찾고 있어요…</div><div id="stage"><canvas id="page" hidden></canvas><div id="targets"></div></div></div><div id="cue" role="status"></div>
 <footer hidden><button id="prev">이전</button><select id="pos" aria-label="교재 쪽"></select><button id="next">다음</button><button id="zoom" aria-label="확대 비율">100%</button><button id="fit">맞춤</button></footer>
 <script>
+function mountVocaWave(audio,closeVoice,manual){
+ const panel=document.createElement('div');
+ panel.id='vw-panel';panel.hidden=true;
+ panel.innerHTML=`<style>
+ #vw-panel{position:fixed;box-sizing:border-box;width:min(530px,calc(100% - 14px));bottom:var(--vw-bottom,10px);left:50%;transform:translateX(-50%);border:1px solid #d0def5;border-radius:19px;background:linear-gradient(155deg,#fff,#edf5ff);padding:8px 10px;color:#112e56;box-shadow:0 6px 26px #13376538,inset 0 1px white;font:600 13px/1.3 system-ui;z-index:10000;max-height:calc(100% - 12px);overflow:auto}
+ #vw-panel[hidden],#vw-panel [hidden]{display:none!important}
+ #vw-panel .vh,#vw-panel .vc,#vw-panel .vm{display:flex;align-items:center;gap:6px}
+ #vw-panel .vh{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+ #vw-panel .vh:before{content:"";width:14px;flex:none;height:16px;background:radial-gradient(#7290b1 1.4px,transparent 1.6px) 0 0/5px 5px}
+ #vw-panel strong{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+ #vw-panel button{cursor:pointer;white-space:nowrap;min-height:32px;border-radius:11px;border:1px solid #d6e3f5;padding:5px 8px;font:750 13px system-ui;background:linear-gradient(white,#e6f0ff);color:#1255a7;box-shadow:0 2px 4px #163f750d;touch-action:manipulation}
+ #vw-panel button:active{transform:scale(.95)}
+ #vw-panel .vc button{flex:1;min-height:36px;padding:4px 2px;min-width:0}
+ #vw-panel .vc button[aria-pressed=true],#vw-panel .vc .play{color:#fff;background:linear-gradient(150deg,#2989fc,#0848bc);border-color:#185dca}
+ #vw-panel canvas{display:block;width:100%;height:clamp(42px,8vh,78px);margin-top:5px;cursor:crosshair;touch-action:none;background:#e4effe;border-radius:10px}
+ #vw-panel .vm{font-size:11px;color:#3d5b82;justify-content:space-between;margin:5px 0;font-variant-numeric:tabular-nums}
+ #vw-panel .vm output{font-weight:700;color:#1057af}
+ @media(max-width:410px){#vw-panel .vc{gap:3px}#vw-panel .vc button{font-size:11px}#vw-panel{padding:6px}}
+ </style>
+ <div class="vh"><strong></strong><button class="fold" aria-expanded="true">접기</button><button class="close" aria-label="음파 닫기">✕</button></div>
+ <div class="vb"><canvas width="1100" height="148" tabindex="0" role="slider" aria-label="발음 음파 재생 위치" aria-valuemin="0" aria-valuemax="100"></canvas>
+ <div class="vm"><output></output><span></span></div>
+ <div class="vc"><button class="back" aria-label="0.5초 뒤로">−0.5초</button><button class="play">재생</button><button class="fwd" aria-label="0.5초 앞으로">+0.5초</button><button class="speed">1배</button><button class="repeat" aria-pressed="false">반복</button><button class="range" aria-pressed="false">구간 설정</button></div></div>`;
+ document.body.append(panel);
+ const find=q=>panel.querySelector(q),cv=find('canvas'),ctx=cv.getContext('2d'),bar=find('.vh'),body=find('.vb'),fold=find('.fold'),range=find('.range'),rep=find('.repeat'),play=find('.play'),cache=new Map();
+ let peaks=null,job=0,ac,raf,step=0,a=0,b=1,drag=null,loop=false,speed=1,request,failed=false;
+ const clamp=(v,lo=0,hi=1)=>Math.min(hi,Math.max(lo,v)),duration=()=>Number.isFinite(audio.duration)?audio.duration:0;
+ function paint(){
+   cancelAnimationFrame(raf);if(panel.hidden)return;
+   const d=duration();
+   if(loop&&d&&!audio.paused&&audio.currentTime>=b*d)audio.currentTime=a*d;
+   const pos=d?clamp(audio.currentTime/d):0;
+   play.textContent=audio.paused?'재생':'일시정지';
+   cv.setAttribute('aria-valuenow',Math.round(pos*100));
+   find('.vm span').textContent=audio.currentTime.toFixed(2)+' / '+d.toFixed(2)+'초';
+   find('output').textContent=failed?'음파 로드 실패':!peaks?'음파 불러오는 중…':step===1?'시작점을 누르세요':step===2?'끝점을 누르세요':loop?(a*d).toFixed(2)+' – '+(b*d).toFixed(2)+'초 반복':rep.getAttribute('aria-pressed')==='true'?'전체 반복 중':'음파를 눌러 이동';
+   ctx.clearRect(0,0,1100,148);
+   if(step===2||loop){ctx.fillStyle='#2a84fa26';ctx.fillRect(a*1100,0,(b-a)*1100,148)}
+   if(peaks)peaks.forEach((v,i)=>{let h=Math.max(2,136*v);ctx.fillStyle=i/275<pos?'#105dc4':'#86a9d7';ctx.fillRect(i*4,74-h/2,3,h)});
+   ctx.fillStyle='#0b2b58';ctx.fillRect(pos*1096,0,4,148);
+   if(step===2||loop){ctx.fillStyle='#0063ed';ctx.fillRect(a*1094,0,6,148);if(loop)ctx.fillRect(b*1094,0,6,148)}
+   if(!audio.paused)raf=requestAnimationFrame(paint);
+ }
+ function reset(){a=0;b=1;step=0;loop=false;audio.loop=false;rep.setAttribute('aria-pressed','false');range.setAttribute('aria-pressed','false');range.textContent='구간 설정'}
+ function hide(){++job;request?.abort();cancelAnimationFrame(raf);panel.hidden=true;reset()}
+ function place(x,y){
+  Object.assign(panel.style,{transform:'none',bottom:'auto',left:clamp(x,5,innerWidth-panel.offsetWidth-5)+'px',top:clamp(y,5,innerHeight-panel.offsetHeight-5)+'px'});
+ }
+ function adjust(){if(!panel.hidden&&panel.style.top)place(panel.offsetLeft,panel.offsetTop)}
+ addEventListener('resize',adjust);
+ bar.onpointerdown=e=>{if(e.target.closest('button'))return;const r=panel.getBoundingClientRect();drag=[e.clientX-r.left,e.clientY-r.top];bar.setPointerCapture(e.pointerId)};
+ bar.onpointermove=e=>{if(drag)place(e.clientX-drag[0],e.clientY-drag[1])};
+ bar.onpointerup=bar.onpointercancel=()=>{drag=null};
+ fold.onclick=()=>{body.hidden=!body.hidden;fold.textContent=body.hidden?'펼치기':'접기';fold.setAttribute('aria-expanded',String(!body.hidden));adjust()};
+ find('.close').onclick=()=>{hide();audio.pause();closeVoice()};
+ function start(){audio.playbackRate=speed;audio.play().catch(()=>{});paint()}
+ function seek(t){if(!duration())return;audio.currentTime=clamp(t,loop?a*duration():0,(loop?b:1)*duration());paint()}
+ play.onclick=()=>{if(step)reset();if(!audio.paused)audio.pause();else{if(audio.ended||audio.currentTime>=b*duration())seek(a*duration());start()}paint()};
+ find('.back').onclick=()=>seek(audio.currentTime-.5);
+ find('.fwd').onclick=()=>seek(audio.currentTime+.5);
+ find('.speed').onclick=e=>{speed=({1:.75,.75:.5,.5:1.25,1.25:1})[speed];audio.playbackRate=speed;e.currentTarget.textContent=speed+'배'};
+ rep.onclick=()=>{manual();const enabled=!audio.loop;reset();audio.loop=enabled;rep.setAttribute('aria-pressed',String(enabled));if(enabled){seek(0);start()}paint()};
+ range.onclick=()=>{manual();const on=step||loop;reset();if(!on){audio.pause();step=1;range.textContent='취소';range.setAttribute('aria-pressed','true')}paint()};
+ let handle='';
+ function point(e){const r=cv.getBoundingClientRect();return clamp((e.clientX-r.left)/r.width)}
+ cv.onpointerdown=e=>{
+   if(!duration())return;
+   const t=point(e);
+   if(step===1){a=Math.min(.98,t);step=2;paint();return}
+   if(step===2){b=Math.max(t,a);a=Math.min(t,a);b=Math.max(b,a+.02);loop=true;step=0;range.textContent='구간 해제';seek(a*duration());start();return}
+   if(loop&&Math.min(Math.abs(t-a),Math.abs(t-b))<.045){handle=Math.abs(t-a)<Math.abs(t-b)?'a':'b';cv.setPointerCapture(e.pointerId);return}
+   seek(t*duration());start()
+ };
+ cv.onpointermove=e=>{if(!handle)return;if(handle==='a')a=Math.min(point(e),b-.02);else b=Math.max(point(e),a+.02);paint()};
+ cv.onpointerup=cv.onpointercancel=()=>{if(handle){handle='';seek(a*duration());start()}};
+ cv.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();seek(audio.currentTime+(e.key==='ArrowLeft'?-.1:.1))}};
+ ['playing','pause','seeked','loadedmetadata'].forEach(k=>audio.addEventListener(k,paint));
+ audio.addEventListener('ended',()=>{if(loop&&!panel.hidden){seek(a*duration());start()}paint()});
+ async function show(label,url){
+   hide();const id=job;panel.hidden=false;find('strong').textContent='음파 · '+label;adjust();audio.playbackRate=speed;
+   peaks=cache.get(url);failed=false;paint();if(peaks)return;
+   try{
+    request=new AbortController();
+    const res=await fetch(url,{signal:request.signal});if(!res.ok)throw Error();
+    const buf=await res.arrayBuffer();if(job!==id)return;
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    const pcm=await ac.decodeAudioData(buf);if(job!==id)return;
+    const raw=pcm.getChannelData(0),bins=new Float32Array(275);
+    for(let i=0;i<raw.length;i++){const j=Math.floor(275*i/raw.length);bins[j]=Math.max(bins[j],Math.abs(raw[i]))}
+    const max=Math.max(.0001,...bins);peaks=bins.map(v=>v/max);cache.set(url,peaks);if(cache.size>60)cache.delete(cache.keys().next().value);
+   }catch(e){if(job!==id)return;failed=true}
+   paint()
+ }
+ return {show,hide,looping:()=>loop};
+}
+
 (async()=>{
 const $=id=>document.getElementById(id), lesson=Number(new URLSearchParams(location.search).get('lesson'));
 if(!(lesson>=1&&lesson<=30&&Number.isInteger(lesson)))return;
@@ -87,10 +183,13 @@ const msg=$('msg'),box=$('paper'),foot=document.querySelector('footer'),canvas=$
 let doc,current=1,zoom=1,fit=true,serial=0,task,ready=false;
 $('original').href=url;
 
+document.body.style.setProperty('--vw-bottom','84px');
 const layer=$('targets'),stage=$('stage'),cue=$('cue'),sounds=new Map(),speaker=new Audio();
 let active=null,starts={},scanPage,scanned=3;
 const words=s=>s.normalize('NFKC').toLowerCase().replace(/[’‘]/g,"'").match(/[a-z0-9]+(?:['-][a-z0-9]+)*/g)||[];
+const voiceWave=mountVocaWave(speaker,()=>{stopVoice();hint()},()=>{});
 function stopVoice(){
+ voiceWave.hide();
  speaker.pause();speaker.onended=speaker.onerror=speaker.onplaying=null;
  if(active)active.classList.remove('speaking');
  active=null;
@@ -101,9 +200,9 @@ function pronounce(b,label,url){
  if(same){hint();return}
  active=b;b.classList.add('speaking');
  cue.textContent=label+' · 준비 중';
- speaker.src=url;
- speaker.onplaying=()=>{cue.textContent=label+' · 재생 중'};
- speaker.onended=()=>{stopVoice();cue.textContent=label+' · 다시 들으려면 누르세요'};
+ speaker.src=url;voiceWave.show(label,url);
+ speaker.onplaying=()=>{active=b;b.classList.add('speaking');cue.textContent=label+' · 재생 중'};
+ speaker.onended=()=>{if(voiceWave.looping())return;b.classList.remove('speaking');active=null;cue.textContent=label+' · 다시 들으려면 누르세요'};
  const failed=()=>{if(active===b){stopVoice();cue.textContent='음원을 재생하지 못했어요. 다시 눌러 주세요.'}};
  speaker.onerror=failed;speaker.play().catch(failed);
 }
@@ -221,7 +320,7 @@ function mode(pdf){
  stopVoice();cue.hidden=!pdf;
  box.hidden=!pdf;foot.hidden=!pdf||!ready;
  $('book').setAttribute('aria-pressed',String(pdf));$('listen').setAttribute('aria-pressed',String(!pdf));
- const frame=document.querySelector('body>iframe');if(frame)frame.hidden=pdf;
+ const frame=document.querySelector('body>iframe');if(frame){if(pdf)frame.contentWindow.postMessage('voca-stop','*');frame.hidden=pdf;}
  if(pdf&&ready)draw();
 }
 $('book').onclick=()=>mode(true);$('listen').onclick=()=>mode(false);
@@ -289,7 +388,18 @@ try{
     const html=await response.text();
     if(!/<\/head>/i.test(html))throw Error();
     frame.setAttribute('sandbox','allow-scripts allow-modals');
-    frame.srcdoc=html.replace(/(<button class="playall"[^>]*>)▶/g,'$1<svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4Q6 2 8 3L21 11Q23 12 21 13L8 21Q6 22 6 20Z"/></svg>').replace(/<\/head>/i,()=>'<base href="'+src+'">'+document.querySelector('#layout').innerHTML+'</head>');
+    const enhanced=html.replace('function play(id,el){',()=>mountVocaWave.toString()+'\n'+`
+      let nextTimer;
+      function clearQueue(){clearTimeout(nextTimer);q=[]}
+      function stopAll(){clearQueue();au.pause();if(cur)cur.classList.remove('on')}
+      const voiceWave=mountVocaWave(au,stopAll,clearQueue);
+      window.addEventListener('message',e=>{if(e.source===parent&&e.data==='voca-stop'){voiceWave.hide();stopAll()}});
+      au.addEventListener('playing',()=>{if(cur)cur.classList.add('on')});
+      function play(id,el){clearTimeout(nextTimer);
+      `).replace('au.src=A[id];','au.src=A[id];voiceWave.show(el.firstChild.textContent.trim(),A[id]);')
+      .replace('au.onended=()=>{','au.onended=()=>{if(voiceWave.looping())return;')
+      .replace('setTimeout(()=>play(e.dataset.a,e),350)','nextTimer=setTimeout(()=>play(e.dataset.a,e),350)');
+    frame.srcdoc=enhanced.replace(/(<button class="playall"[^>]*>)▶/g,'$1<svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4Q6 2 8 3L21 11Q23 12 21 13L8 21Q6 22 6 20Z"/></svg>').replace(/<\/head>/i,()=>'<base href="'+src+'">'+document.querySelector('#layout').innerHTML+'</head>');
   }catch(e){
     frame.removeAttribute('sandbox');
     frame.src=src;
