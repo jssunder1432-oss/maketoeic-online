@@ -4,7 +4,7 @@
 (function () {
 function T(f) { var s = f.toString(); return s.slice(s.indexOf("/*") + 2, s.lastIndexOf("*/")); }
 var FN = T(function () {/*// 교재 노트 화면 — study/booknote.js
-var GB_BOOKS = { b1: 1, b2: 1, b3: 1, r1: 1, r2: 1, r3: 1 }, GB = { tool: "hand", redo: [], panel: "", last: 0, dir: 0 };
+var GB_BOOKS = { b1: 1, b2: 1, b3: 1, r1: 1, r2: 1, r3: 1, bb: 1 }, GB = { tool: "hand", redo: [], panel: "", last: 0, dir: 0 };
 var GB_COL = { pen: ["#1F2A44", "#E0322B", "#1F5FD6", "#0E9F6E"], pencil: ["#4A4A4A", "#E0322B", "#1F5FD6", "#8A5A2B"], hl: ["#FFE14D", "#8BE38B", "#FF9AD5", "#7FD3FF"], text: ["#E0322B", "#1F2A44", "#1F5FD6", "#0E9F6E"] };
 var GB_I = {
   pencil: '<path d="M4 20l1.500-5L16.500 4l3.500 3.500L9 18.500zM14 6.500l3.500 3.500M5.500 15l3.500 3.500"/>', text: '<path d="M5 7V4.500h14V7M12 4.500v15M9 19.500h6"/>', cam: '<path d="M4 8h3.500L9 5.500h6L16.500 8H20v11H4z"/><circle cx="12" cy="13" r="3.500"/>',
