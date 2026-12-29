@@ -861,7 +861,10 @@ var EBC_HV = { have: 1, has: 1, had: 1, having: 1, "'ve": 1, "'d": 1 };
 var EBC_MD = { will: 1, would: 1, can: 1, could: 1, may: 1, might: 1, must: 1, shall: 1, should: 1, "'ll": 1 };
 var EBC_ADV = { not: 1, never: 1, also: 1, already: 1, just: 1, still: 1, recently: 1, always: 1, often: 1, currently: 1, now: 1, soon: 1, yet: 1, ever: 1, newly: 1, "n't": 1 };
 // 쪽 데이터에 미리 넣어 둔 묶음 d.c = [[단어 순번…], 이름, 뜻, (표시 글자)] — 기초 RC 입문 (2026-12-23)
+// 이름(고유명사) 묶음 d.pn = [[단어 순번…], 종류(업체명·제품명·프로그램명·인명…), 설명, 표시 글자] — 여러 단어라도 한 이름으로 (2026-12-29)
 function ebPhrase(d, i) {
+  var N = d.pn || [];
+  for (var q = 0; q < N.length; q++) if (N[q][0].indexOf(i) >= 0) return { ix: N[q][0], lab: N[q][1], mn: N[q][2], tx: N[q][3], dc: 1, pn: 1, sv: 1 };
   var L = d.c || [];
   for (var k = 0; k < L.length; k++) if (L[k][0].indexOf(i) >= 0) return { ix: L[k][0], lab: L[k][1], mn: L[k][2], tx: L[k][3] || "", dc: 1, sv: !!L[k][2] && /^(표현|명사 표현|복합명사|전치사|부사절)/.test(L[k][1]) };
   return null;
@@ -1283,7 +1286,8 @@ function ebDraw(m, d) {
     else if (svOn !== "all" && svOn >= 0) { svOn = -1; ebSvDraw(); }
     ebHide();
     el.classList.add("on");
-    if (g && g[4]) ov.querySelectorAll(".eb-w").forEach(function (x) { var y = W[+x.dataset.i]; if (y[4] === w[4]) x.classList.add("on"); });
+    var PNK = null; try { PNK = ebPhrase(d, +el.dataset.i); if (PNK && !PNK.pn) PNK = null; } catch (_) { PNK = null; }
+    if (!PNK && g && g[4]) ov.querySelectorAll(".eb-w").forEach(function (x) { var y = W[+x.dataset.i]; if (y[4] === w[4]) x.classList.add("on"); });
     if (a) { var gi = (d.aq && d.aq[w[5]]) || [w[5]]; ov.querySelectorAll(".eb-w").forEach(function (x) { if (gi.indexOf(W[+x.dataset.i][5]) >= 0 && !x.classList.contains("on")) x.classList.add("play"); }); }
     var word = w[6] || (g && g[3]) || "";
     var CK = null; try { CK = ebPhrase(d, +el.dataset.i); if (!CK && !(g && g[4])) CK = ebChunk(W, G, +el.dataset.i); } catch (_) { CK = null; }
@@ -1296,10 +1300,10 @@ function ebDraw(m, d) {
     var pop = document.createElement("div"); pop.className = "eb-pop";
     pop.innerHTML = `<button class="x" aria-label="닫기">×</button>` +
       (CK ? `<div class="eb-ck"><div><span class="wd">${esc(ckT)}</span><span class="ps">${esc(CK.lab)}</span></div>${CK.mn ? `<div class="mn">${esc(CK.mn)}</div>` : ""}</div>` : "") +
-      (g ? `<div><span class="wd">${esc(g[4] ? g[3] : word)}</span><span class="ps">${esc(g[0])}</span>${g[2] ? `<span class="bs">원형 ${esc(g[2])}</span>` : ""}</div><div class="mn">${esc(g[1])}</div>${ebRules(+el.dataset.i, g)}` : `<div><span class="wd">${esc(word)}</span></div>`) +
+      (PNK ? ebRules((PNK.ix.filter(function (j) { return ROLE[j]; })[0] || PNK.ix[PNK.ix.length - 1]), ["고유명사", "", "", "", 0]) : g ? `<div><span class="wd">${esc(g[4] ? g[3] : word)}</span><span class="ps">${esc(g[0])}</span>${g[2] ? `<span class="bs">원형 ${esc(g[2])}</span>` : ""}</div><div class="mn">${esc(g[1])}</div>${ebRules(+el.dataset.i, g)}` : `<div><span class="wd">${esc(word)}</span></div>`) +
       `<div class="pl">${a ? `<button data-p="1">▶ 이 문장 다시 듣기</button><button class="g" data-p="0">■ 멈춤</button>` : ((g || word) ? `<button class="nv" data-nv="1">🔊 발음 듣기</button>` : "")}${g || (CK && CK.sv) ? `<button class="g sv" data-sv="1">☆ 단어장 저장</button>` : ""}</div>`;
     app.appendChild(pop); ebPopFollow(pop); ebPopDrag(pop);
-    if (g && !g[4]) ebAltShow(pop, word, g);
+    if (g && !g[4] && !PNK) ebAltShow(pop, word, g);
     var vw = CK && CK.sv ? { w: ckT, ps: CK.lab, mn: CK.mn, bs: "", b: (EB.cur || {}).nm || "", p: (EB.cur || {}).n || 0 } : g ? { w: g[4] ? (/^(동사\(|5형식)/.test(g[0]) ? g[3] : (g[2] || g[3])) : (w[6] || g[3]), ps: g[0], mn: g[1], bs: g[2] || "", b: (EB.cur || {}).nm || "", p: (EB.cur || {}).n || 0 } : null;
     var svb = pop.querySelector("[data-sv]");
     function svDraw() { var on = ebVocHas(vw); svb.classList.toggle("on", on); svb.textContent = on ? "★ 저장됨 (단어장)" : "☆ 단어장 저장"; }
