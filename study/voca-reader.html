@@ -31,6 +31,33 @@ p{padding:1rem}iframe{position:fixed;inset:0;width:100%;height:100%;border:none}
     header h1 {font-size:18px}
   }
 }
+@media screen{
+:root{--blue:linear-gradient(145deg,#308dff,#1164e0 52%,#0743b7);--lift:inset 0 1px 1px white,0 5px 14px #21488214}
+body{background:linear-gradient(145deg,#f4f9ff,#dae7fa) fixed;color:#142c50;letter-spacing:-.02em}
+header{position:relative;background:transparent;color:#112d53;max-width:760px;margin:auto;padding:20px 16px 0}
+header .t1{color:#1260c6;letter-spacing:.06em;font-size:11px}
+header h1{font-size:clamp(21px,5vw,26px);font-weight:850}
+main{padding:12px 14px 32px}
+.intro,.card{background:linear-gradient(130deg,#fff,#f3f8ff);border:1px solid #fff;border-radius:19px;box-shadow:var(--lift);padding:16px;margin-bottom:14px}
+.intro{background:#e4efff;color:#26486f;font-size:14px;line-height:1.72;box-shadow:inset 0 0 0 1px #c8def8}
+h2{color:#112d53;font-size:20px}h2 small{display:block;margin:0;color:#536c8a;font-weight:500}
+.playall,.no,.lb2{background:var(--blue);box-shadow:inset 0 1px 2px #ffffff99,0 4px 10px #135bcc36}
+.playall{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:45px;border-radius:14px;font-size:15px;margin:12px 0 16px;transition:transform .12s}
+.playall svg{width:19px;height:19px}
+.wl{gap:10px}
+.wl .wr{gap:4px 14px;background:linear-gradient(130deg,#fff,#eaf2ff);border:1px solid #dae6f7;border-radius:15px;box-shadow:0 3px 7px #284b8110;padding:9px 12px}
+.wl .wr>.wm{padding:0;color:#435a78;font-size:14px}
+button.say{background:linear-gradient(135deg,#fff,#e6f0ff);border:1px solid #d6e5f8;border-radius:13px;color:#123964;box-shadow:var(--lift);font-weight:750;font-family:inherit}
+.wl button.say{background:transparent;padding:0;border:0;min-height:40px;font-size:18px;box-shadow:none}
+button.say>i{display:inline-flex;align-items:center;gap:5px;background:#deebff!important;color:#105abe!important;border-radius:10px;padding:6px 8px;font-weight:750}
+button.say>i:before{content:"";width:16px;height:16px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8M19 5q7 7 0 14'/%3E%3C/svg%3E") center/contain no-repeat}
+.wl .wr:has(.say.on),.wl .wr:active,button.say.on,button.say:active{background:var(--blue);color:white}
+.wl .wr:has(.on) :is(.wm,.say),.wl .wr:active :is(.wm,.say){color:white;background:transparent}
+.playall:active,.wl .wr:active{transform:scale(.98)}
+.eh{border-bottom:1px solid #d7e4f7;padding-bottom:11px}.hw,.lb{color:#124fae}
+.bd,.pt,.ex{border:1px solid #d5e4f9;border-radius:13px;background:#ebf3ff;padding:12px}.ex{background:white}.pt{color:#173f76}.lb2{border-radius:7px}
+@media(max-width:560px){.wl .wr{gap:0}.card{padding:13px}.wl .wr>.wm{padding:0 0 3px}.intro{padding:13px 15px}}
+}
 </style></template>
 <p role="status">교재를 여는 중…</p>
 <script>
@@ -48,7 +75,7 @@ p{padding:1rem}iframe{position:fixed;inset:0;width:100%;height:100%;border:none}
     const html=await response.text();
     if(!/<\/head>/i.test(html))throw Error();
     frame.setAttribute('sandbox','allow-scripts allow-modals');
-    frame.srcdoc=html.replace(/<\/head>/i,()=>'<base href="'+src+'">'+document.querySelector('#layout').innerHTML+'</head>');
+    frame.srcdoc=html.replace(/(<button class="playall"[^>]*>)▶/g,'$1<svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4Q6 2 8 3L21 11Q23 12 21 13L8 21Q6 22 6 20Z"/></svg>').replace(/<\/head>/i,()=>'<base href="'+src+'">'+document.querySelector('#layout').innerHTML+'</head>');
   }catch(e){
     frame.removeAttribute('sandbox');
     frame.src=src;

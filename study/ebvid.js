@@ -46,7 +46,7 @@ function viewEbVid(ser) {
       G.forEach(function (G1) { G1.c.sort(function (a, b) { return (C[a].g ? 0 : 1) - (C[b].g ? 0 : 1) || a - b; }); });
       return G.map(function (G1) {
         var one = G1.c.length === 1;
-        return `<details class="ebv-cat" style="border:1.5px solid #172844;border-radius:14px;background:#fff;margin:0 0 10px;overflow:hidden"><summary style="list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:15px 16px;font-weight:900;font-size:16px;color:#172844"><span style="flex:1">📁 ${esc(G1.g)}</span><small style="color:#5B6573;font-weight:700">${G1.n}개</small><span class="ebv-ar" style="color:#E95721">▼</span></summary><div style="display:grid;gap:6px;padding:0 10px 12px">` +
+        return `<details class="ebv-cat" style="border:1.5px solid #172844;border-radius:14px;background:#fff;margin:0 0 10px;overflow:hidden"><summary style="list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:15px 16px;font-weight:900;font-size:16px;color:#172844"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8"><path d="M2 7V5a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7zM2 10h20"/></svg><span style="flex:1">${esc(G1.g)}</span><small style="color:#5B6573;font-weight:700">${G1.n}개</small><span class="ebv-ar" aria-hidden="true"></span></summary><div style="display:grid;gap:6px;padding:0 10px 12px">` +
           G1.c.map(function (ci) { var nm = C[ci].nm || C[ci].c.replace(/^LC PART 3·4 /, "").replace(/^RC PART 5 문법 /, "").replace(/^RC PART 5 기출문법 /, "기출문법 ").replace(/^RC PART 5 기출어휘 /, "기출어휘 "); return (one ? "" : `<div class="grp" style="margin:8px 2px 2px">${esc(nm)}</div>`) + L.map(function (l, i) {
         if (l.ci !== ci) return "";
         var t = `<b>${ebvNm(l)}</b>`;
@@ -58,18 +58,18 @@ function viewEbVid(ser) {
     `<div style="display:grid;gap:8px;margin-top:12px"><button class="btn ghost" data-go="#/eb">교재 전자책으로</button></div>`);
   bindCommon();
   var v = app.querySelector("#ebv-v"), now = app.querySelector("#ebv-now");
-  function mark() { app.querySelectorAll("[data-ebv]").forEach(function (b) { var on = +b.dataset.ebv === cur; b.style.borderColor = on ? "#F26B1D" : ""; b.style.background = on ? "#FFF4EC" : ""; b.querySelector(".pill").className = "pill " + (on ? "o" : "n"); }); }
+  function mark() { app.querySelectorAll("[data-ebv]").forEach(function (b) { var on = +b.dataset.ebv === cur; b.setAttribute("aria-current",String(on)); b.style.borderColor = on ? "#F26B1D" : ""; b.style.background = on ? "#FFF4EC" : ""; b.querySelector(".pill").className = "pill " + (on ? "o" : "n"); }); }
   function pick(i, play) {
     cur = i; mark(); var l = L[i]; ls("ebv:" + ser, String(i));
-    now.innerHTML = `${play ? "▶" : "◻"} <b>${ebvNm(l)}</b> ${play ? "재생 중" : "— ▶를 누르면 재생돼요"}`;
+    now.innerHTML = `<b>${ebvNm(l)}</b> ${play ? "재생 중" : "· 재생 버튼을 눌러 주세요"}`;
     v.src = ebvSrc(ser, l);
     if (play) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () { }); }
   }
   v.addEventListener("ended", function () { var nx = cur + 1; while (nx < L.length && !L[nx].d) nx++; if (cur >= 0 && nx < L.length) pick(nx, true); else if (cur >= 0) now.innerHTML = "✓ 영상을 다 봤어요."; });
-  v.addEventListener("play", function () { if (cur >= 0) now.innerHTML = `▶ <b>${ebvNm(L[cur])}</b> 재생 중`; });
+  v.addEventListener("play", function () { if (cur >= 0) now.innerHTML = `<b>${ebvNm(L[cur])}</b> 재생 중`; });
   v.addEventListener("error", function () { if (cur >= 0) now.innerHTML = "영상을 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요."; });
   app.querySelectorAll("[data-ebv]").forEach(function (b) { b.onclick = function () { pick(+b.dataset.ebv, true); window.scrollTo({ top: 0, behavior: "smooth" }); }; });
-  app.querySelectorAll("details.ebv-cat").forEach(function (d) { var a = d.querySelector(".ebv-ar"); d.addEventListener("toggle", function () { a.textContent = d.open ? "▲" : "▼"; }); });
+
   var last = +(ls("ebv:" + ser) || -1), first = L[last] && L[last].d ? last : L.findIndex(function (l) { return l.d; });
   if (first >= 0) { pick(first, false); }
 }

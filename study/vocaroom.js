@@ -21,10 +21,10 @@ function vocTop(t, back) {
 }
 function vocEb(n, t) {
   var old = document.getElementById("voc-eb"); if (old) old.remove();
-  var src = "/study/voca-reader.html?v=202612191820&lesson=" + n;
+  var src = "/study/voca-reader.html?v=202612291839-voca&lesson=" + n;
   var d = document.createElement("div"); d.id = "voc-eb";
   d.style.cssText = "position:fixed;inset:0;z-index:9999;background:#fff;display:flex;flex-direction:column";
-  d.innerHTML = '<div style="display:flex;align-items:center;gap:8px;padding:10px 12px;background:#14264a;color:#fff;font-weight:800;font-size:15px"><span style="flex:1;min-width:0;word-break:keep-all">' + esc(t) + '</span><a href="' + esc(src) + '" target="_blank" rel="noopener" style="color:#fff;font-size:13px;text-decoration:underline">새 창</a><button id="voc-eb-x" style="border:0;background:#fff;color:#1D4E89;border-radius:10px;padding:7px 12px;font-weight:900">✕ 닫기</button></div><iframe title="VOCA 교재" src="' + esc(src) + '" style="flex:1;width:100%;border:0" allow="autoplay"></iframe>';
+  d.innerHTML = '<div class="voc-head" style="display:flex;align-items:center;gap:8px;padding:10px 12px;background:#14264a;color:#fff;font-weight:800;font-size:15px"><span style="flex:1;min-width:0;word-break:keep-all">' + esc(t) + '</span><a href="' + esc(src) + '" target="_blank" rel="noopener" style="color:#fff;font-size:13px;text-decoration:underline"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 4h7v7m0-7L10 14M9 5H4v15h15v-5"/></svg>새 창</a><button id="voc-eb-x" style="border:0;background:#fff;color:#1D4E89;border-radius:10px;padding:7px 12px;font-weight:900">✕ 닫기</button></div><iframe title="VOCA 교재" src="' + esc(src) + '" style="flex:1;width:100%;border:0" allow="autoplay"></iframe>';
   (document.querySelector(".mkst") || document.body).appendChild(d);
   if (window.MKST_VOCA30_ON && vocL().some(function(x){return +x.n===+n;})) {
     var folder=ebvFolder();
