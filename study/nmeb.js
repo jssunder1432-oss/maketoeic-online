@@ -234,7 +234,7 @@ function viewBook(ser, g) {
           b.onclick=function(){if(ans[x.key]===j)delete ans[x.key];else ans[x.key]=j;exSet(sid,{ans:ans});sync()};
           b.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();b.click()}};
         }
-        function turn(k,auto){
+        function turn(k){
           stop();pi=k;nav.value=k;listen.textContent='듣기';sounds.innerHTML='';
           find('.prev').disabled=!k;find('.next').disabled=k===prints.length-1;
           var pg=prints[k].cloneNode(true);pg.className='paper';stage.replaceChildren(pg);
@@ -250,7 +250,7 @@ function viewBook(ser, g) {
           });
           pg.querySelectorAll('[data-omr]').forEach(function(el){var x=byNo.get(+el.dataset.omr);el.querySelectorAll('span').forEach(function(b,j){option(b,x,j)})});
           sounds.parentElement.style.display=idx<0&&sounds.length?'flex':'none';if(idx<0)answers.replaceChildren();
-          main.scrollTo(0,0);size();sync();
+          main.scrollTo(0,0);size();if(idx>=0)focusItem(seq[idx]);else sync();
         }
         var run=find('.run'),endRun=find('.endRun'),clock=find('.clock'),answers=find('.quick'),seq=[],idx=-1,player=new Audio(),timer=0,left=0,paused=false,panel=null,showWave=false,needRetry=false;
         prints.forEach(function(pg,k){
@@ -259,12 +259,12 @@ function viewBook(ser, g) {
             seq.push({k:k,x:x,rows:x.set?list.filter(function(y){return y.set===x.set}):[x],src:x.set?x.set.audio:x.q.audio});
           });
         });
-        function textOf(item){return 'PART '+item.x.part+' · '+item.x.n+(item.rows.length>1?'–'+item.rows[item.rows.length-1].n:'')+'번'}
+        function textOf(item){return 'PART '+item.x.part+' · '+item.x.n+(item.rows.length>1?'–'+item.rows[item.rows.length-1].n:'')+'번 · '+(item.k+1)+'쪽'}
         function focusItem(item){
           if(!item)return;
           var target=stage.querySelector('[data-question="'+item.x.n+'"]');
           stage.querySelectorAll('.focus').forEach(function(t){t.classList.remove('focus')});
-          if(target){target.classList.add('focus');target.scrollIntoView({block:'nearest',inline:'nearest'})}
+          if(target){target.classList.add('focus')}
           answers.replaceChildren();
           item.rows.forEach(function(x){
             var row=document.createElement('div'),num=document.createElement('b');num.textContent=x.n+'번';row.append(num);
@@ -303,7 +303,7 @@ function viewBook(ser, g) {
           clearInterval(timer);timer=0;left=0;needRetry=false;
           if(!preview.isConnected||i>=seq.length){idle();clock.textContent='전체 듣기 완료 · 답안을 확인하고 채점하세요';return}
           idx=i;var item=seq[i];
-          if(pi!==item.k)turn(item.k,true);
+          
           sounds.value=item.x.n;listen.parentElement.style.display='none';endRun.hidden=false;find('.wave').hidden=false;
           focusItem(item);setPause(false);
           if(panel)panel.hide();
