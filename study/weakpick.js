@@ -10,8 +10,9 @@ var FN = T(function () {/*// 유형별 강화 추가문제 — study/weakpick.js
 var WP_IDX = null, WP_SEC = {}, ON_SIG = {}, WP_AN = {};
 function wpIdx() {
   if (WP_IDX) return Promise.resolve(WP_IDX);
-  return fetch("/study/gx5idx.json?v=" + (window.MKST_BUILD || ""), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; }).then(function (a) {
-    var by = {}; (a || []).forEach(function (r) { (by[r[1]] = by[r[1]] || []).push(r[0]); }); WP_IDX = by; return by;
+  function get(u) { return fetch(u + "?v=" + (window.MKST_BUILD || ""), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; }); }
+  return Promise.all([get("/study/gx5idx.json"), get("/study/gb/idx.json")]).then(function (z) {
+    var a = z[0].concat(z[1]), by = {}; (a || []).forEach(function (r) { (by[r[1]] = by[r[1]] || []).push(r[0]); }); WP_IDX = by; return by;
   });
 }
 function wpSecLoad(id) {
@@ -31,6 +32,19 @@ function wpLoadKeys(keys, part) {
     return keys.map(function (k) { return M[k]; }).filter(Boolean);
   });
 }
+// PART 6·7: 기초 변형 문제은행(gb) — 기출의 지문 종류·출제 포인트를 쉬운 문장으로 새로 쓴 문제 (2026-12-29)
+var WP_T67 = { 6: ["문법", "어휘", "접속부사", "문장 고르기"], 7: ["주제·목적", "세부 사항", "사실 확인", "NOT 문제", "추론", "의도 파악", "문장 삽입", "동의어"] };
+function wpCanon(part, t) {
+  t = String(t || ""); var k;
+  if (part === 6) k = /접속부사/.test(t) ? "접속부사" : /문장/.test(t) ? "문장 고르기" : /어휘/.test(t) ? "어휘" : "문법";
+  else k = /문장 (삽입|위치)/.test(t) ? "문장 삽입" : /동의어/.test(t) ? "동의어" : /의도/.test(t) ? "의도 파악" : /NOT/i.test(t) ? "NOT 문제" : /추론|암시|공통점/.test(t) ? "추론" : /사실/.test(t) ? "사실 확인" : /주제|목적/.test(t) ? "주제·목적" : "세부 사항";
+  return "PART " + part + " · " + k;
+}
+// 같은 지문의 문제는 이어서 나오게
+function wpGroup(L) {
+  var g = {}, o = []; L.forEach(function (x) { var k = x.key.replace(/-[^-]*$/, ""); if (!g[k]) { g[k] = []; o.push(k); } g[k].push(x); });
+  return o.reduce(function (a, k) { return a.concat(g[k].sort(function (x, y) { return (x.q.no || 0) - (y.q.no || 0); })); }, []);
+}
 function wpSub(x) {
   if (!window.MKWPC) return x.type || "";
   try { return MKWPC.classify(x.q || {}, x.type).s; } catch (e) { return x.type || ""; }
@@ -39,7 +53,8 @@ function wpSub(x) {
 function wpAnalyze(part, wrongTypes) {
   var list = (ON_PL[part] || []).filter(function (x) { return !x.ok; }), by = {}, tot = 0;
   if (part === 5 && list.length) list.forEach(function (x) { var s = wpSub(x); if (!s) return; (by[s] = by[s] || []).push(x); tot++; });
-  else Object.keys(wrongTypes || {}).forEach(function (t) { by[t] = new Array(wrongTypes[t]); tot += wrongTypes[t]; });
+  else if (list.length) list.forEach(function (x) { var s = wpCanon(part, x.type || (x.q && x.q.qtype)); (by[s] = by[s] || []).push(x); tot++; });
+  else Object.keys(wrongTypes || {}).forEach(function (t) { var s = wpCanon(part, t); by[s] = (by[s] || []).concat(new Array(wrongTypes[t]).fill(null)); tot += wrongTypes[t]; });
   var subs = Object.keys(by).sort(function (a, b) { return by[b].length - by[a].length; }), want = {}, sum = 0;
   subs.forEach(function (s) { want[s] = Math.max(3, Math.round(ON_N * by[s].length / Math.max(1, tot))); sum += want[s]; });
   while (sum > ON_N && subs.length) { var big = subs.slice().sort(function (a, b) { return want[b] - want[a]; })[0]; if (want[big] <= 3) break; want[big]--; sum--; }
@@ -57,7 +72,14 @@ function onSetLoad(part) {
   return wpLoadKeys(keys, part).then(function (out) { return out.length ? out : null; });
 }
 function onPickNew(part, wrongTypes) {
-  if (part !== 5) return onPickNew0(part, wrongTypes);
+  if (part !== 5) {
+    var A7 = wpAnalyze(part, wrongTypes); if (!A7.subs.length) return onPickNew0(part, wrongTypes);
+    return wpFromBank(part, A7.subs.map(function (o) { return o.s; }), ON_N).then(function (out) {
+      if (!out || !out.length) return onPickNew0(part, wrongTypes);
+      if (ON_CTX) ls(onSetKey(part), JSON.stringify(out.map(function (x) { return x.key; })));
+      return out;
+    });
+  }
   var A = wpAnalyze(part, wrongTypes); if (!A.subs.length) return onPickNew0(part, wrongTypes);
   var wrong = (ON_PL[part] || []).filter(function (x) { return !x.ok; }), mine = {};
   (ON_PL[part] || []).forEach(function (x) { mine[x.key] = 1; });
@@ -109,7 +131,7 @@ function wpNum(pick) {
   var n = 0;
   return pick.map(function (x) { if (x.set) return x; n++; var y = {}; for (var k in x) y[k] = x[k]; y.q = {}; for (var j in x.q) y.q[j] = x.q[j]; y.q.no = n; y.q.label = String(n); return y; });
 }
-// PART 5: 고른 유형만 드롭박스 정기토익 기출 문제은행(gx5)에서 출제 (2026-12-29)
+// 고른 유형만 문제은행에서 출제 — PART 5는 드롭박스 정기토익 기출 문제은행(gx5)에서 출제 (2026-12-29)
 //  - 안 푼 문제 → 전에 틀린 문제 → 맞힌 문제 순, 유형마다 돌아가며 틀린 개수만큼 가중치
 function wpFromBank(part, subs, n) {
   var A = WP_AN[part], w = {}, mine = {};
@@ -125,18 +147,18 @@ function wpFromBank(part, subs, n) {
     var ord = subs.slice().sort(function (a, b) { return (w[b] || 0) - (w[a] || 0); });
     while (keys.length < n && ord.some(function (s) { return q[s].length; }))
       ord.forEach(function (s) { var k = Math.max(1, w[s] || 1); while (k-- > 0 && q[s].length && keys.length < n) keys.push(q[s].shift()); });
-    return wpLoadKeys(keys, part).then(function (out) { return shuffle(out); });
+    return wpLoadKeys(keys, part).then(function (out) { out = shuffle(out); return part === 5 ? out : wpGroup(out); });
   });
 }
 // 취약 유형 분석 화면 → 유형 고르기 → 시작
 function wpIntro(part, pick, back, start) {
-  var A = WP_AN[part] || wpAnalyze(part, null), bank = part === 5, by = null;
-  function sOf(x) { return bank ? (x.q && x.q.sub) || wpSub({ q: x.q, type: x.q && x.q.qtype }) : (x.q && x.q.qtype) || (x.set && x.set.qtype) || ""; }
+  var A = WP_AN[part] || wpAnalyze(part, null), bank = true, by = null, nmB = part === 5 ? "기출 " : "기초 ";
+  function sOf(x) { return part !== 5 ? wpCanon(part, x.q && x.q.qtype) : (x.q && x.q.sub) || wpSub({ q: x.q, type: x.q && x.q.qtype }); }
   var pc = {}; pick.forEach(function (x) { var s = sOf(x); if (s) pc[s] = (pc[s] || 0) + 1; });
   var weak = A.subs.map(function (o) { return o.s; }), on = {}, mx = Math.max.apply(null, A.subs.map(function (o) { return o.n; }).concat([1]));
   // PART 6·7은 받은 문제에 실제로 있는 유형만 고를 수 있다
   var canSel = bank || weak.some(function (s) { return pc[s]; });
-  var rest = bank && window.MKWPC ? Object.keys(MKWPC.SUB2T).filter(function (s) { return weak.indexOf(s) < 0; }) : Object.keys(pc).filter(function (s) { return weak.indexOf(s) < 0; });
+  var rest = bank && window.MKWPC ? (part === 5 ? Object.keys(MKWPC.SUB2T) : WP_T67[part].map(function (t) { return "PART " + part + " · " + t; })).filter(function (s) { return weak.indexOf(s) < 0; }) : Object.keys(pc).filter(function (s) { return weak.indexOf(s) < 0; });
   weak.forEach(function (s) { if (bank || pc[s]) on[s] = 1; });
   function nm(s) { return esc(String(s).replace(/^PART \d · /, "")); }
   function box(s) { return `<i data-wpc="${esc(s)}" aria-hidden="true" style="flex:0 0 24px;height:24px;border-radius:7px;border:2px solid #1F4E8C;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-weight:900;font-size:15px;line-height:1;color:#fff"></i>`; }
@@ -149,7 +171,7 @@ function wpIntro(part, pick, back, start) {
   var more = canSel && rest.length ? `<button type="button" class="btn ghost" id="wp-more" aria-expanded="false" style="margin-top:12px">＋ 다른 유형도 고르기</button><div id="wp-rest" style="display:none;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">` +
     rest.map(function (s) { return `<button type="button" data-wps="${esc(s)}" aria-pressed="false" style="display:flex;align-items:center;gap:8px;text-align:left;background:#fff;border:1px solid #D5DEE9;border-radius:12px;padding:10px;font:inherit;font-size:14px;color:#172844;box-shadow:none">${box(s)}<span><b>${nm(s)}</b>${bank ? `<br><small data-wpb="${esc(s)}" style="color:#33404F"></small>` : ""}</span></button>`; }).join("") + `</div>` : "";
   render(topbar("유형별 강화 추가문제") +
-    `<div class="card hero"><span class="kicker">PART ${part} · 취약 유형 분석</span><h1>틀린 ${A.tot}문제 분석 결과</h1><p>${canSel ? "풀고 싶은 유형을 눌러서 고르세요. 고른 유형의 문제만 나와요." : "틀린 문제의 유형을 나눠서, 많이 틀린 유형일수록 문제를 더 많이 넣어요."}${bank ? " 문제는 모두 2022~2026 정기토익 기출에서 뽑아요." : ""}</p></div>` +
+    `<div class="card hero"><span class="kicker">PART ${part} · 취약 유형 분석</span><h1>틀린 ${A.tot}문제 분석 결과</h1><p>${canSel ? "풀고 싶은 유형을 눌러서 고르세요. 고른 유형의 문제만 나와요." : "틀린 문제의 유형을 나눠서, 많이 틀린 유형일수록 문제를 더 많이 넣어요."}${part === 5 ? " 문제는 모두 2022~2026 정기토익 기출에서 뽑아요." : " 기출에 나온 유형을 짧고 쉬운 지문으로 바꾼 기초 문제예요."}</p></div>` +
     `<div class="card"><div style="display:flex;align-items:center;gap:8px"><b style="font-size:16px;flex:1">${canSel ? "유형 고르기" : "취약 유형"}</b>${canSel ? `<button type="button" id="wp-all" style="background:#fff;border:1px solid #1F4E8C;border-radius:10px;padding:7px 11px;font:inherit;font-size:13px;font-weight:800;color:#1F4E8C;box-shadow:none">모두 해제</button>` : ""}</div>${rows}${more}</div>` +
     `<div class="card"><b style="font-size:16px">몇 문제 풀까요?</b><p style="margin:4px 0 8px;font-size:13.5px;color:#33404F">여러 유형을 고르면 많이 틀린 유형이 더 많이 나와요.</p><div id="wp-n" role="group" aria-label="맞춤 문제 수" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px"></div></div>` +
     `<button class="btn" id="wp-go" aria-live="polite" style="padding:15px;font-size:16px">맞춤 문제 풀기 시작</button><button class="btn ghost" data-go="${back}">돌아가기</button>`);
@@ -175,7 +197,7 @@ function wpIntro(part, pick, back, start) {
   var al = document.getElementById("wp-all"); if (al) al.onclick = function () { var any = subs().length; on = {}; if (!any) weak.forEach(function (s) { if (bank || pc[s]) on[s] = 1; }); mark(); };
   var mo = document.getElementById("wp-more"); if (mo) mo.onclick = function () { var r = document.getElementById("wp-rest"), o = r.style.display === "none"; r.style.display = o ? "grid" : "none"; mo.setAttribute("aria-expanded", String(o)); mo.textContent = o ? "－ 다른 유형 접기" : "＋ 다른 유형도 고르기"; };
   mark();
-  if (bank) wpIdx().then(function (r) { by = r || {}; app.querySelectorAll("[data-wpb]").forEach(function (e) { e.textContent = "기출 " + (by[e.dataset.wpb] || []).length + "문제"; }); if (!Object.keys(by).length) { WP_IDX = null; bank = false; canSel = false; } mark(); });
+  if (bank) wpIdx().then(function (r) { by = r || {}; app.querySelectorAll("[data-wpb]").forEach(function (e) { e.textContent = nmB + (by[e.dataset.wpb] || []).length + "문제"; }); if (!Object.keys(by).length) { WP_IDX = null; bank = false; canSel = false; } mark(); });
   if (g) g.onclick = function () {
     if (busy || !sel) return;
     if (!canSel) return start(wpCut(part, pick, sel));
@@ -210,10 +232,12 @@ window.MKST_PATCHES = (window.MKST_PATCHES || []).concat([
  // 새 출제 함수 + 기존 함수는 onPickNew0으로 남겨 PART 6·7 · 부족분에 씀
  ["function onPickNew(part, wrongTypes) {\n", FN + "\n"],
  // 저장 키에 '틀린 문제 목록'을 넣어 다시 풀어 틀린 문제가 바뀌면 새로 출제
- ["function onSetKey(part) { return \"onset2:\" + (ON_SID[part] || ON_CTX) + \":\" + part; }", "function onSetKey(part) { return \"onset3:\" + (ON_SID[part] || ON_CTX) + \":\" + part + \":\" + (ON_SIG[part] || \"\"); }"],
+ ["function onSetKey(part) { return \"onset2:\" + (ON_SID[part] || ON_CTX) + \":\" + part; }", "function onSetKey(part) { return (part === 5 ? \"onset3:\" : \"onset4:\") + (ON_SID[part] || ON_CTX) + \":\" + part + \":\" + (ON_SIG[part] || \"\"); }"],
  ["function onPick(part, wrongTypes) {\n  return onSetLoad(part)", "function onPick(part, wrongTypes) {\n  ON_SIG[part] = wpSig(part, wrongTypes); wpAnalyze(part, wrongTypes);\n  return onSetLoad(part)"],
  // 분석 화면을 먼저 보여 주고 시작
  ["    mixQuiz(\"PART \" + part + \" 유형별 강화 추가문제 \" + pick.length + \"문제\", \"RC\", pick, back);", "    wpIntro(part, pick, back, function (sub) { mixQuiz(\"PART \" + part + \" 유형별 강화 추가문제 \" + sub.length + \"문제\", \"RC\", wpNum(sub), back); });"],
+ // 기초 변형 문제은행(gb6·gb7)은 사이트 파일에서 불러온다 — 오답 다시 풀기 등 다른 화면에서도 열리게 load에 붙임
+ ["function load0(key) {\n  if (S.cache[key]) return Promise.resolve(S.cache[key]);\n", "function load0(key) {\n  if (S.cache[key]) return Promise.resolve(S.cache[key]);\n  if (/^sec:gb[67]-\\d+$/.test(key)) return fetch(\"/study/gb/\" + key.slice(4) + \".json?v=\" + (window.MKST_BUILD || \"\")).then(function (r) { if (!r.ok) throw new Error(\"gb\"); return r.json(); }).then(function (d) { S.cache[key] = d; return d; });\n"],
  // 교재 전자책: 틀린 문제 내용(해설·보기)을 넘겨 세부 유형을 판정
  ["list.push({ key: \"eb:\" + id + \":\" + n + \":\" + (q.uid || q.n), ok: st.p[i] === q.a, type: q.y });", "list.push({ key: \"eb:\" + id + \":\" + n + \":\" + (q.uid || q.n), ok: st.p[i] === q.a, type: q.y, q: q });"]
 ]);
