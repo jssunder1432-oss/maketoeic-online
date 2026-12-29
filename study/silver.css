@@ -39,7 +39,7 @@ html.mint body :is(#mk-host,.mkst) .wrap :is(.row.mt-entry,.row.mi-tile,.row.mt-
 html.mint body :is(#mk-host,.mkst) .wrap :is(.row.mt-entry,.row.mi-tile,.row.mt-resource,.row.mt-resume,.ms-entry) :is(.t,b,strong){color:var(--s-ink)!important}
 html.mint body :is(#mk-host,.mkst) .wrap :is(.row.mt-entry,.row.mi-tile,.row.mt-resource,.row.mt-resume,.ms-entry) small{color:#486183!important}
 html.mint body :is(#mk-host,.mkst) .wrap .row.mt-entry.mi-current[data-pick]{background:linear-gradient(118deg,#fff,#d9eaff)!important;box-shadow:inset 4px 0 #1575fa,var(--s-key)!important}
-html.mint body :is(#mk-host,.mkst) .wrap :is(.row.mt-entry>.pill,.mt-symbol,.ms-icon,.att-count,.mt-chevron,.mi-tile>.mt-ic,.mr-number){color:#125ed4!important;background:var(--s-button)!important;box-shadow:var(--s-key)!important;border-color:#fff!important}
+html.mint body :is(#mk-host,.mkst) .wrap :is(.row.mt-entry>.pill,.mt-symbol,.ms-icon,.att-count,.mi-tile>.mt-ic,.mr-number){color:#125ed4!important;background:var(--s-button)!important;box-shadow:var(--s-key)!important;border-color:#fff!important}
 html.mint body :is(#mk-host,.mkst) .wrap :is(.row.mi-current>.pill,.att-today-icon){color:#fff!important;background:var(--s-blue)!important;box-shadow:var(--s-lit)!important}
 html.mint body :is(#mk-host,.mkst) .wrap [data-att] button.att-day {background:var(--s-button)!important;box-shadow:1px 2px 4px #47699035,inset 1px 1px 1px white!important;border-color:#e2ecfb!important}
 html.mint body :is(#mk-host,.mkst) .wrap [data-att] button.att-day.is-today{border-color:#186cf2!important;box-shadow:inset 0 0 0 1px #186cf2!important}
