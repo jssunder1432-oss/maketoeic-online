@@ -40,7 +40,7 @@ html.mint body :is(#mk-host,.mkst) .wrap :is(.row.mt-entry,.row.mi-tile,.row.mt-
 html.mint body :is(#mk-host,.mkst) .wrap :is(.row.mt-entry,.row.mi-tile,.row.mt-resource,.row.mt-resume,.ms-entry) small{color:#486183!important}
 html.mint body :is(#mk-host,.mkst) .wrap .row.mt-entry.mi-current[data-pick]{background:linear-gradient(118deg,#fff,#d9eaff)!important;box-shadow:inset 4px 0 #1575fa,var(--s-key)!important}
 html.mint body :is(#mk-host,.mkst) .wrap :is(.row.mt-entry>.pill,.mt-symbol,.ms-icon,.att-count,.mt-chevron,.mi-tile>.mt-ic,.mr-number){color:#125ed4!important;background:var(--s-button)!important;box-shadow:var(--s-key)!important;border-color:#fff!important}
-html.mint body :is(#mk-host,.mkst) .wrap :is(.row.mi-current>.pill,.att-today-icon,.mt-group.on .mt-symbol,.mt-group.on .mt-chevron){color:#fff!important;background:var(--s-blue)!important;box-shadow:var(--s-lit)!important}
+html.mint body :is(#mk-host,.mkst) .wrap :is(.row.mi-current>.pill,.att-today-icon){color:#fff!important;background:var(--s-blue)!important;box-shadow:var(--s-lit)!important}
 html.mint body :is(#mk-host,.mkst) .wrap [data-att] button.att-day {background:var(--s-button)!important;box-shadow:1px 2px 4px #47699035,inset 1px 1px 1px white!important;border-color:#e2ecfb!important}
 html.mint body :is(#mk-host,.mkst) .wrap [data-att] button.att-day.is-today{border-color:#186cf2!important;box-shadow:inset 0 0 0 1px #186cf2!important}
 html.mint body :is(#mk-host,.mkst) .wrap [data-att] button.att-day.is-today span{color:#1051bb!important}
@@ -50,7 +50,7 @@ html.mint body :is(#mk-host,.mkst) .wrap [data-att] .att-today{background:linear
 html.mint body :is(#mk-host,.mkst) .wrap [data-att] .att-today-copy :is(b,small,span){color:#14386e!important}
 html.mint body :is(#mk-host,.mkst) .wrap :is(.top,.eb-bar.mr-ready,.eb-fit-head,.eb-auds,.eb-tabs,.eb-nav){background:linear-gradient(130deg,#f7faff,#e2ecfc)!important;box-shadow:0 4px 12px #5674a529,inset 0 1px 1px white!important;border-color:#d3e2f6!important}
 html.mint body :is(#mk-host,.mkst) .wrap :is(.top .tt,.eb-auds .eb-tt){color:var(--s-ink)!important}
-html.mint body :is(#mk-host,.mkst) .wrap :is(.top .back,.btn.ghost,.mt-season button,.mt-week-toggle,.dc-tab,.dc-mode,.eb-bar button,.eb-nav button,.eb-tabs button,.eb-fit-nav button,.ql-folder .ql-toggle,.mr-zoom button,#eb-zo,#eb-zi,#eb-cap,#eb-inkb):not(.on,.sel,.active,.playing,:disabled,[aria-pressed=true],[aria-expanded=true]){
+html.mint body :is(#mk-host,.mkst) .wrap :is(.top .back,.btn.ghost,.mt-season button,.mt-week-toggle,.dc-tab,.dc-mode button,.eb-bar button,.eb-nav button,.eb-tabs button,.eb-fit-nav button,.ql-folder .ql-toggle,.mr-zoom button,#eb-zo,#eb-zi,#eb-cap,#eb-inkb):not(.on,.sel,.active,.playing,:disabled,[aria-pressed=true],[aria-expanded=true]){
  background:var(--s-button)!important;box-shadow:var(--s-key)!important;color:var(--s-accent)!important;border-color:#dbe8fa!important
 }
 html.mint body :is(#mk-host,.mkst) .wrap #eb-sel{background-color:#e1ecfb!important;color:var(--s-ink)!important;box-shadow:var(--s-press)!important}
@@ -66,7 +66,7 @@ html.mint body :is(#mk-host,.mkst) :is(button,a,select):focus-visible{outline:3p
 html.mint body :is(#mk-host,.mkst) .wrap button.row.mt-resource.mt-resume:not(.wrong,.right,.bad) {background:linear-gradient(145deg,#166ff2,#1049b2)!important;box-shadow:var(--s-lit)!important}
 html.mint body :is(#mk-host,.mkst) .wrap button.row.mt-resource.mt-resume :is(.t,b,small,.pill,svg){color:white!important}
 html.mint body :is(#mk-host,.mkst) .wrap button.row.mt-resource.mt-resume>.pill{background:#ffffff20!important;box-shadow:none!important}
-html.mint body :is(#mk-host,.mkst) .wrap .mt-group.on>.eb-grp-hd{background:linear-gradient(125deg,#f7fbff,#d6e8ff)!important}
+
 html.mint body :is(#mk-host,.mkst) .wrap :is(.mi-inline,.att-heading)>.mt-ic{color:#1465d9!important}
 @media(prefers-reduced-motion:no-preference){
  html.mint body :is(#mk-host,.mkst) .wrap :is(button.row,.att-day,.mt-week-toggle,.ql-toggle,.dc-tab,.eb-bar button,.top .back),html.mint body header.mk-top.mk-global .mk-btns a.q{transition:scale .14s ease-out,box-shadow .16s ease-out,filter .14s ease-out}
@@ -120,4 +120,50 @@ html.mint body .mkst .wrap #wp-go.btn + button.btn.ghost:active {
 }
 @media(max-width:360px){html.mint body .mkst .wrap #wp-n{gap:5px!important;grid-template-columns:repeat(4,minmax(0,1fr))!important}}
 @media(prefers-reduced-motion:reduce){html.mint body .mkst .wrap #wp-n button.btn[data-wpn]{transition:none}}
+}
+
+/* 카테고리마다 자신의 펼침 상태만 표시한다. */
+@media screen {
+html.mint:has(.mt-index) body,html.mint body .mkst:has(.mt-index),html.mint body :is(#mk-host,.mkst) .wrap:has(.mt-index){background:var(--s-bg)!important}
+html.mint body :is(#mk-host,.mkst) .wrap .mt-index .mt-book-edition{color:var(--s-accent)!important}
+html.mint body :is(#mk-host,.mkst) .wrap .mt-toc{margin-bottom:12px}
+html.mint body :is(#mk-host,.mkst) .wrap :is(.mt-group.eb-grp,.mt-bookfd,.eb-cat){border-radius:18px!important;box-shadow:var(--s-rise)!important;background:var(--s-panel)!important;border-color:#ffffffb8!important}
+html.mint body :is(#mk-host,.mkst) .wrap :is(.eb-grp-hd,.mt-bookfd-hd,.eb-cat>summary,.mt-toc button,.eb-tabs button,.seg button,.dc-mode button,.dc-tab,.ql-toggle,.mt-group .eb-sub button[data-go]){
+  background:var(--s-button)!important;color:var(--s-ink)!important;box-shadow:var(--s-key)!important;border-color:#ffffffae!important
+}
+html.mint body :is(#mk-host,.mkst) .wrap .mt-group.eb-grp .eb-grp-hd,html.mint body :is(#mk-host,.mkst) .wrap .mt-bookfd-hd{border-radius:17px!important}
+html.mint body :is(#mk-host,.mkst) .wrap .mt-toc button{padding:0 12px!important;border-radius:14px!important}
+html.mint body :is(#mk-host,.mkst) .wrap .mt-group .eb-grp-body{padding:9px!important;border-radius:0 0 17px 17px!important;margin:0!important}
+html.mint body :is(#mk-host,.mkst) .wrap .mt-group .eb-ch{border-radius:12px!important;box-shadow:none!important;background:transparent!important}
+html.mint body :is(#mk-host,.mkst) .wrap .mt-group .eb-ch+.eb-ch{margin-top:8px!important}
+html.mint body :is(#mk-host,.mkst) .wrap .mt-group .eb-ch>b.eb-fold-hd{border-radius:12px!important;padding-inline:10px!important;box-shadow:var(--s-key)!important;background:var(--s-button)!important}
+html.mint body :is(#mk-host,.mkst) .wrap .mt-group .eb-ch .eb-sub{padding:9px 3px 3px}
+html.mint body :is(#mk-host,.mkst) .wrap .mt-group .eb-ch .eb-sub button[data-go] small{color:#1553ae;background:#e3edff}
+html.mint body :is(#mk-host,.mkst) .wrap :is(.mt-group,.mt-toc,.mt-bookfd) .mt-chevron{background:transparent!important;color:#4f6687!important;box-shadow:none!important;border-radius:50%}
+html.mint body :is(#mk-host,.mkst) .wrap :is(.mt-group,.mt-toc,.mt-bookfd) [aria-expanded=true]>.mt-chevron{transform:rotate(180deg);color:white!important}
+html.mint body :is(#mk-host,.mkst) .wrap :is(.eb-grp-hd,.mt-bookfd-hd,.eb-fold-hd) :is(.mt-symbol,.mt-folder){position:relative;color:var(--s-accent)!important}
+html.mint body :is(#mk-host,.mkst) .wrap :is(.mt-group.on>.eb-grp-hd,.eb-grp-hd,.mt-bookfd-hd,.mt-toc button,.ql-toggle)[aria-expanded=true],
+html.mint body :is(#mk-host,.mkst) .wrap .eb-cat[open]>summary,
+html.mint body :is(#mk-host,.mkst) .wrap :is(.eb-tabs button,.seg button,.dc-mode button,.dc-tab):is(.on,[aria-selected=true],[aria-pressed=true]){
+  background:linear-gradient(145deg,#176ded,#1058ce 58%,#113fa7)!important;color:#fff!important;box-shadow:var(--s-lit)!important;border-color:#146aea!important
+}
+html.mint body :is(#mk-host,.mkst) .wrap :is(.eb-grp-hd,.mt-bookfd-hd)[aria-expanded=true]{border-radius:17px 17px 0 0!important}
+html.mint body :is(#mk-host,.mkst) .wrap :is(.eb-grp-hd,.mt-bookfd-hd,.ql-toggle)[aria-expanded=true] :is(b,small,.mt-copy,.mt-chevron,.mt-ic),
+html.mint body :is(#mk-host,.mkst) .wrap .eb-cat[open]>summary small,html.mint body :is(#mk-host,.mkst) .wrap .dc-tab.on .mt-ic{color:white!important}
+html.mint body :is(#mk-host,.mkst) .wrap :is(.eb-grp-hd,.mt-bookfd-hd)[aria-expanded=true]>.mt-symbol{color:white!important;background:#ffffff26!important;box-shadow:inset 0 1px 2px #ffffff77!important}
+html.mint body :is(#mk-host,.mkst) .wrap .mt-group .eb-ch>b.eb-fold-hd[aria-expanded=true]{background:linear-gradient(120deg,#d9eaff,#f8fbff)!important;color:#104da7!important;box-shadow:inset 3px 0 #1671ed,var(--s-key)!important}
+html.mint body :is(#mk-host,.mkst) .wrap .mt-group .eb-fold-hd[aria-expanded=true]>:is(.mt-folder,.mt-chevron,small){color:#1057bd!important}
+html.mint body :is(#mk-host,.mkst) .wrap :is(.eb-grp-hd,.mt-bookfd-hd,.eb-fold-hd)[aria-expanded=true]>:is(.mt-symbol,.mt-folder)::after{
+ content:"";position:absolute;right:-4px;bottom:-3px;width:16px;height:16px;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8l3 3 5-6' stroke='%230d5ed5' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;box-shadow:0 1px 4px #17448344;pointer-events:none
+}
+html.mint body :is(#mk-host,.mkst) .wrap .eb-cat>summary{border-radius:11px;padding-inline:10px;cursor:pointer}
+html.mint body :is(#mk-host,.mkst) .wrap .eb-cat>summary::marker{color:var(--s-accent)}
+html.mint body :is(#mk-host,.mkst) .wrap .eb-cat[open]>summary::marker{color:#fff}
+html.mint body :is(#mk-host,.mkst) .wrap :is(.eb-grp-hd,.mt-bookfd-hd,.eb-fold-hd,.mt-toc button,.mt-group .eb-sub button,.eb-cat>summary,.seg button,.dc-mode button,.dc-tab,.ql-toggle,.eb-tabs button):active{
+ box-shadow:var(--s-press)!important;filter:brightness(.94)!important
+}
+@media(prefers-reduced-motion:no-preference){
+ html.mint body :is(#mk-host,.mkst) .wrap :is(.eb-grp-hd,.mt-bookfd-hd,.eb-fold-hd,.mt-toc button,.eb-cat>summary,.seg button,.dc-mode button,.dc-tab,.ql-toggle,.eb-tabs button){transition:scale .14s,box-shadow .16s,filter .14s}
+ html.mint body :is(#mk-host,.mkst) .wrap :is(.eb-grp-hd,.mt-bookfd-hd,.eb-fold-hd,.mt-toc button,.eb-cat>summary,.seg button,.dc-mode button,.dc-tab,.ql-toggle,.eb-tabs button):active{scale:.985}
+}
 }
