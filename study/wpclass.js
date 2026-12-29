@@ -101,7 +101,7 @@ function byAnswer(w, ex, y) {
   if (/^to \w+$/.test(w) && !PREP[w]) return "to부정사";
   if (PRON[w]) return /sel(f|ves)$/.test(w) ? "재귀대명사" : "인칭대명사(격)";
   if (/^(those|these|anyone|everyone|someone|whoever)$/.test(w) && !isVoc) return "지시·부정대명사";
-  if (/^(who|whom|whose|which)$/.test(w)) return /명사절/.test(ex) ? "명사절 접속사" : "관계사";
+  if (/^(who|whom|whose|which)$/.test(w)) return /명사절/.test(ex) && !/관계(대명사|부사|사)/.test(ex) ? "명사절 접속사" : "관계사";
   if (/^(what|whether|whoever|whatever|whichever|whomever)$/.test(w)) return "명사절 접속사";
   if (ADV[w] && !PREP[w] && !CONJ[w] && !/^(even|so|too|still|then|later|finally|also|rather|yet|indeed|as well)$/.test(w)) return "접속부사";
   if (CONJ[w] && !PREP[w] && !COORD[w] && !REL[w] || / /.test(w) && CONJ[w]) return "부사절 접속사 vs 전치사";
@@ -117,7 +117,7 @@ function byAnswer(w, ex, y) {
 }
 function fromText(ex, y) {
   // 보기가 없는 문제(교재 전자책): 정답 단어 → 해설 첫 줄 · 전체에서 단서를 찾는다
-  ex = String(ex || ""); var f = ex.split("\n").slice(0, 3).join(" ");
+  ex = cutWrong(String(ex || "")); var f = ex.split("\n").slice(0, 3).join(" ");
   var am = ex.match(/정답\s*\(?([A-D])\)?\s*[:：]?\s*([A-Za-z][A-Za-z'’\- ]*[A-Za-z])/);
   if (am) { var bs = byAnswer(am[2], ex, y); if (bs) return bs; }
   var R = [
@@ -141,9 +141,12 @@ function fromText(ex, y) {
   var D = { "품사 자리": "명사 자리", "동사 태": "능동·수동", "동사 시제·수일치": "시제", "준동사": "분사", "대명사": "인칭대명사(격)", "관계사 · 명사절": "관계사", "전치사 vs 접속사 vs 접속부사": "부사절 접속사 vs 전치사", "비교 · 수량 · 한정사": "수량·한정사" };
   return D[y] || "명사 자리";
 }
+function cutWrong(ex) { var i = String(ex || "").search(/\n?\s*(오답( 분석)?\s*[:：\n]|오답 분석)/); return i > 40 ? ex.slice(0, i) : ex; }
 function classify(q, y) {
   q = q || {}; y = y || q.qtype || q.y || "";
-  var op = q.options || q.o || null, ex = String(q.explain || q.ex || ""), s;
+  var op = q.options || q.o || null, ex = String(q.explain || q.ex || "").replace(/^\s*유형\s*:[^\n]*\n/, ""), s;   // 맨 앞 "유형: 관계사 · 명사절" 같은 이름표는 판정에서 뺀다
+  // "오답 분석"에 나오는 용어(오답 보기 설명)는 정답 유형이 아니므로 뺀다 (2026-12-29)
+  ex = cutWrong(ex);
   if (!op || op.length < 4) { s = fromText(ex, y); return { t: SUB2T[s] || y || "품사 자리", s: s }; }
   var a = q.answer != null ? q.answer : q.a, ans = norm(op[a] || ""); CTX = q.q || "";
   var N = op.map(norm);
@@ -152,7 +155,7 @@ function classify(q, y) {
   else if (cnt(op, PRON) + cnt(op, DEMO) >= 3 && (PRON[ans] || DEMO[ans]) && !all(op, QUANT)) s = PRON[ans] ? (/sel(f|ves)$/.test(ans) ? "재귀대명사" : "인칭대명사(격)") : "지시·부정대명사";
   // 2) 관계사 · 명사절
   else if (cnt(op, REL) >= 3 && REL[ans]) {
-    if (/명사절/.test(ex) || /^(what|whether|whoever|whomever|whatever|whichever|how|why)$/.test(ans) || (ans === "if" && !/조건/.test(ex))) s = "명사절 접속사";
+    if (/명사절/.test(ex) && !/관계(대명사|부사|사)/.test(ex) || /^(what|whether|whoever|whomever|whatever|whichever|how|why)$/.test(ans) || (ans === "if" && !/조건/.test(ex))) s = "명사절 접속사";
     else if (/관계/.test(ex) || /^(who|whom|whose|which)$/.test(ans)) s = "관계사";
     else s = /^(where|when|why|how|that)$/.test(ans) && /(know|ask|decide|determine|explain|show|wonder|sure|learn|find out|discuss|tell)\b[^-]*-------/.test(norm(q.q || "")) ? "명사절 접속사" : (ans === "that" ? "명사절 접속사" : "관계사");
   }
