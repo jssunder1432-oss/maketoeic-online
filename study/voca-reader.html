@@ -65,12 +65,18 @@ nav,footer{display:flex;justify-content:center;align-items:center;gap:6px;backgr
 button,a,select{font:700 14px system-ui;color:#1557ac;text-decoration:none;border:1px solid #dae5f6;border-radius:11px;background:linear-gradient(white,#e7f0ff);padding:8px;box-shadow:0 2px 6px #193f7415;cursor:pointer}
 button:active{transform:scale(.96)}button[aria-pressed=true]{background:linear-gradient(#2985f6,#0950bf);color:white}
 button:disabled{opacity:.45}#paper,body>iframe{flex:1;min-height:0;position:relative;overflow:auto;overscroll-behavior:contain}
-#page{display:block;margin:8px auto;box-shadow:0 3px 12px #25487926}
+#stage{position:relative;margin:8px auto;width:fit-content}
+#targets{position:absolute;inset:0}
+#targets button{position:absolute;display:block;padding:0;margin:0;box-shadow:none;border:0;border-radius:2px;background:transparent;border-bottom:1px solid #1979ed66;touch-action:manipulation}
+#targets button:focus-visible,#targets button.speaking,#targets button:active{background:#3185ff38;outline:1.5px solid #1264e5}
+@media(hover:hover){#targets button:hover{background:#247aff25}}
+#cue{flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;background:#edf5ff;color:#1355ac;font-size:12px;font-weight:650;line-height:24px;height:24px}
+#page{display:block;margin:0;box-shadow:0 3px 12px #25487926}
 #msg{text-align:center;padding:20px;font-size:14px}#msg:empty,[hidden]{display:none!important}
 footer{font-size:13px;font-weight:700}#pos{width:75px;text-align:center}nav button{flex:1;max-width:200px}nav a{font-size:13px}
 </style>
 <nav><button id="book" aria-pressed="true">PDF 교재</button><button id="listen" aria-pressed="false">성우 음성 · 단어</button><a id="original" target="_blank" rel="noopener">원본 열기</a></nav>
-<div id="paper"><div id="msg" role="status">PDF에서 회차를 찾고 있어요…</div><canvas id="page" hidden></canvas></div>
+<div id="paper"><div id="msg" role="status">PDF에서 회차를 찾고 있어요…</div><div id="stage"><canvas id="page" hidden></canvas><div id="targets"></div></div></div><div id="cue" role="status"></div>
 <footer hidden><button id="prev">이전</button><select id="pos" aria-label="교재 쪽"></select><button id="next">다음</button><button id="zoom" aria-label="확대 비율">100%</button><button id="fit">맞춤</button></footer>
 <script>
 (async()=>{
@@ -80,7 +86,95 @@ const url='https://pub-461f2400791f4f4ea5c7a14ea96c96cf.r2.dev/voca30/MAKE_TOEIC
 const msg=$('msg'),box=$('paper'),foot=document.querySelector('footer'),canvas=$('page');
 let doc,current=1,zoom=1,fit=true,serial=0,task,ready=false;
 $('original').href=url;
+
+const layer=$('targets'),stage=$('stage'),cue=$('cue'),sounds=new Map(),speaker=new Audio();
+let active=null,starts={},scanPage,scanned=3;
+const words=s=>s.normalize('NFKC').toLowerCase().replace(/[’‘]/g,"'").match(/[a-z0-9]+(?:['-][a-z0-9]+)*/g)||[];
+function stopVoice(){
+ speaker.pause();speaker.onended=speaker.onerror=speaker.onplaying=null;
+ if(active)active.classList.remove('speaking');
+ active=null;
+}
+function hint(){cue.textContent=layer.childElementCount?'밑줄 친 영어를 누르면 성우 음성이 나와요.':''}
+function pronounce(b,label,url){
+ const same=active===b;stopVoice();
+ if(same){hint();return}
+ active=b;b.classList.add('speaking');
+ cue.textContent=label+' · 준비 중';
+ speaker.src=url;
+ speaker.onplaying=()=>{cue.textContent=label+' · 재생 중'};
+ speaker.onended=()=>{stopVoice();cue.textContent=label+' · 다시 들으려면 누르세요'};
+ const failed=()=>{if(active===b){stopVoice();cue.textContent='음원을 재생하지 못했어요. 다시 눌러 주세요.'}};
+ speaker.onerror=failed;speaker.play().catch(failed);
+}
+window.addEventListener('pagehide',stopVoice);
+async function recordings(n){
+ if(sounds.has(n))return sounds.get(n);
+ const r=await fetch('/study/voca30/e/'+n+'.html?v=202612191820',{credentials:'omit'});
+ if(!r.ok)throw Error('audio list');
+ const html=await r.text(),urls=JSON.parse(html.match(/const A=(\{.*?\});/)[1]);
+ const parsed=new DOMParser().parseFromString(html,'text/html'),map=new Map();
+ parsed.querySelectorAll('[data-a]').forEach(el=>{
+   const url=urls[el.dataset.a];if(!url)return;
+   el.querySelectorAll('i').forEach(i=>i.remove());
+   const label=el.textContent.trim(),tokens=words(label);if(!tokens.length)return;
+   const key=tokens.join(' ');
+   if(!map.has(key))map.set(key,{label,url});
+ });
+ sounds.set(n,map);return map;
+}
+async function attachAudio(page,v,id,num){
+ if(num<4)return;
+ try{
+ const text=await page.getTextContent();
+ if(id!==serial)return;
+ if(num>scanned){
+   for(let i=scanned+1;i<=num;i+=8){
+     if(id!==serial)return;
+     await Promise.all(Array.from({length:Math.min(8,num-i+1)},(_,j)=>scanPage(i+j)));
+     scanned=Math.max(scanned,Math.min(i+7,num));
+   }
+ }
+ const n=Object.keys(starts).filter(k=>starts[k]<=num).sort((a,b)=>starts[b]-starts[a])[0];
+ if(!n)return;
+ const map=await recordings(n);
+ if(id!==serial)return;
+ const tokens=[],ctx=document.createElement('canvas').getContext('2d');
+ ctx.font='bold 16px Arial';
+ for(const item of text.items){
+  if(!item.str||!item.str.trim())continue;
+  const str=item.str.normalize('NFKC').replace(/[’‘]/g,"'");
+  const [x,y]=v.convertToViewportPoint(item.transform[4],item.transform[5]);
+  const h=item.height||Math.abs(item.transform[3]),width=item.width;
+  const measure=s=>ctx.measureText(s).width,ratio=width/(measure(str)||1);
+  for(const match of str.matchAll(/[a-zA-Z0-9]+(?:['-][a-zA-Z0-9]+)*/g)){
+   const left=x+measure(str.slice(0,match.index))*ratio;
+   tokens.push({key:match[0].toLowerCase(),left,right:left+measure(match[0])*ratio,y,h});
+  }
+ }
+ const frag=document.createDocumentFragment();
+ for(let i=0;i<tokens.length;i++){
+   const t=tokens[i];let best=null,key='';
+   for(let j=i;j<Math.min(tokens.length,i+24);j++){
+     const u=tokens[j],prev=tokens[j-1];
+     if(j>i&&(Math.abs(u.y-t.y)>t.h*.4||u.left-prev.right>t.h*1.3||u.left<prev.left))break;
+     key+=(key?' ':'')+u.key;
+     if(map.has(key))best={j,clip:map.get(key)};
+   }
+   if(!best)continue;
+   const b=document.createElement('button'),{label,url}=best.clip;
+   b.type='button';b.setAttribute('aria-label',label+' 발음 듣기');b.title=label;
+   const pct=(x,total)=>100*x/total+'%';
+   Object.assign(b.style,{left:pct(t.left-1,v.width),top:pct(t.y-t.h*1.02,v.height),width:pct(tokens[best.j].right-t.left+2,v.width),height:pct(t.h*1.4,v.height)});
+   b.onclick=()=>pronounce(b,label,url);
+   frag.appendChild(b);i=best.j;
+ }
+ layer.replaceChildren(frag);hint();
+ }catch(e){if(id===serial)cue.textContent='음원 목록을 열지 못했어요. 성우 음성 · 단어를 이용해 주세요.'}
+}
+
 function mode(pdf){
+ stopVoice();cue.hidden=!pdf;
  box.hidden=!pdf;foot.hidden=!pdf||!ready;
  $('book').setAttribute('aria-pressed',String(pdf));$('listen').setAttribute('aria-pressed',String(!pdf));
  const frame=document.querySelector('body>iframe');if(frame)frame.hidden=pdf;
@@ -89,6 +183,7 @@ function mode(pdf){
 $('book').onclick=()=>mode(true);$('listen').onclick=()=>mode(false);
 function fail(){msg.textContent='PDF를 불러오지 못했어요. 원본 열기 또는 성우 음성 · 단어를 이용해 주세요.'}
 async function draw(){
+ stopVoice();layer.replaceChildren();cue.textContent='';
  const id=++serial;if(task)task.cancel();
  if(box.hidden)return;
  try{
@@ -100,6 +195,7 @@ async function draw(){
  $('zoom').textContent=fit?'확대':Math.round(100*zoom)+'%';
  $('original').href=url+'#page='+current;
  task=p.render({canvasContext:canvas.getContext('2d'),viewport:vp});await task.promise;
+ if(id===serial)attachAudio(p,v,id,current);
  }catch(e){if(id===serial)fail()}
 }
 function go(n){current=Math.max(1,Math.min(doc.numPages,n));box.scrollTo(0,0);draw()}
@@ -111,7 +207,7 @@ try{
  const cdn='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/';
  const pdf=await import(cdn+'pdf.min.mjs');pdf.GlobalWorkerOptions.workerSrc=cdn+'pdf.worker.min.mjs';
  doc=await pdf.getDocument({url,isEvalSupported:false,disableRange:true}).promise;
- const key='voc-pages:'+doc.fingerprints[0];let starts={};
+ const key='voc-pages:'+doc.fingerprints[0];
  try{starts=JSON.parse(localStorage.getItem(key)||'{}')}catch{}
  async function scan(i){
  const p=await doc.getPage(i),t=await p.getTextContent();
@@ -119,12 +215,14 @@ try{
  const m=h.match(/MAKETOEICVOCA(\d{1,2})회/i);
  if(m)starts[+m[1]]=i;
  }
+ scanPage=scan;
  if(!starts[lesson]){
  for(let i=4;i<=doc.numPages&&!starts[lesson];i+=6){
  await Promise.all(Array.from({length:Math.min(6,doc.numPages-i+1)},(_,j)=>scan(i+j)));
  }
  try{localStorage.setItem(key,JSON.stringify(starts))}catch{}
  }
+ scanned=starts[lesson]||3;
  msg.textContent=starts[lesson]?'':'회차를 찾지 못해 목차를 열었어요.';
  for(let i=1;i<=doc.numPages;i++)$('pos').add(new Option(i+'쪽',i));
  ready=true;foot.hidden=box.hidden;go(starts[lesson]||2);
