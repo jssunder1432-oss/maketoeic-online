@@ -21,7 +21,9 @@ function viewTbl() {
   bindCommon();
 }
 function tblQs(l) { return l.qs || []; }
-function tbSrc(B, f) { return (window.MKST_TB2 || {})[f] ? "https://pub-461f2400791f4f4ea5c7a14ea96c96cf.r2.dev/tb2/" + f.replace(/\//g, "_") + ".mp4" : B + f + ".mp4"; }   // 원음으로 새로 만든 PART 2 영상(tb2)이 있으면 그걸 재생
+// 화면 영어 오타를 고친 PART 2 연습문제 강의 31개는 새 파일(이름 뒤 b)로 재생 (2026-12-29)
+var P2VB = " 01_25 02_05 02_24 03_12 03_27 04_02 04_18 04_42 04_43 05_01 05_37 05_39 05_50 06_26 06_27 08_10 08_23 08_24 08_42 08_48 09_22 09_23 09_31 09_32 10_29 10_42 10_65 11_06 11_07 11_30 11_46 ";
+function tbSrc(B, f) { var m = /^p2v\/(\d\d_\d\d)$/.exec(f); if (m && P2VB.indexOf(" " + m[1] + " ") >= 0) return B + f + "b.mp4"; return (window.MKST_TB2 || {})[f] ? "https://pub-461f2400791f4f4ea5c7a14ea96c96cf.r2.dev/tb2/" + f.replace(/\//g, "_") + ".mp4" : B + f + ".mp4"; }   // 원음으로 새로 만든 PART 2 영상(tb2)이 있으면 그걸 재생
 function viewTblPlay(ser, ci, li) {
   if (allowedSeries().indexOf(ser) < 0) { render(topbar("교재 강의") + '<div class="empty">이 Season은 수강 기간에 포함되지 않았어요.</div>'); bindCommon(); return; }
   var c = tblOf(ser)[ci], l = c && c.l[li];

@@ -34,7 +34,7 @@ function p2vUrl(sec, q, j) {
   if (!(n > 0)) { var it = itemsOf(sec), i = it.findIndex(function (x) { return x.q === q; }); n = i >= 0 ? i + 1 : 0; }
   if (!(n > 0)) return "";
   var k = "p2v/" + t + "_" + (n < 10 ? "0" : "") + n; if (!p2vSet()[k]) return "";
-  return (window.MKST_TBL_BASE || "") + k + ".mp4";
+  return typeof tbSrc === "function" ? tbSrc(window.MKST_TBL_BASE || "", k) : (window.MKST_TBL_BASE || "") + k + ".mp4";
 }
 function p2vBtn(sec, q, j) {
   var u = p2vUrl(sec, q, j); if (!u) return "";
