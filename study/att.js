@@ -23,7 +23,7 @@ function attShort(v) { var h = v >= 100 ? Math.floor(v / 100) : v, m = v >= 100 
 // +를 누르면 바로 출석. 완료된 ○에서는 기존 시간 변경·취소 기능을 유지한다.
 var ATT_SAVING = {};
 function attSave(d, v) {
-  if (ATT_SAVING[d] || d > attYmd(new Date())) return;
+  if (ATT_SAVING[d] || d > attYmd(attNow())) return;
   var P = S.prog || (S.prog = {}), key = "att:" + d, prev = P[key];
   ATT_SAVING[d] = true;
   if (v < 0) delete P[key]; else P[key] = [v, true, 1];
@@ -34,24 +34,50 @@ function attSave(d, v) {
     window.alert("출석을 저장하지 못했어요. 다시 눌러 주세요.");
   }).then(function () { delete ATT_SAVING[d]; if (S.prog === P) attRe(); });
 }
-function attCard() {
-  var now = new Date(), today = attYmd(now), D = attDays(now), P = S.prog || {}, n = D.filter(function (d) { return P["att:" + d]; }).length, W = "일월화수목금토";
-  return '<div class="card" data-att="1"><div class="att-heading"><b>' + (now.getMonth() + 1) + '월 출석 도장</b><span class="att-count">' + n + ' <small>/ ' + D.length + '회</small></span></div>' +
-    '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:8px;margin-top:10px">' + D.map(function (d) {
+function attNow() {
+  var k = new Date(Date.now() + 9 * 3600000);
+  return new Date(k.getUTCFullYear(), k.getUTCMonth(), k.getUTCDate());
+}
+function attMonday(d) {
+  return attYmd(new Date(d.getFullYear(), d.getMonth(), d.getDate() - (d.getDay()+6)%7));
+}
+function attCard(selected) {
+  var now = attNow(), today = attYmd(now), D = attDays(now), P = S.prog || {}, n = D.filter(function (d) { return P["att:" + d]; }).length, W = "일월화수목금토";
+  var week = attMonday(now), weeks = [week];
+  D.forEach(function(d) {
+    var key = attMonday(new Date(d + "T00:00:00"));
+    if (weeks.indexOf(key) < 0) weeks.push(key);
+  });
+  weeks.sort();
+  var start = weeks.indexOf(selected) >= 0 ? selected : week, idx = weeks.indexOf(start);
+  var end = new Date(start + "T00:00:00"); end.setDate(end.getDate()+6);
+  var last = attYmd(end), days = D.filter(function(d){return d >= start && d <= last;});
+  function md(s) {return Number(s.slice(5,7)) + "/" + Number(s.slice(8));}
+  function arrow(key, label, icon) {
+    return '<button type="button" class="btn ghost sm" aria-label="'+label+'" data-attweek="'+(key || "")+'"'+(key ? "" : " disabled")+' style="min-width:36px;min-height:36px;padding:0 10px;font-size:21px;line-height:1;opacity:'+(key ? 1 : .35)+'">'+icon+'</button>';
+  }
+  var nav = '<section aria-label="출석 주 선택" style="display:flex;align-items:center;justify-content:space-between;gap:4px;margin:10px 0;font-weight:700;font-size:14px;color:#234d82">' +
+    arrow(weeks[idx-1],"이전 주","‹") + '<span aria-live="polite">' + (start === week ? "이번 주 · " : "") + md(start) + " – " + md(last) + "</span>" + arrow(weeks[idx+1],"다음 주","›") + "</section>";
+  return '<div class="card" data-att="1" data-att-start="'+start+'"><div class="att-heading"><b>' + (now.getMonth() + 1) + '월 출석 도장</b><span class="att-count">' + n + ' <small>/ ' + D.length + '회</small></span></div>' +
+    nav + (days.length ?
+    '<div class="mt-week" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px">' + days.map(function (d) {
       var p = P["att:" + d], dt = new Date(d + "T00:00:00"), fut = d > today, on = d === today;
       return '<button type="button" class="att-day' + (on ? ' is-today' : '') + (p ? ' is-stamped' : '') + '" data-attd="' + d + '" aria-label="' + (dt.getMonth() + 1) + '월 ' + dt.getDate() + '일 ' + (p ? '출석 완료, 시간 변경 또는 취소' : fut ? '출석 예정' : '출석하기') + '"' + (on ? ' aria-current="date"' : '') + (ATT_SAVING[d] ? ' aria-busy="true"' : '') + (fut || ATT_SAVING[d] ? " disabled" : "") + ' style="aspect-ratio:1;border-radius:50%;border:2px ' + (p ? "solid #E0322B" : on ? "solid #E95721" : "dashed #C9CFDA") + ";background:" + (p ? "#FFF0EE" : "#fff") + ";padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:" + (fut ? ".6" : "1") + ";min-width:0;width:100%;box-sizing:border-box" + ';position:relative">' +
         '<span style="font-size:12px;font-weight:800;color:#33404F">' + (dt.getMonth() + 1) + "/" + dt.getDate() + "(" + W[dt.getDay()] + ")</span>" +
         '<span class="att-mark" aria-hidden="true">' + (p ? "○" : fut ? "·" : "+") + '</span>' + (p && +p[0] > 0 ? '<span style="font-size:10.5px;white-space:nowrap">' + attShort(+p[0]) + '</span>' : '') + "</button>";
     }).join("") + "</div>" +
-    '<p class="att-help">+를 누르면 출석이 기록돼요. ○를 누르면 시간을 변경하거나 취소할 수 있어요.</p></div>';
+    '<p class="att-help">+를 누르면 출석이 기록돼요. ○를 누르면 시간을 변경하거나 취소할 수 있어요.</p>' : '<p class="att-help" style="text-align:center">이번 주 수업이 없습니다.</p>') + '</div>';
 }
 function attBind() {
   if (!window.attPopHook) { window.attPopHook = 1; window.addEventListener("hashchange", attPopX); }
   var box = app.querySelector("[data-att]"); if (!box) return;
+  box.querySelectorAll("[data-attweek]").forEach(function(b) {
+    b.onclick = function() { if (b.dataset.attweek) attRe(b.dataset.attweek); };
+  });
   box.querySelectorAll("[data-attd]").forEach(function (b) {
     b.onclick = function () {
       var d = b.dataset.attd, p = S.prog["att:" + d], dt = new Date(d + "T00:00:00");
-      if (d > attYmd(new Date()) || ATT_SAVING[d]) return;
+      if (d > attYmd(attNow()) || ATT_SAVING[d]) return;
       if (!p) { attSave(d, 0); return; }
       attPopX();   // 누른 날짜 바로 옆에 떠 있는 시간 선택 창 (2026-11-08)
       var bg = document.createElement("div"); bg.id = "att-bg"; bg.style.cssText = "position:fixed;inset:0;z-index:9998;background:rgba(23,40,68,.18)"; bg.onclick = attPopX; document.body.appendChild(bg);
@@ -72,7 +98,7 @@ function attBind() {
   });
 }
 function attPopX() { ["att-pop", "att-bg"].forEach(function (id) { var e = document.getElementById(id); if (e) e.remove(); }); }
-function attRe() { attPopX(); var box = app.querySelector("[data-att]"); if (!box) return; box.outerHTML = attCard(); attBind(); }
+function attRe(selected) { attPopX(); var box = app.querySelector("[data-att]"); if (!box) return; box.outerHTML = attCard(selected || box.dataset.attStart); attBind(); }
 // 첫 화면: 내 단어장 · 필기 노트(캡처) 폴더 바로 가기
 function myBox() {
   var nv = typeof ebVoc === "function" ? ebVoc().length : 0;
