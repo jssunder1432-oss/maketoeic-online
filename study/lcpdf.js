@@ -222,16 +222,7 @@ function lcxPaperBlocks(D){
     });
     return blocks;
 }
-function lcxPrintBlocks(D){
-    var blocks=lcxPaperBlocks(D);
-    // 답안지(OMR) — 25문항씩 한 줄
-    var omr = '<div data-page-start="1" style="margin-top:6px"><div style="font-size:18px;font-weight:900;color:#172844;margin-bottom:8px">ANSWER SHEET · 답안지</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:0 10px;border:2px solid #172844;border-radius:8px;padding:8px 10px">';
-    var cols = [[], [], [], []], per = Math.ceil(D.list.length / 4);
-    D.list.forEach(function (x, i) { cols[Math.min(3, Math.floor(i / per))].push(x); });
-    omr += cols.map(function (c) { return "<div>" + c.map(function (x) { var n = (x.q.options || []).length || 4; return '<div data-omr="'+x.n+'" style="display:flex;align-items:center;gap:4px;height:21px;font-size:12.5px"><b style="width:26px;text-align:right">' + x.n + '</b>' + L.slice(0, n).map(function (l) { return '<span style="display:inline-flex;width:16px;height:16px;border:1.3px solid #172844;border-radius:50%;align-items:center;justify-content:center;font-size:9.5px;font-weight:800">' + l + "</span>"; }).join("") + "</div>"; }).join("") + "</div>"; }).join("");
-    blocks.push(omr + '</div><div style="font-size:12px;margin-top:6px">채점은 학습실 → 실전 모의고사 → <b>✍ 정답 입력 · 오답 분석</b>에서 답을 입력하면 바로 돼요.</div></div>');
-    return blocks;
-}
+function lcxPrintBlocks(D){ return lcxPaperBlocks(D); }
 function lcxQuestionPdf(ser, g, btn) {
   var old = btn.textContent; btn.disabled = true; btn.textContent = "문제 불러오는 중…";
   lcxLoad(ser, g).then(function (D) {
