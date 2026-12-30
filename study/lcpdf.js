@@ -187,9 +187,16 @@ function lcxPdf(title, blocks, filename, btn, mode, preview) {
   }).then(function () { host.remove(); });
 }
 var LCX_PART = { 1: ["PART 1", "사진 묘사", "사진을 보고 들려주는 네 문장 중 사진을 가장 잘 묘사한 것을 고르세요. 문장은 시험지에 인쇄되지 않습니다."], 2: ["PART 2", "질의 응답", "질문(또는 말)을 듣고 가장 알맞은 응답을 (A)~(C) 중에서 고르세요. 질문과 응답은 시험지에 인쇄되지 않습니다."], 3: ["PART 3", "짧은 대화", "두 사람 이상의 대화를 듣고 각 문제에 알맞은 답을 고르세요. 대화는 시험지에 인쇄되지 않습니다."], 4: ["PART 4", "짧은 담화", "한 사람의 담화를 듣고 각 문제에 알맞은 답을 고르세요. 담화는 시험지에 인쇄되지 않습니다."] };
-function lcxPartHead(p, fresh) {
+function lcxPartHead(p, fresh, rows) {
   var h = LCX_PART[p] || ["PART " + p, "", ""];
-  return '<div ' + (fresh ? 'data-page-start="1" ' : '') + 'data-keep="1" style="margin:6px 0 12px;border:2px solid #172844;border-radius:10px;overflow:hidden"><div style="background:#172844;color:#fff;padding:7px 14px;font-size:17px;font-weight:900">' + h[0] + ' <span style="color:#FF8A3D">· ' + h[1] + '</span></div><div style="padding:8px 14px;font-size:13.5px">' + h[2] + "</div></div>";
+  var qs=(rows||[]).filter(function(x){return x.part===p;});
+  var range=qs.length?qs[0].n+(qs.length>1?"–"+qs[qs.length-1].n:"")+"번":"";
+  return '<div ' + (fresh ? 'data-page-start="1" ' : '') + 'data-keep="1" style="margin:4px 0 14px;padding:12px 15px;border:1px solid #c9defb;border-radius:15px;background:linear-gradient(112deg,#f6faff 0%,#e6f1ff 100%);color:#112c50;word-break:keep-all">' +
+    '<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;line-height:1.25">' +
+    '<span style="display:inline-block;padding:7px 11px;border-radius:9px;background:linear-gradient(150deg,#1977ed,#094cc4);color:#fff;font-size:15px;font-weight:850;letter-spacing:.4px;white-space:nowrap">' + h[0] + '</span>' +
+    '<b style="font-size:20px;font-weight:850;letter-spacing:-.55px">' + h[1] + '</b>' +
+    (range?'<span style="margin-left:auto;color:#1554a9;background:#fff;border:1px solid #cde0fa;padding:4px 10px;border-radius:20px;font-weight:750;font-size:14px;white-space:nowrap">'+range+'</span>':'') +
+    '</div><div style="margin-top:8px;color:#324e70;font-size:14px;font-weight:500;line-height:1.55">' + h[2] + '</div></div>';
 }
 function lcxCover(D, sub) {
   return '<div style="border-bottom:3px solid #172844;padding-bottom:10px;margin-bottom:14px"><div style="font-size:12px;font-weight:800;letter-spacing:.12em;color:#FF581F">MAKE TOEIC · SEASON ' + D.ser + '</div><div style="font-size:26px;font-weight:900;color:#172844;letter-spacing:-.02em">' + esc(D.g) + '</div><div style="font-size:15px;font-weight:700;margin-top:2px">' + sub + "</div></div>";
@@ -200,7 +207,7 @@ function lcxPaperBlocks(D){
     var blocks = [lcxCover(D, "LC 문제지 · " + D.list.length + "문항 · 이름 ____________")], lastPart = 0, seenSet = [];
     D.list.forEach(function (x) {
       var q = x.q, opts = q.options || [];
-      if (x.part !== lastPart) { blocks.push(lcxPartHead(x.part, lastPart !== 0)); lastPart = x.part; }
+      if (x.part !== lastPart) { blocks.push(lcxPartHead(x.part, lastPart !== 0, D.list)); lastPart = x.part; }
       if (x.set) {
         if (seenSet.indexOf(x.set) >= 0) return; seenSet.push(x.set);
         var qs = D.list.filter(function (y) { return y.set === x.set; });
@@ -245,7 +252,7 @@ function lcxAnswerPdf(ser, g, btn) {
     B.push(key);
     D.list.forEach(function (x) {
       var q = x.q, opts = q.options || [];
-      if (x.part !== lastPart) { lastPart = x.part; B.push(lcxPartHead(x.part)); }
+      if (x.part !== lastPart) { lastPart = x.part; B.push(lcxPartHead(x.part, false, D.list)); }
       var head = '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:4px"><b style="font-size:16px;color:#172844">' + x.n + '번</b><span style="border:1.3px solid #172844;border-radius:6px;padding:0 7px;font-size:12px;font-weight:800">' + esc(lcxType(x)) + '</span><span style="margin-left:auto;font-weight:800">정답 <span style="color:#1E8E5A">(' + L[q.answer] + ")</span></span></div>";
       var body = "";
       if (x.part === 1) body += lcxImg(q.image, 300);

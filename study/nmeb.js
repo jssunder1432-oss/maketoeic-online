@@ -182,7 +182,7 @@ function viewBook(ser, g, listenOnOpen) {
       stop();at=i;var p=pages[i];
       get('#lp-page').value=i;get('#lp-prev').disabled=!i;get('#lp-next').disabled=i===pages.length-1;
       sheet.innerHTML='<div class="lp-title">MAKE TOEIC · SEASON '+D.ser+'<span>'+(i+1)+' / '+pages.length+'쪽</span></div>'+
-        (!i||pages[i-1].part!==p.part?lcxPartHead(p.part):'')+p.blocks.join('');
+        (!i||pages[i-1].part!==p.part?lcxPartHead(p.part,false,D.list):'')+p.blocks.join('');
       sheet.querySelectorAll('[data-question]').forEach(function(el){
         var x=byNo.get(+el.dataset.question),src=x.set?x.set.audio:x.q.audio;
         var play=document.createElement('button');play.className='lp-play';play.textContent=x.set?'지문 듣기':x.n+'번 듣기';play.disabled=!src;
