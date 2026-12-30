@@ -219,7 +219,7 @@ function viewBook(ser, g, listenOnOpen) {
         pi=Math.max(0,prints.findIndex(function(pg){return pg.querySelector('[data-question="'+first+'"],[data-stem="'+first+'"]')}));
         preview=document.createElement('div');preview.id='lc-original';document.body.appendChild(preview);window.addEventListener('hashchange',function(){if(watch)watch.disconnect();if(preview)preview.remove()},{once:true});
         var shadow=preview.attachShadow({mode:'open'});
-        shadow.innerHTML='<style>:host{position:fixed;inset:0;background:#e6effc;display:flex;flex-direction:column;z-index:9998;color:#172844}nav{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px;padding:7px;background:#f4f8ff}nav:last-child{padding-bottom:calc(7px + env(safe-area-inset-bottom))}button,select{color:#1259ba;background:linear-gradient(white,#e3edff);border:1px solid #cbdcf4;padding:9px;border-radius:11px;font:700 14px system-ui;min-height:40px;cursor:pointer}button:active{transform:scale(.96)}button:disabled{opacity:.5}.listen{color:white;background:#135fce}main{overflow:auto;flex:1;overscroll-behavior:contain;min-height:0}.page{overflow:hidden;user-select:none;-webkit-user-select:none;margin:6px auto;box-shadow:0 4px 16px #183d7222}.paper{transform-origin:0 0}.pick{cursor:pointer;color:#1355b5;background:#e7f2ff;border-radius:4px;outline:1px solid #c2daf8}.pick[aria-pressed=true]{color:white!important;background:#115fd7;outline:2px solid #0858cd}.pick:focus-visible{outline:3px solid #1674ff}.code{display:inline-block;padding:0 4px}strong{font:700 13px system-ui;color:#173e79}select{max-width:36vw}.focus{outline:2px solid #3083f7;outline-offset:3px;background:#edf5ff66}.quick{background:#fff;max-height:25vh;overflow:auto}.quick>div{display:flex;gap:6px;justify-content:center;align-items:center;padding:2px}.quick b{width:42px;font-size:13px}.quick button.pick{width:min(16vw,64px);min-height:36px;font-weight:750;border-radius:10px;outline:0}.run,.grade{background:linear-gradient(#2685fe,#0954c7);color:white}.clock{text-align:center;font-size:13px;line-height:22px;color:#154b89;font-weight:750}nav{padding:4px}button,select{font-size:13px;padding:7px;min-height:36px}button[hidden]{display:none}main{overscroll-behavior:contain;min-height:100px}:host{overflow:auto}.exam{border-bottom:1px solid #d6e3f8} @media(max-width:370px){button,select{font-size:12px;padding:5px}nav{gap:3px}}</style><nav><button class="exit">문항별</button><strong></strong><button class="zoom">확대</button><button class="fit">맞춤</button><button class="grade">채점</button></nav><nav class="exam"><button class="run">실전 전체 듣기</button><button class="wave" hidden>음파</button><button class="endRun" hidden>종료</button></nav><main><div class="page"></div></main><div class="clock"></div><div class="quick"></div><nav><select aria-label="문제 음원"></select><button class="listen">듣기</button></nav><nav><button class="prev">이전</button><select aria-label="PDF 쪽"></select><button class="next">다음</button><button class="omr">답안지</button></nav>';
+        shadow.innerHTML='<style>:host{position:fixed;inset:0;background:#e6effc;display:flex;flex-direction:column;z-index:9998;color:#172844}nav{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px;padding:7px;background:#f4f8ff}nav:last-child{padding-bottom:calc(7px + env(safe-area-inset-bottom))}button,select{color:#1259ba;background:linear-gradient(white,#e3edff);border:1px solid #cbdcf4;padding:9px;border-radius:11px;font:700 14px system-ui;min-height:40px;cursor:pointer}button:active{transform:scale(.96)}button:disabled{opacity:.5}.listen{color:white;background:#135fce}main{overflow:auto;flex:1;overscroll-behavior:contain;min-height:0}.page{overflow:hidden;user-select:none;-webkit-user-select:none;margin:6px auto;box-shadow:0 4px 16px #183d7222}.paper{transform-origin:0 0}.pick{cursor:pointer;color:#1355b5;background:#e7f2ff;border-radius:4px;outline:1px solid #c2daf8}.pick[aria-pressed=true]{color:white!important;background:#115fd7;outline:2px solid #0858cd}.pick:focus-visible{outline:3px solid #1674ff}.code{display:inline-block;padding:0 4px}strong{font:700 13px system-ui;color:#173e79}select{max-width:36vw}.focus{outline:2px solid #3083f7;outline-offset:3px;background:#edf5ff66}.quick{background:#fff;max-height:25vh;overflow:auto}.quick>div{display:flex;gap:6px;justify-content:center;align-items:center;padding:2px}.quick b{width:42px;font-size:13px}.quick button.pick{width:min(16vw,64px);min-height:36px;font-weight:750;border-radius:10px;outline:0}.run,.grade{background:linear-gradient(#2685fe,#0954c7);color:white}.clock{text-align:center;font-size:13px;line-height:22px;color:#154b89;font-weight:750}nav{padding:4px}button,select{font-size:13px;padding:7px;min-height:36px}button[hidden]{display:none}main{overscroll-behavior:contain;min-height:100px}:host{overflow:auto}.exam{border-bottom:1px solid #d6e3f8} @media(max-width:370px){button,select{font-size:12px;padding:5px}nav{gap:3px}}.result{background:#e9f2ff;color:#123e7a;text-align:center;font:700 14px/1.5 system-ui;padding:7px 4px;border-top:1px solid #c4d9f6}.result[hidden],.part[hidden]{display:none}.check[aria-expanded=true]{background:#173b70;color:white}.study{border-top:1px solid #d6e3f8}.study select{min-width:72px}.study button{padding-inline:10px}.part{display:flex;gap:4px}.part select{font-weight:800}.activeQ{box-shadow:inset 3px 0 #176ae9;background:#eaf3ff}.exam,.study{flex-shrink:0}@media(max-width:390px){.exam button,.exam select,.study button,.study select{font-size:12px;padding-inline:6px}} </style><nav><button class="exit">문항별</button><strong></strong><button class="zoom">확대</button><button class="fit">맞춤</button><button class="grade">채점</button></nav><nav class="exam"><button class="run">실전 전체 듣기</button><div class="part"><select aria-label="듣기 파트"></select><button class="partPlay">파트별 듣기</button></div><button class="wave" hidden>음파</button><button class="endRun" hidden>종료</button></nav><main><div class="page"></div></main><div class="clock"></div><div class="quick"></div><div class="result" role="status" hidden></div><nav class="study"><select aria-label="문제 음원"></select><button class="listen">문제별 듣기</button><button class="check" aria-expanded="false">정답 확인</button></nav><nav><button class="prev">이전</button><select aria-label="PDF 쪽"></select><button class="next">다음</button><button class="omr">답안지</button></nav>';
         var find=function(s){return shadow.querySelector(s)},stage=find('.page'),main=find('main'),nav=find('[aria-label="PDF 쪽"]'),sounds=find('[aria-label="문제 음원"]'),listen=find('.listen');
         prints.forEach(function(pg,k){nav.add(new Option((k+1)+' / '+prints.length+'쪽',k))});
         function size(){
@@ -232,16 +232,20 @@ function viewBook(ser, g, listenOnOpen) {
           shadow.querySelectorAll('.pick').forEach(function(b){b.setAttribute('aria-pressed',String(ans[byNo.get(+b.dataset.n).key]===+b.dataset.j))})}
         function option(b,x,j){
           b.classList.add('pick');b.dataset.n=x.n;b.dataset.j=j;b.tabIndex=0;b.setAttribute('role','button');b.setAttribute('aria-label',x.n+'번 '+L[j]);
-          b.onclick=function(){if(ans[x.key]===j)delete ans[x.key];else ans[x.key]=j;exSet(sid,{ans:ans});sync()};
+          b.onclick=function(){chooseQ(x);if(ans[x.key]===j)delete ans[x.key];else ans[x.key]=j;exSet(sid,{ans:ans});sync()};
           b.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();b.click()}};
         }
         function turn(k){
-          stop();pi=k;nav.value=k;listen.textContent='듣기';sounds.innerHTML='';
+          stop();pi=k;nav.value=k;
           find('.prev').disabled=!k;find('.next').disabled=k===prints.length-1;
           var pg=prints[k].cloneNode(true);pg.className='paper';stage.replaceChildren(pg);
           pg.querySelectorAll('[data-question]').forEach(function(el){
             var x=byNo.get(+el.dataset.question);
-            if(x.set?x.set.audio:x.q.audio)sounds.add(new Option(x.set?x.n+'번 지문':x.n+'번',x.n));
+            el.onclick=function(e){
+              if(e.target.closest('.pick'))return;
+              var stem=e.target.closest('[data-stem]');
+              chooseQ(stem?byNo.get(+stem.dataset.stem):x);
+            };
             if(x.set){
               el.querySelectorAll('[data-stem]').forEach(function(st){var y=byNo.get(+st.dataset.stem);Array.from(st.nextElementSibling.children).forEach(function(b,j){option(b,y,j)})});
             }else{
@@ -250,7 +254,9 @@ function viewBook(ser, g, listenOnOpen) {
             }
           });
           pg.querySelectorAll('[data-omr]').forEach(function(el){var x=byNo.get(+el.dataset.omr);el.querySelectorAll('span').forEach(function(b,j){option(b,x,j)})});
-          sounds.parentElement.style.display=idx<0&&sounds.length?'flex':'none';if(idx<0)answers.replaceChildren();
+          var first=pg.querySelector('[data-question]');
+          if(first)chooseQ(byNo.get(+first.dataset.question));else conceal();
+          if(idx<0)answers.replaceChildren();
           main.scrollTo(0,0);size();if(idx>=0)focusItem(seq[idx]);else sync();
         }
         var run=find('.run'),endRun=find('.endRun'),clock=find('.clock'),answers=find('.quick'),seq=[],idx=-1,player=new Audio(),timer=0,left=0,paused=false,panel=null,showWave=false,needRetry=false;
@@ -275,13 +281,48 @@ function viewBook(ser, g, listenOnOpen) {
           });
           sync();
         }
-        function selected(){return seq.find(function(o){return o.x.n===+sounds.value})}
+        var partBox=find('.part'),partPick=find('.part select'),check=find('.check'),result=find('.result'),mode='all',limit=seq.length;
+        var itemOf=new Map(), starts=new Map();
+        seq.forEach(function(item,i){
+          if(!starts.has(item.x.part)){
+            starts.set(item.x.part,i);partPick.add(new Option('PART '+item.x.part,item.x.part));
+          }
+          item.rows.forEach(function(x){itemOf.set(x.n,i);sounds.add(new Option(x.n+'번',x.n))});
+        });
+        function conceal(){
+          result.hidden=true;result.textContent='';check.setAttribute('aria-expanded','false');check.textContent='정답 확인';
+        }
+        function chooseQ(x){
+          if(!x)return;
+          conceal();sounds.value=x.n;partPick.value=x.part;
+          stage.querySelectorAll('.activeQ').forEach(function(el){el.classList.remove('activeQ')});
+          var t=stage.querySelector('[data-stem="'+x.n+'"],[data-omr="'+x.n+'"]')||stage.querySelector('[data-question="'+x.n+'"]');
+          if(t)t.classList.add('activeQ');
+        }
+        check.onclick=function(){
+          if(!result.hidden){conceal();return}
+          var x=byNo.get(+sounds.value);if(!x)return;
+          var a=x.q.answer,m=ans[x.key],ok=m===a;
+          result.textContent=x.n+'번  ·  '+(L[a]?(m==null?'미응답':('내 답 '+L[m]+(ok?' (정답)':' (오답)')))+'  ·  정답 '+L[a]:'등록된 정답이 없습니다');
+          result.hidden=false;check.setAttribute('aria-expanded','true');check.textContent='정답 숨기기';
+        };
+        function begin(kind,i,q){
+          if(!seq[i])return;
+          idle();stop();mode=kind;limit=seq.length;
+          if(kind==='one')limit=i+1;
+          if(kind==='part'){
+            limit=i+1;
+            while(limit<seq.length&&seq[limit].x.part===seq[i].x.part)limit++;
+            if(pi!==seq[i].k)turn(seq[i].k);
+          }
+          advance(i,q);
+        }
         function idle(){
           clearInterval(timer);timer=0;player.onended=player.onerror=player.onplaying=player.onpause=null;
           if(panel){panel.destroy();panel=null}
           player.pause();idx=-1;left=0;paused=false;needRetry=false;showWave=false;
           run.textContent='실전 전체 듣기';endRun.hidden=true;find('.wave').hidden=true;
-          clock.textContent='';answers.replaceChildren();listen.parentElement.style.display=sounds.length?'flex':'none';
+          clock.textContent='';answers.replaceChildren();partBox.hidden=false;
           stage.querySelectorAll('.focus').forEach(function(t){t.classList.remove('focus')});
         }
         function setPause(value){
@@ -300,17 +341,17 @@ function viewBook(ser, g, listenOnOpen) {
             clock.textContent=textOf(seq[idx])+' · 답안 '+left+'초';
           },1000);
         }
-        function advance(i){
+        function advance(i,q){
           clearInterval(timer);timer=0;left=0;needRetry=false;
-          if(!preview.isConnected||i>=seq.length){idle();clock.textContent='전체 듣기 완료 · 답안을 확인하고 채점하세요';return}
+          if(!preview.isConnected||i>=limit){idle();clock.textContent=mode==='part'?'PART '+seq[limit-1].x.part+' 듣기 완료':'전체 듣기 완료 · 답안을 확인하고 채점하세요';return}
           idx=i;var item=seq[i];
           
-          sounds.value=item.x.n;listen.parentElement.style.display='none';endRun.hidden=false;find('.wave').hidden=false;
+          chooseQ(q||item.x);partBox.hidden=true;endRun.hidden=false;find('.wave').hidden=false;
           focusItem(item);setPause(false);
           if(panel)panel.hide();
           player.onplaying=function(){if(idx!==i)return;clearInterval(timer);left=0;setPause(false)};
           player.onpause=function(){if(idx===i&&!player.ended&&!left&&!player.error)setPause(true)};
-          player.onended=function(){if(idx!==i||panel&&panel.looping())return;left=item.x.set?8*item.rows.length:5;setPause(false);countdown()};
+          player.onended=function(){if(idx!==i||panel&&panel.looping())return;if(mode==='one'){idle();clock.textContent=textOf(item)+' · 듣기 완료';return}left=item.x.set?8*item.rows.length:5;setPause(false);countdown()};
           player.onerror=function(){if(idx!==i)return;needRetry=true;setPause(true);clock.textContent=textOf(item)+' · 음원 재시도'};
           if(!item.src){player.onerror();return}
           player.src=audioUrl(item.src);
@@ -318,8 +359,8 @@ function viewBook(ser, g, listenOnOpen) {
           playExam();
         }
         run.onclick=function(){
-          if(idx===-1){stop();listen.textContent='듣기';advance(0);return}
-          if(needRetry){advance(idx);return}
+          if(idx===-1){begin('all',0);return}
+          if(needRetry){advance(idx,mode==='one'?byNo.get(+sounds.value):null);return}
           if(!paused){setPause(true);player.pause();return}
           setPause(false);if(!left)playExam();
         };
@@ -335,8 +376,15 @@ function viewBook(ser, g, listenOnOpen) {
           idle();stop();watch.disconnect();preview.remove();lcxSubmit(D,ans,draw);
         };
         window.addEventListener('hashchange',idle,{once:true});
-        sounds.onchange=function(){stop();listen.textContent='듣기';focusItem(selected())};
-        listen.onclick=function(){var x=byNo.get(+sounds.value);if(au&&!au.paused){sounds.onchange();return}focusItem(selected());startClip(x,listen,'듣기')};
+        sounds.onchange=function(){
+          var x=byNo.get(+sounds.value),item=seq[itemOf.get(x.n)];
+          if(mode==='one'&&idx>=0)idle();
+          if(pi!==item.k)turn(item.k);
+          chooseQ(x);
+          var el=stage.querySelector('.activeQ');if(el&&zoom>1)el.scrollIntoView({block:'nearest',inline:'nearest'});
+        };
+        listen.onclick=function(){var x=byNo.get(+sounds.value);if(x)begin('one',itemOf.get(x.n),x)};
+        find('.partPlay').onclick=function(){begin('part',starts.get(+partPick.value))};
         var swipe=null,blockClick=0;
         function beginSwipe(pt){
           swipe=null;
