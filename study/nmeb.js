@@ -219,10 +219,11 @@ function viewBook(ser, g, listenOnOpen) {
         pi=Math.max(0,prints.findIndex(function(pg){return pg.querySelector('[data-question="'+first+'"],[data-stem="'+first+'"]')}));
         preview=document.createElement('div');preview.id='lc-original';document.body.appendChild(preview);window.addEventListener('hashchange',function(){if(watch)watch.disconnect();if(preview)preview.remove()},{once:true});
         var shadow=preview.attachShadow({mode:'open'});
-        shadow.innerHTML='<style>:host{position:fixed;inset:0;background:#e6effc;display:flex;flex-direction:column;z-index:9998;color:#172844}nav{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px;padding:7px;background:#f4f8ff}nav:last-child{padding-bottom:calc(7px + env(safe-area-inset-bottom))}button,select{color:#1259ba;background:linear-gradient(white,#e3edff);border:1px solid #cbdcf4;padding:9px;border-radius:11px;font:700 14px system-ui;min-height:40px;cursor:pointer}button:active{transform:scale(.96)}button:disabled{opacity:.5}.listen{color:white;background:#135fce}main{overflow:auto;flex:1;overscroll-behavior:contain;min-height:0}.page{margin:6px auto;box-shadow:0 4px 16px #183d7222}.paper{transform-origin:0 0}.pick{cursor:pointer;color:#1355b5;background:#e7f2ff;border-radius:4px;outline:1px solid #c2daf8}.pick[aria-pressed=true]{color:white!important;background:#115fd7;outline:2px solid #0858cd}.pick:focus-visible{outline:3px solid #1674ff}.code{display:inline-block;padding:0 4px}strong{font:700 13px system-ui;color:#173e79}select{max-width:36vw}.focus{outline:2px solid #3083f7;outline-offset:3px;background:#edf5ff66}.quick{background:#fff;max-height:25vh;overflow:auto}.quick>div{display:flex;gap:6px;justify-content:center;align-items:center;padding:2px}.quick b{width:42px;font-size:13px}.quick button.pick{width:min(16vw,64px);min-height:36px;font-weight:750;border-radius:10px;outline:0}.run,.grade{background:linear-gradient(#2685fe,#0954c7);color:white}.clock{text-align:center;font-size:13px;line-height:22px;color:#154b89;font-weight:750}nav{padding:4px}button,select{font-size:13px;padding:7px;min-height:36px}button[hidden]{display:none}main{overscroll-behavior:contain;min-height:100px}:host{overflow:auto}.exam{border-bottom:1px solid #d6e3f8} @media(max-width:370px){button,select{font-size:12px;padding:5px}nav{gap:3px}}</style><nav><button class="exit">문항별</button><strong></strong><button class="zoom">확대</button><button class="fit">맞춤</button><button class="grade">채점</button></nav><nav class="exam"><button class="run">실전 전체 듣기</button><button class="wave" hidden>음파</button><button class="endRun" hidden>종료</button></nav><main><div class="page"></div></main><div class="clock"></div><div class="quick"></div><nav><select aria-label="문제 음원"></select><button class="listen">듣기</button></nav><nav><button class="prev">이전</button><select aria-label="PDF 쪽"></select><button class="next">다음</button><button class="omr">답안지</button></nav>';
+        shadow.innerHTML='<style>:host{position:fixed;inset:0;background:#e6effc;display:flex;flex-direction:column;z-index:9998;color:#172844}nav{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px;padding:7px;background:#f4f8ff}nav:last-child{padding-bottom:calc(7px + env(safe-area-inset-bottom))}button,select{color:#1259ba;background:linear-gradient(white,#e3edff);border:1px solid #cbdcf4;padding:9px;border-radius:11px;font:700 14px system-ui;min-height:40px;cursor:pointer}button:active{transform:scale(.96)}button:disabled{opacity:.5}.listen{color:white;background:#135fce}main{overflow:auto;flex:1;overscroll-behavior:contain;min-height:0}.page{overflow:hidden;user-select:none;-webkit-user-select:none;margin:6px auto;box-shadow:0 4px 16px #183d7222}.paper{transform-origin:0 0}.pick{cursor:pointer;color:#1355b5;background:#e7f2ff;border-radius:4px;outline:1px solid #c2daf8}.pick[aria-pressed=true]{color:white!important;background:#115fd7;outline:2px solid #0858cd}.pick:focus-visible{outline:3px solid #1674ff}.code{display:inline-block;padding:0 4px}strong{font:700 13px system-ui;color:#173e79}select{max-width:36vw}.focus{outline:2px solid #3083f7;outline-offset:3px;background:#edf5ff66}.quick{background:#fff;max-height:25vh;overflow:auto}.quick>div{display:flex;gap:6px;justify-content:center;align-items:center;padding:2px}.quick b{width:42px;font-size:13px}.quick button.pick{width:min(16vw,64px);min-height:36px;font-weight:750;border-radius:10px;outline:0}.run,.grade{background:linear-gradient(#2685fe,#0954c7);color:white}.clock{text-align:center;font-size:13px;line-height:22px;color:#154b89;font-weight:750}nav{padding:4px}button,select{font-size:13px;padding:7px;min-height:36px}button[hidden]{display:none}main{overscroll-behavior:contain;min-height:100px}:host{overflow:auto}.exam{border-bottom:1px solid #d6e3f8} @media(max-width:370px){button,select{font-size:12px;padding:5px}nav{gap:3px}}</style><nav><button class="exit">문항별</button><strong></strong><button class="zoom">확대</button><button class="fit">맞춤</button><button class="grade">채점</button></nav><nav class="exam"><button class="run">실전 전체 듣기</button><button class="wave" hidden>음파</button><button class="endRun" hidden>종료</button></nav><main><div class="page"></div></main><div class="clock"></div><div class="quick"></div><nav><select aria-label="문제 음원"></select><button class="listen">듣기</button></nav><nav><button class="prev">이전</button><select aria-label="PDF 쪽"></select><button class="next">다음</button><button class="omr">답안지</button></nav>';
         var find=function(s){return shadow.querySelector(s)},stage=find('.page'),main=find('main'),nav=find('[aria-label="PDF 쪽"]'),sounds=find('[aria-label="문제 음원"]'),listen=find('.listen');
         prints.forEach(function(pg,k){nav.add(new Option((k+1)+' / '+prints.length+'쪽',k))});
         function size(){
+          main.style.touchAction=zoom===1?'pinch-zoom':'auto';
           var w=Math.min(main.clientWidth-10,(main.clientHeight-12)*794/1123)*zoom;
           stage.style.width=w+'px';stage.style.height=w*1123/794+'px';
           if(stage.firstChild)stage.firstChild.style.transform='scale('+(w/794)+')';
@@ -336,6 +337,42 @@ function viewBook(ser, g, listenOnOpen) {
         window.addEventListener('hashchange',idle,{once:true});
         sounds.onchange=function(){stop();listen.textContent='듣기';focusItem(selected())};
         listen.onclick=function(){var x=byNo.get(+sounds.value);if(au&&!au.paused){sounds.onchange();return}focusItem(selected());startClip(x,listen,'듣기')};
+        var swipe=null,blockClick=0;
+        function beginSwipe(pt){
+          swipe=null;
+          if(pt.clientX<=28||window.visualViewport&&window.visualViewport.scale>1.01)return;
+          swipe={x:pt.clientX,y:pt.clientY,page:pi,time:Date.now(),
+            left:main.scrollLeft<=2,right:main.scrollLeft+main.clientWidth>=main.scrollWidth-2,
+            top:main.scrollTop<=2,bottom:main.scrollTop+main.clientHeight>=main.scrollHeight-2};
+        }
+        function finishSwipe(pt,e){
+          var start=swipe;swipe=null;
+          if(!start||start.page!==pi||Date.now()-start.time>1200)return;
+          var x=pt.clientX-start.x,y=pt.clientY-start.y,ax=Math.abs(x),ay=Math.abs(y);
+          if(Math.max(ax,ay)<48||Math.max(ax,ay)<1.35*Math.min(ax,ay))return;
+          var forward=(ax>ay?x:y)<0;
+          if(!(ax>ay?(forward?start.right:start.left):(forward?start.bottom:start.top)))return;
+          if(e.cancelable)e.preventDefault();
+          blockClick=Date.now()+350;
+          var next=pi+(forward?1:-1);
+          if(next>=0&&next<prints.length)turn(next);
+        }
+        main.addEventListener('touchstart',function(e){
+          if(e.touches.length===1)beginSwipe(e.touches[0]);else swipe=null;
+        },{passive:true});
+        main.addEventListener('touchcancel',function(){swipe=null});
+        main.addEventListener('touchend',function(e){
+          if(!e.touches.length&&e.changedTouches.length===1)finishSwipe(e.changedTouches[0],e);
+          else swipe=null;
+        },{passive:false});
+        main.addEventListener('pointerdown',function(e){
+          if(e.pointerType==='mouse'&&e.button===0)beginSwipe(e);
+        });
+        main.addEventListener('pointerup',function(e){if(e.pointerType==='mouse')finishSwipe(e,e)});
+        main.addEventListener('dragstart',function(e){e.preventDefault()});
+        main.addEventListener('click',function(e){
+          if(e.detail&&Date.now()<blockClick){e.preventDefault();e.stopPropagation()}
+        },true);
         nav.onchange=function(){turn(+nav.value)};find('.next').onclick=function(){turn(pi+1)};find('.prev').onclick=function(){turn(pi-1)};
         find('.zoom').onclick=function(){zoom=zoom>=3?1:zoom+.5;size()};find('.fit').onclick=function(){zoom=1;size();main.scrollTo(0,0)};
         find('.omr').onclick=function(){turn(prints.length-1)};
