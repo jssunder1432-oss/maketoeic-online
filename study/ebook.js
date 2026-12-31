@@ -1110,7 +1110,7 @@ function ebDraw(m, d) {
   var ov = app.querySelector("#eb-ov"); if (!ov) return;
   var W = d.w || [], G = d.g || [], A = d.a || [];
   ov.innerHTML = W.map(function (w, i) {
-    return `<span class="eb-w${w[5] >= 0 ? " au" : ""}" data-i="${i}" style="left:${w[0] * 100}%;top:${w[1] * 100}%;width:${w[2] * 100}%;height:${w[3] * 100}%"></span>`;
+    return `<span class="eb-w${w[5] >= 0 ? " au" : ""}" data-i="${i}" style="${w[4] < 0 && w[6] === "" ? "display:none;" : ""}left:${w[0] * 100}%;top:${w[1] * 100}%;width:${w[2] * 100}%;height:${w[3] * 100}%"></span>`;
   }).join("");
   // 예문 음원이 있는 쪽(파트2 이론·표현 정리 등): 쪽 예문 전체 듣기 · 음원 받기
   if (!(d.t || []).length && !(d.ft || []).length) {
