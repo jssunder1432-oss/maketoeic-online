@@ -76,6 +76,69 @@ th{background:var(--bg);font-size:13px;color:var(--navy)}
 .rec{display:grid;grid-template-columns:1fr;gap:6px;border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px}
 .rec .rf{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.rec .rf .pf{display:inline-flex;align-items:center;gap:6px;background:#FFF1E6;border:1px solid #F3C9A8;border-radius:99px;padding:5px 6px 5px 12px;font-size:13.5px;font-weight:700}.rec .rf .pf button{border:0;background:#fff;border-radius:50%;width:22px;height:22px;font-size:11px;cursor:pointer}.rec .rf label{display:inline-flex;align-items:center;gap:6px;border:1.5px dashed #172844;border-radius:10px;padding:6px 12px;font-size:14px;font-weight:800;cursor:pointer}.rec .rf input[type=file]{display:none}.rec .rf .up{font-size:13px;color:#E95721;font-weight:800}
 @media(min-width:700px){.rec{grid-template-columns:130px 1.2fr 2fr 90px 40px;align-items:center}}
+/* Student dashboard */
+body:has(#roster){background:linear-gradient(160deg,#e5efff,transparent 480px),#f2f6fc}
+#roster{--blue:#125dcc;--muted:#536981;color:#142d50;letter-spacing:-.025em;overflow-wrap:anywhere}
+#roster button,#roster select,#roster summary{cursor:pointer;transition:transform .13s,background .15s;touch-action:manipulation}
+#roster button,#roster select{border:1px solid #dce6f3;background:white;border-radius:12px;font-weight:700;min-height:42px;padding:6px 10px;font-size:14px;letter-spacing:-.03em}
+#roster button:active,#roster summary:active{transform:scale(.96)}
+#roster :focus-visible{outline:3px solid #669aff;outline-offset:2px}
+#roster svg{width:19px;height:19px;vertical-align:-4px;flex-shrink:0}
+#roster .rs-line,#roster summary{display:flex;align-items:center;gap:8px}
+#roster .rs-top{justify-content:space-between;margin:8px 0 14px}
+#roster .rs-brand{font-size:12px;font-weight:900;color:var(--blue);letter-spacing:.09em}
+#roster h1{font-size:25px;line-height:1.25;margin:3px 0 0;letter-spacing:-.05em}
+#roster .rs-primary,#roster .rs-stats button[aria-pressed=true]{color:white;background:linear-gradient(150deg,#257dff,#084cc0);border-color:#1967e6;box-shadow:0 4px 10px #145ec725,inset 0 1px 2px #ffffff57}
+#roster .rs-nav,#roster .rs-stats,#roster .rs-actions,#roster .rs-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#roster .rs-nav button,#roster .rs-nav summary{justify-content:center;background:#ffffffab;border:1px solid white;border-radius:11px;padding:5px 0;font-size:13px;font-weight:750;gap:4px}
+#roster .rs-nav svg{color:var(--blue);width:16px}
+#roster details>summary{list-style:none}
+#roster summary::-webkit-details-marker{display:none}
+#roster .rs-menu{margin-top:8px}
+#roster .rs-menu:not([open]){display:none}
+#roster .rs-stats{margin:16px 0 12px}
+#roster .rs-stats button{padding:11px 0;color:var(--muted);font-size:12px;border-radius:15px}
+#roster .rs-stats b{display:block;font-size:23px;line-height:1.25;margin-top:3px;font-variant-numeric:tabular-nums}
+#roster .rs-stats [data-f=soon]:not([aria-pressed=true]) b,.rs-attn{color:#b44510}
+#roster .rs-find{position:relative}
+#roster .rs-find svg{position:absolute;left:14px;top:14px;color:#5174a4}
+#roster #ad-q{padding:11px 12px 11px 41px;width:100%;height:48px;border:1px solid #cfdff6;border-radius:15px;box-shadow:0 2px 6px #1a428408}
+#roster .rs-sort{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:10px 0}
+#roster .rs-sort select{min-width:0;max-width:46%;padding:6px;font-size:13px}
+#roster .rs-sort button{font-size:13px;padding:5px 7px;color:var(--blue)}
+#roster .rs-count{font-size:14px;font-weight:750;margin:16px 2px 9px}
+#roster .rs-count b{color:var(--blue)}
+#roster .rs-grid{display:grid;gap:13px;align-items:start;grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){#roster .rs-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#roster .rs-sort{justify-content:flex-start}#roster .rs-sort select{min-width:160px}}
+#roster article,.rs-empty{background:linear-gradient(145deg,#fff 50%,#f8fbff);border:1px solid #dbe6f6;border-radius:20px;padding:16px;box-shadow:0 5px 14px #143d750a}
+#roster .rs-initial{border-radius:14px;width:42px;line-height:42px;text-align:center;background:#e9f2ff;color:var(--blue);font-weight:850;font-size:19px;flex-shrink:0}
+#roster .rs-name{flex:1;min-width:0}
+#roster h2{font-size:19px;line-height:1.3;margin:0}
+#roster small{color:var(--muted);font-size:12px;font-weight:600}
+#roster .rs-due{border-radius:9px;padding:5px 8px;color:#155bb6;background:#edf5ff;font-size:12px;font-weight:800}
+#roster .rs-due.soon{background:#fff0e6;color:#ad410b}
+#roster .rs-due.end{background:#eef1f6;color:#52627b}
+#roster .rs-pin{border:0;background:transparent;width:38px;padding:0;color:#647897}
+#roster .rs-pin[aria-pressed=true]{color:#135eca;background:#eff6ff}
+#roster .rs-pin[aria-pressed=true] svg{fill:currentColor}
+#roster .rs-metrics{grid-template-columns:repeat(3,1fr);background:#f1f6fd;margin:13px 0 6px;padding:11px 0;border-radius:13px;text-align:center;gap:0}
+#roster .rs-metrics div+div{border-left:1px solid #dce7f4}
+#roster .rs-metrics b{font-size:18px;display:block;line-height:1.35}
+#roster article summary{color:var(--muted);font-size:13px;min-height:42px;justify-content:space-between}
+#roster article summary b{color:var(--blue);white-space:nowrap}
+#roster details[open] summary svg{transform:rotate(180deg)}
+#roster .rs-info{border-top:1px solid #e6edf6;padding:9px 0;line-height:1.85;font-size:14px}
+#roster .rs-info a{color:var(--blue);text-decoration:none;font-weight:700}
+#roster .tag{background:#eef4fc!important;color:#204f8b!important;margin:2px 0;white-space:normal}
+#roster .rs-actions{grid-template-columns:1.15fr 1.15fr 1fr;margin-top:5px}
+#roster .rs-actions button{padding:6px 2px;font-size:13px}
+#roster .rs-actions button:nth-child(2),#roster .rs-note{color:#115bc4;background:#e9f2ff;border-color:#dceaff}
+#roster .rs-note{width:100%;margin-bottom:5px;display:flex;align-items:center;justify-content:space-between;font-size:13px}
+@media(max-width:380px){#app:has(#roster){padding:10px}#roster article{padding:12px}#roster .rs-nav button{font-size:12px}#roster .rs-nav svg{display:none}#roster .rs-stats button{font-size:11px}#roster .rs-line{gap:5px}#roster .rs-sort select{max-width:39%;font-size:12px}}
+body:has(#roster) .modal .card{border-radius:22px 22px 0 0;background:#f8fbff}
+body:has(#roster) .modal .btn:not(.ghost,.red,.navy){background:#135fce}
+body:has(#roster) .modal .btn.navy{background:#143669}
+body:has(#roster) .modal .in{border-radius:12px;border:1px solid #cedef3}
 </style>
 </head>
 <body>
@@ -148,6 +211,7 @@ function modal(html) { var m = document.createElement("div"); m.className = "mod
 
 /* ---------- 로그인 ---------- */
 function viewLogin(msg) {
+  rsOpen.clear();rsPins.clear();fil="on";q="";rsSort="base";
   render(`<div class="card hero"><span class="kicker">MAKE TOEIC · 학습실 관리자</span><h1>관리자 로그인</h1></div>
   <div class="card" style="max-width:460px">${msg || ""}
     <label>이메일</label><input class="in" id="ad-email" type="email" autocomplete="username" placeholder="js1432@naver.com">
@@ -221,60 +285,76 @@ function loadSubm() {
       o.aD = ad; if (ad) { var k = Object.keys(o.act[ad])[0], e = o.act[ad][k]; o.aOt = e.ot; o.aSer = e.ser; o.aR = e.n; o.aLab = hwLabel(e).replace(/<[^>]+>/g, ""); }
       out[r[0]] = o;
     });
-    SUBM = out; SUBM_ING = false; draw();
-  }).catch(function () { SUBM = {}; SUBM_ING = false; });
+    SUBM = out; SUBM_ING = false; draw(true);
+  }).catch(function () { SUBM = {}; SUBM_ING = false; draw(true); });
 }
 /* 검색어 비교: 한글 정규화(NFC) + 공백 무시 + 전화번호는 숫자만으로도 찾기 */
 function nrm(x) { return String(x || "").normalize("NFC").replace(/\s+/g, "").toLowerCase(); }
-function draw(onlyRows) {
-  if (view !== "list") return;
-  if (!SUBM) loadSubm();
-  var on = students.filter(function (s) { return s.days_left >= 0; });
-  var soon = on.filter(function (s) { return s.days_left <= 7; }).length;
-  var idle = on.filter(function (s) { return !s.week; }).length;
-  var k = nrm(q), kd = k.replace(/-/g, "");
-  function hit(s) { return nrm(s.name + s.phone + (s.memo || "")).indexOf(k) >= 0 || (/^\d{3,}$/.test(kd) && String(s.phone || "").replace(/\D/g, "").indexOf(kd) >= 0); }
-  var rows = students.filter(function (s) {
-    if (k) return hit(s);
-    if (fil === "on" && s.days_left < 0) return false;
-    if (fil === "end" && s.days_left >= 0) return false;
-    if (fil === "idle" && (s.days_left < 0 || s.week)) return false;
-    if (fil === "lc" && !PLAN_NM[s.plan]) return false;
-    if (fil === "onl" && !ONL(s)) return false;
-    if (fil === "sub" && !(SUBM && SUBM[s.id] && (SUBM[s.id].hwN || SUBM[s.id].aN))) return false;
-    return !k || hit(s);
-  });
-  if (SUBM) rows.sort(function (a, b) { var x = SUBM[a.id] || {}, y = SUBM[b.id] || {}; return String(y.last || "").localeCompare(String(x.last || "")) || ((y.aN ? 1 : 0) - (x.aN ? 1 : 0)); });
-  var nSub = SUBM ? Object.keys(SUBM).filter(function (k) { return SUBM[k].hwN || SUBM[k].aN; }).length : 0;
-  var html = head() + `<div class="card"><div class="stat"><div><b>${on.length}</b>이용 중</div><div><b>${soon}</b>7일 내 만료</div><div><b>${idle}</b>이번 주 미학습</div><div><b>${students.length - on.length}</b>만료</div></div></div>
-  <div class="card">
-    <button class="btn" id="ad-add" style="width:100%;padding:14px;font-size:17px">+ 수강생 등록</button>
-    <input class="in" id="ad-q" placeholder="이름 · 번호 · 메모 검색" value="${esc(q)}" style="margin-top:10px">
-    <div id="ad-rows"><div class="chips">${[["on", "이용 중"], ["sub", "📮 제출·오답노트 " + (SUBM ? nSub + "명" : "확인 중…")], ["idle", "이번 주 미학습"], ["onl", "온라인 수강생"], ["lc", "비회원 30일권"], ["end", "만료"], ["all", "전체"]].map(function (c) { return `<button data-f="${c[0]}" class="${fil === c[0] ? "on" : ""}">${c[1]}</button>`; }).join("")}</div>
-    ${rows.map(function (s) {
-      var rate = s.solved ? Math.round(s.correct / s.solved * 100) : 0;
-      var sb = SUBM && SUBM[s.id], sbH = sb && (sb.hwN || sb.aN) ? `<div class="info" style="margin-top:4px">${sb.hwD ? `<span class="tag full" style="background:#FFE6D6;color:#B33F0B">📮 ${md(sb.hwD)} 과제 제출 (${sb.hwR}회 S${sb.hwSer}) · 총 ${sb.hwN}번</span> ` : ""}${sb.aD ? `<span class="tag full">✏️ ${md(sb.aD)} ${esc(sb.aLab)} 풀이</span> ` : ""}${sb.aN ? `<span class="tag full">📄 오답노트 ${sb.aN}문제</span> ` : ""}<button class="btn navy sm" data-subn="${s.id}" style="padding:4px 10px">📄 오답노트 열기</button></div>` : "";
-      return `<div class="st st1"${sbH ? ' style="border-left:4px solid #E95721"' : ""}><div class="h1r"><span class="nm">${esc(s.name)}</span>${stTag(s)}</div>
-        <div class="bd">${kindTag(s)} ${seaTag(s)}</div>${sbH}
-        <div class="info">📞 ${esc(s.phone)}</div><div class="info">📅 ${esc(s.start_date)} ~ ${esc(s.end_date)}</div>${memoTxt(s) ? `<div class="info">📝 ${esc(memoTxt(s))}</div>` : ""}
-        <div class="prog1"><div><span>푼 문제</span><b>${s.solved}</b></div><div><span>정답률</span><b>${rate}%</b></div><div><span>최근 7일</span><b>${s.week}문제</b></div><div><span>마지막 학습</span><b>${ago(s.last_at)}</b></div><div><span>마지막 접속</span><b>${ago(s.last_login)}</b></div></div>
-        <div class="acts acts3"><button class="btn navy sm" data-rep="${s.id}">진도 보기</button>${s.days_left < 0 ? `<button class="btn sm" data-renew="${s.id}">재등록</button>` : `<button class="btn sm" data-ext="${s.id}">+1개월</button>`}<button class="btn ghost sm" data-edit="${s.id}">수정</button></div></div>`;
-    }).join("") || '<p class="note">해당하는 수강생이 없어요.</p>'}</div>
-  </div>`;
-  /* 검색 중에는 검색창은 그대로 두고 목록만 바꾼다 — 검색창을 다시 그리면 한글 조합이 끊겨 'ㄱㅣㅁ'처럼 깨짐 */
-  if (onlyRows && document.getElementById("ad-rows")) {
-    var tmp = document.createElement("div"); tmp.innerHTML = html;
-    document.getElementById("ad-rows").innerHTML = tmp.querySelector("#ad-rows").innerHTML;
-  } else {
-    render(html);
+var rsOpen=new Set(),rsPins=new Set(),rsSort="base";
+function rsIcon(id){
+  var d={plus:"M12 5v14M5 12h14",search:"M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6",down:"M6 9l6 6 6-6",bookmark:"M6 4h12v17l-6-4-6 4z",att:"M4 5h16v16H4zM8 3v4m8-4v4M4 10h16M9 15l2 2 4-4",hw:"M5 3h14v18H5zM9 8h6m-6 4h6m-6 4h3",notice:"M3 9h5l12-5v16L8 15H3zM8 15l2 6",menu:"M4 6h16M4 12h16M4 18h16"};
+  return `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="${d[id]}"/></svg>`;
+}
+function rsCard(s){
+  var id=esc(s.id),sb=SUBM&&SUBM[s.id],due=s.days_left,phone=String(s.phone||"").replace(/\D/g,""),memo=memoTxt(s);
+  var activity=sb&&((sb.hwD?md(sb.hwD)+' 과제 제출 ('+sb.hwR+'회 S'+sb.hwSer+') · 총 '+sb.hwN+'번':'')+(sb.aD?'<br>'+md(sb.aD)+' '+esc(sb.aLab)+' 풀이':''));
+  var seas=s.seasons&&s.seasons.length?s.seasons:PLAN_NM[s.plan]?[]:Array.from(new Set(seasonsOf(s.start_date,(pkOf(s)||{}).c||s.end_date,true).map(function(x){return x[2]})));
+  return `<article>
+    <div class="rs-line"><span class="rs-initial" aria-hidden="true">${esc(Array.from(s.name||"")[0]||"–")}</span>
+    <div class="rs-name"><h2>${esc(s.name)}</h2><small>${seas.length?'시즌 '+esc(seas.join('·'))+' · ':''}${ONL(s)?'온라인':esc(PLAN_NM[s.plan]||'수강생')}${phone?' · '+phone.slice(-4):''}</small></div>
+    <span class="rs-due ${due<0?'end':due<=7?'soon':''}">${due<0?'만료':+due===0?'오늘 만료':'D-'+due}</span>
+    <button class="rs-pin" data-pin="${id}" aria-label="${esc(s.name)} 관심 학생" aria-pressed="${rsPins.has(String(s.id))}" title="관심 학생 · 현재 화면에서만 유지">${rsIcon('bookmark')}</button></div>
+    <div class="rs-metrics"><div><small>푼 문제</small><b>${Number(s.solved||0).toLocaleString('ko-KR')}</b></div><div><small>정답률</small><b>${s.solved?Math.round(s.correct/s.solved*100)+'%':'–'}</b></div><div><small>최근 7일</small><b class="${!+s.week&&due>=0?'rs-attn':''}">${+s.week||0}문제</b></div></div>
+    <details data-info="${id}" ${rsOpen.has(String(s.id))?'open':''}><summary><span>마지막 학습 ${ago(s.last_at)}</span><b>학생 정보 ${rsIcon('down')}</b></summary>
+    <div class="rs-info">${kindTag(s)} ${seaTag(s)}<br>수강 기간　${esc(s.start_date)} ~ ${esc(s.end_date)}<br>마지막 접속　${ago(s.last_login)}<br>연락처　${phone?`<a href="tel:${phone}">${esc(s.phone)}</a>`:'미등록'}${memo?'<br>메모　'+esc(memo):''}${activity?'<br>'+activity:''}</div></details>
+    ${sb&&(sb.hwN||sb.aN)?`<button class="rs-note" data-subn="${id}"><span>${sb.hwD?md(sb.hwD)+' 과제 제출':sb.aD?md(sb.aD)+' 풀이':'학습 기록'}</span><span>오답노트 ${sb.aN||0}문제 ›</span></button>`:''}
+    <div class="rs-actions"><button class="rs-primary" data-rep="${id}">진도 보기</button>${due<0?`<button data-renew="${id}">재등록</button>`:`<button data-ext="${id}">1개월 연장</button>`}<button data-edit="${id}">정보 수정</button></div></article>`;
+}
+function rsList(){
+  var on=students.filter(s=>s.days_left>=0), soon=s=>s.days_left>=0&&s.days_left<=7, idle=s=>s.days_left>=0&&!+s.week;
+  var submitted=s=>SUBM&&SUBM[s.id]&&(SUBM[s.id].hwN||SUBM[s.id].aN);
+  var stats=[['on','이용 중',on.length],['soon','7일 내 만료',on.filter(soon).length],['idle','7일 미학습',on.filter(idle).length],['end','만료',students.length-on.length]];
+  var filters=stats.concat([['all','전체',students.length],['pin','관심 학생',students.filter(s=>rsPins.has(String(s.id))).length],['sub','제출·오답노트',SUBM?students.filter(submitted).length:'확인 중'],['onl','온라인 수강생'],['lc','비회원 30일권'],['today','오늘 만료'],['memo','메모 있음']]);
+  var k=nrm(q),kd=k.replace(/-/g,"");
+  var ok={on:s=>s.days_left>=0,end:s=>s.days_left<0,soon,idle,all:()=>true,pin:s=>rsPins.has(String(s.id)),sub:submitted,onl:ONL,lc:s=>!!PLAN_NM[s.plan],today:s=>+s.days_left===0,memo:s=>!!memoTxt(s)};
+  var rows=students.filter(s=>ok[fil](s)&&(!k||[s.name,s.phone,s.memo].some(t=>nrm(t).includes(k))||(/^\d{3,}$/.test(kd)&&String(s.phone||'').replace(/\D/g,'').includes(kd))));
+  var byName=(a,b)=>String(a.name).localeCompare(b.name,'ko');
+  var order={base:(a,b)=>{var x=SUBM&&SUBM[a.id]||{},y=SUBM&&SUBM[b.id]||{};return String(y.last||'').localeCompare(String(x.last||''))||Number(!!y.aN)-Number(!!x.aN)},due:(a,b)=>a.days_left-b.days_left,name:byName,low:(a,b)=>a.week-b.week||byName(a,b),last:(a,b)=>new Date(b.last_at||0)-new Date(a.last_at||0)};
+  rows.sort(rsSort==='base'&&fil==='soon'?order.due:order[rsSort]);
+  function options(data,v){return data.map(([id,label,num])=>`<option value="${id}" ${v===id?'selected':''}>${label}${num==null?'':' · '+num}</option>`).join('')}
+  return `<div class="rs-stats">${stats.map(([id,label,count])=>`<button data-f="${id}" aria-pressed="${fil===id}">${label}<b>${count}</b></button>`).join('')}</div>
+  <div class="rs-sort"><select id="rs-filter" aria-label="수강 상태와 분류">${options(filters,fil)}</select><select id="rs-sort" aria-label="정렬">${options([['base',fil==='soon'?'만료 임박순':'제출 우선'],['name','이름순'],['due','종료일순'],['low','학습량 적은 순'],['last','최근 학습순']],rsSort)}</select><button id="rs-clear">초기화</button></div>
+  <div class="rs-count" role="status">${filters.find(x=>x[0]===fil)[1]}${k?' 검색 결과':''} <b>${rows.length}명</b>${fil==='pin'?' · 새로고침하면 관심 표시가 지워져요':''}</div>
+  <div class="rs-grid">${rows.map(rsCard).join('')||`<div class="rs-empty">${fil==='sub'&&!SUBM?'제출 내역 확인 중…':fil==='pin'&&!rsPins.size?'학생 이름 옆 책갈피를 눌러 관심 학생으로 표시하세요.':'조건에 맞는 학생이 없습니다.'}${k&&fil!=='all'?'<br><button data-f="all">전체에서 검색</button>':''}</div>`}</div>`;
+}
+function draw(onlyRows){
+  if(view!=='list'||(onlyRows&&!document.getElementById('ad-rows')))return;
+  if(!SUBM)loadSubm();
+  if(!onlyRows||!document.getElementById('ad-rows')){
+    render(`<section id="roster">
+    <div class="rs-line rs-top"><div><div class="rs-brand">MAKE TOEIC</div><h1>수강생 관리</h1></div><button class="rs-primary" id="ad-add">${rsIcon('plus')} 수강생 등록</button></div>
+    <nav class="rs-nav">${[['att','오늘 출석'],['hw','과제 제출'],['notice','수업 공지']].map(([id,label])=>`<button data-v="${id}">${rsIcon(id)} ${label}</button>`).join('')}<button id="rs-more" aria-expanded="false">${rsIcon('menu')} 전체 메뉴</button></nav>
+    <div id="rs-menu" hidden style="margin-top:10px">${head().slice(head().indexOf('<div class="tabs">')).replace(/[\p{Extended_Pictographic}\uFE0F]/gu,'')}</div>
+    <div class="rs-find" style="margin-top:14px">${rsIcon('search')}<input type="search" autocomplete="off" id="ad-q" aria-label="학생 검색" placeholder="이름, 전화번호, 메모 검색" value="${esc(q)}"></div>
+    <div id="ad-rows"></div></section>`);
     bindHead();
-    document.getElementById("ad-add").onclick = function () { editForm(null); };
-    var qi = document.getElementById("ad-q");
-    qi.addEventListener("input", function () { q = qi.value; draw(true); });
-    qi.addEventListener("compositionend", function () { q = qi.value; draw(true); });
+    document.getElementById('ad-add').onclick=()=>editForm(null);
+    document.getElementById('rs-more').onclick=function(){var menu=document.getElementById('rs-menu');menu.hidden=!menu.hidden;this.setAttribute('aria-expanded',String(!menu.hidden))};
+    document.getElementById('ad-q').oninput=function(){q=this.value;draw(true)};
   }
-  app.querySelectorAll("[data-f]").forEach(function (b) { b.onclick = function () { fil = b.dataset.f; draw(); }; });
-  function find(id) { return students.find(function (x) { return x.id === id; }); }
+  var host=document.getElementById('ad-rows');
+  host.innerHTML=rsList();
+  host.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{fil=b.dataset.f;draw(true)});
+  document.getElementById('rs-filter').onchange=function(){fil=this.value;draw(true)};
+  document.getElementById('rs-sort').onchange=function(){rsSort=this.value;draw(true)};
+  document.getElementById('rs-clear').onclick=function(){fil='all';rsSort='base';q='';document.getElementById('ad-q').value='';draw(true)};
+  host.querySelectorAll('[data-info]').forEach(d=>d.ontoggle=()=>{if(d.isConnected){if(d.open)rsOpen.add(d.dataset.info);else rsOpen.delete(d.dataset.info)}});
+  host.querySelectorAll('[data-pin]').forEach(b=>b.onclick=()=>{
+    var id=b.dataset.pin;
+    if(rsPins.has(id))rsPins.delete(id);else rsPins.add(id);
+    draw(true);
+  });
+  function find(id) { return students.find(function (x) { return String(x.id) === id; }); }
   app.querySelectorAll("[data-ext]").forEach(function (b) {
     b.onclick = function () {
       var s = find(b.dataset.ext);
