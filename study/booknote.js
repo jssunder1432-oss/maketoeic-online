@@ -72,9 +72,9 @@ function gbMount(bk, n, m, sc, pg, goP, ch) {
   function mk(c, h) { var e = document.createElement("div"); e.className = "gnb-x " + c; e.innerHTML = h; wrap.appendChild(e); return e; }
   function b(a, ic, t, on, dis, x) { return `<button type="button" data-g="${a}" class="${on ? "on" : ""}" aria-label="${t}" title="${t}" ${dis ? "disabled" : ""}>${gnIc(GB_I[ic] || GN_I[ic])}${x || ""}</button>`; }
   var isM = function () { return gbMarks(id).indexOf(n) >= 0; };
-  var h = mk("gnb-h gn-top", b("back", "back", "목차로") + b("grid", "grid", "쪽 모아보기") + `<div class="t">${esc(bk.nm)} · ${n}쪽<small>${esc(ch ? ch.t : "")}</small></div>` + b("mark", "mark", "책갈피", isM()) + b("share", "share", "PDF"));
+  var h = mk("gnb-h gn-top", b("back", "back", "목차로") + b("grid", "grid", "쪽 모아보기") + `<div class="t">${esc(bk.nm)} · ${ebNo(m, n)}쪽<small>${esc(ch ? ch.t : "")}</small></div>` + b("mark", "mark", "책갈피", isM()) + b("share", "share", "PDF"));
   var t = mk("gnb-t gn-bar", ""), d = mk("gnb-d", '<div class="dh"><span></span><button type="button" data-g="dx" aria-label="접기">' + gnIc(GN_I.x) + '</button></div><div class="db"></div>'), db = d.querySelector(".db");
-  var f = mk("gnb-b", '<div class="n">' + b("prev", "back", "이전 쪽", false, n <= 1) + '<span class="se"></span>' + b("next", "next", "다음 쪽", false, n >= m.n) + '</div><div class="p">' + [["lec", "강의"], ["aud", "음원"], ["ps", "해석"], ["quiz", "문제"]].map(function (k) { return b("p-" + k[0], k[0], k[1], false, false, k[1]).replace("<button", "<button hidden"); }).join("") + "</div>");
+  var f = mk("gnb-b", '<div class="n">' + b("prev", "back", "이전 쪽", false, n <= 1) + '<span class="se"></span>' + b("next", "next", "다음 쪽", false, n === m.n) + '</div><div class="p">' + [["lec", "강의"], ["aud", "음원"], ["ps", "해석"], ["quiz", "문제"]].map(function (k) { return b("p-" + k[0], k[0], k[1], false, false, k[1]).replace("<button", "<button hidden"); }).join("") + "</div>");
   var sel = q("#eb-sel"); if (sel) f.querySelector(".se").replaceWith(sel);
   var fit = document.createElement("button"); fit.type = "button"; fit.className = "gnb-fit"; fit.hidden = true; wrap.appendChild(fit);
   fit.onclick = function () { var r = sc.getBoundingClientRect(); EBI.zoom.to(1, 0.5, 0.5, r.left + r.width / 2, r.top + r.height / 2); EBI.zoom.keep(); };
@@ -124,15 +124,15 @@ function gbMount(bk, n, m, sc, pg, goP, ch) {
   function grid() {
     gbInked(id).then(function (K) {
       var M = gbMarks(id), s = sheet("쪽 모아보기", '<div class="gnb-s"></div><div class="gnb-g"></div>'), tab = 0, g = s.querySelector(".gnb-g"), sb = s.querySelector(".gnb-s"), box = s.firstChild; box.style.maxHeight = "92%"; box.style.maxWidth = "980px";
-      var A = []; for (var i = 1; i <= m.n; i++) A.push(i);
+      var A = []; for (var i = 1; i <= m.n; i++) { A.push(i); if (m.ins && i === m.ins[0]) for (var j = m.ins[1]; j <= m.ins[2]; j++) A.push(j); }
       function draw() {
         var TB = [["전체"], ["필기한 쪽 " + K.length], ["책갈피 " + M.length]].concat((m.toc || []).map(function (c) { return [c.t, c]; }));
         sb.innerHTML = TB.map(function (x, i) { return `<button type="button" data-tb="${i}" class="${i === tab ? "on" : ""}">${esc(x[0])}</button>`; }).join("");
-        var L = tab === 1 ? K : tab === 2 ? M.slice().sort(function (a, b) { return a - b; }) : tab > 2 ? A.filter(function (p) { return p >= TB[tab][1].p && p <= TB[tab][1].e; }) : A;
-        g.innerHTML = L.length ? L.map(function (p) { return `<button type="button" data-pg="${p}" class="${p === n ? "on" : ""}"><span class="im"><img loading="lazy" decoding="async" alt="" src="${EB_BASE + id}/i/${p}.webp?v=${m.v || 1}"></span>${p}쪽<span class="bd">${M.indexOf(p) >= 0 ? `<i class="m">${gnIc(GB_I.mark, 14)}</i>` : ""}${K.indexOf(p) >= 0 ? `<i>${gnIc(GN_I.pen, 14)}</i>` : ""}</span></button>`; }).join("") : `<div class="gnb-e" style="grid-column:1/-1">${tab === 1 ? "아직 필기한 쪽이 없어요." : "아직 책갈피가 없어요. 위쪽 책갈피 버튼을 누르면 모여요."}</div>`;
+        var L = tab === 1 ? K : tab === 2 ? M.slice().sort(function (a, b) { return a - b; }) : tab > 2 ? A.filter(function (p) { var v = ebIns(m, p) ? m.ins[0] : p; return v >= TB[tab][1].p && v <= TB[tab][1].e; }) : A;
+        g.innerHTML = L.length ? L.map(function (p) { return `<button type="button" data-pg="${p}" class="${p === n ? "on" : ""}"><span class="im"><img loading="lazy" decoding="async" alt="" src="${EB_BASE + id}/i/${p}.webp?v=${m.v || 1}"></span>${ebNo(m, p)}쪽<span class="bd">${M.indexOf(p) >= 0 ? `<i class="m">${gnIc(GB_I.mark, 14)}</i>` : ""}${K.indexOf(p) >= 0 ? `<i>${gnIc(GN_I.pen, 14)}</i>` : ""}</span></button>`; }).join("") : `<div class="gnb-e" style="grid-column:1/-1">${tab === 1 ? "아직 필기한 쪽이 없어요." : "아직 책갈피가 없어요. 위쪽 책갈피 버튼을 누르면 모여요."}</div>`;
         var o = g.querySelector(".on"); box.scrollTop = o ? Math.max(0, o.offsetTop - 160) : 0;
       }
-      s.addEventListener("click", function (e) { var x = e.target.closest("[data-tb]"), y = e.target.closest("[data-pg]"); if (x) { tab = +x.dataset.tb; draw(); } if (y) { s.remove(); if (+y.dataset.pg !== n) goP(+y.dataset.pg); } }); draw();
+      s.addEventListener("click", function (e) { var x = e.target.closest("[data-tb]"), y = e.target.closest("[data-pg]"); if (x) { tab = +x.dataset.tb; draw(); } if (y) { s.remove(); if (+y.dataset.pg !== n) goP(+y.dataset.pg, 1); } }); draw();
     });
   }
   function more() {

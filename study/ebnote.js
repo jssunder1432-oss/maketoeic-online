@@ -2,14 +2,14 @@
    - 제출 기록을 서버에 저장 → 관리자 수강생 진도 화면 '📖 전자책 오답노트'에서 다시 열어 블로그용으로 사용
      문항: save_progress p_item "eb:<책>:<쪽>:<문제번호>" (p_chosen 고른 답, 안 풀면 -1)
      제출: save_progress p_item "ebs:<책>:<쪽>:<YYYYMMDD>" (p_chosen = 맞은 수 × 1000 + 문항 수) */
-window.MKST_EB_VER = "202612311931";
+window.MKST_EB_VER = "202612312000";
 (function () {
 function T(f) { var s = f.toString(); return s.slice(s.indexOf("/*") + 2, s.lastIndexOf("*/")); }
 var FN = T(function () {/*// 전자책 오답노트 · 제출 기록 — study/ebnote.js
 function ebNoteTitle(id, n) {
   var bk = null; Object.keys(EB_BOOKS).forEach(function (k) { EB_BOOKS[k].forEach(function (b) { if (b.id === id) bk = b; }); });
   var m = EB.meta[id] || {}, ch = (m.toc || []).filter(function (c) { return n >= c.p && n <= c.e; })[0];
-  return (bk ? bk.nm : "교재") + " " + n + "쪽" + (ch ? " · " + ch.t : "");
+  return (bk ? bk.nm : "교재") + " " + ebNo(m, n) + "쪽" + (ch ? " · " + ch.t : "");
 }
 function ebNoteOpen(id, n, d, st) {
   if (!window.MKONOTE || !MKONOTE.ebParts) { alert("오답노트를 준비 중이에요. 잠시 뒤 다시 눌러 주세요."); return; }

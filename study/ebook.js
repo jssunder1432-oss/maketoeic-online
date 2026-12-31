@@ -14,13 +14,13 @@ var EB_RMSZ = {"1": ["3MB", "9MB"], "2": ["3MB", "3MB"], "3": ["3MB", "6MB"]};
 function ebRmPdf(ser) {
   var c = (S.profile || {}).cats || [], Z = EB_RMSZ[ser];
   if (!Z || !(isOwner() || (hasRcm() && c.indexOf("rcmock") >= 0))) return "";
-  return `<div class="eb-fd" id="eb-rmpdf"><b>📁 RC 모의고사 PDF 받기 <small>Season ${ser} · 풀패키지</small></b>${[["book", "교재", "#172844"], ["ans", "해설지", "#1E8E5A"]].map(function (f, i) { return `<a class="row" href="${EB_BASE}files/rm${ser}_${f[0]}.pdf?v=1231e" download="메이크토익_RC기출모의고사_시즌${ser}_${f[1]}.pdf"><span class="pill" style="background:${f[2]};color:#fff">${f[1]}</span><span class="t"><b>RC 기출모의고사 시즌${ser} ${f[1]} PDF</b><small>1~10회 · ${Z[i]} · 누르면 내려받아요</small></span>⬇</a>`; }).join("")}</div>`;
+  return `<div class="eb-fd" id="eb-rmpdf"><b>📁 RC 모의고사 PDF 받기 <small>Season ${ser} · 풀패키지</small></b>${[["book", "교재", "#172844"], ["ans", "해설지", "#1E8E5A"]].map(function (f, i) { return `<a class="row" href="${EB_BASE}files/rm${ser}_${f[0]}.pdf?v=1231f" download="메이크토익_RC기출모의고사_시즌${ser}_${f[1]}.pdf"><span class="pill" style="background:${f[2]};color:#fff">${f[1]}</span><span class="t"><b>RC 기출모의고사 시즌${ser} ${f[1]} PDF</b><small>1~10회 · ${Z[i]} · 누르면 내려받아요</small></span>⬇</a>`; }).join("")}</div>`;
 }
 function ebPdfFolder(ser) {
   if (ls("ebtab") === "2") return ebRmPdf(ser);
   if (ls("ebtab") === "1") return ""; // 기초 RC 입문·풀패키지 전자책에는 시즌 교재 PDF 안 보임 (2026-12-11)
   var F = EB_PDF[ser] || []; if (!F.length) return "";
-  return `<div class="eb-fd"><b>📁 원본 PDF 받기 <small>Season ${ser}</small></b>${F.map(function (f) { return `<a class="row" href="${EB_BASE}files/${f[0]}.pdf?v=1231e" download="${esc(f[2])}"><span class="pill" style="background:${/ans/.test(f[0]) ? "#1E8E5A" : "#172844"};color:#fff">${/ans/.test(f[0]) ? "해설" : "교재"}</span><span class="t"><b>${esc(f[1])}</b><small>${f[3]} · 누르면 내려받아요</small></span>⬇</a>`; }).join("")}</div>`;
+  return `<div class="eb-fd"><b>📁 원본 PDF 받기 <small>Season ${ser}</small></b>${F.map(function (f) { return `<a class="row" href="${EB_BASE}files/${f[0]}.pdf?v=1231f" download="${esc(f[2])}"><span class="pill" style="background:${/ans/.test(f[0]) ? "#1E8E5A" : "#172844"};color:#fff">${/ans/.test(f[0]) ? "해설" : "교재"}</span><span class="t"><b>${esc(f[1])}</b><small>${f[3]} · 누르면 내려받아요</small></span>⬇</a>`; }).join("")}</div>`;
 }
 var EB_BOOKS = { 1: [{ id: "b1", nm: "교재1", sub: "문제 교재" }, { id: "bb", nm: "기초 RC 입문", sub: "기초 교재 · 평생 무료" }, { id: "r1", nm: "풀패키지 RC 모의고사", sub: "기출 Season 1 · 10회" }], 2: [{ id: "b2", nm: "교재2", sub: "문제 교재" }, { id: "bb", nm: "기초 RC 입문", sub: "기초 교재 · 평생 무료" }, { id: "r2", nm: "풀패키지 RC 모의고사", sub: "기출 Season 2 · 10회" }], 3: [{ id: "b3", nm: "통합 교재", sub: "문제 교재" }, { id: "bb", nm: "기초 RC 입문", sub: "기초 교재 · 평생 무료" }, { id: "r3", nm: "풀패키지 RC 모의고사", sub: "기출 Season 3 · 10회" }] };
 var EB = { meta: {}, page: {} };
@@ -171,6 +171,10 @@ html body :is(#mk-host,.mkst) #eb-pg #eb-ov .eb-w.on.eb-head-word{background:rgb
 @media (min-width:900px){.mkst.eb-sideon .wrap,.mkst.eb-sideon main{margin-right:470px}}
 `;
 function ebOnPg() { return /^#\/eb\/(b|[rl]\d)/.test(location.hash) || !!document.querySelector(".mkst .st-ink"); }
+// 나중에 끼워 넣은 쪽 (2026-12-31): 원래 쪽 번호·필기·강의 연결이 밀리지 않게 책 끝 번호를 쓰고 "32-1쪽"처럼 보여 준다. m.ins = [바로 앞쪽, 첫 번호, 끝 번호]
+function ebIns(m, n) { return !!(m && m.ins && n >= m.ins[1] && n <= m.ins[2]); }
+function ebNo(m, n) { return ebIns(m, n) ? m.ins[0] + "-" + (n - m.ins[1] + 1) : String(n); }
+function ebStep(m, n, p) { var s = m.ins; if (!s) return p; if (p === n + 1) { if (n === s[0]) return s[1]; if (n === s[2]) return s[0] + 1; if (n === m.n) return 0; } if (p === n - 1) { if (n === s[1]) return s[0]; if (n === s[0] + 1) return s[2]; } return p; }
 function ebPg(p) { return typeof p === "string" && isNaN(+p) ? p : p + "쪽"; }
 function ebStyle() { if (!document.getElementById("eb-css")) { var s = document.createElement("style"); s.id = "eb-css"; s.textContent = EB_CSS; document.head.appendChild(s); } }
 // 목차 보기: #/eb  (지금 학습실 LC/RC 파트만)
@@ -179,7 +183,7 @@ function ebFreePdf() {
   return "";   // 2026-11-06: 비회원 교재 PDF는 10,000원 추가 비용 — 무료 내려받기 없앰
   if (typeof payPart !== "function" || !payPart()) return "";
   var n = curSer(), F = EB_PDF[n] || []; if (!F.length) return "";
-  return `<div class="card" style="border:2px solid #1E8E5A;background:#F1FBF5"><b style="font-size:17px">📘 교재 PDF 무료 제공 <small style="font-weight:700;color:#33404F">Season ${n}</small></b><p style="margin:4px 0 10px;font-size:14px;color:#33404F">수강권에 포함된 교재예요. 눌러서 내려받으세요.</p>${F.map(function (f) { return `<a class="row" href="${EB_BASE}files/${f[0]}.pdf?v=1231e" download="${esc(f[2])}"><span class="pill" style="background:${/ans/.test(f[0]) ? "#1E8E5A" : "#172844"};color:#fff">PDF</span><span class="t"><b>⬇ ${esc(f[1])}</b><small>${esc(f[2])} · ${esc(f[3])}</small></span>›</a>`; }).join("")}</div>`;
+  return `<div class="card" style="border:2px solid #1E8E5A;background:#F1FBF5"><b style="font-size:17px">📘 교재 PDF 무료 제공 <small style="font-weight:700;color:#33404F">Season ${n}</small></b><p style="margin:4px 0 10px;font-size:14px;color:#33404F">수강권에 포함된 교재예요. 눌러서 내려받으세요.</p>${F.map(function (f) { return `<a class="row" href="${EB_BASE}files/${f[0]}.pdf?v=1231f" download="${esc(f[2])}"><span class="pill" style="background:${/ans/.test(f[0]) ? "#1E8E5A" : "#172844"};color:#fff">PDF</span><span class="t"><b>⬇ ${esc(f[1])}</b><small>${esc(f[2])} · ${esc(f[3])}</small></span>›</a>`; }).join("")}</div>`;
 }
 function ebRoomBox() {
   var al = allowedSeries().slice().sort(), cur = curSer(), rows = [];
@@ -213,10 +217,10 @@ function viewEb(all) {
       (B.length > 1 ? `<div class="eb-tabs">${B.map(function (b, i) { if (bk.id === "bb" && b.id !== "bb") return ""; if (b.id === "bb" && bk.id !== "bb") return ""; if (/^r\d/.test(b.id)) { var rk = typeof hasRcm === "function" && hasRcm(); return `<button data-ebt="${i}" class="${i === cur ? "on" : ""}" style="${i === cur ? "background:#E95721;border-color:#E95721" : "background:linear-gradient(125deg,#14233E,#233C5C);border-color:#14233E"};color:#fff">${rk ? "" : "🔒 "}풀패키지<br><small style="font-weight:600">RC 모의고사 전자책</small></button>`; } return `<button data-ebt="${i}" class="${i === cur ? "on" : ""}">${esc(b.nm)}<br><small style="font-weight:600">${esc(b.sub)}</small></button>`; }).join("")}</div>` : "") +
       (bk.id === "bb" && typeof rcbPdfBox === "function" ? rcbPdfBox() : "") +
       (rmk ? `<button class="row" data-go="#/rcm" style="border:2px solid #14233E;background:#F2F5FA"><span class="pill" style="background:#14233E;color:#fff">강의</span><span class="t"><b>🎬 해설강의 목록 · 이론 강의</b><small>회차별 문제 강의를 골라 보기 · 파트5·7 이론</small></span>›</button>` : "") +
-      (last ? `<button class="row" data-go="#/eb/${bk.id}/${last}" style="background:linear-gradient(125deg,#E95721,#FF8A3D);color:#fff;border:0"><span class="pill" style="background:#fff;color:#E95721">이어</span><span class="t"><b style="color:#fff">이어 보기 · ${last}쪽</b><small style="color:#fff">마지막으로 본 쪽</small></span>›</button>` : "") +
+      (last ? `<button class="row" data-go="#/eb/${bk.id}/${last}" style="background:linear-gradient(125deg,#E95721,#FF8A3D);color:#fff;border:0"><span class="pill" style="background:#fff;color:#E95721">이어</span><span class="t"><b style="color:#fff">이어 보기 · ${ebNo(m, last)}쪽</b><small style="color:#fff">마지막으로 본 쪽</small></span>›</button>` : "") +
       (chs.length ? chs.map(function (c) {
-        if (c.g && c.g.length) return c.g.map(function (g) { var ps = g.s.map(function (x) { return x.p; }), a = Math.min.apply(null, ps), z = Math.max.apply(null, ps); return `<div class="eb-ch"><b>${all ? `<span class="pill ${c.area === "LC" ? "n" : "o"}" style="margin-right:6px">${c.area}</span>` : ""}${esc(g.t)} <small style="color:#5B6573;font-weight:700">${a === z ? a : a + "~" + z}쪽</small></b><div class="eb-sub">${g.s.map(function (x) { return `<button data-go="#/eb/${bk.id}/${x.p}">${esc(x.t)}<small>${x.p}쪽</small></button>`; }).join("")}</div></div>`; }).join("");
-        return `<div class="eb-ch"><b>${all ? `<span class="pill ${c.area === "LC" ? "n" : "o"}" style="margin-right:6px">${c.area}</span>` : ""}${esc(c.t)} <small style="color:#5B6573;font-weight:700">${c.p}~${c.e}쪽</small></b><div class="eb-sub">${(/^PART\s{0,3}7/.test(c.t) ? ebP7Pages(c) : c.s && c.s.length ? c.s : [{ t: "처음부터", p: c.p }]).map(function (x) { return `<button data-go="#/eb/${bk.id}/${x.p}">${esc(x.t)}<small>${x.p}쪽</small></button>`; }).join("")}</div></div>`;
+        if (c.g && c.g.length) return c.g.map(function (g) { var ps = g.s.map(function (x) { return x.p; }), a = Math.min.apply(null, ps), z = Math.max.apply(null, ps); return `<div class="eb-ch"><b>${all ? `<span class="pill ${c.area === "LC" ? "n" : "o"}" style="margin-right:6px">${c.area}</span>` : ""}${esc(g.t)} <small style="color:#5B6573;font-weight:700">${a === z ? ebNo(m, a) : ebNo(m, a) + "~" + ebNo(m, z)}쪽</small></b><div class="eb-sub">${g.s.map(function (x) { return `<button data-go="#/eb/${bk.id}/${x.p}">${esc(x.t)}<small>${ebNo(m, x.p)}쪽</small></button>`; }).join("")}</div></div>`; }).join("");
+        return `<div class="eb-ch"><b>${all ? `<span class="pill ${c.area === "LC" ? "n" : "o"}" style="margin-right:6px">${c.area}</span>` : ""}${esc(c.t)} <small style="color:#5B6573;font-weight:700">${c.p}~${c.e}쪽</small></b><div class="eb-sub">${(/^PART\s{0,3}7/.test(c.t) ? ebP7Pages(c) : c.s && c.s.length ? c.s : [{ t: "처음부터", p: c.p }]).map(function (x) { return `<button data-go="#/eb/${bk.id}/${x.p}">${esc(x.t)}<small>${ebNo(m, x.p)}쪽</small></button>`; }).join("")}</div></div>`;
       }).join("") : `<div class="empty">이 책에는 ${S.area} 파트가 없어요.</div>`) +
       `<button class="row" data-go="#/eb/note" style="border:2px solid #E95721;background:#FFF4EC"><span class="pill" style="background:#E95721;color:#fff">필기</span><span class="t"><b>📒 필기 노트</b><small>쪽 위 📸 버튼으로 캡처 → 날짜별로 모아 예쁜 수업 필기 PDF로</small></span>›</button>` +
       `<button class="row" data-go="#/eb/voc" style="border:2px solid #E8B500;background:#FFFBEA"><span class="pill" style="background:#E8B500;color:#fff">단어</span><span class="t"><b>⭐ 내 단어장 · ${ebVoc().length}개</b><small>모르는 단어를 눌러 ☆ 저장 → 모아서 PDF로 저장·보내기</small></span>›</button>` +
@@ -226,7 +230,7 @@ function viewEb(all) {
     app.querySelectorAll(".eb-ch").forEach(function (ch) {
       if (ch.id || ch.querySelector(".rcb-fold")) return;
       var hd = ch.querySelector(":scope>b"), sub = ch.querySelector(":scope>.eb-sub"); if (!hd || !sub) return;
-      var ps = [].map.call(sub.querySelectorAll("[data-go]"), function (x) { return +(String(x.dataset.go).split("/").pop()) || 0; });
+      var ps = [].map.call(sub.querySelectorAll("[data-go]"), function (x) { var v = +(String(x.dataset.go).split("/").pop()) || 0; return ebIns(m, v) ? m.ins[0] : v; });
       var hasLast = last && ps.length && last >= Math.min.apply(null, ps) && last <= Math.max.apply(null, ps) + 3;
       var key = "ebf:" + bk.id + ":" + hd.textContent.replace(/\s+/g, " ").trim(), st = null, open; try { st = localStorage.getItem("mkst:" + key); } catch (_) {} open = st === "1" || (st == null && hasLast);
       var ar = document.createElement("span"); ar.className = "eb-fold-ar"; hd.appendChild(ar);
@@ -259,7 +263,7 @@ function viewEb(all) {
       });
       runs.forEach(function (r) {
         var col = r.k[2], g = document.createElement("div"); g.className = "eb-grp"; g.style.setProperty("--gc", col);
-        var ps = []; r.items.forEach(function (c) { c.querySelectorAll("[data-go]").forEach(function (x) { var n = +(String(x.dataset.go).split("/").pop()); if (n) ps.push(n); }); c.style.borderLeft = "4px solid " + col; });
+        var ps = []; r.items.forEach(function (c) { c.querySelectorAll("[data-go]").forEach(function (x) { var n = +(String(x.dataset.go).split("/").pop()); if (ebIns(m, n)) n = m.ins[0]; if (n) ps.push(n); }); c.style.borderLeft = "4px solid " + col; });
         var a = ps.length ? Math.min.apply(null, ps) : 0, z = ps.length ? Math.max.apply(null, ps) : 0;
         var hd = document.createElement("button"); hd.type = "button"; hd.className = "eb-grp-hd";
         hd.innerHTML = '<span class="eb-grp-bar"></span><span class="eb-grp-t"><b>' + esc(r.k[0]) + '</b>' + (r.k[1] ? '<small>' + esc(r.k[1]) + '</small>' : '') + '</span><span class="eb-grp-n">' + r.items.length + '개 · ' + (a ? a + "~" + z + "쪽" : "") + '</span><span class="eb-grp-ar"></span>';
@@ -273,6 +277,7 @@ function viewEb(all) {
         set(open);
       });
     })();
+    window.MKEBM = m;
     try { window.mkSeasonIndex(app,bk,ser,last,go); } catch(e) { console.error("교재 목차", e); }
     try { window.mkStudyFolders(app); } catch(e) { console.error("교재 폴더", e); }
     try { window.mkBookFolder(app,bk,last,go); } catch(e) { console.error("전자책 폴더", e); }
@@ -286,23 +291,29 @@ function viewEbPage(id, n) {
   if (!bk) { render(topbar("교재 전자책") + '<div class="empty">이 Season에서는 볼 수 없는 교재예요.</div>'); bindCommon(); return; }
   if (/^r\d/.test(id) && !(typeof hasRcm === "function" && hasRcm())) { if (typeof rcmLocked === "function") return rcmLocked(); render(topbar("풀패키지 RC 모의고사") + '<div class="empty">풀패키지 등록 학생만 볼 수 있어요.</div>'); bindCommon(); return; }
   ebMeta(id).then(function (m) {
-    n = Math.max(1, Math.min(m.n, n || 1)); ls("ebp:" + id, n);
+    n = ebIns(m, n) ? n : Math.max(1, Math.min(m.n, n || 1)); ls("ebp:" + id, n);
     if (EB.zBook !== id) { EB.zBook = id; ls("ebz2", 1); }   // 다른 교재를 열거나 앱을 새로 열면 한 화면 맞춤으로 시작
     var z = +(ls("ebz2") || 1);
     var ch = (m.toc || []).filter(function (c) { return n >= c.p && n <= c.e; })[0];
+    if (ebIns(m, n)) { ch = (m.toc || []).filter(function (c) { return m.ins[0] >= c.p && m.ins[0] <= c.e; })[0]; if (ch && typeof ebPlanOk === "function" && !ebPlanOk(ch.area)) { render(topbar("교재 전자책") + '<div class="empty">수강권에 포함되지 않은 쪽이에요.</div>'); bindCommon(); return; } }
     var opts = []; for (var i = 1; i <= m.n; i++) opts.push(i);
-    render(topbar(bk.nm + " · " + n + "쪽") + (ch ? `<p class="eb-tip" style="margin-top:-6px"><b>${esc(ch.t)}</b></p>` : "") +
-      `<div class="eb-bar"><button data-ebtoc="1" title="목차로 나가기" aria-label="목차" style="padding:0;width:34px;min-width:34px;flex:0 0 34px">📑</button><button data-ebn="${n - 1}" ${n <= 1 ? "disabled" : ""}>◀</button><select id="eb-sel" style="min-width:64px;flex:1 1 64px">${opts.map(function (i) { return `<option value="${i}" ${i === n ? "selected" : ""}>${i} / ${m.n}쪽</option>`; }).join("")}</select><button data-ebn="${n + 1}" ${n >= m.n ? "disabled" : ""}>▶</button><button id="eb-zo">－</button><button id="eb-zi">＋</button><button id="eb-cap" title="화면 캡처 → 필기 노트" style="background:#FFF4EC;border-color:#E95721">📸</button><button class="eb-inkb" id="eb-inkb" title="필기" style="background:#EEF4FF;border-color:#1F5FD6">✏️</button></div>
+    render(topbar(bk.nm + " · " + ebNo(m, n) + "쪽") + (ch ? `<p class="eb-tip" style="margin-top:-6px"><b>${esc(ch.t)}</b></p>` : "") +
+      `<div class="eb-bar"><button data-ebtoc="1" title="목차로 나가기" aria-label="목차" style="padding:0;width:34px;min-width:34px;flex:0 0 34px">📑</button><button data-ebn="${n - 1}" ${n <= 1 ? "disabled" : ""}>◀</button><select id="eb-sel" style="min-width:64px;flex:1 1 64px">${opts.map(function (i) { return `<option value="${i}" ${i === n ? "selected" : ""}>${i} / ${m.n}쪽</option>`; }).join("")}</select><button data-ebn="${n + 1}" ${n === m.n ? "disabled" : ""}>▶</button><button id="eb-zo">－</button><button id="eb-zi">＋</button><button id="eb-cap" title="화면 캡처 → 필기 노트" style="background:#FFF4EC;border-color:#E95721">📸</button><button class="eb-inkb" id="eb-inkb" title="필기" style="background:#EEF4FF;border-color:#1F5FD6">✏️</button></div>
       <div class="eb-scroll" id="eb-sc"><div class="eb-pg" id="eb-pg" style="width:${z * 100}%"><img id="eb-img" alt="${n}쪽" src="${EB_BASE + id}/i/${n}.webp?v=${m.v || 1}"><div id="eb-ov"></div></div></div>
       <div id="eb-trk" class="eb-trk" style="display:none;margin-top:10px"></div>
       <div id="eb-psbox"></div>
       <div id="eb-qbox"></div>
-      <div class="eb-nav"><button class="btn ghost" data-ebn="${n - 1}" ${n <= 1 ? "disabled" : ""}>◀ 이전 쪽</button><button class="btn navy" data-ebn="${n + 1}" ${n >= m.n ? "disabled" : ""}>다음 쪽 ▶</button></div>
+      <div class="eb-nav"><button class="btn ghost" data-ebn="${n - 1}" ${n <= 1 ? "disabled" : ""}>◀ 이전 쪽</button><button class="btn navy" data-ebn="${n + 1}" ${n === m.n ? "disabled" : ""}>다음 쪽 ▶</button></div>
       <div style="display:grid;gap:8px;margin-top:8px"><button class="btn ghost" data-go="#/eb/note">📒 필기 노트 (캡처 모음) · 오늘 필기 PDF</button><button class="btn ghost" data-go="#/eb/voc">⭐ 내 단어장 (${ebVoc().length}개) · PDF로 보내기</button><button class="btn ghost" id="eb-pdf" data-ebook="${id}" data-cur="${n}">📄 쪽 골라 PDF로 저장</button><button class="btn ghost" data-go="#/eb${ls("eball") === "1" ? "/all" : ""}">목차로</button></div>
       <audio id="eb-au" preload="none"></audio>`);
     bindCommon();
     if (n < m.n) { var pre = new Image(); pre.src = EB_BASE + id + "/i/" + (n + 1) + ".webp?v=" + (m.v || 1); }
     function goP(p) { if (p >= 1 && p <= m.n) { ebHide(); ebSideClose(); location.replace("#/eb/" + id + "/" + p); } }
+    if (m.ins) {
+      var goP0 = goP; goP = function (p, jump) { if (!jump) p = ebStep(m, n, p); if (ebIns(m, p)) { ebHide(); ebSideClose(); (typeof mkFlip === "function" ? mkFlip : function (u) { location.replace(u); })("#/eb/" + id + "/" + p); } else goP0(p); };
+      var insS = app.querySelector("#eb-sel"), insB = insS && insS.querySelector('option[value="' + (m.ins[0] + 1) + '"]');
+      if (insB) { for (var ik = m.ins[1]; ik <= m.ins[2]; ik++) { var io = document.createElement("option"); io.value = ik; io.textContent = ebNo(m, ik) + "쪽 · 표현 정리"; insS.insertBefore(io, insB); } insS.value = String(n); }
+    }
     // ‹ 뒤로 = 쪽 넘긴 기록을 되짚지 않고 바로 목차로 (쪽을 넘겨도 한 번에 나가기)
     app.querySelectorAll("[data-back],[data-ebtoc]").forEach(function (b) { if (b.dataset.back != null) b.textContent = "‹ 목차"; b.onclick = function () { ebHide(); ebSideClose(); go(ls("eball") === "1" ? "#/eb/all/" + ser : "#/eb"); }; });
     app.querySelectorAll("[data-ebn]").forEach(function (b) { b.onclick = function () { goP(+b.dataset.ebn); }; });
@@ -314,7 +325,7 @@ function viewEbPage(id, n) {
       function cancel(){start=null;}
       function vertical(a,dy){
         return (z<=1.01 || sw.classList.contains("eb-fitted")) && (sw.classList.contains("eb-fitted") || sw.scrollHeight-sw.clientHeight>4) && Math.abs(sw.scrollTop-a.top)<6 &&
-          (dy<0 ? a.bottom<=4 && n<m.n : a.top<=4 && n>1);
+          (dy<0 ? a.bottom<=4 && n!==m.n : a.top<=4 && n>1);
       }
       sw.addEventListener("touchstart",function(e){
         cancel();
@@ -346,7 +357,7 @@ function viewEbPage(id, n) {
         else if(dx>0&&a.left<=4&&a.x>28)goP(n-1);
       },{passive:false});
     })();
-    app.querySelector("#eb-sel").onchange = function () { goP(+this.value); };
+    app.querySelector("#eb-sel").onchange = function () { goP(+this.value, 1); };
     var pg = app.querySelector("#eb-pg"), sc = app.querySelector("#eb-sc");
     function zoom(d) { var nz = Math.max(1, Math.min(4, z + d)); if (nz === z) return; var cx = (sc.scrollLeft + sc.clientWidth / 2) / pg.offsetWidth, cy = (sc.scrollTop + sc.clientHeight / 2) / pg.offsetHeight; z = nz; ls("ebz2", z); pg.style.width = z * 100 + "%"; zUi(); sc.scrollLeft = cx * pg.offsetWidth - sc.clientWidth / 2; sc.scrollTop = cy * pg.offsetHeight - sc.clientHeight / 2; }
     // 필기 중 두 손가락 확대: 쪽의 (ax,ay) 지점이 화면 (cx,cy)에 오도록 크기·위치를 맞춘다
@@ -384,15 +395,16 @@ function viewEbPage(id, n) {
       if(sc.isConnected)window.MKFitSheet(sc,pg,n,m,goP,function(){if(EBI.on)ebInkToggle(false);ebHide();ebSideClose();});
       if(sc.isConnected)zUi();
     });
-    EB.cur = { nm: bk.nm, n: n, id: id };
+    EB.cur = { nm: bk.nm, n: n, id: id, lab: ebIns(m, n) ? ebNo(m, n) + "쪽" : n };
     ebPage(id, n).then(function (d) { if(!sc.isConnected)return; ebDraw(m, d); ebPs(d); ebQuiz(id, n, d); ebAudFloat(); ebvShortcuts(id,n,d,m); });
   }).catch(function () { render(topbar("교재 전자책") + '<div class="empty">전자책을 불러오지 못했어요. 새로고침해 주세요.</div>'); bindCommon(); });
 }
 var EBP = { stop: 0, cur: null };
 // 쪽 골라 PDF로 저장 (당일 수업 필기 쪽) — 쪽 그림을 그대로 A4 가로 PDF로
-function ebPages(txt, max) {
-  var out = [];
-  String(txt || "").replace(/[~–—]/g, "-").split(/[,\s/]+/).forEach(function (p) {
+function ebPages(txt, max, ins) {
+  var out = [], t0 = String(txt || "").replace(/[~–—]/g, "-");
+  if (ins) { var L = []; t0.split(/[,\s/]+/).forEach(function (p) { var q = /^(\d+)-(\d+)$/.exec(p); if (q && +q[1] === ins[0] && +q[2] <= ins[2] - ins[1] + 1) L.push(ins[1] + +q[2] - 1); else ebPages(p, max).forEach(function (i) { L.push(i); if (i === ins[0] && ebPages(p, max).indexOf(i + 1) >= 0) for (var j = ins[1]; j <= ins[2]; j++) L.push(j); }); }); return L.filter(function (v, i) { return L.indexOf(v) === i; }).slice(0, 120); }
+  t0.split(/[,\s/]+/).forEach(function (p) {
     var m = p.match(/^(\d+)(?:-(\d+))?$/); if (!m) return;
     var a = +m[1], b = m[2] ? +m[2] : a; if (a > b) { var t = a; a = b; b = t; }
     for (var i = a; i <= b && out.length < 120; i++) if (i >= 1 && i <= max && out.indexOf(i) < 0) out.push(i);
@@ -424,7 +436,7 @@ function ebPdfDialog(id, cur) {
     var inp = box.querySelector("#eb-pdfin"), msg = box.querySelector("#eb-pdfmsg");
     box.querySelector(".x").onclick = box.querySelector("#eb-pdfx").onclick = function () { box.remove(); };
     box.querySelector("#eb-pdfgo").onclick = function () {
-      var P = ebPages(inp.value, m.n);
+      var P = ebPages(inp.value, m.n, m.ins);
       if (!P.length) { msg.textContent = "쪽 번호를 확인해 주세요. 예) 32-35, 71"; return; }
       ls("ebpdf:" + id, inp.value);
       var btn = this; btn.disabled = true; msg.textContent = "PDF 만드는 중… 0 / " + P.length + "쪽";
@@ -1532,7 +1544,7 @@ function ebDraw(m, d) {
       `<div class="pl">${a ? `<button data-p="1">▶ 이 문장 다시 듣기</button><button class="g" data-p="0">■ 멈춤</button>` : ((g || word) ? `<button class="nv" data-nv="1">🔊 발음 듣기</button>` : "")}${g || (CK && CK.sv) ? `<button class="g sv" data-sv="1">☆ 단어장 저장</button>` : ""}</div>`;
     app.appendChild(pop); ebPopFollow(pop); ebPopDrag(pop);
     if (g && !g[4] && !PNK) ebAltShow(pop, word, g);
-    var vw = CK && CK.sv ? { w: ckT, ps: CK.lab, mn: CK.mn, bs: "", b: (EB.cur || {}).nm || "", p: (EB.cur || {}).n || 0 } : g ? { w: g[4] ? (/^(동사\(|5형식)/.test(g[0]) ? g[3] : (g[2] || g[3])) : (w[6] || g[3]), ps: g[0], mn: g[1], bs: g[2] || "", b: (EB.cur || {}).nm || "", p: (EB.cur || {}).n || 0 } : null;
+    var vw = CK && CK.sv ? { w: ckT, ps: CK.lab, mn: CK.mn, bs: "", b: (EB.cur || {}).nm || "", p: (EB.cur || {}).lab || (EB.cur || {}).n || 0 } : g ? { w: g[4] ? (/^(동사\(|5형식)/.test(g[0]) ? g[3] : (g[2] || g[3])) : (w[6] || g[3]), ps: g[0], mn: g[1], bs: g[2] || "", b: (EB.cur || {}).nm || "", p: (EB.cur || {}).lab || (EB.cur || {}).n || 0 } : null;
     var svb = pop.querySelector("[data-sv]");
     function svDraw() { var on = ebVocHas(vw); svb.classList.toggle("on", on); svb.textContent = on ? "★ 저장됨 (단어장)" : "☆ 단어장 저장"; }
     if (svb) { svDraw(); svb.onclick = function () { ebVocToggle(vw); svDraw(); }; }
@@ -1575,7 +1587,7 @@ function ebCapture(bk, n, sc, pg) {
   // 지금 표시 중인 단어(주황 칸)도 같이 남김
   app.querySelectorAll(".eb-w.on").forEach(function (e) { var r = e.getBoundingClientRect(), pr = pg.getBoundingClientRect(); var ex = (r.left - pr.left - x0) * k * sc2, ey = (r.top - pr.top - y0) * k * sc2; x.fillStyle = "rgba(255,145,60,.35)"; x.fillRect(ex, ey, r.width * k * sc2, r.height * k * sc2); });
   var flash = document.createElement("div"); flash.className = "eb-flash"; sc.appendChild(flash); setTimeout(function () { flash.remove(); }, 450);
-  var o = { id: Date.now() + "-" + Math.random().toString(36).slice(2, 6), t: Date.now(), b: bk.nm, bid: bk.id, p: n, img: cv.toDataURL("image/jpeg", 0.86), w: cv.width, h: cv.height, memo: "" };
+  var o = { id: Date.now() + "-" + Math.random().toString(36).slice(2, 6), t: Date.now(), b: bk.nm, bid: bk.id, p: (EB.cur || {}).lab || n, go: "#/eb/" + bk.id + "/" + n, img: cv.toDataURL("image/jpeg", 0.86), w: cv.width, h: cv.height, memo: "" };
   ebNotePut(o).then(function () { ebToast('📸 필기 노트에 저장했어요 · <a href="#/eb/note" style="color:#FFD2B8;font-weight:900">필기 노트 보기</a>'); }).catch(function () { alert("이 기기에서는 캡처를 저장할 수 없어요."); });
 }
 function viewEbNote() {
@@ -1928,6 +1940,7 @@ window.MKST_PATCHES = (window.MKST_PATCHES || []).concat([
 })();
 (function(){var EB={};
     // Fit the live page, including its answer and word layers, without changing the saved zoom.
+window.ebNo=function(m,n){return m&&m.ins&&n>=m.ins[1]&&n<=m.ins[2]?m.ins[0]+"-"+(n-m.ins[1]+1):String(n);}; // 화면 밖 함수들도 같은 쪽 이름을 쓰게
 window.MKFitSheet=function(sc,pg,n,m,goP,disableInk){
       if(!sc||!pg||!sc.isConnected)return;
       var root=document.documentElement,img=pg.querySelector("img");
@@ -1943,7 +1956,7 @@ window.MKFitSheet=function(sc,pg,n,m,goP,disableInk){
       open.innerHTML='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg>전체화면';head.appendChild(open);
       var nav=document.createElement("div");
       nav.className="eb-fit-nav";
-      nav.innerHTML='<button type="button" aria-label="이전 쪽" '+(n<=1?'disabled':'')+'>‹ 이전</button><span>'+n+' / '+m.n+'쪽</span><button type="button" aria-label="다음 쪽" '+(n>=m.n?'disabled':'')+'>다음 ›</button><button type="button" aria-label="전체화면 닫기">닫기</button>';
+      nav.innerHTML='<button type="button" aria-label="이전 쪽" '+(n<=1?'disabled':'')+'>‹ 이전</button><span>'+ebNo(m,n)+' / '+m.n+'쪽</span><button type="button" aria-label="다음 쪽" '+(n===m.n?'disabled':'')+'>다음 ›</button><button type="button" aria-label="전체화면 닫기">닫기</button>';
       sc.appendChild(nav);
       var buttons=nav.querySelectorAll("button"), ro, saved, native=false;
       // Scale the complete sheet as one layer. The bottom controls stay fixed.
@@ -2224,7 +2237,7 @@ window.mkBookFolder=function(app,bk,last,go){
  const old=Array.from(wrap.children).find(b=>b.dataset.go==='#/eb/'+bk.id+'/'+last);
  const svg=(d,n)=>`<svg aria-hidden="true" width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
  const g=document.createElement('section');g.id='eb-bookfd';g.className='mt-bookfd';
- g.innerHTML=`<button type="button" class="mt-bookfd-hd" aria-controls="eb-bookfd-b"><span class="mt-symbol" aria-hidden="true">${svg('M2 7V5q0-1 1-1h6l3 3h9q1 0 1 1v10q0 2-2 2H4q-2 0-2-2V7M2 10h20',25)}</span><span class="mt-copy"><b>전자책</b><small>기초 RC 입문 교재 · 평생 무료</small></span><span class="mt-chevron">${svg('M5 9l7 7 7-7',20)}</span></button><div class="mt-bookfd-b" id="eb-bookfd-b"><div class="mt-cover">${window.mkBookArt('RC')}<span>${last?'마지막으로 본 페이지':'교재 첫 페이지'}</span><strong>${last||1}쪽</strong><button type="button">${last?'이어 보기':'시작하기'}${svg('M9 5l7 7-7 7',16)}</button></div></div>`;
+ g.innerHTML=`<button type="button" class="mt-bookfd-hd" aria-controls="eb-bookfd-b"><span class="mt-symbol" aria-hidden="true">${svg('M2 7V5q0-1 1-1h6l3 3h9q1 0 1 1v10q0 2-2 2H4q-2 0-2-2V7M2 10h20',25)}</span><span class="mt-copy"><b>전자책</b><small>기초 RC 입문 교재 · 평생 무료</small></span><span class="mt-chevron">${svg('M5 9l7 7 7-7',20)}</span></button><div class="mt-bookfd-b" id="eb-bookfd-b"><div class="mt-cover">${window.mkBookArt('RC')}<span>${last?'마지막으로 본 페이지':'교재 첫 페이지'}</span><strong>${last?window.ebNo(window.MKEBM,last):1}쪽</strong><button type="button">${last?'이어 보기':'시작하기'}${svg('M9 5l7 7-7 7',16)}</button></div></div>`;
  const hd=g.firstElementChild,body=g.lastElementChild,key='mkst:ebbook:'+bk.id;
  body.querySelector('.mt-cover button').onclick=()=>go('#/eb/'+bk.id+'/'+(last||1));
  // 목차: 기초편(묶음이 아닌 칸)까지 원래 순서대로 옮김
@@ -2249,7 +2262,7 @@ window.mkSeasonIndex=function(app,bk,ser,last,go){
  const art=window.mkBookArt('0'+Number(ser));
  const box=document.createElement('section');
  box.className='mt-index';
- box.innerHTML=`<div class="mt-book-edition">SEASON ${Number(ser)}</div><div class="mt-title"><h1></h1><button type="button" aria-label="교재 사용 안내" aria-expanded="false">${svg('M12 22a10 10 0 1 0 0-20 10 10 0 1 0 0 20M12 11v6M12 7v.5')}</button></div><aside hidden></aside><div class="mt-cover">${art}<span>${last?'마지막으로 본 페이지':'교재 첫 페이지'}</span><strong>${last||1}쪽</strong><button type="button"><svg aria-hidden="true" width="14" height="18" viewBox="0 0 14 18"><path fill="#ff591e" d="M1 1H13V17L7 13L1 17Z"/></svg>${last?'이어 보기':'시작하기'}${svg('M9 5l7 7-7 7',16)}</button></div>`;
+ box.innerHTML=`<div class="mt-book-edition">SEASON ${Number(ser)}</div><div class="mt-title"><h1></h1><button type="button" aria-label="교재 사용 안내" aria-expanded="false">${svg('M12 22a10 10 0 1 0 0-20 10 10 0 1 0 0 20M12 11v6M12 7v.5')}</button></div><aside hidden></aside><div class="mt-cover">${art}<span>${last?'마지막으로 본 페이지':'교재 첫 페이지'}</span><strong>${last?window.ebNo(window.MKEBM,last):1}쪽</strong><button type="button"><svg aria-hidden="true" width="14" height="18" viewBox="0 0 14 18"><path fill="#ff591e" d="M1 1H13V17L7 13L1 17Z"/></svg>${last?'이어 보기':'시작하기'}${svg('M9 5l7 7-7 7',16)}</button></div>`;
  box.querySelector('h1').textContent=bk.nm+' 전자책';
  const help=box.querySelector('aside');
  help.textContent=hero.querySelector('p')?.textContent||'원하는 파트를 펼쳐 학습할 쪽을 선택하세요.';
