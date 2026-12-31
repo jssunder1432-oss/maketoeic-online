@@ -1344,122 +1344,13 @@ function ebDraw(m, d) {
   }
   // Restore the clicked clause inside the definition popup. Do not fill test blanks.
   function ebExpansion(ix) {
-    function w(i){return String(W[i] && W[i][6] || "");}
-    function lower(i){return w(i).toLowerCase().replace(/^[^a-z]+|[^a-z]+$/g,"");}
-    function entry(i){return W[i] && G[W[i][4]] || [];}
-    function tag(i){return String(entry(i)[0] || "");}
-    function close(i) {
-      var a=W[i-1], b=W[i]; if (!a || !b || /[.!?;:]$/.test(w(i-1))) return false;
-      var h=Math.max(a[3],b[3]), gap=b[0]-a[0]-a[2], dy=b[1]-a[1];
-      return (Math.abs(dy)<.55*h && gap>=-.004 && gap<.018) ||
-        (dy>.6*h && dy<1.69*h && b[0]<a[0] && !/^\([A-D]\)$/i.test(w(i)));
-    }
-    function bold(t){return "<b>"+esc(t)+"</b>";}
-    function box(kind,t,detail) {
-      return '<div class="eb-expansion"><strong>'+kind+' · 복원 예문</strong><div lang="en">'+t+'</div><small>'+esc(detail)+'</small></div>';
-    }
-    var rel="관계대명사절 축약", adv="부사절 축약", x=lower(ix), label=tag(ix);
-    var conj=/^(when|while|before|after|since|if|unless|once|until|though|although|whenever|whereas)$/;
-    var j=conj.test(x) && close(ix+1) ? ix+1 : ix, t=lower(j), p=tag(j);
-    var ing=/ing$/.test(t), pp=/과거분사|형용사\(pp|관계대명사 축약/.test(p) || /ed$/.test(t);
-    if (!ing && !pp) return "";
-    var prev=close(j) ? lower(j-1) : "", c=conj.test(prev) ? prev : "";
-    // 문장 분석 용법(d.u)이 있으면 그 기준으로: 진행형·수동태·완료·동명사는 축약 복원을 하지 않는다
-    var uc=String(d.u && d.u[j] || "").split("|")[0];
-    if (/^(ing_be|pp_be|pp_hv|ger_|pp_caus|past|v5p)/.test(uc) && !/축약|분사구문/.test(p) && !conj.test(prev)) return "";
-    if (/^(ing_adv|pp_adv)$/.test(uc) && prev && !c) return "";
-    var context=W.slice(Math.max(0,j-1),j+9).map(function(z){return z[6];}).join(" ").toLowerCase();
-    // Reviewed clauses where the PDF text layer skips articles, blanks or punctuation.
-    if (t==="left" && /items left in the building/.test(context)) return box(rel,"Any personal items "+bold("that are")+" left in the building that are not ______ within one week will be discarded.","left는 leave의 과거분사로, 앞의 items를 꾸며요.");
-    if (t==="connecting" && /concourse connecting the hotel/.test(context)) return box(rel,"A concourse "+bold("that connects")+" the hotel to the conference center is available for ______ by our guests.","connecting은 앞의 concourse를 꾸며요. 단수이므로 connects를 써요.");
-    if (t==="painted" && /hand painted by well-known graffiti/.test(context)) return box(rel,"Styleso ______ T-shirts "+bold("that are")+" hand-painted by well-known graffiti artists.","T-shirts가 그림이 그려지는 대상이므로 수동태로 풀어요.");
-    if (t==="seeking" && /seeking new sources of income many regional orchards/.test(context)) return box(adv,bold("While many regional orchards were")+" seeking new sources of income, they ______ catering to tourists in the last few years.","주절과 부사절의 주어가 같아요. 동시 동작으로 보고 while로 풀었어요.");
-    if (t==="approved" && /if approved by the planning board/.test(context)) return box(adv,"If "+bold("the ______ is")+" approved by the planning board, it will occur in March.","if는 남고 주어와 be동사가 생략됐어요. 빈칸이 포함된 주어를 짧게 표시했어요.");
-    if (t==="choosing" && /while choosing the right apartment/.test(context)) return box(adv,"Our expert housing agents help clients remain within ______ budgets while "+bold("the clients are")+" choosing the right apartment.","아파트를 고르는 사람은 clients예요.");
-    if (t==="combining" && /combining humor and musical talents/.test(context)) return box(adv,bold("Because the ______ by the Arieli Sisters combine")+" humor and musical talents, they have attracted large audiences to Café Baron.","이유로 해석해 because를 쓴 예문이에요.");
-    if (t==="hiring" && /after hiring an additional manager/.test(context)) return box(adv,"After "+bold("the company hired")+" an additional manager, employee productivity increased ______.","채용한 주체를 회사로 가정해 쓴 예문이에요.");
-    if (t==="trying" && /before trying to install your new/.test(context)) return box(adv,"Please read carefully through all ______ materials before "+bold("you try")+" to install your new Simplematch word processing software.","명령문의 생략된 주어 you를 넣고 trying을 try로 풀었어요.");
-    if (t==="attending" && /since attending the seminar four months ago/.test(context)) return box(adv,"Salespeople at Lindsey Automotive have steadily increased ______ level of service since "+bold("they attended")+" the seminar four months ago.","since 뒤에 주절의 주어를 받는 they를 넣고 과거 시제로 풀었어요.");
-    if(t==="containing" && prev==="spreadsheet") return box(rel,"The spreadsheet "+bold("which contains")+" data …","containing은 spreadsheet를 수식해요. 상태를 나타내는 contain은 여기서 단순현재로 풀어요.");
-    if(t==="presenting" && /while presenting the annual budget/.test(context))return box(adv,"Ms. Asik faced some technical difficulties while "+bold("she was")+" presenting the annual budget.","주절의 주어 Ms. Asik을 she로 받아요.");
-    if(t==="interviewing" && /after interviewing job candidates/.test(context))return box(adv,"After "+bold("we interviewed")+" job candidates for the editorial position all day, we …","주절과 부사절의 주어가 we로 같아요.");
-    if(t==="signing" && /agreement/.test(lower(j-2)) && c==="before")return box(adv,"… before "+bold("they sign")+" the agreement.","계약서에 서명하는 고객들을 they로 받아요.");
-    if(t==="shipped" && /packages shipped via express mail/.test(context))return box(rel,"… oversized packages "+bold("which are")+" shipped via express mail.","발송되는 대상인 packages를 수식해요.");
-    if(t==="manufactured" && /products manufactured by saulsberry/.test(context))return box(rel,"… several products "+bold("which are")+" manufactured by Saulsberry Optical.","제조되는 대상인 products를 수식해요.");
-    if(t==="representing" && /letters to the editor$/i.test(W.slice(Math.max(0,j-4),j).map(function(y){return y[6];}).join(" ")))return box(rel,"The Singapore Times welcomes letters to the editor "+bold("that represent")+" a ______ variety of viewpoints.","representing은 editor가 아닌 letters를 수식해요.");
-    if(t==="based" && /planners based in lilongwe/.test(context))return box(rel,"… Maravi Urban Planners, "+bold("which is")+" based in Lilongwe, …","회사 이름 전체를 단수로 보고 풀어 쓴 예문이에요.");
-    if(t==="leaving" && c==="before" && lower(j-2)==="to")return box(adv,"Before "+bold("you leave")+", …","주어를 you로 가정한 절의 예시예요.");
-    if(t==="depending" || /^(including|according|regarding|excluding)$/.test(t))return "";
-    if (/hearing protection devices/.test(context) && t==="hearing") return "";
-    if (SVD.some(function(s){return s[1].some(function(a){return a[1].indexOf(j)>=0 && !/축약|분사구문/.test(p);});})) return "";
-    if (/^(is|am|are|was|were|be|been|have|has|had|being|will|would|could|should|to)$/.test(prev)) return "";
-    var named=/관계대명사.*(축약|생략)|관계절 축약/.test(p), adverb=/부사절 축약|분사구문/.test(p);
-    if (!named && !adverb && !c && !/^(현재분사|과거분사|형용사\(pp|형용사\(과거분사)/.test(p) && !(ing && /^동명사/.test(p))) return "";
-    if (!named && !adverb && /^(복합명사|전치사|접속사|명사|부사|숙어)/.test(p)) return "";
-    var plural=function(n){return /^(we|you|they|those|these|people|children|men|women|personnel|staff)$/.test(n) || /s$/.test(n) && !/(ss|us|is|news)$/.test(n);};
-    function be(n,past){return past ? (plural(n)?"were":"was") : n==="i"?"am":plural(n)?"are":"is";}
-    function tail(stop) {
-      var out=[];
-      for(var k=j+1;k<stop && k<=j+12 && close(k);k++){
-        if (/[,;:]$/.test(w(k-1)) || /^(조동사|관계대명사|관계부사|등위접속사)/.test(tag(k)) || (/^동사/.test(tag(k)) && lower(k-1)!=="to") || /^\([A-D]\)$/.test(w(k))) break;
-        if (k>j+1 && /^(which|that|who|if|when|unless|while|before|after|please)$/i.test(lower(k)))break;
-        if (k>j+1 && /^(형용사|부사)/.test(tag(k)) && /^(명사|부사)/.test(tag(k-1)) && !/^(the|a|an|my|his|its|her|their|our)$/.test(lower(k)))break;
-        out.push(w(k).replace(/[.,;:!?]+$/,""));
-      }
-      while(out.length && /^(and|or|the|a|an|of|to|in|for|by|with)$/i.test(out[out.length-1]))out.pop();
-      return out.length?" "+esc(out.join(" ")):"";
-    }
-    if (!named && !adverb && !c && (!close(j+1) || /^\([A-D]\)$/i.test(w(j-1)) || /^(have|has|had|get|got|keep|kept|make|made|find|found)$/.test(lower(j-2)))) return "";
-    if(!named && !adverb && !c && /^(형용사|과거분사)/.test(p) && /^(명사|고유명사|형용사|과거분사)/.test(tag(j+1)))return "";
-    if(!named && !adverb && !c && !ing && !/^(by|in|on|at|for|with|from|during|via|under|between|through|before|after|since|as)$/.test(lower(j+1)) && !/^(조동사|동사)/.test(tag(j+1)))return "";
-    if (!c && !named && !adverb && /^(have|has|had|get|got|keep|kept|make|made|find|found)$/.test(lower(j-3)))return "";
-    if (c || adverb || (!prev && /^(현재분사|과거분사)/.test(p) && !/^(starting|including|according|following|regarding)$/.test(t) && W.slice(j,j+8).some(function(z,k){return /,$/.test(z[6]) && close(j+k);}))) {
-      var subject="", head="", past=false, stop=j+13;
-      var sv=SVD.find(function(s){return s[0].indexOf(j)>=0;});
-      var main=sv && sv[1].find(function(a){return a[4] || a[0].some(function(k){return /[a-z]/i.test(w(k)) && k!==j;});});
-      if(main && main[4]) {subject=head="you"; if(main[1][0]>j)stop=main[1][0];}
-      else if(main) {
-        var ids=main[0].filter(function(k){return /[a-z]/i.test(w(k));}).sort(function(a,b){return a-b;});
-        if(ids.length && ids.indexOf(j)<0 && ids.length<=8) {
-          subject=ids.map(w).join(" "); head=lower(ids.find(function(k){return ROLE[k]==="주어";}) || ids[ids.length-1]);
-          if(ids[0]>j)stop=ids[0];
-          past=/^(was|were|had|did|made|went|took|found|said|began|came|saw)$|ed$/.test(lower(main[1][0]));
-        }
-      }
-      if(!subject) {
-        for(var z=j+1;z<j+14 && close(z);z++) {
-          if (/^(i|we|they|he|she|it|you)$/.test(lower(z)) && /^(동사|조동사)/.test(tag(z+1))) {subject=w(z);head=lower(z);stop=z;break;}
-          if (/^(please)$/.test(lower(z)) || /명령문/.test(tag(z))) {subject=head="you";stop=z;break;}
-        }
-      }
-      var unknown=!subject;
-      if(unknown) {subject=ing?"they":"it";head=subject;}
-      if (t==="having" && /과거분사/.test(tag(j+1))) return box(adv,"After "+bold(subject+" had")+" "+esc(lower(j+1))+" …","having + 과거분사는 주절보다 앞선 동작을 나타내요.");
-      if(t==="having" && (!close(j+1) || lower(j+1)==="having" || !c))return "";
-      if(adverb && !c && !close(j+1)) return "";
-      if(subject!=="I" && /^(The |A |An |They$|We$|She$|He$|It$|You$)/.test(subject))subject=subject[0].toLowerCase()+subject.slice(1);
-      var con=c || (ing?"while":"when"), base=String(entry(j)[2]||"").split(/[\s,(]/)[0];
-      if (unknown && !c && adverb && !/^[A-Z]/.test(w(j))) return "";
-      var aux=be(head,past);
-      var body=bold(subject+" "+aux)+" "+esc(t);
-      if(ing && /^(before|after|since)$/.test(con) && /^[a-z]+$/.test(base) && !past && !unknown && (plural(head)||head==="i")) body=bold(subject+" "+base);
-      if (unknown && ing && /^(before|after|since)$/.test(con)) {
-        var fallback={beginning:"begin",signing:"sign",leaving:"leave",ordering:"order",trying:"try",taking:"take",writing:"write",making:"make",submitting:"submit"};
-        var stem=base || fallback[t];
-        if (stem && /^[a-z]+$/.test(stem))body=bold(subject+" "+stem);
-      }
-      var lead=con[0].toUpperCase()+con.slice(1);
-      return box(adv,(c?esc(lead):bold(lead))+" "+body+tail(stop)+", …",unknown?"주어를 "+subject+"로 가정한 절의 예시예요.":c?"남아 있는 접속사 뒤에 주절과 같은 주어를 넣어 풀었어요.":"생략된 접속사를 "+con+"로 가정한 예문이에요.");
-    }
-    var n=lower(j-1);
-    if (!named && !tail(j+13) && !/^(동사|조동사)/.test(tag(j+1))) return "";
-    if (!prev || /[,;]$/.test(w(j-1)) || !n || /^(i|we|they|you|he|she|it|him|her|us|them)$/.test(n)) return "";
-    if(!named && !/^(those|anyone|someone)$/.test(n) && /^(동명사|형용사)/.test(p) && !/^(명사|고유명사|복합명사)/.test(tag(j-1)))return "";
-    if(!named && n!=="those" && (!/^(명사(?!절)|복합명사|고유명사|대명사)/.test(tag(j-1)) || /^(keep|kept|find|found|make|made|leave|left|have|has|had|get|got)$/.test(lower(j-2)))) return "";
-    if(!named && !ing && /^(a|an|the|my|your|his|our|their|its)$/.test(lower(j+1)))return "";
-    if(!named && /^동명사/.test(p) && !/^(조동사|동사)/.test(tag(j+1)) && !W.slice(j+1,j+8).some(function(z){return /^(will|can|must|are|is|were|was)$/i.test(z[6]);})) return "";
-    var human=/^(those|anyone|someone|people|person|men|women|children|staff|artists?|attendees?|employees?|customers?|passengers?|members?|guests?|visitors?|residents?|applicants?|participants?|candidates?|workers?|clients?|patrons?|students?|managers?|users?|drivers?|travelers?|technicians?|representatives?)$/.test(n);
-    return box(rel,esc(w(j-1))+" "+bold((human?"who":"which")+" "+be(n,false))+" "+esc(t)+tail(j+13)+" …","앞 명사 "+w(j-1)+" 수식 · "+(ing?"능동 진행형으로 풀어 쓴 예문이에요.":"관계대명사와 be동사를 넣어 수동태로 풀었어요."));
+    // 2026-12-31 예문은 문장을 읽고 확정한 자리(d.x)에서만: 보기·제목·옆 문장의 단어를 이어 붙여 추측하지 않는다
+    // d.x[i] = [종류, 복원한 절(<b>=되살린 말), 앞 명사] · ri/rp 관계대명사 생략(-ing/pp) · ak 접속사 남음 · ao 접속사도 생략
+    var r=d.x && d.x[ix]; if (!r) return "";
+    var rel=r[0].charAt(0)==="r", note=r[0]==="ri" ? "앞 명사 "+r[2]+" 수식 · 관계사가 빠지고, 있었다는 표시로 동사가 -ing로 바뀐 것" :
+      r[0]==="rp" ? "앞 명사 "+r[2]+" 수식 · 관계사와 의미 없는 be동사가 함께 빠지고 pp만 남은 것" :
+      r[0]==="ak" ? "접속사는 남기고 주절과 같은 주어를 지운 것" : "접속사와 주절과 같은 주어를 지우고 동사를 -ing(being pp는 pp)로 바꾼 것";
+    return '<div class="eb-expansion"><strong>'+(rel?"관계대명사 생략":"부사절 축약(분사구문)")+' · 원래 문장</strong><div lang="en">… '+r[1]+' …</div><small>'+esc(note)+'</small></div>';
   }
   function ebRules(ix, g, expanded) {
     var L = [];
@@ -1508,11 +1399,6 @@ function ebDraw(m, d) {
     if (!g[4] && EMO.test(w0)) L.push("감정동사 ing / ed — 꾸며 주는 대상이 <b>사물이면 ing, 사람이면 ed</b>");
     // 명사 앞 ing/ed (명사 바로 앞)
     else if (!/^(ing_adv|pp_adv|ing_post|pp_post|ger_|ing_be|pp_be|pp_hv|past)/.test(String(d.u && d.u[ix] || "")) && !expanded && !cw && isPart(ix) && !(c5 >= 0) && !(pj >= 0) && isN(P(ix + 1)) && !(P(ix - 1) && /^(동사|조동사)/.test(P(ix - 1)[0]) && /^(is|are|was|were|be|been|being|am|has|have|had)$/.test(wd(ix - 1))) && (/^(현재분사|과거분사|형용사)/.test(g[0]))) L.push("명사 바로 앞 ing / ed — <b>자동사면 ing, 아니면 pp</b> (자동사 예: remain · expire · exist · exit · last · occur · surround · act)");
-    // 명사 뒤 ing / pp (관계대명사 생략)
-    else if (!/^(ing_adv|pp_adv|ger_|ing_be|pp_be|pp_hv|past)/.test(String(d.u && d.u[ix] || "")) && !expanded && !cw && isPart(ix) && /^(현재분사|과거분사)/.test(g[0]) && isN(P(ix - 1)) && !endP(ix - 1) && !(pj >= 0) && !(c5 >= 0)) {
-      if (/ing$/.test(w0)) L.push("명사 뒤 ing = 관계대명사 생략 — 명사 + (관계사) + 동사에서 관계사가 앞 명사를 반복해서 생략되고, 관계사가 있었다는 표시로 동사를 ing로 바꾼 것");
-      else L.push("명사 뒤 pp = 관계대명사 생략 — 명사 + (관계사 + be동사) + pp에서 pp는 형용사, 형용사가 단독으로 쓰이는 형식은 2형식뿐이라 의미 없는 be동사도 함께 생략 (being pp → being 생략)");
-    }
     // those + pp / ing
     if (!expanded && !g[4] && /^those$/.test(wd(ix - 1)) && /(ing|ed)$/.test(w0)) L.push("those + " + esc(raw(ix)) + " = Those who are " + esc(raw(ix)) + " → being → being 생략");
     // 5형식 + to부정사 / be pp to
