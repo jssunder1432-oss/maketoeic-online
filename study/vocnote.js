@@ -1,5 +1,5 @@
 /* 내 단어장 = 필기 노트 앱 방식 (2026-12-27)
-   - 책장: 날짜마다 노트 표지 하나 + 전체 단어장
+   - 단어 페이지 바로 열기, 날짜 선택 및 쪽별 속지
    - 노트: 종이에 단어·문제가 적혀 있고 펜·형광펜·지우개로 바로 필기, 두 손가락 확대, 되돌리기, 쪽 모아보기, 빈 쪽 추가, 뜻 가리기 테이프, PDF
    - 필기는 단어 자리에 붙어서 저장(이 기기) → 단어가 늘거나 글꼴을 바꿔도 그 단어 옆에 그대로 */
 (function () {
@@ -7,7 +7,7 @@ function T(f) { var s = f.toString(); return s.slice(s.indexOf("/*") + 2, s.last
 var FN = T(function () {/*// 내 단어장 노트 — study/vocnote.js
 var GN = null, GN_W = 620, GN_H = 877, GN_L = 26, GN_R = 2;
 var GN_COL = ["#1B2A4A", "#E03131", "#1C6DD0", "#2B8A3E", "#E8590C"], GN_HLC = ["#FFE14D", "#9BE7A0", "#FFB3D1", "#9AD7FF", "#FFC48A"], GN_PSZ = [1.6, 2.6, 4.2], GN_HSZ = [11, 16, 24];
-var GN_CV = ["#2F4B7C", "#E9724C", "#3E8E7E", "#B5527A", "#6C5BA7", "#C9922E", "#3F7CAC", "#7A8B45"];
+var GN_PAPERS = [["line","줄 노트"],["grid","모눈"],["dot","도트"],["none","무지"]];
 function gnIc(d, s) { return `<svg viewBox="0 0 24 24" width="${s || 22}" height="${s || 22}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`; }
 var GN_I = {
   back: '<path d="M15 5l-7 7 7 7"/>', grid: '<rect x="4" y="4" width="6.500" height="7" rx="1.200"/><rect x="13.500" y="4" width="6.500" height="7" rx="1.200"/><rect x="4" y="14" width="6.500" height="6" rx="1.200"/><rect x="13.500" y="14" width="6.500" height="6" rx="1.200"/>',
@@ -20,8 +20,7 @@ var GN_I = {
 };
 function gnStyle() {
   if (document.getElementById("gn-css")) return; var st = document.createElement("style"); st.id = "gn-css";
-  st.textContent = ".gn-shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:20px 16px;padding:6px 4px 4px}.gn-bk{border:0;background:none;padding:0;text-align:center;font-family:inherit;color:#172844;cursor:pointer;min-width:0}.gn-bk .cv{position:relative;display:block;aspect-ratio:3/4;border-radius:4px 10px 10px 4px;box-shadow:0 1px 0 rgba(255,255,255,.35) inset,3px 3px 0 -1px #fff,3px 3px 0 0 #D5DAE3,0 8px 16px rgba(28,42,74,.24);overflow:hidden}.gn-bk:active .cv{transform:scale(.97)}.gn-bk .cv:before{content:'';position:absolute;left:0;top:0;bottom:0;width:11%;background:rgba(0,0,0,.2)}.gn-bk .cv:after{content:'';position:absolute;right:11%;top:0;bottom:0;width:4px;background:rgba(0,0,0,.24)}" +
-    ".gn-bk .lb{position:absolute;left:21%;right:24%;top:17%;background:#FFFDF5;border-radius:3px;padding:8px 2px;line-height:1.2;color:#172844}.gn-bk .lb b{display:block;font-size:17px;white-space:nowrap}.gn-bk .lb small{display:block;font-size:11.500px;font-weight:700;margin-top:2px;color:#26344F}.gn-bk .nm{display:block;margin-top:9px;font-size:14px;font-weight:800}.gn-bk .ct{display:block;font-size:12.500px;font-weight:600;color:#33404F}" +
+  st.textContent = ".gnx .gn-top .t{width:auto;min-width:0;flex-direction:column;gap:1px}.gn-top .t span{max-width:100%;overflow:hidden;text-overflow:ellipsis}.gnx .gn-top [data-a=set]{color:#1257b6;background:#eaf3ff;font-size:14px;font-weight:800}.gnx .gn-sh .gn-op button.on,.gnx .gn-sh button.gn-wide.on{border-color:#1764cd!important;background:#eaf3ff!important;color:#104d9f!important}.gnx .gn-sh .gn-papers{grid-template-columns:repeat(4,minmax(0,1fr))}.gn-papers canvas{width:80%;max-width:94px;margin:7px auto 2px;border:1px solid #d1dceb;border-radius:5px}.gn-papers button{padding-bottom:7px}.gnx .gn-sh .gn-scope{display:flex;align-items:center;gap:8px;min-height:44px;font-size:14px;font-weight:700}.gn-scope input{width:19px;height:19px;accent-color:#1764cd}" +
     ".gnx{position:fixed;inset:0;z-index:2147483100;display:flex;flex-direction:column;background:#DDE1E8;color:#172844;font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo',sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.gnx button{font-family:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;display:inline-flex;align-items:center;justify-content:center}" +
     ".gn-top{flex:none;display:flex;align-items:center;gap:2px;background:#fff;padding:calc(4px + env(safe-area-inset-top)) 6px 4px}.gn-top button{width:42px;height:42px;border-radius:10px}.gn-top .t{flex:1;text-align:center;font-size:16px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gn-top .t small{display:block;font-size:12px;font-weight:700;color:#33404F}" +
     ".gn-bar{flex:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 4px;background:#F6F7FA;border-top:1px solid #E3E7EE;border-bottom:1px solid #CDD3DE;padding:4px 6px}.gn-bar .r{display:flex;align-items:center;gap:2px}.gn-bar .r button{width:42px;height:40px;border-radius:10px}.gn-bar .r button.on{background:#1D3A6B;color:#fff}.gn-bar .r button:disabled{opacity:.32}.gn-bar i.v{width:1px;height:24px;background:#CDD3DE;margin:0 4px}" +
@@ -30,32 +29,18 @@ function gnStyle() {
     ".gn-add{display:flex!important;gap:6px;margin:4px auto 0;padding:11px 18px!important;border-radius:999px;background:#fff!important;font-size:15px;font-weight:800;box-shadow:0 2px 6px rgba(28,42,74,.18)}.gn-no{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));background:rgba(23,40,68,.86);color:#fff;border-radius:999px;padding:5px 14px;font-size:13.500px;font-weight:700;pointer-events:none}" +
     ".gn-pop{position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:460px;margin:0 auto;display:flex;align-items:center;gap:6px;background:#fff;border-radius:16px;box-shadow:0 8px 26px rgba(23,40,68,.32);padding:8px 8px 8px 16px}.gn-pop b{flex:1;font-size:17px;min-width:0;overflow-wrap:anywhere}.gn-pop button{height:42px;padding:0 12px!important;gap:5px;border-radius:11px;font-size:14px;font-weight:800;background:#EEF2F8!important}.gn-pop button.d{color:#A52A24}" +
     ".gn-sh{position:absolute;inset:0;background:rgba(18,30,54,.42);display:flex;align-items:flex-end;justify-content:center}.gn-sh>div{box-sizing:border-box;width:100%;max-width:720px;max-height:82%;overflow:auto;background:#F6F7FA;border-radius:20px 20px 0 0;padding:14px 16px calc(20px + env(safe-area-inset-bottom))}.gn-sh .h{display:flex;align-items:center;justify-content:space-between;font-size:17px;font-weight:800}.gn-sh .h button{width:42px;height:42px}.gn-sh h4{margin:14px 0 8px;font-size:15px}.gn-th{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:14px}.gn-th button{flex-direction:column;font-size:13.500px;font-weight:800;gap:5px}.gn-th canvas{width:100%;border-radius:3px;box-shadow:0 1px 5px rgba(28,42,74,.28);background:#fff}.gn-th .on canvas{box-shadow:0 0 0 3px #1D3A6B}" +
-    ".gn-op{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}.gn-op button{flex-direction:column;gap:3px;min-height:62px;background:#fff!important;border:2px solid #D5DCE6!important;border-radius:12px;font-size:13px;font-weight:800}.gn-op button.on{border-color:#E95721!important}.gn-op button b{font-size:19px;line-height:1.25}.gn-wide{width:100%;min-height:48px;border-radius:12px;font-size:15.500px;font-weight:800;background:#1D3A6B!important;color:#fff!important;margin-top:10px;gap:8px}.gn-wide.w{background:#fff!important;color:#172844!important;border:1.500px solid #C8D0DD!important}.gn-on{overflow:hidden!important}@media(min-width:600px){.gn-shelf{grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:26px 24px}.gn-bk .lb b{font-size:21px}.gn-bk .lb small{font-size:13px}}";
+    ".gn-op{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}.gn-op button{flex-direction:column;gap:3px;min-height:62px;background:#fff!important;border:2px solid #D5DCE6!important;border-radius:12px;font-size:13px;font-weight:800}.gn-op button.on{border-color:#E95721!important}.gn-op button b{font-size:19px;line-height:1.25}.gn-wide{width:100%;min-height:48px;border-radius:12px;font-size:15.500px;font-weight:800;background:#1D3A6B!important;color:#fff!important;margin-top:10px;gap:8px}.gn-wide.w{background:#fff!important;color:#172844!important;border:1.500px solid #C8D0DD!important}.gn-on{overflow:hidden!important}";
   document.head.appendChild(st);
 }
 function gnDayNm(k) { if (k === "all") return "전체 단어장"; var d = new Date(k + "T00:00:00"); return d.getMonth() + 1 + "월 " + d.getDate() + "일 (" + "일월화수목금토"[d.getDay()] + ")"; }
 function gnJ(k, v) { if (v !== undefined) { ls(k, JSON.stringify(v)); return v; } try { return JSON.parse(ls(k) || "{}") || {}; } catch (e) { return {}; } }
-// ---------- 책장 ----------
+// 단어 페이지
 function viewEbVoc() {
   var h = location.hash.replace(/^#\/?/, "").split("?")[0].split("/");
   if (h[2] === "list") return viewEbVocL();
   if (h[2] === "n" && h[3]) return gnOpen(decodeURIComponent(h[3]));
-  gnClose(); ebStyle(); vxStyle(); gnStyle();
-  render(topbar("내 단어장") + '<div class="empty">불러오는 중…</div>'); bindCommon();
-  var at = location.hash;
-  Promise.race([vxSentFix(), new Promise(function (r) { setTimeout(r, 4000); })]).then(function () {
-    if (location.hash !== at) return;
-    var L = ebVoc(), D = {}; L.forEach(function (v) { var k = vxDay(v.t); D[k] = (D[k] || 0) + 1; });
-    var K = Object.keys(D).sort().reverse();
-    function bk(k, c, a, b, ct) { return `<button class="gn-bk" data-gn="${k}"><span class="cv" style="background:linear-gradient(120deg,rgba(255,255,255,.16),rgba(255,255,255,0) 60%),${c}"><span class="lb"><b>${a}</b><small>${b}</small></span></span><span class="nm">${gnDayNm(k)}</span><span class="ct">${ct}</span></button>`; }
-    render(topbar("내 단어장") + (L.length ? `<div class="card"><div class="gn-shelf">` + bk("all", "#172844", "전체", "MY WORDS", "단어 " + L.length + "개") +
-      K.map(function (k) { var d = new Date(k + "T00:00:00"); return bk(k, GN_CV[Math.floor(d.getTime() / 864e5 + 1) % GN_CV.length], d.getMonth() + 1 + "/" + d.getDate(), "VOCA", "단어 " + D[k] + "개"); }).join("") + `</div></div>` : `<div class="empty">아직 저장한 단어가 없어요. 교재 쪽이나 문제에서 모르는 단어를 눌러 보세요.</div>`) +
-      `<div style="display:grid;gap:8px;margin-top:10px">${L.length ? '<button class="btn ghost" data-go="#/eb/voc/list">목록으로 보기</button>' : ""}<button class="btn ghost" data-go="#/eb/note">필기 노트 (캡처 모음)</button><button class="btn ghost" data-go="#/eb${ls("eball") === "1" ? "/all" : ""}">교재 목차로</button></div>`);
-    bindCommon();
-    app.querySelectorAll("[data-gn]").forEach(function (b) { b.onclick = function () { gnFrom = true; go("#/eb/voc/n/" + b.dataset.gn); }; });
-  });
+  return gnOpen("all");
 }
-var gnFrom = false;
 // ---------- 종이에 단어 배치 ----------
 function gnFont(w, px) { var th = VX_TH[vxTh()]; return w + " " + (px * th.hs).toFixed(1) + "px " + th.hw + ",'Gowun Dodum','Noto Sans KR',sans-serif"; }
 function gnWrap(x, t, w, f) {
@@ -67,7 +52,7 @@ function gnKey(v) { return "w:" + (v.t || 0) + "|" + (v.w || "").toLowerCase(); 
 function gnLayout(day, V) {
   var x = document.createElement("canvas").getContext("2d"), L = GN_L, ML = 50, CW = 266, GAP = 20, P = [], top0 = L * 4, topN = L * 2, bot = GN_H - L * 1.5, Y = [0, 0];
   function page() { P.push({ k: "pg:" + day + ":" + P.length, cards: [], first: !P.length }); Y = P.length === 1 ? [top0, top0] : [topN, topN]; }
-  if (V.length) page();
+  page();
   V.forEach(function (v) {
     var c = { k: gnKey(v), v: v, w: CW, r: [] }, y = 0, f, tw = CW - 4;
     function row(o) { o.y = y; c.r.push(o); y += L; }
@@ -99,13 +84,14 @@ function gnHi(x, t, v, X, Y) {
   var a = x.measureText(t.slice(0, m.index + m[1].length)).width, w = x.measureText(m[2]).width; x.save(); x.globalAlpha = 0.75; x.fillStyle = "#FFE476"; ebRR(x, X + a - 2, Y - 11, w + 4, 14, 4); x.fill(); x.restore();
 }
 function gnDrawPage(x, p, o) {
-  gnPaper(x, o.paper); x.textBaseline = "alphabetic"; var INK = "#1B2A4A", B = 20;
+  gnPaper(x, o.pages && o.pages[p.k] || o.paper); x.textBaseline = "alphabetic"; var INK = "#1B2A4A", B = 20;
 
 
 
 
 
   if (p.first) { x.font = gnFont(700, 32); var tw = x.measureText(o.title).width; x.fillStyle = "#FFD9C7"; x.fillRect(56, GN_L * 2 + 4, tw + 8, 14); x.fillStyle = INK; x.fillText(o.title, 60, GN_L * 2 + 14); x.font = gnFont(400, 17); x.textAlign = "right"; x.fillText("단어 " + o.n + "개", GN_W - 20, GN_L * 2 + 14); x.textAlign = "left"; }
+  if (p.first && !o.n) { x.fillStyle = "#45607E"; x.font = gnFont(400, 18); x.fillText("교재에서 단어를 눌러 저장하면 여기에 표시돼요.", 58, GN_L * 5 - 6); }
   p.cards.forEach(function (c) {
     if (o.sel === c.k) { x.fillStyle = "rgba(255,225,106,.3)"; ebRR(x, c.x - 6, c.y - 1, c.w + 10, c.h + 4, 8); x.fill(); }
     if (c.bar) { x.fillStyle = "#F2A385"; x.fillRect(c.x + 1, c.y + c.bar[0] + 3, 2.5, c.bar[1] - c.bar[0] - 4); }
@@ -127,8 +113,8 @@ function gnStroke(x, s, ox, oy) {
 function gnAnch(p) { var A = {}; A[p.k] = [0, 0]; p.cards.forEach(function (c) { A[c.k] = [c.x, c.y]; }); return A; }
 function gnInkDraw(x, p, ink) { var A = gnAnch(p); ink.forEach(function (s) { var a = A[s.a]; if (a) gnStroke(x, s, a[0], a[1]); }); }
 // ---------- 노트 펼치기 ----------
-function gnClose() { if (!GN) return; var g = GN; GN = null; try { g.el.remove(); g.io.disconnect(); } catch (e) { } document.documentElement.classList.remove("gn-on"); document.body.classList.remove("gn-on"); }
-window.addEventListener("hashchange", function () { if (GN && !/^#\/eb\/voc\/n\//.test(location.hash)) gnClose(); });
+function gnClose() { if (!GN) return; var g = GN; GN = null; try { if (g.flush) g.flush(); g.el.remove(); g.io.disconnect(); } catch (e) { } document.documentElement.classList.remove("gn-on"); document.body.classList.remove("gn-on"); }
+window.addEventListener("hashchange", function () { if (GN && GN.at !== location.hash) gnClose(); });
 window.addEventListener("resize", function () { if (GN && GN.size) GN.size(); });
 function gnOpen(day) {
   gnClose(); ebStyle(); vxStyle(); gnStyle();
@@ -138,18 +124,18 @@ function gnOpen(day) {
   Promise.race([vxSentFix(), new Promise(function (r) { setTimeout(r, 4000); })]).then(function () { return ebInkGet("gnv"); }).then(function (ink) {
 
     function words() { return ebVoc().filter(function (v) { return day === "all" || vxDay(v.t) === day; }).reverse(); }
-    var V = words(); return vxFonts(gnTxt(V), vxTh()).then(function () { if (location.hash !== at) return; if (!V.length) return go("#/eb/voc"); start(V, ink || [], words); });
+    var V = words(); return vxFonts(gnTxt(V), vxTh()).then(function () { if (location.hash !== at) return; if (!V.length && day !== "all") return go("#/eb/voc"); start(V, ink || [], words); });
   });
   function gnTxt(V) { return V.map(function (v) { return [v.w, v.ps, v.mn, v.s, (v.q || []).join(" "), v.b].join(" "); }).join(" ") + "전체단어장월일개쪽원형()"; }
   function start(V, INK, words) {
     var set = gnJ("gnset"), el = document.createElement("div"); el.className = "gnx"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", gnDayNm(day));
-    G = GN = { el: el, tool: "hand", z: 1, tape: false, open: {}, undo: [], redo: [], ink: INK, pc: set.pc || 0, hc: set.hc || 0, ps: set.ps == null ? 1 : set.ps, hs: set.hs == null ? 1 : set.hs, paper: set.paper || "line", pen: false, sel: null, cur: 0 };
-    el.innerHTML = `<div class="gn-top"><button data-a="back" aria-label="책장으로">${gnIc(GN_I.back, 26)}</button><button data-a="grid" aria-label="쪽 모아보기">${gnIc(GN_I.grid)}</button><div class="t">${gnDayNm(day)}<small></small></div><button data-a="set" aria-label="글꼴과 종이">${gnIc(GN_I.set)}</button><button data-a="share" aria-label="PDF 보내기">${gnIc(GN_I.share)}</button></div><div class="gn-bar"></div><div class="gn-sc"><div class="gn-in"></div></div><div class="gn-no"></div>`;
+    G = GN = { at: at, pages: gnJ("gnpapers"), el: el, tool: "hand", z: 1, tape: false, open: {}, undo: [], redo: [], ink: INK, pc: set.pc || 0, hc: set.hc || 0, ps: set.ps == null ? 1 : set.ps, hs: set.hs == null ? 1 : set.hs, paper: set.paper || "line", pen: false, sel: null, cur: 0 };
+    el.innerHTML = `<div class="gn-top"><button data-a="back" aria-label="뒤로">${gnIc(GN_I.back, 26)}</button><button data-a="grid" aria-label="쪽 모아보기">${gnIc(GN_I.grid)}</button><button class="t" data-a="date" aria-label="날짜별 보기"><span>${gnDayNm(day)} ▾</span><small></small></button><button data-a="set" aria-label="속지 및 글꼴">속지</button><button data-a="share" aria-label="PDF 보내기">${gnIc(GN_I.share)}</button></div><div class="gn-bar"></div><div class="gn-sc"><div class="gn-in"></div></div><div class="gn-no"></div>`;
     document.body.appendChild(el); document.documentElement.classList.add("gn-on"); document.body.classList.add("gn-on");
     var bar = el.querySelector(".gn-bar"), sc = el.querySelector(".gn-sc"), inn = el.querySelector(".gn-in"), no = el.querySelector(".gn-no"), P = [], pel = [];
     function keep() { gnJ("gnset", { pc: G.pc, hc: G.hc, ps: G.ps, hs: G.hs, paper: G.paper }); }
-    function opt() { return { paper: G.paper, title: gnDayNm(day), n: V.length, tape: G.tape, open: G.open, sel: G.sel }; }
-    var svT = 0; function save() { clearTimeout(svT); svT = setTimeout(function () { ebInkPut("gnv", G.ink); }, 150); }
+    function opt() { return { pages: G.pages, paper: G.paper, title: gnDayNm(day), n: V.length, tape: G.tape, open: G.open, sel: G.sel }; }
+    var svT = 0; G.flush = function () { if (svT) { clearTimeout(svT); svT = 0; ebInkPut("gnv", G.ink); } }; function save() { clearTimeout(svT); svT = setTimeout(G.flush, 150); }
     function drawBar() {
       function b(a, ic, t, on, dis) { return `<button data-a="${a}" class="${on ? "on" : ""}" aria-label="${t}" title="${t}" ${dis ? "disabled" : ""}>${gnIc(GN_I[ic])}</button>`; }
       var T = G.tool, hl = T === "hl", C = hl ? GN_HLC : GN_COL, ci = hl ? G.hc : G.pc, si = hl ? G.hs : G.ps;
@@ -246,10 +232,10 @@ function gnOpen(day) {
       pop.onclick = function (ev) {
         var b = ev.target.closest("[data-p]"); if (!b) return; if (b.dataset.p === "say") return ebSayWord(c.v.w);
         if (!confirm("'" + c.v.w + "' 단어를 지울까요? 이 단어에 쓴 필기도 같이 지워져요.")) return;
-        ls("ebvoc", JSON.stringify(ebVoc().filter(function (v) { return gnKey(v) !== c.k; }))); G.ink = G.ink.filter(function (s) { return s.a !== c.k; }); G.undo = []; G.redo = []; save(); unsel(); V = words(); if (!V.length) return leave(); var y = sc.scrollTop; build(); drawBar(); sc.scrollTop = y;
+        ls("ebvoc", JSON.stringify(ebVoc().filter(function (v) { return gnKey(v) !== c.k; }))); G.ink = G.ink.filter(function (s) { return s.a !== c.k; }); G.undo = []; G.redo = []; save(); unsel(); V = words(); if (!V.length && day !== "all") return leave(); var y = sc.scrollTop; build(); drawBar(); sc.scrollTop = y;
       };
     });
-    function leave() { if (gnFrom) { gnFrom = false; history.back(); } else go("#/eb/voc"); }
+    function leave() { if (day !== "all") return go("#/eb/voc"); var back = app.querySelector("[data-back]"); if (back) back.click(); else go("#/"); }
     function sheet(t, html) { var s = document.createElement("div"); s.className = "gn-sh"; s.innerHTML = `<div><div class="h">${t}<button data-x aria-label="닫기">${gnIc(GN_I.x)}</button></div>${html}</div>`; s.onclick = function (e) { if (e.target === s || e.target.closest("[data-x]")) s.remove(); }; el.appendChild(s); return s; }
     function pdf(share, btn) {
       var old = btn.innerHTML; btn.disabled = true; btn.textContent = "PDF 만드는 중…";
@@ -274,15 +260,36 @@ function gnOpen(day) {
       if (d.a === "tape") { G.tape = !G.tape; G.open = {}; unsel(); all("base"); drawBar(); if (G.tape) ebToast2("뜻을 가렸어요 — '보기'에서 테이프를 누르면 떼어져요"); return; }
       if (d.a === "un" || d.a === "re") { var A = d.a === "un" ? G.undo : G.redo, op = A.pop(); if (!op) return; (d.a === "un" ? G.redo : G.undo).push(op); var put = d.a === "un" ? op.del : op.add, cut = d.a === "un" ? op.add : op.del; if (cut) G.ink = G.ink.filter(function (s) { return cut.indexOf(s) < 0; }); if (put) G.ink = G.ink.concat(put); all("ink"); save(); return drawBar(); }
       if (d.a === "back") return leave();
+    if (d.a === "date") {
+        var counts = {all:0};
+        ebVoc().forEach(function(v){ var k = vxDay(v.t); counts.all++; counts[k] = (counts[k] || 0) + 1; });
+        var menu = sheet("단어장 보기", Object.keys(counts).sort().reverse().map(function(k){
+          return '<button class="gn-wide w' + (day === k ? ' on' : '') + '" data-day="' + k + '">' + (day === k ? '✓ ' : '') + (k === "all" ? "" : k.slice(0,4) + "년 ") + gnDayNm(k) + ' · ' + counts[k] + '개</button>';
+        }).join("") + '<h4>바로가기</h4><button class="gn-wide w" data-link="#/eb/voc/list">목록으로 보기</button><button class="gn-wide w" data-link="#/eb/note">필기 노트</button><button class="gn-wide w" data-link="#/eb' + (ls("eball") === "1" ? "/all" : "") + '">교재 목차</button>');
+        menu.querySelectorAll("[data-day],[data-link]").forEach(function(b){ b.onclick = function(){
+          var k = b.dataset.day; menu.remove();
+          if (k !== day) go(b.dataset.link || (k === "all" ? "#/eb/voc" : "#/eb/voc/n/" + k));
+        }; }); return;
+      }
       if (d.a === "grid") {
         var s = sheet("쪽 모아보기", `<div class="gn-th">${P.map(function (p, i) { return `<button data-t="${i}" class="${i === G.cur ? "on" : ""}"><canvas width="${GN_W / 2}" height="${Math.round(GN_H / 2)}"></canvas>${i + 1}</button>`; }).join("")}</div>`);
         s.querySelectorAll("canvas").forEach(function (c, i) { setTimeout(function () { if (!c.isConnected) return; var x = c.getContext("2d"); x.setTransform(0.5, 0, 0, 0.5, 0, 0); gnDrawPage(x, P[i], opt()); gnInkDraw(x, P[i], G.ink); }, i * 12); });
         s.querySelectorAll("[data-t]").forEach(function (b) { b.onclick = function () { s.remove(); sc.scrollTop = pel[+b.dataset.t].offsetTop - sc.offsetTop - 10; }; }); return;
       }
       if (d.a === "set") {
-        var F = vxTh(), q = sheet("글꼴 · 종이", `<h4>글꼴</h4><div class="gn-op">${Object.keys(VX_TH).map(function (k) { return `<button data-f="${k}" class="${k === F ? "on" : ""}"><b style="font-family:${VX_TH[k].hw.replace(/"/g, "'")},sans-serif">Word 단어</b>${VX_TH[k].nm}</button>`; }).join("")}</div><h4>종이</h4><div class="gn-op">${[["line", "줄 노트"], ["grid", "모눈"], ["dot", "점"], ["none", "무지"]].map(function (k) { return `<button data-pp="${k[0]}" class="${k[0] === G.paper ? "on" : ""}">${k[1]}</button>`; }).join("")}</div>`); Object.keys(VX_TH).forEach(vxCss);
+        var F = vxTh(), key = P[G.cur].k, selected = G.pages[key] || G.paper;
+        var q = sheet("속지 · " + (G.cur + 1) + "쪽", '<div class="gn-op gn-papers">' + GN_PAPERS.map(function(k){
+          var on = k[0] === selected;
+          return '<button data-pp="' + k[0] + '" aria-pressed="' + on + '" class="' + (on ? 'on' : '') + '"><canvas width="240" height="192"></canvas>' + (on ? "✓ " : "") + k[1] + '</button>';
+        }).join("") + '</div><label class="gn-scope"><input type="checkbox">모든 단어장 페이지에 적용</label>' + `<h4>글꼴</h4><div class="gn-op">${Object.keys(VX_TH).map(function (k) { return `<button data-f="${k}" class="${k === F ? "on" : ""}"><b style="font-family:${VX_TH[k].hw.replace(/"/g, "'")},sans-serif">Word 단어</b>${VX_TH[k].nm}</button>`; }).join("")}</div>`); Object.keys(VX_TH).forEach(vxCss);
+        q.querySelectorAll("[data-pp]").forEach(function(b){ var x = b.querySelector("canvas").getContext("2d"); x.lineWidth = 1; gnPaper(x, b.dataset.pp); });
         q.querySelectorAll("[data-f]").forEach(function (b) { b.onclick = function () { ls("vxfont", b.dataset.f); q.remove(); vxFonts(gnTxt(V), b.dataset.f).then(function () { if (GN !== G) return; var y = sc.scrollTop; build(); sc.scrollTop = y; }); }; });
-        q.querySelectorAll("[data-pp]").forEach(function (b) { b.onclick = function () { G.paper = b.dataset.pp; keep(); q.remove(); all("base"); }; }); return;
+        q.querySelectorAll("[data-pp]").forEach(function (b) { b.onclick = function () {
+          var kind = b.dataset.pp;
+          if (q.querySelector("input").checked) { G.pages = {}; G.paper = kind; keep(); }
+          else G.pages[key] = kind;
+          gnJ("gnpapers", G.pages); q.remove(); all("base");
+        }; }); return;
       }
       if (d.a === "share") { var w = sheet("PDF로 내보내기", `<p style="margin:8px 0 2px;font-size:15px;line-height:1.5">단어와 문제, 내가 쓴 필기까지 그대로 들어가요.</p><button class="gn-wide" data-w="1">${gnIc(GN_I.share, 20)}카톡 · 문자로 보내기</button><button class="gn-wide w" data-w="0">PDF 저장</button>`); w.querySelectorAll("[data-w]").forEach(function (b) { b.onclick = function () { pdf(b.dataset.w === "1", b); }; }); }
     });
