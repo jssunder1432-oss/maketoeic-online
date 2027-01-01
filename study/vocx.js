@@ -307,19 +307,19 @@ function vxStyle() {
 function viewEbVoc() {
   ebStyle(); vxStyle(); var L = ebVoc();
   render(topbar("내 단어장") + '<div class="empty">불러오는 중…</div>'); bindCommon();
-  Promise.all([(typeof ebNotes === "function" ? ebNotes() : Promise.resolve([])).catch(function () { return []; }), Promise.race([vxSentFix(), new Promise(function (r) { setTimeout(r, 5000); })])]).then(function (RR) {
+  Promise.race([vxSentFix(), new Promise(function (r) { setTimeout(r, 5000); })]).then(function () {
     if (!/^#\/eb\/voc/.test(location.hash)) return;
-    var NT = RR[0], days = {}; L = ebVoc();
-    L.forEach(function (v, i) { var k = vxDay(v.t); (days[k] = days[k] || { v: [], n: [] }).v.push({ v: v, i: i }); });
-    (NT || []).forEach(function (n) { var k = vxDay(n.t); if (days[k]) days[k].n.push(n); });
+    var days = {}; L = ebVoc();
+    L.forEach(function (v, i) { var k = vxDay(v.t); (days[k] = days[k] || { v: [] }).v.push({ v: v, i: i }); });
+
     var keys = Object.keys(days).sort().reverse();
     render(topbar("내 단어장") +
-      `<div class="card hero"><span class="kicker">교재 전자책 · 학습실 문제 · 모든 교재</span><h1>⭐ 내 단어장 ${L.length}개</h1><p>단어를 누르고 <b>☆ 단어장 저장</b>을 누르면 그 단어가 나온 <b>지문 문장</b>까지 같이 모여요. 문제에 나온 단어는 <b>문제와 보기</b>가 단어 아래에 보여요. 날짜마다 <b>그날 단어 + 그날 찍은 쪽 캡처</b>를 한 번에 PDF로 받을 수 있어요. 아래 단어를 누르면 <b>발음</b>이 나와요.</p></div>` +
+      `<div class="card hero"><span class="kicker">교재 전자책 · 학습실 문제 · 모든 교재</span><h1>⭐ 내 단어장 ${L.length}개</h1><p>단어를 누르고 <b>☆ 단어장 저장</b>을 누르면 그 단어가 나온 <b>지문 문장</b>까지 같이 모여요. 문제에 나온 단어는 <b>문제와 보기</b>가 단어 아래에 보여요. 날짜별 PDF에는 단어와 관련 지문만 담겨요. 캡처는 필기 노트에서 볼 수 있어요. 아래 단어를 누르면 <b>발음</b>이 나와요.</p></div>` +
       (L.length ? vxFontPick() + `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px"><button class="btn" id="eb-vsend">📤 전체 단어장 PDF 보내기</button><button class="btn ghost" id="eb-vsave">📄 전체 PDF 저장</button></div>` +
         keys.map(function (k) {
           var D = days[k], d = new Date(k + "T00:00:00");
-          return `<div class="vx-nb" style="font-family:${VX_TH[vxTh()].hw.replace(/"/g, "'")},'Gowun Dodum','Noto Sans KR',sans-serif"><div class="vx-h"><b>${d.getMonth() + 1}월 ${d.getDate()}일 (${"일월화수목금토"[d.getDay()]})</b><small>단어 ${D.v.length}개 · 캡처 ${D.n.length}장</small></div>
-            <div class="vx-b"><button class="btn" data-vday="${k}" data-sh="1">📤 이 날 단어+캡처 PDF</button><button class="btn ghost" data-vday="${k}">📄 PDF 저장</button></div>` +
+          return `<div class="vx-nb" style="font-family:${VX_TH[vxTh()].hw.replace(/"/g, "'")},'Gowun Dodum','Noto Sans KR',sans-serif"><div class="vx-h"><b>${d.getMonth() + 1}월 ${d.getDate()}일 (${"일월화수목금토"[d.getDay()]})</b><small>단어 ${D.v.length}개</small></div>
+            <div class="vx-b"><button class="btn" data-vday="${k}" data-sh="1">📤 이날 단어 PDF 보내기</button><button class="btn ghost" data-vday="${k}">📄 PDF 저장</button></div>` +
             `<div class="vx-g">` + D.v.map(function (o) { var v = o.v; return `<div class="vx-c" data-vsay="${esc(v.w)}" role="button" tabindex="0" aria-label="${esc(v.w)} 발음 듣기"><b class="vx-t"${vxLong(v.w)}>${esc(v.w)}</b><div class="vx-w">${v.ps ? `<span class="vx-p">${esc(v.ps)}</span>` : "<span></span>"}<i><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500zM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg></i></div><div class="vx-m">${esc(v.mn || "")}${v.bs && v.bs !== v.w ? ` <small>(원형 ${esc(v.bs)})</small>` : ""}</div>` +
               vxQHtml(v) +
               `<div class="vx-f"><small>${esc(v.b || "")}${v.p ? " · " + esc(ebPg(v.p)) : ""}</small><button data-vd="${o.i}">삭제</button></div></div>`; }).join("") + `</div>` + `</div>`;
@@ -338,7 +338,7 @@ function viewEbVoc() {
     if (s1) s1.onclick = function () { ebVocPdf(false, s1); };
     if (s2) s2.onclick = function () { ebVocPdf(true, s2); };
     vxFontBind();
-    app.querySelectorAll("[data-vday]").forEach(function (b) { b.onclick = function () { var D = days[b.dataset.vday]; gnPdf({ day: b.dataset.vday, words: D.v.map(function (o) { return o.v; }), notes: D.n, share: !!b.dataset.sh, btn: b, title: "오늘의 단어 & 필기", name: "메이크토익_단어필기_" + b.dataset.vday + ".pdf" }); }; });
+    app.querySelectorAll("[data-vday]").forEach(function (b) { b.onclick = function () { var D = days[b.dataset.vday]; gnPdf({ day: b.dataset.vday, words: D.v.map(function (o) { return o.v; }), share: !!b.dataset.sh, btn: b, title: "오늘의 단어", name: "메이크토익_단어장_" + b.dataset.vday + ".pdf" }); }; });
   });
 }
 function viewEbVoc0() {

@@ -325,3 +325,19 @@ html.mint body .mkp-ctl{container-type:inline-size}
  html.mint body :is(#mk-host,.mkst) .mkp-ctl>.mkp-row>.mkp-b{flex-direction:column;font-size:12px!important;line-height:1.2;min-height:54px}
  html.mint body .mkp-ctl .mkp-b[data-mkspd] svg:last-child{display:none}
 }
+
+/* Keep hidden badge text from taking a second row below the icon. */
+html.mint body :is(#mk-host,.mkst) .wrap .row:is(.mt-entry,.mt-resource,.mt-glyph)>.pill:has(>svg.mt-ic){
+  display:grid!important;
+  grid-template:100% / 100%!important;
+  grid-auto-rows:0!important;
+  gap:0!important;
+  place-items:center!important;
+  padding:0!important;
+}
+html.mint body :is(#mk-host,.mkst) .wrap .row:is(.mt-entry,.mt-resource,.mt-glyph)>.pill>svg.mt-ic{
+  grid-area:1/1!important;
+  place-self:center!important;
+  margin:0!important;
+  display:block!important;
+}

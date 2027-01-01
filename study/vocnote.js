@@ -43,13 +43,13 @@ function viewEbVoc() {
   gnClose(); ebStyle(); vxStyle(); gnStyle();
   render(topbar("내 단어장") + '<div class="empty">불러오는 중…</div>'); bindCommon();
   var at = location.hash;
-  Promise.race([vxSentFix(), new Promise(function (r) { setTimeout(r, 4000); })]).then(function () { return ebNotes().catch(function () { return []; }); }).then(function (NT) {
+  Promise.race([vxSentFix(), new Promise(function (r) { setTimeout(r, 4000); })]).then(function () {
     if (location.hash !== at) return;
-    var L = ebVoc(), D = {}, C = {}; L.forEach(function (v) { var k = vxDay(v.t); D[k] = (D[k] || 0) + 1; }); (NT || []).forEach(function (n) { var k = vxDay(n.t); C[k] = (C[k] || 0) + 1; });
+    var L = ebVoc(), D = {}; L.forEach(function (v) { var k = vxDay(v.t); D[k] = (D[k] || 0) + 1; });
     var K = Object.keys(D).sort().reverse();
     function bk(k, c, a, b, ct) { return `<button class="gn-bk" data-gn="${k}"><span class="cv" style="background:linear-gradient(120deg,rgba(255,255,255,.16),rgba(255,255,255,0) 60%),${c}"><span class="lb"><b>${a}</b><small>${b}</small></span></span><span class="nm">${gnDayNm(k)}</span><span class="ct">${ct}</span></button>`; }
     render(topbar("내 단어장") + (L.length ? `<div class="card"><div class="gn-shelf">` + bk("all", "#172844", "전체", "MY WORDS", "단어 " + L.length + "개") +
-      K.map(function (k) { var d = new Date(k + "T00:00:00"); return bk(k, GN_CV[Math.floor(d.getTime() / 864e5 + 1) % GN_CV.length], d.getMonth() + 1 + "/" + d.getDate(), "VOCA", "단어 " + D[k] + "개" + (C[k] ? " · 캡처 " + C[k] + "장" : "")); }).join("") + `</div></div>` : `<div class="empty">아직 저장한 단어가 없어요. 교재 쪽이나 문제에서 모르는 단어를 눌러 보세요.</div>`) +
+      K.map(function (k) { var d = new Date(k + "T00:00:00"); return bk(k, GN_CV[Math.floor(d.getTime() / 864e5 + 1) % GN_CV.length], d.getMonth() + 1 + "/" + d.getDate(), "VOCA", "단어 " + D[k] + "개"); }).join("") + `</div></div>` : `<div class="empty">아직 저장한 단어가 없어요. 교재 쪽이나 문제에서 모르는 단어를 눌러 보세요.</div>`) +
       `<div style="display:grid;gap:8px;margin-top:10px">${L.length ? '<button class="btn ghost" data-go="#/eb/voc/list">목록으로 보기</button>' : ""}<button class="btn ghost" data-go="#/eb/note">필기 노트 (캡처 모음)</button><button class="btn ghost" data-go="#/eb${ls("eball") === "1" ? "/all" : ""}">교재 목차로</button></div>`);
     bindCommon();
     app.querySelectorAll("[data-gn]").forEach(function (b) { b.onclick = function () { gnFrom = true; go("#/eb/voc/n/" + b.dataset.gn); }; });
@@ -64,10 +64,10 @@ function gnWrap(x, t, w, f) {
   if (cur.trim()) out.push(cur.trim()); return out;
 }
 function gnKey(v) { return "w:" + (v.t || 0) + "|" + (v.w || "").toLowerCase(); }
-function gnLayout(day, V, N) {
+function gnLayout(day, V) {
   var x = document.createElement("canvas").getContext("2d"), L = GN_L, ML = 50, CW = 266, GAP = 20, P = [], top0 = L * 4, topN = L * 2, bot = GN_H - L * 1.5, Y = [0, 0];
   function page() { P.push({ k: "pg:" + day + ":" + P.length, cards: [], first: !P.length }); Y = P.length === 1 ? [top0, top0] : [topN, topN]; }
-  if (V.length || !N.length) page();
+  if (V.length) page();
   V.forEach(function (v) {
     var c = { k: gnKey(v), v: v, w: CW, r: [] }, y = 0, f, tw = CW - 4;
     function row(o) { o.y = y; c.r.push(o); y += L; }
@@ -84,7 +84,7 @@ function gnLayout(day, V, N) {
     var j = Y[1] < Y[0] ? 1 : 0; if (Y[j] + y > bot) { j = 1 - j; if (Y[j] + y > bot) { page(); j = 0; } }
     c.x = ML + 8 + j * (CW + GAP); c.y = Y[j]; Y[j] += y + L; P[P.length - 1].cards.push(c);
   });
-  N.forEach(function (n) { P.push({ k: "n:" + n.id, cards: [], cap: n }); });
+
   for (var b = 0, nb = gnJ("gnblank")[day] || 0; b < nb; b++) P.push({ k: "pg:" + day + ":b" + b, cards: [], blank: true });
   return P;
 }
@@ -100,11 +100,11 @@ function gnHi(x, t, v, X, Y) {
 }
 function gnDrawPage(x, p, o) {
   gnPaper(x, o.paper); x.textBaseline = "alphabetic"; var INK = "#1B2A4A", B = 20;
-  if (p.cap) {
-    x.fillStyle = INK; x.font = gnFont(700, 20); x.fillText((p.cap.b || "") + " · " + ebPg(p.cap.p), 58, GN_L * 2 - 6);
-    if (p.im) { var s = Math.min((GN_W - 76) / p.im.width, (GN_H - 130 - (p.cap.memo ? 60 : 0)) / p.im.height), iw = p.im.width * s, ih = p.im.height * s; x.drawImage(p.im, 58 + (GN_W - 76 - iw) / 2, GN_L * 2 + 8, iw, ih); if (p.cap.memo) { x.font = gnFont(400, 18); gnWrap(x, p.cap.memo, GN_W - 80, x.font).slice(0, 2).forEach(function (t, i) { x.fillText(t, 58, GN_L * 2 + ih + 34 + i * GN_L); }); } }
-    return;
-  }
+
+
+
+
+
   if (p.first) { x.font = gnFont(700, 32); var tw = x.measureText(o.title).width; x.fillStyle = "#FFD9C7"; x.fillRect(56, GN_L * 2 + 4, tw + 8, 14); x.fillStyle = INK; x.fillText(o.title, 60, GN_L * 2 + 14); x.font = gnFont(400, 17); x.textAlign = "right"; x.fillText("단어 " + o.n + "개", GN_W - 20, GN_L * 2 + 14); x.textAlign = "left"; }
   p.cards.forEach(function (c) {
     if (o.sel === c.k) { x.fillStyle = "rgba(255,225,106,.3)"; ebRR(x, c.x - 6, c.y - 1, c.w + 10, c.h + 4, 8); x.fill(); }
@@ -135,13 +135,13 @@ function gnOpen(day) {
   if (day !== "all" && !/^\d{4}-\d\d-\d\d$/.test(day)) return go("#/eb/voc");
   render(topbar("내 단어장") + '<div class="empty">노트를 펼치는 중…</div>'); bindCommon();
   var at = location.hash, G;
-  Promise.race([vxSentFix(), new Promise(function (r) { setTimeout(r, 4000); })]).then(function () { return Promise.all([ebInkGet("gnv"), day === "all" ? [] : ebNotes().catch(function () { return []; })]); }).then(function (R) {
-    var N = (R[1] || []).filter(function (n) { return vxDay(n.t) === day; });
+  Promise.race([vxSentFix(), new Promise(function (r) { setTimeout(r, 4000); })]).then(function () { return ebInkGet("gnv"); }).then(function (ink) {
+
     function words() { return ebVoc().filter(function (v) { return day === "all" || vxDay(v.t) === day; }).reverse(); }
-    var V = words(); return vxFonts(gnTxt(V), vxTh()).then(function () { if (location.hash !== at) return; if (!V.length && !N.length) return go("#/eb/voc"); start(V, N, R[0] || [], words); });
+    var V = words(); return vxFonts(gnTxt(V), vxTh()).then(function () { if (location.hash !== at) return; if (!V.length) return go("#/eb/voc"); start(V, ink || [], words); });
   });
   function gnTxt(V) { return V.map(function (v) { return [v.w, v.ps, v.mn, v.s, (v.q || []).join(" "), v.b].join(" "); }).join(" ") + "전체단어장월일개쪽원형()"; }
-  function start(V, N, INK, words) {
+  function start(V, INK, words) {
     var set = gnJ("gnset"), el = document.createElement("div"); el.className = "gnx"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", gnDayNm(day));
     G = GN = { el: el, tool: "hand", z: 1, tape: false, open: {}, undo: [], redo: [], ink: INK, pc: set.pc || 0, hc: set.hc || 0, ps: set.ps == null ? 1 : set.ps, hs: set.hs == null ? 1 : set.hs, paper: set.paper || "line", pen: false, sel: null, cur: 0 };
     el.innerHTML = `<div class="gn-top"><button data-a="back" aria-label="책장으로">${gnIc(GN_I.back, 26)}</button><button data-a="grid" aria-label="쪽 모아보기">${gnIc(GN_I.grid)}</button><div class="t">${gnDayNm(day)}<small></small></div><button data-a="set" aria-label="글꼴과 종이">${gnIc(GN_I.set)}</button><button data-a="share" aria-label="PDF 보내기">${gnIc(GN_I.share)}</button></div><div class="gn-bar"></div><div class="gn-sc"><div class="gn-in"></div></div><div class="gn-no"></div>`;
@@ -160,7 +160,7 @@ function gnOpen(day) {
     // 쪽: 화면 근처 것만 그려 둔다(메모리)
     function paint(i, what) {
       var e = pel[i], p = P[i]; if (!e || !e._on) return;
-      if (what !== "ink") { var x = e._a.getContext("2d"); x.setTransform(GN_R, 0, 0, GN_R, 0, 0); gnDrawPage(x, p, opt()); if (p.cap && !p.im && !p.ld) { p.ld = 1; ebLoadImg(p.cap.img).then(function (m) { p.im = m; paint(i); }); } }
+      if (what !== "ink") { var x = e._a.getContext("2d"); x.setTransform(GN_R, 0, 0, GN_R, 0, 0); gnDrawPage(x, p, opt()); }
       if (what !== "base") { var y = e._b.getContext("2d"); y.setTransform(1, 0, 0, 1, 0, 0); y.clearRect(0, 0, e._b.width, e._b.height); y.setTransform(GN_R, 0, 0, GN_R, 0, 0); gnInkDraw(y, p, G.ink); }
     }
     function all(w) { pel.forEach(function (e, i) { paint(i, w); }); }
@@ -174,9 +174,9 @@ function gnOpen(day) {
     G.size = size;
     function where() { var m = sc.scrollTop + sc.clientHeight / 2, c = 0; pel.forEach(function (e, i) { if (e.offsetTop - sc.offsetTop <= m) c = i; }); G.cur = c; no.textContent = c + 1 + " / " + pel.length + "쪽"; }
     function build() {
-      G.io.disconnect(); P = gnLayout(day, V, N); inn.innerHTML = ""; pel = P.map(function (p, i) { var e = document.createElement("div"); e.className = "gn-pg"; e._i = i; inn.appendChild(e); return e; });
+      G.io.disconnect(); P = gnLayout(day, V); inn.innerHTML = ""; pel = P.map(function (p, i) { var e = document.createElement("div"); e.className = "gn-pg"; e._i = i; inn.appendChild(e); return e; });
       var a = document.createElement("button"); a.className = "gn-add"; a.innerHTML = gnIc(GN_I.plus, 18) + "빈 쪽 추가"; a.onclick = function () { var b = gnJ("gnblank"); b[day] = (b[day] || 0) + 1; gnJ("gnblank", b); build(); sc.scrollTop = pel[pel.length - 1].offsetTop - 70; }; inn.appendChild(a);
-      el.querySelector(".t small").textContent = "단어 " + V.length + "개" + (N.length ? " · 캡처 " + N.length + "장" : ""); size(); pel.forEach(function (e) { G.io.observe(e); });
+      el.querySelector(".t small").textContent = "단어 " + V.length + "개"; size(); pel.forEach(function (e) { G.io.observe(e); });
     }
     sc.addEventListener("scroll", where, { passive: true });
     // 필기
@@ -246,7 +246,7 @@ function gnOpen(day) {
       pop.onclick = function (ev) {
         var b = ev.target.closest("[data-p]"); if (!b) return; if (b.dataset.p === "say") return ebSayWord(c.v.w);
         if (!confirm("'" + c.v.w + "' 단어를 지울까요? 이 단어에 쓴 필기도 같이 지워져요.")) return;
-        ls("ebvoc", JSON.stringify(ebVoc().filter(function (v) { return gnKey(v) !== c.k; }))); G.ink = G.ink.filter(function (s) { return s.a !== c.k; }); G.undo = []; G.redo = []; save(); unsel(); V = words(); if (!V.length && !N.length) return leave(); var y = sc.scrollTop; build(); drawBar(); sc.scrollTop = y;
+        ls("ebvoc", JSON.stringify(ebVoc().filter(function (v) { return gnKey(v) !== c.k; }))); G.ink = G.ink.filter(function (s) { return s.a !== c.k; }); G.undo = []; G.redo = []; save(); unsel(); V = words(); if (!V.length) return leave(); var y = sc.scrollTop; build(); drawBar(); sc.scrollTop = y;
       };
     });
     function leave() { if (gnFrom) { gnFrom = false; history.back(); } else go("#/eb/voc"); }
@@ -256,7 +256,7 @@ function gnOpen(day) {
       ebLoadJsPDF().then(function (J) {
         var doc = new J({ unit: "pt", format: "a4" }), o = opt(), c = document.createElement("canvas"), i = 0; o.tape = false; o.sel = null; c.width = GN_W * GN_R; c.height = GN_H * GN_R;
         function next() {
-          if (i >= P.length) return; var p = P[i]; return (p.cap && !p.im ? ebLoadImg(p.cap.img).then(function (m) { p.im = m; }) : Promise.resolve()).then(function () {
+          if (i >= P.length) return; var p = P[i]; return Promise.resolve().then(function () {
             var x = c.getContext("2d"), k = document.createElement("canvas"); x.setTransform(GN_R, 0, 0, GN_R, 0, 0); gnDrawPage(x, p, o); k.width = c.width; k.height = c.height; var y = k.getContext("2d"); y.setTransform(GN_R, 0, 0, GN_R, 0, 0); gnInkDraw(y, p, G.ink);
             x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = "multiply"; x.drawImage(k, 0, 0); x.globalCompositeOperation = "source-over"; if (i) doc.addPage(); doc.addImage(c.toDataURL("image/jpeg", 0.9), "JPEG", 0, 0, 595.28, 841.89); i++; return new Promise(function (r) { setTimeout(r, 0); }).then(next);
           });
