@@ -10,7 +10,19 @@ function T(f) { var s = f.toString(); return s.slice(s.indexOf("/*") + 2, s.last
 var FN = T(function () {/*// 초급 · 중급 — study/level.js
 var LV_B5 = null;
 function lvTag() { return stBasic() ? "초급" : "중급"; }
-function lvPill() { var b = stBasic(); return `<span class="lv-pill" style="display:inline-block;background:${b ? "#1E8E5A" : "#1F4E8C"};color:#fff;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:800;margin-left:6px;vertical-align:middle">${lvTag()} 과정</span>`; }
+// [초급 | 중급] 선택 버튼 — 처음에는 OT 결과대로 켜져 있고, 누구나 바꿀 수 있다
+function lvPill() {
+  var b = stBasic(), st = "border:0;border-radius:99px;padding:6px 14px;font-size:14px;font-weight:800;line-height:1.3;cursor:pointer;";
+  return `<span class="lv-pill lv-sw" role="group" aria-label="과정 선택" style="display:inline-flex;gap:2px;background:#fff;border:1.5px solid #1F4E8C;border-radius:99px;padding:2px;margin-left:6px;vertical-align:middle">` + [["low", "초급", b, "#1E8E5A"], ["mid", "중급", !b, "#1F4E8C"]].map(function (x) { return `<button type="button" data-lvpick="${x[0]}" aria-pressed="${x[2]}" style="${st}background:${x[2] ? x[3] : "#fff"};color:${x[2] ? "#fff" : "#222"}">${x[1]}</button>`; }).join("") + `</span>`;
+}
+document.addEventListener("click", function (e) {
+  var b = e.target && e.target.closest && e.target.closest("[data-lvpick]"); if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  if (b.getAttribute("aria-pressed") === "true") return;
+  ls(lvKey(), (b.dataset.lvpick === "low") === stBasic0() ? null : b.dataset.lvpick); var y = window.scrollY;
+  if (document.getElementById("wp-go") && window.LV_RE) { window.LV_RE(); window.scrollTo(0, y); return; } // 추가문제 고르는 화면에서는 그 자리에서 다시 그린다
+  Promise.resolve(route()).then(function () { [60, 400, 1000].forEach(function (t) { setTimeout(function () { if (Math.abs(window.scrollY - y) > 40) window.scrollTo(0, y); }, t); }); });
+}, true);
 // 문제은행 목록: 초급이면 PART 5를 입문 수준 문제로 바꾼다
 function lvIdx() {
   if (!stBasic()) return wpIdx();
@@ -129,6 +141,9 @@ window.MKST_PATCHES = (window.MKST_PATCHES || []).concat([
  ["<div id=\"mp-n\" role=\"group\" aria-label=\"맞춤 문제 수\" style=\"display:grid;grid-template-columns:repeat(4,1fr)", "<div id=\"mp-n\" role=\"group\" aria-label=\"맞춤 문제 수\" style=\"display:grid;grid-template-columns:repeat(3,1fr)"],
  // A급 과제: 과정 표시 + 추가문제 버튼
  ["🎯 PART ' + p + ' 유형별 강화 추가문제<br>", "🎯 PART ' + p + ' 유형별 강화 추가문제' + (+p === 5 && stBasic() ? ' · 입문 수준' : '') + '<br>"],
+ ["  mkHere(function () { wpIntro(part, pick, back, start); });", "  mkHere(function () { wpIntro(part, pick, back, start); }); window.LV_RE = function () { wpIntro(part, pick, back, start); };"],
+ [" · 내 기록 분석</span>", " · 내 기록 분석</span>${lvPill()}"],
+ [" · 취약 유형 분석</span><h1>", " · 취약 유형 분석</span>${part === 5 ? lvPill() : \"\"}<h1>"],
  ["<b style=\"font-size:16px\">📄 오답노트 · 🎯 유형별 강화 추가문제</b><p", "<b style=\"font-size:16px\">📄 오답노트 · 🎯 유형별 강화 추가문제</b>' + lvPill() + '<p"],
  // 교재 전자책: 과정 표시 + 제출 뒤 추가문제 버튼
  ["${rmk ? \"\" : \" 교재\"}</span><h1>📖 ${esc(bk.nm)} 전자책</h1>", "${rmk ? \"\" : \" 교재\"}</span><h1>📖 ${esc(bk.nm)} 전자책${/^b\\d/.test(bk.id) ? lvPill() : \"\"}</h1>"],

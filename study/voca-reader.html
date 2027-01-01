@@ -196,13 +196,35 @@ function stopVoice(){
  active=null;
 }
 function hint(){cue.textContent=layer.childElementCount?'밑줄 친 영어를 누르면 성우 음성이 나와요.':''}
+// 음원 미리 받기 (2027-01-01): 쪽을 열면 그 쪽 단어 음원을 먼저 받아 두고, 누르면 받아 둔 것을 바로 튼다. 앞쪽 빈 소리는 건너뛴다
+const clips=new Map();let warmId=0,oac;
+async function grab(url){
+ if(clips.has(url))return;
+ clips.set(url,null);
+ try{
+  const r=await fetch(url);if(!r.ok)throw Error();
+  const buf=await r.arrayBuffer(),src=URL.createObjectURL(new Blob([buf],{type:'audio/mpeg'}));
+  clips.set(url,{src,lead:0});
+  oac=oac||new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,22050);
+  const d=(await new Promise((ok,no)=>{const p=oac.decodeAudioData(buf,ok,no);if(p&&p.then)p.then(ok,no)}));
+  const x=d.getChannelData(0);let i=0;while(i<x.length&&Math.abs(x[i])<.012)i++;
+  clips.set(url,{src,lead:i<x.length?Math.max(0,Math.min(.4,i/d.sampleRate-.04)):0});
+ }catch(e){if(!clips.get(url))clips.delete(url)}
+}
+function warm(urls){
+ const id=++warmId;if(navigator.connection&&navigator.connection.saveData)return;
+ let i=0;const run=async()=>{while(id===warmId&&i<urls.length)await grab(urls[i++])};
+ for(let k=0;k<8;k++)run();
+}
 function pronounce(b,label,url){
  const same=active===b;stopVoice();
  if(same){hint();return}
  active=b;b.classList.add('speaking');
  cue.textContent=label+' · 준비 중';
- speaker.src=url;voiceWave.show(label,url);
- speaker.onplaying=()=>{active=b;b.classList.add('speaking');cue.textContent=label+' · 재생 중'};
+ const clip=clips.get(url),src=clip?clip.src:url;let waved=!!clip;
+ speaker.src=src;if(clip&&clip.lead)speaker.currentTime=clip.lead;
+ if(clip)voiceWave.show(label,src);
+ speaker.onplaying=()=>{if(!waved){waved=true;voiceWave.show(label,url)}active=b;b.classList.add('speaking');cue.textContent=label+' · 재생 중'};
  speaker.onended=()=>{if(voiceWave.looping())return;b.classList.remove('speaking');active=null;cue.textContent=label+' · 다시 들으려면 누르세요'};
  const failed=()=>{if(active===b){stopVoice();cue.textContent='음원을 재생하지 못했어요. 다시 눌러 주세요.'}};
  speaker.onerror=failed;speaker.play().catch(failed);
@@ -267,7 +289,7 @@ async function attachAudio(page,v,id,num){
    b.type='button';b.setAttribute('aria-label',label+' 발음 듣기');b.title=label;
    const pct=(x,total)=>100*x/total+'%';
    Object.assign(b.style,{left:pct(t.left-1,v.width),top:pct(t.y-t.h*1.02,v.height),width:pct(right-t.left+2,v.width),height:pct(t.h*1.4,v.height)});
-   b.onclick=()=>pronounce(b,label,url);
+   b.onclick=()=>pronounce(b,label,url);b.dataset.u=url;
    frag.appendChild(b);
  }
  let tableBottom=0;
@@ -313,7 +335,7 @@ async function attachAudio(page,v,id,num){
    if(!best)continue;
    add(t,tokens[best.j].right,best.clip);i=best.j;
  }
- layer.replaceChildren(frag);hint();
+ layer.replaceChildren(frag);hint();warm([...new Set([...layer.children].map(b=>b.dataset.u))]);
  }catch(e){if(id===serial)cue.textContent='음원 목록을 열지 못했어요. 성우 음성 · 단어를 이용해 주세요.'}
 }
 
@@ -398,6 +420,8 @@ try{
       au.addEventListener('playing',()=>{if(cur)cur.classList.add('on')});
       function play(id,el){clearTimeout(nextTimer);
       `).replace('au.src=A[id];','au.src=A[id];voiceWave.show(el.firstChild.textContent.trim(),A[id]);')
+      .replace('au.src=A[id];voiceWave','au.src=CL[id]||A[id];voiceWave').replace(',A[id]);',',CL[id]||A[id]);')
+      .replace('const au=new Audio();',()=>"const CL={};window.addEventListener('message',e=>{if(e.source===parent&&e.data&&e.data.voc)CL[e.data.voc]=URL.createObjectURL(e.data.blob)});const au=new Audio();")
       .replace('au.onended=()=>{','au.onended=()=>{if(voiceWave.looping())return;')
       .replace('setTimeout(()=>play(e.dataset.a,e),350)','nextTimer=setTimeout(()=>play(e.dataset.a,e),350)');
     frame.srcdoc=enhanced.replace(/(<button class="playall"[^>]*>)▶/g,'$1<svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4Q6 2 8 3L21 11Q23 12 21 13L8 21Q6 22 6 20Z"/></svg>').replace(/<\/head>/i,()=>'<base href="'+src+'">'+document.querySelector('#layout').innerHTML+'<script defer data-bounce-only src="/swipe-back.js?v=5"><\/script></head>');
@@ -405,6 +429,19 @@ try{
     frame.removeAttribute('sandbox');
     frame.src=src;
   }
+  // 듣기 화면의 음원은 바깥에서 미리 받아 넘겨준다 (안쪽 화면은 보안 설정 때문에 직접 받을 수 없음)
+  let sent=false;
+  const feed=async()=>{
+    if(sent||!frame.hasAttribute('sandbox')||(navigator.connection&&navigator.connection.saveData))return;sent=true;
+    try{
+      const html=await (await fetch(src,{credentials:'omit'})).text(),A=JSON.parse(html.match(/const A=(\{.*?\});/)[1]);
+      const ids=[...new Set([...new DOMParser().parseFromString(html,'text/html').querySelectorAll('[data-a]')].map(e=>e.dataset.a))].filter(k=>A[k]);
+      let i=0;const run=async()=>{while(i<ids.length){const k=ids[i++];try{const r=await fetch(A[k]);if(r.ok)frame.contentWindow.postMessage({voc:k,blob:await r.blob()},'*')}catch(e){}}};
+      for(let n=0;n<6;n++)run();
+    }catch(e){}
+  };
+  frame.addEventListener('load',()=>{if(!frame.hidden)feed()});
+  document.getElementById('listen').addEventListener('click',()=>{if(frame.isConnected)feed()});
   frame.hidden=!document.getElementById('paper').hidden;status.replaceWith(frame);
 })();
 </script>
