@@ -5,6 +5,7 @@
 function T(f) { var s = f.toString(); return s.slice(s.indexOf("/*") + 2, s.lastIndexOf("*/")); }
 var FN = T(function () {/*// 기초 풀이 포인트 — study/basic.js
 function stBasic() {
+  if (isOwner()) return true; // 원장 계정(김정수)은 OT 점수와 상관없이 초급 화면 (2027-01-01 요청)
   var n = 0, ok = 0, P = S.prog || {};
   // OT를 두 번 본 학생은 지금 Season OT 결과로 (2027-01-01)
   var L0 = ["ot-0920-p5:", "ot-1011-p5:"]; try { var f0 = otFor().id + "-p5:"; L0 = [f0].concat(L0.filter(function (x) { return x !== f0; })); } catch (e) { }
