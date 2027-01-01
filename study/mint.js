@@ -227,6 +227,7 @@
   var motion=window.matchMedia('(prefers-reduced-motion: reduce)');
   var touches=new WeakMap();
   function press(e) {
+    if(window.__mkButtonBounce)return;
     var b=e.target.closest && e.target.closest('.mkst button,.mkst a.row,.mkst a.btn,.mk-top a.q,.mkp-b,#mk-fab,#mk-inst button,.mkst .eb-w,.mkst .fxr [data-ti]');
     if(!b||b.disabled||e.button>0||e.isPrimary===false)return;
     if(e.type==='keydown'&&(!['Enter',' '].includes(e.key)||e.repeat))return;

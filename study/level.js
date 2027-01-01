@@ -119,7 +119,7 @@ window.MKST_PATCHES = (window.MKST_PATCHES || []).concat([
  ["pages: list.map(function (x) { return [x]; }), i: 0, title: title, ok: 0, n: 0, back: back };\n  page();", "pages: lvPages(list.map(function (x) { return [x]; }), title, area), i: 0, title: title, ok: 0, n: 0, back: back };\n  page();"],
  ["  Q = { sec: mixSec(title, area, list), pages: pages, i: 0,", "  pages = lvPages(pages, title, area);\n  Q = { sec: mixSec(title, area, list), pages: pages, i: 0,"],
  ["  var pg = Q.pages[Q.i], st = { sel: {}, done: false, show: false };", "  if (Q.pages[Q.i].length > 1 && !Q.pages[Q.i][0].set) { lvSheet(Q.pages[Q.i]); scrollTop(); return; }\n  var pg = Q.pages[Q.i], st = { sel: {}, done: false, show: false };"],
- // 해설: '출처' 줄 숨기기 + 어휘는 낱말마다 한 줄씩 [품사] 뜻 (vpos.js)
+ // 해설: 어휘는 낱말마다 한 줄씩 [품사] 뜻 (vpos.js)
  ["  return String(t || \"\").split(/\\n+/).map(function (ln) {\n    ln = esc(ln.trim()); if (!ln) return \"\";", "  return MKVP.clean(t).split(/\\n+/).map(function (ln) {\n    var vh = /^\\s*어휘\\s/.test(ln) && MKVP.html(ln); if (vh) return vh;\n    ln = esc(ln.trim()); if (!ln) return \"\";"],
  ["function fmtExplain(t) {\n", "function vocHtml(v) { return MKVP.html(v) || `<p><b class=\"lb2\">어휘</b> ${esc(v)}</p>`; }\nfunction fmtExplain(t) {\n"],
  ["${q.vocab ? `<p><b class=\"lb2\">어휘</b> ${esc(q.vocab)}</p>` : \"\"}</div>${Q.sec.area", "${q.vocab ? vocHtml(q.vocab) : \"\"}</div>${Q.sec.area"],

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" class="mk-theme">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -140,11 +140,12 @@ body:has(#roster) .modal .btn:not(.ghost,.red,.navy){background:#135fce}
 body:has(#roster) .modal .btn.navy{background:#143669}
 body:has(#roster) .modal .in{border-radius:12px;border:1px solid #cedef3}
 </style>
+<link id="mk-control-theme" rel="stylesheet" href="/study/control-theme.css?v=20270101-allui1">
 </head>
 <body>
 <div class="wrap" id="app"><div class="card">불러오는 중…</div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="/study/onote-core.js?v=13"></script>
+<script src="/study/onote-core.js?v=20270101-allui1"></script>
 <script src="insight.js?v=3"></script>
 <script>
 /* 새 버전(ver.txt)이 올라가면 앱·브라우저에 열려 있던 관리자 화면도 자동으로 새로 받기 */
@@ -1439,6 +1440,6 @@ try {
 } catch (e) { render('<div class="card">관리 도구를 불러오지 못했어요. 새로고침해 주세요.</div>'); }
 })();
 </script>
-<script src="/swipe-back.js?v=1" defer></script>
+<script src="/swipe-back.js?v=20270101-allui1" defer></script>
 </body>
 </html>

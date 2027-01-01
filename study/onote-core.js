@@ -8,7 +8,7 @@
   function fmt(t) {
     var V = window.MKVP; if (V) t = V.clean(t);
     return String(t || "").split(/\n+/).map(function (ln) {
-      ln = ln.trim(); if (!ln || /^(유형|출처)\s*:/.test(ln)) return ""; if (V && /^어휘\s/.test(ln)) { var vh = V.html(ln); if (vh) return vh; } if (/^오답은 왜 오답인가/.test(ln)) return "<p><b>오답은 왜 오답인가</b></p>"; if (/^구조\s*[:：]?\s*\[/.test(ln)) return '<p class="gz"><b>구조</b> ' + bkRaw(ln.replace(/^구조\s*[:：]?\s*/, "")) + "</p>";
+      ln = ln.trim(); if (!ln || /^유형\s*:/.test(ln)) return ""; if (V && /^어휘\s/.test(ln)) { var vh = V.html(ln); if (vh) return vh; } if (/^오답은 왜 오답인가/.test(ln)) return "<p><b>오답은 왜 오답인가</b></p>"; if (/^구조\s*[:：]?\s*\[/.test(ln)) return '<p class="gz"><b>구조</b> ' + bkRaw(ln.replace(/^구조\s*[:：]?\s*/, "")) + "</p>";
       var m = ln.match(LB), body = esc(m ? ln.slice(m[0].length).replace(/^\s*:?\s*/, "") : ln);
       if (m && /^오답 분석/.test(m[0])) body = body.split(/\s+\/\s+(?=\([A-D]\))/).join("<br>");
       return "<p>" + (m ? "<b>" + esc(m[0]) + "</b> " : "") + body + "</p>";
@@ -66,6 +66,10 @@
     + '#mk-onote .rs{border-top:1px dashed #000;margin-top:6px;padding-top:6px;font-size:12.5px;line-height:1.7}#mk-onote .rs p{margin:0 0 4px;break-inside:avoid}'
     + '#mk-onote .none{border:1px solid #000;padding:14px;text-align:center;font-weight:700}'
     + '@media print{@page{size:A4;margin:12mm}body>*:not(#mk-onote){display:none!important}html,body{background:#fff!important}#mk-onote{position:static;overflow:visible}#mk-onote .tb{display:none}#mk-onote .pg{max-width:none;padding:0}#mk-onote .q,#mk-onote .tr{background:#fff}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}';
+
+  /* Match the shared learning-room palette on screen and in printed/PDF notes. */
+  CSS += '@media screen{#mk-onote{background:#e8f0fb;color:#142c4d}#mk-onote .tb{background:linear-gradient(135deg,#f9fcff,#e0ecff);border-color:#c9daf1}#mk-onote .tb .pr{background:linear-gradient(145deg,#2689f8,#1055c8);color:#fff}#mk-onote .tb .pr svg{color:inherit}#mk-onote .tb .x{background:linear-gradient(#fff,#e7effb);color:#1458b4}#mk-onote .tb button:focus-visible{outline-color:#1460ce}#mk-onote .pg{background:#fff;box-shadow:0 5px 20px #153d7420}#mk-onote .hd{background:#eff5ff;border-color:#285caa;border-radius:14px}#mk-onote .q,#mk-onote .an,#mk-onote .why,#mk-onote .nt,#mk-onote .ps{border-color:#b8cde8;border-radius:12px}#mk-onote th,#mk-onote .sec{background:#154a98;color:white}#mk-onote td{border-color:#bccfe8}#mk-onote .tr{border-left-color:#2776e1;background:#edf4ff}#mk-onote .ex b{color:#1658ad}}' +
+    '@media print{#mk-onote .hd{border-color:#163d76}#mk-onote th,#mk-onote .sec{background:#163d76;color:#fff}#mk-onote td,#mk-onote .q,#mk-onote .an,#mk-onote .why,#mk-onote .nt,#mk-onote .ps{border-color:#9ab0cf}#mk-onote .tr{border-left-color:#163d76}#mk-onote .ex b{color:#163d76}}';
   function why(q, mine) {
     var ex = String(q.explain || ""), a = q.answer, h = "";
     function seg(k) {

@@ -1,0 +1,121 @@
+@layer mk-controls {
+/* Shared controls for study, notes, dialogs, and connected course pages. */
+@media screen {
+html.mk-theme,:host {
+ --ui-ink:#11284d;--ui-sub:#435f85;--ui-line:#c9daf1;--ui-bg:#e6edf8;
+ --ui-panel:linear-gradient(140deg,#f9fbff,#edf3fc 56%,#e1eaf8);
+ --ui-key:linear-gradient(150deg,#fff,#e7effb 70%,#dbe6f6);
+ --ui-blue:linear-gradient(155deg,#338fff,#1267eb 53%,#114bc6);
+ --ui-lift:3px 4px 8px #607da837,-3px -3px 7px #ffffffdb,inset 1px 1px 1px #fff;
+ --ui-lit:0 5px 12px #155bd73d,inset 1px 2px 3px #96d5ff,inset -1px -2px 3px #09359588;
+ --ui-press:inset 2px 3px 7px #4d6b9f40,inset -2px -2px 6px #fff9;
+}
+/* Separate learner pages share the same palette as the learning room. */
+html.mk-theme:not(.mint){--orange:#1267eb!important;--orange2:#1059c8!important;--navy:#12356e!important;--deep:#122d59!important;--soft:#e8f0fb!important;--bg:#e6edf8!important;--line:#c9daf1!important;--text:#203b60!important;--ink:#11284d!important}
+html.mk-theme:not(.mint) body{background:linear-gradient(145deg,#f5f9ff,#e2ecfc)!important;color:var(--ui-ink)!important}
+html.mk-theme:not(.mint) :is(.top,.bar,.modal>.card){background:var(--ui-panel)!important;border-color:var(--ui-line)!important;color:var(--ui-ink)!important}
+html.mk-theme:not(.mint) :is(.card,.box,.steps li,.reg){border-color:var(--ui-line)!important;box-shadow:var(--ui-lift);border-radius:18px;background:var(--ui-panel)!important}
+html.mk-theme:not(.mint) :is(.hero,.cta){background:linear-gradient(130deg,#f9fcff,#daeaff)!important;color:var(--ui-ink)!important;border-color:var(--ui-line)!important}
+html.mk-theme:not(.mint) :is(.hero,.cta) :is(h1,h2,h3,p,.sub,.chip,.kicker){color:var(--ui-ink)!important}
+html.mk-theme:not(.mint) .chip{border-color:#adc9f1!important;background:#e4efff!important}
+html.mk-theme:not(.mint) .sub,html.mk-theme:not(.mint) .note{color:var(--ui-sub)!important}
+html.mk-theme:not(.mint) .price b{color:#115bc8!important}
+/* Keep answer targets, paper overlays, swatches and ink controls in their own geometry. */
+html.mk-theme body :is(#mk-host,.mkst,.gnx,.gn-sh,.ebv-md,#mk-inst,#lcx-bar,#mkw-eb,#lcw-panel,#vw-panel,#mk-qask,#mk-onote,.modal) :is(button,summary,select,a.btn,a.row,[role=button]):not(:where(.row,.opt,.eb-qc,.eb-tp,.lc5p,.eb-w,.gw,.dot,.wd,.ic,.sz,.gn-bar .c button,.gn-bar .z button,.eb-inkbar [data-ic],.eb-inkbar [data-iw],#targets button,.lcx-g .o,.lcx-g .x,.lcx-g .n,.red,.bad,.wrong,.right,.ok,.kakao,[data-mk-native])) {
+ background:var(--ui-key)!important;color:#1458b4!important;border-color:var(--ui-line)!important;box-shadow:var(--ui-lift)!important
+}
+html.mk-theme body :is(#mk-host,.mkst,.gnx,.gn-sh,.ebv-md,#mk-inst,#lcx-bar,#mkw-eb,#lcw-panel,#vw-panel,#mk-qask,#mk-onote,.modal) :is(button,summary,select,a.btn,a.row,[role=button]):not(:where(.row,.opt,.eb-qc,.eb-tp,.lc5p,.eb-w,.gw,.dot,.wd,.gn-bar .c button,.gn-bar .z button,.eb-inkbar [data-ic],.eb-inkbar [data-iw],#targets button,.red,.bad,.wrong,.right,.ok,.kakao,[data-mk-native])):where(.on,.sel,.active,.playing,[aria-pressed=true],[aria-selected=true],[aria-expanded=true],.btn.navy,.gn-wide:not(.w),.mkw .pp,.mkw .rp,.mkp-big) {
+ background:var(--ui-blue)!important;color:#fff!important;border-color:#2878e5!important;box-shadow:var(--ui-lit)!important
+}
+html.mk-theme body :is(#mk-host,.mkst,.gnx,.gn-sh,.ebv-md,#mk-inst,#lcx-bar,#mkw-eb,#lcw-panel,#vw-panel,#mk-qask,#mk-onote,.modal) .btn:is(button,a):not(:where(.ghost,.kakao,.red,.bad,.wrong,.right,.ok,[data-mk-native])) {
+ background:var(--ui-blue)!important;color:#fff!important;border-color:#2878e5!important;box-shadow:var(--ui-lit)!important
+}
+html.mk-theme body :is(#mk-host,.mkst,.gnx,.gn-sh,.ebv-md,#mk-inst,#lcx-bar,#mkw-eb,#lcw-panel,#vw-panel,#mk-qask,#mk-onote,.modal) :is(button,summary,a.btn,a.row):is(.on,.sel,.active,[aria-pressed=true],[aria-expanded=true],.btn:not(.ghost,.red,.kakao))>:is(b,strong,small,span,svg):not(.pill,.k,.mt-symbol,.mt-folder){color:inherit!important}
+html.mk-theme body :is(.gnx,.gn-sh,.gnb-x) :is(.gn-top,.gn-bar,.gnb-b,.gnb-d,.dh,.gn-sh>div,.gnb-s,.gn-pop){background:var(--ui-panel)!important;border-color:var(--ui-line)!important;color:var(--ui-ink)!important}
+html.mk-theme body .gnx{background:#dce8f9!important}
+html.mk-theme body .gn-pg{background:#fffefa!important}
+html.mk-theme body .gnx :is(.gn-add,.gn-pop button:not(.d)){background:var(--ui-key)!important;color:#1458b4!important;box-shadow:var(--ui-lift)!important}
+html.mk-theme body .gn-sh :is(.gn-op button.on,.gn-wide.on,.gnb-s button.on){background:var(--ui-blue)!important;color:#fff!important;border-color:#2878e5!important;box-shadow:var(--ui-lit)!important}
+html.mk-theme body .gnx .gn-pop button.d{background:#fff0f1!important;color:#a62f3c!important}
+html.mk-theme body :is(#mkw-eb,.mkw.tm,#lcw-panel,#vw-panel,.eb-fxh,.eb-fxdrawer,.eb-auds,.eb-pop,.eb-side){background:var(--ui-panel)!important;border-color:var(--ui-line)!important;color:var(--ui-ink)!important}
+html.mk-theme body .mkw canvas{background:#eaf2ff!important}
+html.mk-theme body .mkw button.sb{border-color:#226de0!important;color:#1557b5!important}
+html.mk-theme body .mkw button.sb.on{background:#dceaff!important;animation:none!important}
+html.mk-theme body .mkw.pk canvas{outline-color:#267bf1!important}
+html.mk-theme body .mkst :is(.qhead,.serbar,.dc-mode,.vw,.hint,.ex){color:var(--ui-ink);border-color:var(--ui-line)!important}
+html.mk-theme body .mkst .hint{background:#e8f1ff!important;border-left-color:#2776e1!important;color:#294b77!important}
+html.mk-theme body .mkst .hint b,html.mk-theme body .mkst .ex .lb2{color:#1559b7!important}
+html.mk-theme body .mkst .ex{background:#f7fbff!important;border-left-color:#2776e1!important}
+html.mk-theme body .mkst .mk-lec{background:#e8f1ff!important;border-color:#c7daf6!important}
+html.mk-theme body .mkst :is(.bar,.pbar){background-color:#ceddf3!important}
+html.mk-theme body .mkst :is(.bar,.pbar)>i{background:var(--ui-blue)!important}
+html.mk-theme body .mkst .opts .opt:not(.right,.wrong,.sel){background:linear-gradient(145deg,#fff,#edf4ff)!important;border-color:var(--ui-line)!important;color:var(--ui-ink)!important}
+html.mk-theme body .mkst .opts .opt.sel:not(.right,.wrong){background:#e1eeff!important;border-color:#276fd6!important;color:var(--ui-ink)!important}
+html.mk-theme body .mkst .opts .opt.sel:not(.right,.wrong) .k{background:#1c68d8!important;color:#fff!important}
+html.mk-theme body .mkst .opts .opt.right{background:#e9f6f0!important;border-color:#69ad91!important;color:#154a37!important}
+html.mk-theme body .mkst .opts .opt.wrong{background:#fff0f1!important;border-color:#d398a1!important;color:#862d39!important}
+html.mk-theme body .mkst .opts .opt.right .k{background:#197653!important;color:#fff!important}
+html.mk-theme body .mkst .opts .opt.wrong .k{background:#b43f52!important;color:#fff!important}
+/* Preserve the exam mode's answer concealment before submission. */
+html.mk-theme body .mkst.bk-q .opt:is(.right,.wrong){background:#fff!important;border-color:var(--line)!important;color:inherit!important}
+html.mk-theme body .mkst.bk-q .opt:is(.right,.wrong) .k{background:#eef1f5!important;color:#172844!important}
+html.mk-theme body .mkst :is([data-wps],[data-wpc]){border-color:#2a70d9!important}
+html.mk-theme body .mkst [data-wps][aria-pressed=true]{background:#e1edff!important;color:#124eaa!important;box-shadow:inset 3px 0 #267bf1!important}
+html.mk-theme body .mkst [data-wps] b{color:inherit!important}
+html.mk-theme body .mkst :is(.lv-sw,.seg,.dc-mode){border-color:var(--ui-line)!important;background:#e7effb!important}
+html.mk-theme body .mkst .lv-sw button[aria-pressed=true]{background:var(--ui-blue)!important;color:#fff!important}
+html.mk-theme body .mkst .fxp2 button{background:var(--ui-key)!important;color:#1458b4!important;border-color:var(--ui-line)!important}
+html.mk-theme body .mkst .fxp2 button.on,html.mk-theme body .mkst .splay{background:var(--ui-blue)!important;color:#fff!important}
+html.mk-theme body .mkst .dc-ctx .l.ev{background:#deebff!important;color:#124b9d!important}
+html.mk-theme body :is(button,summary,a.btn,select):focus-visible{outline:3px solid #1460ce!important;outline-offset:3px}
+html.mk-theme body :is(button,summary,a.btn,input[type=button],input[type=submit]):not(:disabled):active{filter:brightness(.94)}
+html.mk-theme body button:disabled{cursor:default}
+html.mk-theme body :is(.gnx,.gn-sh,.mkst) input:not([type=color]){accent-color:#1267eb}
+/* Course, payment, installation and management pages have independent HTML roots. */
+html.mk-theme:not(.mint) :is(button,a.btn,.btn,summary,select):not(:where(.red,.wrong,.right,.ok,.bad,.kakao,[data-mk-native])){background:var(--ui-key)!important;color:#1458b4!important;border-color:var(--ui-line)!important;box-shadow:var(--ui-lift)!important}
+html.mk-theme:not(.mint) :is(.btn:not(.ghost,.line,.wh,.red,.kakao),.pk.on,.tabs .on,.tabs .t.on,[aria-pressed=true],button.on){background:var(--ui-blue)!important;color:#fff!important;border-color:#2878e5!important;box-shadow:var(--ui-lit)!important}
+html.mk-theme:not(.mint) :is(.pk.on,.btn:not(.ghost,.line,.wh,.red,.kakao),[aria-pressed=true])>:is(span,b,small,svg){color:inherit!important}
+html.mk-theme:not(.mint) :is(.btn.line,.btn.wh){background:var(--ui-key)!important;color:#1458b4!important;border-color:var(--ui-line)!important}
+html.mk-theme:not(.mint) :is(input.in,textarea.in){background:#f7fbff!important;border-color:var(--ui-line)!important;color:var(--ui-ink)!important}
+html.mk-theme:not(.mint) :is(input.in,textarea.in):focus{outline:3px solid #2776e12b;border-color:#2776e1!important}
+html.mk-theme:not(.mint) .btn.red{background:#fff0f1!important;color:#a62f3c!important}
+html.mk-theme:not(.mint) .arrow span{background:#1267eb!important;color:#fff!important}
+/* PDF readers render their own open shadow tree. */
+:host{color:var(--ui-ink);background:#e6effc}
+:host nav{background:var(--ui-panel)!important;border-color:var(--ui-line)!important}
+:host button,:host select{background:var(--ui-key)!important;color:#1458b4!important;border-color:var(--ui-line)!important;box-shadow:var(--ui-lift)!important}
+:host button:is([aria-pressed=true],[aria-expanded=true],.run,.grade,.listen){background:var(--ui-blue)!important;color:#fff!important;box-shadow:var(--ui-lit)!important}
+:host button:focus-visible,:host select:focus-visible{outline:3px solid #1460ce;outline-offset:3px}
+:host .paper button,:host .paper .pick{box-shadow:none!important}
+:host .result{background:#e1edff!important;color:#134f9f!important}
+@media(prefers-reduced-motion:reduce){
+ html.mk-theme body :is(button,summary,a.btn,select):active{transform:none!important;scale:1!important}
+}
+}
+@media screen {
+html.mk-theme body :is(.mk-fab,.mk-fab-px,.splay,.eb-tp,.lc5p):not(.wrong,.bad){background:var(--ui-blue)!important;color:#fff!important}
+html.mk-theme body :is(.mk-fab,.mk-fab-px){box-shadow:var(--ui-lit)!important}
+html.mk-theme body .mkst :is(.audio .play,.dc-pb,.dc-mini){background:var(--ui-blue)!important;color:#fff!important;border-color:#2878e5!important}
+}
+
+}
+@layer mk-controls {
+@media screen {
+html.mk-theme body :is(#mk-host,.mkst) button[data-wps]{padding:12px!important;margin-top:8px;border:1px solid #c7daf5!important;border-radius:14px!important;color:#234b80!important;line-height:1.5!important;overflow-wrap:anywhere}
+html.mk-theme body :is(#mk-host,.mkst) button[data-wps][aria-pressed=true]{background:linear-gradient(140deg,#f6faff,#dfedff)!important;color:#164c99!important;box-shadow:inset 3px 0 #267bf1,var(--ui-lift)!important;border-color:#a5c6f4!important}
+html.mk-theme body :is(#mk-host,.mkst) button[data-wps] :is(b,span,small){color:inherit!important;min-width:0}
+html.mk-theme body :is(#mk-host,.mkst) button[data-wps]>span:first-child{flex-wrap:wrap;gap:7px!important}
+html.mk-theme body :is(#mk-host,.mkst) button[data-wps]>span:first-child>span{color:#9b364c!important;white-space:nowrap;font-size:13px}
+html.mk-theme body :is(#mk-host,.mkst) button[data-wps]>span:nth-child(2){background:#ccdef7!important}
+html.mk-theme body :is(#mk-host,.mkst) button[data-wps]>span:nth-child(2)>i{background:linear-gradient(90deg,#2c89f6,#135dcc)!important}
+html.mk-theme body :is(#mk-host,.mkst) #wp-n,html.mk-theme body :is(#mk-host,.mkst) #mp-n{grid-template-columns:repeat(auto-fit,minmax(72px,1fr))!important;gap:8px!important}
+}
+}
+@layer mk-controls {
+@media screen {
+html.mk-theme body #mk-qask .pn{background:var(--ui-panel)!important;color:var(--ui-ink)!important}
+html.mk-theme body #mk-qask .rn{background:#e1edff!important;border-color:#9ebfed!important;color:#154f9f!important}
+html.mk-theme body #mk-qask :is(input,textarea,.nm){background:#f8fbff!important;color:var(--ui-ink)!important;border-color:var(--ui-line)!important}
+html.mk-theme body #mk-onote .tb .pr{background:var(--ui-blue)!important;color:white!important;box-shadow:var(--ui-lit)!important}
+}
+}
