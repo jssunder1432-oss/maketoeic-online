@@ -19,7 +19,7 @@ function wpSecLoad(id) {
   if (/^gx5-/.test(id)) {
     if (WP_SEC[id]) return Promise.resolve(WP_SEC[id]);
     return load("sec:" + id).catch(function () { return null; }).then(function (d) {
-      if (d && d.items) return (WP_SEC[id] = d);
+      if (d && d.items) return (WP_SEC[id] = window.MKFIX5 ? MKFIX5(d) : d);
       return fetch("/study/gx5/" + id + ".json?v=" + (window.MKST_BUILD || "")).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (d) { if (d) WP_SEC[id] = d; return d; });
     });
   }

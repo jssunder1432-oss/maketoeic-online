@@ -118,9 +118,15 @@ window.MKLEC = (function () {
     "비교급·최상급": function () { return ["비교 단서부터 찾는다. than이 보이면 비교급, the나 소유격이 앞에 있고 여럿 중에서라는 범위가 있으면 최상급, as와 as 사이는 원래 모양이다.", "much·even·still·far·a lot은 비교급을 강조한다. 형용사인지 부사인지는 빈칸을 뺀 문장이 완벽한지로 정한다."]; },
     "수량·한정사": function () { return ["빈칸 뒤의 명사로 고른다. 단수 명사 앞 = each·every·another, 셀 수 있는 복수 명사 앞 = many·few·several·both, 셀 수 없는 명사 앞 = much·little이다.", "all·some·most·more·other는 복수 명사와 셀 수 없는 명사 앞에 모두 쓴다."]; }
   };
+  function box(sub, r) {
+    function e(t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+    return '<div class="mk-lec" style="border:1.5px solid #BFD3EE;background:#F3F8FF;border-radius:10px;padding:10px 12px;margin:8px 0"><p style="margin:0 0 4px"><b class="lb2">수업 설명</b> ' + e(sub || "") + "</p>" + r.map(function (t, i) { return '<p style="margin:4px 0">' + ("①②③④⑤⑥⑦⑧"[i] || "·") + " " + e(t) + "</p>"; }).join("") + "</div>";
+  }
   return function (q) {
     try {
       // 자리 문제: 선택지 넷이 한 단어의 파생어일 때만 (유형이 어휘에 가까운 문제는 제외)
+      // 문항마다 그 문장을 읽고 쓴 설명(lec)이 있으면 그것을 쓴다 (2027-01-01, 문법 1,521문항 전부)
+      if (q && !q.lv && Array.isArray(q.lec) && q.lec.length) return box(q.sub, q.lec);
       if (!q || q.lv || !q.sub || !F[q.sub] || !/-{3,}/.test(q.q || "") || !q.options) return "";
       var a = String(q.options[q.answer] || ""), x = parts(q); if (x.i < 0) return "";
       if (/^(명사 자리|형용사 자리|부사 자리|동사 자리|능동·수동|시제|수일치|to부정사|동명사|분사)$/.test(q.sub)) {
@@ -131,8 +137,108 @@ window.MKLEC = (function () {
         if (/^(수일치|시제)$/.test(q.sub) && /^(according|having$|\w+ing$)/i.test(a)) return "";
       }
       var r = F[q.sub](q, a, x); if (!r) return "";
-      function e(t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
-      return '<div class="mk-lec" style="border:1.5px solid #BFD3EE;background:#F3F8FF;border-radius:10px;padding:10px 12px;margin:8px 0"><p style="margin:0 0 4px"><b class="lb2">수업 설명</b> ' + e(q.sub) + "</p>" + r.map(function (t, i) { return '<p style="margin:4px 0">' + "①②③④⑤⑥"[i] + " " + e(t) + "</p>"; }).join("") + "</div>";
+      return box(q.sub, r);
     } catch (err) { return ""; }
+  };
+})();
+/* 기출 해설 한 문단을 줄로 나눠 보여 준다: 정답 근거 → 정답(뜻) → 오답 하나씩. 모양이 다른 해설은 그대로 둔다 */
+window.MKEX = function (q) {
+  var t = String(q && q.explain || "").replace(/^(유형: )(.+?) · \2$/m, "$1$2");
+  try {
+    if (!q || q.lv || !q.options || /^(정답 근거|의식의 흐름|오답)/m.test(t)) return t;
+    var L = "ABCD"[q.answer], w = String(q.options[q.answer] || ""), out = [], hit = false;
+    t.split(/\n/).forEach(function (ln) {
+      var m = !hit && ln.match(/^(.*?)\s*(?:따라서|그러므로)\s*(?:정답은\s*)?\(([A-D])\)[^.]{0,60}?정답[^.]{0,8}\.\s*(.*)$/);
+      if (!m || m[2] !== L || !/[가-힣]/.test(m[1])) { out.push(ln); return; }
+      hit = true;
+      var v = t.match(/\n어휘\s+([^\n]+)/), mean = "";
+      if (v) v[1].split(/\s*·\s*/).some(function (x) { var y = x.match(/^([A-Za-z][A-Za-z' -]*?)\s+([^A-Za-z]*[가-힣].*)$/); if (y && y[1].toLowerCase() === w.toLowerCase()) { mean = y[2]; return true; } return false; });
+      out.push("정답 근거 " + m[1].trim(), "정답 (" + L + ") " + w + (mean ? " : " + mean : ""));
+      var tail = m[3].trim(); if (!tail) return;
+      var ps = tail.split(/[\s,·;]*(?=\([A-D]\)\s*['‘“"]?[A-Za-z])/).filter(Boolean);
+      out.push("오답"); ps.forEach(function (p) { out.push(p); });
+    });
+    return out.join("\n");
+  } catch (e) { return String(q && q.explain || ""); }
+};
+
+/* 문제은행 바로잡기 (2027-01-01) — 불러온 회차에서 정답이 잘못 저장된 12문항의 정답·해설과, 유형 이름이 잘못 붙은 문항의 유형만 고친다. DB는 그대로 둔다 */
+window.MKFIX5 = (function () {
+  var A = {
+ "20240811:i123": [
+  3,
+  "빈칸은 while이 이끄는 절의 동사 자리다. 주어 cinematographers가 복수이고 시간 부사절에서는 미래 일도 현재시제로 쓴다. 따라서 (D) film이 정답이다. (A) films는 단수 주어와 쓰는 모양, (B) filmed는 과거라 이번 주말 일정과 맞지 않음, (C) filming은 -ing라서 혼자 동사가 될 수 없음.",
+  ""
+ ],
+ "20240929:i111": [
+  2,
+  "전치사 with 뒤에 상 이름이 있다. be honored with는 '(상을) 받다'라는 뜻으로 5년 사이 두 번째로 상을 받았다는 상황에 맞는다. 따라서 (C) honored가 정답이다. (A) nominated는 '후보로 지명되다'로 for와 함께 쓴다, (B) evaluated는 '평가받다', (D) accepted는 '받아들여지다'로 상 이름과 어울리지 않는다.",
+  "니시카와 씨는 5년 만에 두 번째로 협회의 최고 부동산 관리자상을 받았다."
+ ],
+ "20250615:i101": [
+  1,
+  "빈칸을 뺀 문장이 이미 완벽하니 부사 자리다. 따라서 (B) exactly가 정답이다. (A) exact는 형용사 '정확한', (C) exacting은 형용사 '까다로운', (D) exactness는 명사 '정확성'이다.",
+  ""
+ ],
+ "20250615:i102": [
+  0,
+  "주어가 소프트웨어 최신 버전이고 목적어가 월 19.95달러 구독이다. 쓰려면 구독이 필요하다는 상황이니 '필요로 하다'라는 requires가 맞는다. 따라서 (A) requires가 정답이다. (B) confirms는 '확인하다', (C) consumes는 '소비하다', (D) associates는 '연관 짓다'로 구독과 어울리지 않는다.",
+  "Belova Premium 소프트웨어의 최신 버전은 월 19.95달러의 구독이 필요하다."
+ ],
+ "20250615:i103": [
+  0,
+  "주어 Clipper Coast Living은 잡지·매체 이름 하나라서 단수다. 앞의 동사도 단수형 has added다. 따라서 (A) features가 정답이다. (B) feature는 복수 주어와 쓰는 모양, (C) featured는 과거라 now와 맞지 않음, (D) featuring은 -ing라서 혼자 동사가 될 수 없음.",
+  ""
+ ],
+ "20250615:i106": [
+  3,
+  "관사 the 뒤는 명사 자리다. 이 문장의 동사는 lists다. 따라서 (D) specifications가 정답이다. (A) specify는 동사원형, (B) specified는 과거동사·pp, (C) specifying은 -ing라서 the와 전치사 for 사이에 혼자 들어갈 수 없다.",
+  "첨부 파일에는 Northmont 산업 단지에 냉장 창고를 짓기 위한 사양이 나열되어 있다."
+ ],
+ "20250615:i108": [
+  0,
+  "추첨의 당첨자를 수천 건의 응모 중에서 뽑는 상황이니 '무작위로'라는 randomly가 맞는다. 따라서 (A) randomly가 정답이다. (B) generally는 '일반적으로', (C) commonly는 '흔히', (D) relatively는 '비교적'으로 추첨해서 뽑는 방식과 어울리지 않는다.",
+  "Sneddon사 추첨의 당첨자는 수천 건의 응모 중에서 무작위로 선정되었다."
+ ],
+ "20250615:i110": [
+  0,
+  "빈칸 뒤에 pp인 told가 있다. unless (they are) told otherwise에서 주어와 be동사가 생략됐다. 따라서 (A) unless가 정답이다. (B) through는 전치사라 pp 앞에 올 수 없음, (C) and는 '그리고'로 뜻이 이어지지 않음, (D) because는 '~ 때문에'로 뜻이 맞지 않음.",
+  "Renaud 씨는 달리 안내가 없으면 팀이 2번 방에서 모이라고 요청했다."
+ ],
+ "20250615:i111": [
+  0,
+  "소유격 their 뒤는 명사 자리이고, travel purchases는 복합명사 '출장 구매품'이다. 따라서 (A) purchases가 정답이다. (B) is purchased는 동사라서 이미 동사가 있는 문장에 또 올 수 없음, (C) purchasing과 (D) to purchase는 뒤에 명사(목적어)가 있어야 함.",
+  "영업 사원들은 신속한 환급을 받으려면 6월 15일까지 출장 구매품의 영수증을 제출해야 한다."
+ ],
+ "20250615:i119": [
+  1,
+  "has been(현재완료)과 three years ago(과거 시점)가 있으니 '~한 이후로'라는 since가 맞는다. 따라서 (B) since가 정답이다. (A) so는 '그래서', (C) though는 '비록 ~이지만', (D) afterward는 부사 '그 후에'라서 뒤의 joining을 이을 수 없다.",
+  ""
+ ],
+ "20250615:i127": [
+  0,
+  "소유격 its와 명사 menu options 사이는 형용사 자리다. 따라서 (A) diverse가 정답이다. (B) diversely는 부사, (C) diversifies는 동사, (D) diversifying은 '다양하게 만드는'이 되어 메뉴를 꾸미기에 맞지 않는다.",
+  ""
+ ],
+ "20250615:i128": [
+  2,
+  "뒤에 who has가 있으니 단수다. anyone who는 '~하는 사람은 누구나'라는 뜻이다. 따라서 (C) anyone이 정답이다. (A) few와 (B) some은 복수라 who have가 되어야 함, (D) whichever는 접속사라 who 앞에 올 수 없음.",
+  "온라인 패널 토론 중에 발표자에게 질문이 있는 사람은 누구나 채팅창에 질문을 입력해야 한다."
+ ]
+};
+  var T = {"명사 자리": ["20220108:i121", "20220724:i114", "20220821:i123", "20220828:i111", "20221015:i103", "20230129:i125", "20231210:i126", "20240331:i101", "20240630:i114", "20241013:i108", "20241124:i106", "20250223:i112", "20250413:i109", "20250615:i106", "20250615:i111", "20250928:i118"], "부사절 접속사 vs 전치사": ["20220108:i122", "20220206:i122", "20220327:i113", "20220410:i126", "20220430:i116", "20220430:i127", "20220515:i107", "20220626:i126", "20220724:i110", "20220807:i110", "20220925:i101", "20220925:i125", "20221225:i109", "20230205:i102", "20230205:i113", "20230326:i114", "20230924:i105", "20231029:i128", "20240113:i107", "20240128:i108", "20240714:i117", "20240714:i123", "20240728:i113", "20240811:i116", "20240811:i126", "20240825:i105", "20241027:i126", "20241109:i118", "20241109:i121", "20241215:i111", "20250215:i102", "20250223:i113", "20250330:i103", "20250413:i125", "20250413:i126", "20250427:i109", "20250531:i111", "20250615:i110", "20250615:i119", "20250629:i104", "20250713:i125", "20250727:i117", "20250727:i124", "20250831:i103", "20251018:i114", "20251207:i104", "20251228:i110", "20260111:i121", "20260315:i113", "20260315:i118", "20260510:i118"], "관계사": ["20220206:i129", "20220724:i116", "20221015:i108", "20230226:i109", "20231029:i126", "20250112:i124", "20250215:i128", "20260111:i118", "20260510:i111"], "동사 자리": ["20220430:i107", "20230430:i117", "20231210:i103", "20240630:i103", "20260111:i104"], "명사절 접속사": ["20220529:i121", "20220821:i126", "20230528:i112", "20230528:i114", "20230730:i125", "20240128:i120", "20240526:i121", "20240811:i119", "20240929:i130", "20250112:i116", "20250215:i120", "20250810:i120", "20250914:i110", "20250928:i128", "20251026:i125", "20251109:i115", "20260201:i124"], "비교급·최상급": ["20220724:i105", "20230205:i110", "20251228:i113"], "분사": ["20220724:i123", "20220807:i102", "20220821:i127", "20231224:i129", "20250126:i110", "20250629:i130", "20260315:i111", "20260712:i106"], "부사 자리": ["20220828:i107", "20250615:i101"], "수일치": ["20220828:i123"], "동명사": ["20221225:i101", "20240526:i109", "20250112:i115"], "시제": ["20240331:i109"], "전치사": ["20251018:i103"], "지시·부정대명사": ["20260315:i128"]}, S = {};
+  Object.keys(T).forEach(function (t) { T[t].forEach(function (k) { S[k] = t; }); });
+  return function (d) {
+    try {
+      if (d && d.items && !d.fx5) {
+        d.fx5 = 1; var id = String(d.id || "").replace(/^gx5-/, "");
+        d.items.forEach(function (q) {
+          var k = id + ":i" + (q.src || "") + q.no, f = A[k];
+          if (S[k] && !q.sub0) q.sub = S[k];
+          if (f && q.answer0 == null) { var v = String(q.explain || "").match(/\n어휘[^\n]*/); q.answer = f[0]; q.explain = f[1] + (v ? v[0] : ""); if (f[2]) q.translation = f[2]; }
+        });
+      }
+    } catch (e) {}
+    return d;
   };
 })();

@@ -55,7 +55,7 @@ function lvSheet(pg) {
         var c = st.done ? (k === q.answer ? "right" : st.sel[j] === k ? "wrong" : "") : st.sel[j] === k ? "sel" : "";
         return `<button class="opt ${c}" data-j="${j}" data-k="${k}"><span class="k">${L[k]}</span><span>${st.done ? fxText(o) : esc(o)}</span></button>`;
       }).join("")}</div>
-      ${st.done ? `<details class="lv-ex" ${ok(x, j) ? "" : "open"}><summary>해설 보기</summary><div class="ex">${q.translation ? `<p><b class="lb2">해석</b> ${esc(q.translation)}</p>` : ""}${window.MKLEC ? MKLEC(q) : ""}${fmtExplain(q.explain)}${q.vocab ? vocHtml(q.vocab) : ""}</div>${ok(x, j) ? "" : wpFixHtml(q, null)}</details>` : ""}</div>`;
+      ${st.done ? `<details class="lv-ex" ${ok(x, j) ? "" : "open"}><summary>해설 보기</summary><div class="ex">${q.translation ? `<p><b class="lb2">해석</b> ${esc(q.translation)}</p>` : ""}${window.MKLEC ? MKLEC(q) : ""}${fmtExplain(window.MKEX ? MKEX(q) : q.explain)}${q.vocab ? vocHtml(q.vocab) : ""}</div>${ok(x, j) ? "" : wpFixHtml(q, null)}</details>` : ""}</div>`;
   }).join("");
   render(`${topbar(Q.title)}
     <div class="qhead"><span>${esc(Q.sec.title)}</span><span id="lv-n">${st.done ? right + " / " + N + " 정답" : cnt() + " / " + N}</span></div><div style="display:flex;justify-content:flex-end;margin:-2px 0 8px"><button type="button" id="mk-real" class="btn sm ${realOn() ? "navy" : "ghost"}" style="width:auto;padding:8px 14px">${realOn() ? "🎯 실전처럼 풀기 ON · 해석·풀이 포인트 숨김" : "🎯 실전처럼 풀기 OFF"}</button></div>
@@ -120,7 +120,7 @@ window.MKST_PATCHES = (window.MKST_PATCHES || []).concat([
  ["\"PART 5는 정기토익 기출, PART 6·7은 기출 유형을 쉽게 바꾼 기초 문제예요. 안 푼 문제가 먼저 나와요.\"", "(stBasic() ? \"PART 5는 기초 RC 입문 수준 문제를 유형별로 묶어서 내고\" : \"PART 5는 정기토익 기출\") + \", PART 6·7은 기출 유형을 쉽게 바꾼 기초 문제예요. 안 푼 문제가 먼저 나와요.\""],
  ["var labels = /^(정답|오답 분석", "var labels = /^(정답 근거|정답|오답 분석"],
  // 중급 기출 PART 5: 해설 위에 수업 설명 (lec5.js)
- ["${st.done ? `<div class=\"ex\">${q.translation ? `<p><b class=\"lb2\">해석</b> ${esc(q.translation)}</p>` : \"\"}${fmtExplain(q.explain)}", "${st.done ? `<div class=\"ex\">${q.translation ? `<p><b class=\"lb2\">해석</b> ${esc(q.translation)}</p>` : \"\"}${!set && window.MKLEC ? MKLEC(q) : \"\"}${fmtExplain(q.explain)}"],
+ ["${st.done ? `<div class=\"ex\">${q.translation ? `<p><b class=\"lb2\">해석</b> ${esc(q.translation)}</p>` : \"\"}${fmtExplain(q.explain)}", "${st.done ? `<div class=\"ex\">${q.translation ? `<p><b class=\"lb2\">해석</b> ${esc(q.translation)}</p>` : \"\"}${!set && window.MKLEC ? MKLEC(q) : \"\"}${fmtExplain(!set && window.MKEX ? MKEX(q) : q.explain)}"],
  // 문제 수: 10 · 20 · 30 · 40 · 50 (추가문제 · 맞춤문제)
  ["var WP_NS = [10, 20, 30, 50]", "var WP_NS = [10, 20, 30, 40, 50]"],
  ["ns = WP_NS.filter(function (n) { return n < m; }); if (m > 0 && ns.length < 4) ns.push(m); ns = ns.slice(0, 4);", "ns = WP_NS.filter(function (n) { return n < m; }); if (m > 0 && ns.length < 5) ns.push(m); ns = ns.slice(0, 5);"],
