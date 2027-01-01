@@ -158,7 +158,8 @@ window.MKST_PATCHES = (window.MKST_PATCHES || []).concat([
 ["S.catalog = x[0] || { sections: [] }; S.videos", "S.catalog = x[0] || { sections: [] }; if (payLc()) S.catalog = { sections: S.catalog.sections.filter(planSec) }; S.videos"],
 // 로그인 화면: 처음 온 사람도 이용권 결제
 ["<b>처음이신가요?</b><p style=\"margin:6px 0 12px;font-size:14px\">학습실은 메이크토익 수강생 전용입니다. 등록·기간 연장 문의는 카카오톡으로 해 주세요.</p>", "<b>처음이신가요?</b><p style=\"margin:6px 0 12px;font-size:14px\">메이크토익 앱은 <b>회원제</b>로 운영해요. 현장 수업 또는 온라인 수업을 등록한 회원만 이용할 수 있어요. 수업 등록 때 적은 이름·휴대폰 뒤 4자리로 입장하세요.</p><a class=\"btn\" href=\"/class/\" style=\"margin-bottom:8px\">온라인 수업 수강신청</a><a class=\"btn ghost\" href=\"https://maketoeic.com/shop/list.php?ca_id=10\" style=\"margin-bottom:8px\">현장 수업 수강신청</a><a class=\"btn ghost\" href=\"/pay/?p=prev\" style=\"margin-bottom:8px\">예전에 수업을 들었어요 · 결제 신청</a>"],
-// 결제 직후 로그인: 아직 학습실에 안 넘어왔으면 한 번 당겨 오고 다시 로그인
-["      if (r.status === \"notfound\") return viewLogin(", "      if (r.status === \"notfound\" && !submit.retried) { submit.retried = true; return paySync().then(function () { b.disabled = false; submit(); }); }\n      if (r.status === \"notfound\") return viewLogin("]
+// 로그인 실패 안내 (2027-01-02): 5번까지 허용 — 자동 재시도는 실패가 두 번씩 세어져서 뺌. 남은 횟수·잠긴 시간은 서버(student_login)가 알려 줌
+["return viewLogin('<div class=\"msg err\">로그인 시도가 너무 많아요. 30분 뒤에 다시 시도하거나 카카오톡으로 문의해 주세요.</div>');", "{ var w = +r.wait || 30; return viewLogin('<div class=\"msg err\">로그인을 여러 번 실패해서 잠시 잠겼어요. ' + (w >= 60 ? '약 ' + Math.ceil(w / 60) + '시간' : w + '분') + ' 뒤에 다시 시도하거나 카카오톡으로 문의해 주세요.</div>'); }"],
+["return viewLogin('<div class=\"msg err\">등록된 수강생 정보를 찾지 못했어요. 이름과 번호를 확인해 주세요.</div>');", "return viewLogin('<div class=\"msg err\">등록된 수강생 정보를 찾지 못했어요. 이름과 번호를 확인해 주세요.' + (r.left > 0 ? '<br>앞으로 <b>' + (+r.left) + '번</b> 더 틀리면 30분 동안 잠겨요.' : r.left === 0 ? '<br>5번 실패해서 30분 동안 잠겼어요. 급하면 카카오톡으로 문의해 주세요.' : '') + '</div>');"]
 ]);
 })();
