@@ -143,7 +143,7 @@ window.MKLEC = (function () {
 })();
 /* 기출 해설 한 문단을 줄로 나눠 보여 준다: 정답 근거 → 정답(뜻) → 오답 하나씩. 모양이 다른 해설은 그대로 둔다 */
 window.MKEX = function (q) {
-  var t = String(q && q.explain || "").replace(/^(유형: )(.+?) · \2$/m, "$1$2");
+  var t = String(q && q.explain || "").replace(/^(유형: )(.+?) · \2$/m, "$1$2"); if (q && q.sub0 && !q.lv) t = t.replace(/^유형: .*$/m, "유형: " + q.sub);
   try {
     if (!q || q.lv || !q.options || /^(정답 근거|의식의 흐름|오답)/m.test(t)) return t;
     var L = "ABCD"[q.answer], w = String(q.options[q.answer] || ""), out = [], hit = false;
