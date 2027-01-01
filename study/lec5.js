@@ -231,11 +231,13 @@ window.MKFIX5 = (function () {
   return function (d) {
     try {
       if (d && d.items && !d.fx5) {
-        d.fx5 = 1; var id = String(d.id || "").replace(/^gx5-/, "");
+        d.fx5 = 1; var src, id = String(d.id || "").replace(/^gx5-/, "");
         d.items.forEach(function (q) {
           var k = id + ":i" + (q.src || "") + q.no, f = A[k];
           if (S[k] && !q.sub0) q.sub = S[k];
+          src = /^\d{8}$/.test(id) ? "출처: 정기토익 " + id.slice(0, 4) + "." + (+id.slice(4, 6)) + "." + (+id.slice(6)) : "";
           if (f && q.answer0 == null) { var v = String(q.explain || "").match(/\n어휘[^\n]*/); q.answer = f[0]; q.explain = f[1] + (v ? v[0] : ""); if (f[2]) q.translation = f[2]; }
+          if (src && q.explain && !/출처\s*[:：]/.test(q.explain)) q.explain = src + "\n" + q.explain;
         });
       }
     } catch (e) {}

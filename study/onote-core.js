@@ -8,7 +8,7 @@
   function fmt(t) {
     var V = window.MKVP; if (V) t = V.clean(t);
     return String(t || "").split(/\n+/).map(function (ln) {
-      ln = ln.trim(); if (!ln || /^(유형|출처)\s*:/.test(ln)) return ""; if (V && /^어휘\s/.test(ln)) { var vh = V.html(ln); if (vh) return vh; } if (/^오답은 왜 오답인가/.test(ln)) return "<p><b>오답은 왜 오답인가</b></p>"; if (/^구조\s*[:：]?\s*\[/.test(ln)) return '<p class="gz"><b>구조</b> ' + bkRaw(ln.replace(/^구조\s*[:：]?\s*/, "")) + "</p>";
+      ln = ln.trim(); if (!ln || /^유형\s*:/.test(ln)) return ""; if (V && /^어휘\s/.test(ln)) { var vh = V.html(ln); if (vh) return vh; } if (/^오답은 왜 오답인가/.test(ln)) return "<p><b>오답은 왜 오답인가</b></p>"; if (/^구조\s*[:：]?\s*\[/.test(ln)) return '<p class="gz"><b>구조</b> ' + bkRaw(ln.replace(/^구조\s*[:：]?\s*/, "")) + "</p>";
       var m = ln.match(LB), body = esc(m ? ln.slice(m[0].length).replace(/^\s*:?\s*/, "") : ln);
       if (m && /^오답 분석/.test(m[0])) body = body.split(/\s+\/\s+(?=\([A-D]\))/).join("<br>");
       return "<p>" + (m ? "<b>" + esc(m[0]) + "</b> " : "") + body + "</p>";

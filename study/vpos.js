@@ -1,7 +1,7 @@
 /* 어휘 뜻 옆에 품사 (2027-01-01)
    - 해설의 '어휘' 줄(영어 뜻 · 영어 뜻 …)과 문항의 vocab 칸을 낱말마다 한 줄씩 「영어 [품사] 뜻」으로 보여 준다
    - 품사는 뜻의 끝말과 영어 모양으로 정하고, 헷갈리는 것은 아래 목록(X)으로 바로잡는다
-   - 해설의 '출처: 정기토익 …' 줄은 화면과 PDF에서 모두 숨긴다
+   - 해설의 '출처: 정기토익 …'(기출 연도) 줄은 화면과 PDF에 그대로 보여 준다 (2027-01-01 밤 다시 넣기로 함)
    - window.MKVP = { pos(영어, 뜻), list(글), html(글), clean(해설) } */
 (function (W) {
 var S = function (s) { var o = {}; s.split(/[|]/).forEach(function (x) { o[x] = 1; }); return o; };
@@ -112,7 +112,7 @@ function html(t) {
   var L = list(t); if (!L) return "";
   return '<div class="vp"><b class="lb2">어휘</b>' + L.map(function (x) { return '<div style="margin-top:3px"><b>' + esc(x.w) + "</b>" + (x.p ? ' <span style="color:#1F4E8C;font-weight:800">[' + esc(x.p) + "]</span>" : "") + " " + esc(x.m) + "</div>"; }).join("") + "</div>";
 }
-function clean(t) { return String(t || "").replace(/(^|\n)[ \t]*출처\s*[:：][^\n]*/g, "$1").replace(/([.!?])\s*어휘\s{2,}(?=[A-Za-z(])/g, "$1\n어휘  "); }
+function clean(t) { return String(t || "").replace(/([.!?])\s*어휘\s{2,}(?=[A-Za-z(])/g, "$1\n어휘  "); }
 var M = { pos: pos, one: one, list: list, html: html, clean: clean };
 if (typeof module !== "undefined" && module.exports) module.exports = M; else W.MKVP = M;
 if (W) W.MKVP = M;
