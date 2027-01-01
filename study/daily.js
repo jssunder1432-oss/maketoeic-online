@@ -6,7 +6,7 @@
 window.MKST_PATCHES = (window.MKST_PATCHES || []).concat([
 ["function viewARound(n) {\n", String.raw`
 var DG_CUT = 15;
-function dgOt() { var P = S.prog || {}; for (var k in P) if (k.indexOf("ot-0920-p") === 0) return "ot-0920"; for (var k2 in P) if (k2.indexOf("ot-1011-p") === 0) return "ot-1011"; var s = 0; try { s = curSer(); } catch (e) { } return s === 1 ? "ot-0920" : "ot-1011"; }
+function dgOt() { var P = S.prog || {}; try { var f0 = otFor().id; for (var k0 in P) if (k0.indexOf(f0 + "-p") === 0) return f0; } catch (e) { } for (var k in P) if (k.indexOf("ot-0920-p") === 0) return "ot-0920"; for (var k2 in P) if (k2.indexOf("ot-1011-p") === 0) return "ot-1011"; var s = 0; try { s = curSer(); } catch (e) { } return s === 1 ? "ot-0920" : "ot-1011"; }
 // PART 2 교재 진도 (교재 1~24쪽): WHO·WHERE → WHEN·HOW → WHAT/WHICH·WHY → BE동사·조동사 → DO동사·부정/부가 → 평서문
 var DG_P2 = [
   { ids: ["lc-p2-who", "lc-p2-where"], pg: "2~5", nm: "WHO · WHERE" },

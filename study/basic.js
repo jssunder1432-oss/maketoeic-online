@@ -6,7 +6,9 @@ function T(f) { var s = f.toString(); return s.slice(s.indexOf("/*") + 2, s.last
 var FN = T(function () {/*// 기초 풀이 포인트 — study/basic.js
 function stBasic() {
   var n = 0, ok = 0, P = S.prog || {};
-  ["ot-0920-p5:", "ot-1011-p5:"].forEach(function (pre) { if (n) return; for (var k in P) if (k.indexOf(pre) === 0) { n++; if (P[k] && P[k][1]) ok++; } });
+  // OT를 두 번 본 학생은 지금 Season OT 결과로 (2027-01-01)
+  var L0 = ["ot-0920-p5:", "ot-1011-p5:"]; try { var f0 = otFor().id + "-p5:"; L0 = [f0].concat(L0.filter(function (x) { return x !== f0; })); } catch (e) { }
+  L0.forEach(function (pre) { if (n) return; for (var k in P) if (k.indexOf(pre) === 0) { n++; if (P[k] && P[k][1]) ok++; } });
   return !n || ok < 15;
 }
 function stPt(q) { return q && q.hint && stBasic() ? '<div class="hint" style="border-left:4px solid #E95721;background:#FFF6EF"><b style="color:#C2410C">🎯 풀이 포인트</b> ' + esc(q.hint) + "</div>" : ""; }
