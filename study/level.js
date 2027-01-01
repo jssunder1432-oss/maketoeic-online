@@ -25,11 +25,12 @@ function lvIdx() {
 function lvGroup(out, ord) {
   return ord.reduce(function (a, s) { return a.concat(out.filter(function (x) { return x.q.sub === s; })); }, []);
 }
-// 초급 문제는 한 화면에 모두 펼친다: 문항마다 나뉜 쪽을 한 쪽으로 합침 (PART 6·7 지문은 지금처럼 지문마다 한 화면)
-function lvPages(pages) {
+// 추가문제·맞춤문제의 PART 5는 초급·중급 모두 한 화면에 모두 펼친다 (매일 과제·LC는 그대로): 문항마다 나뉜 쪽을 한 쪽으로 합침 (PART 6·7 지문은 지금처럼 지문마다 한 화면)
+function lvPages(pages, title, area) {
+  if (area !== "RC" || !/추가문제|나의 맞춤/.test(title)) return pages;
   var one = [], rest = [];
-  pages.forEach(function (p) { if (p.length === 1 && !p[0].set && p[0].q.lv) one.push(p[0]); else rest.push(p); });
-  return one.length ? [one].concat(rest) : pages;
+  pages.forEach(function (p) { if (p.length === 1 && !p[0].set && !p[0].q.audio && (p[0].q.options || []).length) one.push(p[0]); else rest.push(p); });
+  return one.length > 1 ? [one].concat(rest) : pages;
 }
 function lvSheetCss() {
   if (document.getElementById("lvsheet-css")) return; var c = document.createElement("style"); c.id = "lvsheet-css";
@@ -47,9 +48,9 @@ function lvSheet(pg) {
   var last = null, right = pg.filter(ok).length;
   var qs = pg.map(function (x, j) {
     var q = x.q, head = "", same;
-    if (q.sub !== last) { last = q.sub; same = pg.filter(function (y) { return y.q.sub === q.sub; }); head = `<div class="lv-type"><span>유형 · ${esc(q.sub)}</span><span>${st.done ? same.filter(function (y) { return ok(y, pg.indexOf(y)); }).length + " / " + same.length : same.length + "문제"}</span></div>`; }
-    return head + `<div class="qb" data-lvq="${j}">${bmBtn(x.key)}<span class="qno">${esc(q.no)}.</span> ${st.done ? `<span class="pill ${ok(x, j) ? "n" : "o"}">${ok(x, j) ? "○ 정답" : "✕ 오답"}</span> ` : ""}<span class="sent">${blankG(q)}</span>${sayBtn(q, st.done)}
-      ${st.done || RO ? "" : stPt(q)}
+    if (q.lv && q.sub !== last) { last = q.sub; same = pg.filter(function (y) { return y.q.sub === q.sub; }); head = `<div class="lv-type"><span>유형 · ${esc(q.sub)}</span><span>${st.done ? same.filter(function (y) { return ok(y, pg.indexOf(y)); }).length + " / " + same.length : same.length + "문제"}</span></div>`; }
+    return head + `<div class="qb" data-lvq="${j}">${bmBtn(x.key)}<span class="qno">${esc(q.no)}.</span> ${st.done ? `<span class="pill ${ok(x, j) ? "n" : "o"}">${ok(x, j) ? "○ 정답" : "✕ 오답"}</span> ` : ""}<span class="sent">${blankG(q)}</span>${q.pron && (st.done || S.level === "기초") ? `<div class="pron">${esc(q.pron)}</div>` : ""}${sayBtn(q, st.done)}
+      ${st.done || RO ? "" : q.lv ? stPt(q) : hintHtml(q, null)}
       <div class="opts${q.options.some(function (o) { return o.length > 9; }) ? " lv-1" : ""}">${q.options.map(function (o, k) {
         var c = st.done ? (k === q.answer ? "right" : st.sel[j] === k ? "wrong" : "") : st.sel[j] === k ? "sel" : "";
         return `<button class="opt ${c}" data-j="${j}" data-k="${k}"><span class="k">${L[k]}</span><span>${st.done ? fxText(o) : esc(o)}</span></button>`;
@@ -102,10 +103,10 @@ window.MKST_PATCHES = (window.MKST_PATCHES || []).concat([
  // 안내 글
  ["nmB = part === 5 ? \"기출 \" : \"기초 \";", "nmB = part === 5 ? (stBasic() ? \"입문 \" : \"기출 \") : \"기초 \";"],
  ["${part === 5 ? \" 문제는 모두 2022~2026 정기토익 기출에서 뽑아요.\"", "${part === 5 && stBasic() ? \" 기초 RC 입문 수준의 쉬운 문장이고, 유형별로 묶어서 나와요.\" : part === 5 ? \" 문제는 모두 2022~2026 정기토익 기출에서 뽑아요.\""],
- // 초급 문제는 한 화면에 펼쳐서 (lvSheet)
- ["pages: list.map(function (x) { return [x]; }), i: 0, title: title, ok: 0, n: 0, back: back };\n  page();", "pages: lvPages(list.map(function (x) { return [x]; })), i: 0, title: title, ok: 0, n: 0, back: back };\n  page();"],
- ["  Q = { sec: mixSec(title, area, list), pages: pages, i: 0,", "  pages = lvPages(pages);\n  Q = { sec: mixSec(title, area, list), pages: pages, i: 0,"],
- ["  var pg = Q.pages[Q.i], st = { sel: {}, done: false, show: false };", "  if (Q.pages[Q.i].length > 1 && Q.pages[Q.i][0].q.lv) { lvSheet(Q.pages[Q.i]); scrollTop(); return; }\n  var pg = Q.pages[Q.i], st = { sel: {}, done: false, show: false };"],
+ // PART 5 추가문제·맞춤문제는 한 화면에 펼쳐서 (lvSheet)
+ ["pages: list.map(function (x) { return [x]; }), i: 0, title: title, ok: 0, n: 0, back: back };\n  page();", "pages: lvPages(list.map(function (x) { return [x]; }), title, area), i: 0, title: title, ok: 0, n: 0, back: back };\n  page();"],
+ ["  Q = { sec: mixSec(title, area, list), pages: pages, i: 0,", "  pages = lvPages(pages, title, area);\n  Q = { sec: mixSec(title, area, list), pages: pages, i: 0,"],
+ ["  var pg = Q.pages[Q.i], st = { sel: {}, done: false, show: false };", "  if (Q.pages[Q.i].length > 1 && !Q.pages[Q.i][0].set) { lvSheet(Q.pages[Q.i]); scrollTop(); return; }\n  var pg = Q.pages[Q.i], st = { sel: {}, done: false, show: false };"],
  // 해설: '출처' 줄 숨기기 + 어휘는 낱말마다 한 줄씩 [품사] 뜻 (vpos.js)
  ["  return String(t || \"\").split(/\\n+/).map(function (ln) {\n    ln = esc(ln.trim()); if (!ln) return \"\";", "  return MKVP.clean(t).split(/\\n+/).map(function (ln) {\n    var vh = /^\\s*어휘\\s/.test(ln) && MKVP.html(ln); if (vh) return vh;\n    ln = esc(ln.trim()); if (!ln) return \"\";"],
  ["function fmtExplain(t) {\n", "function vocHtml(v) { return MKVP.html(v) || `<p><b class=\"lb2\">어휘</b> ${esc(v)}</p>`; }\nfunction fmtExplain(t) {\n"],
