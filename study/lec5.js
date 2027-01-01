@@ -155,7 +155,7 @@ window.MKEX = function (q) {
       if (v) v[1].split(/\s*·\s*/).some(function (x) { var y = x.match(/^([A-Za-z][A-Za-z' -]*?)\s+([^A-Za-z]*[가-힣].*)$/); if (y && y[1].toLowerCase() === w.toLowerCase()) { mean = y[2]; return true; } return false; });
       out.push("정답 근거 " + m[1].trim(), "정답 (" + L + ") " + w + (mean ? " : " + mean : ""));
       var tail = m[3].trim(); if (!tail) return;
-      var ps = tail.split(/[\s,·;]*(?=\([A-D]\)\s*['‘“"]?[A-Za-z])/).filter(Boolean);
+      var ps = tail.split(/[\s,·;]*(?=\([A-D]\)\s*['‘“"]?[A-Za-z])/).filter(Boolean).reduce(function (r, p) { if (r.length && /(와|과|및)$/.test(r[r.length - 1])) r[r.length - 1] += " " + p; else if (r.length && !/[가-힣]/.test(r[r.length - 1])) r[r.length - 1] += ", " + p; else r.push(p); return r; }, []);
       out.push("오답"); ps.forEach(function (p) { out.push(p); });
     });
     return out.join("\n");

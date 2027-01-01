@@ -56,6 +56,7 @@
     + '#mk-onote .q{border:1px solid #000;padding:10px 12px;margin:0 0 10px;break-inside:avoid;page-break-inside:avoid}'
     + '#mk-onote .q .no{font-weight:900;margin-right:6px}#mk-onote .q .ty{float:right;border:1px solid #000;font-size:11px;padding:0 6px;font-weight:700}'
     + '#mk-onote .an{border:2px solid #000;padding:8px 12px;margin:10px 0;border-radius:6px;break-inside:avoid}#mk-onote .an p{margin:4px 0}#mk-onote .an-h{font-weight:900;font-size:16px;margin-bottom:4px}#mk-onote .an-i{border-top:1px dashed #000;padding-top:4px;margin-top:4px}#mk-onote .why{border:2px solid #000;padding:6px 10px;margin:6px 0;border-radius:6px}#mk-onote .why p{margin:3px 0}#mk-onote .q ol{list-style:none;padding:0;margin:6px 0}#mk-onote .q li{padding:1px 0}#mk-onote .q li.ok{font-weight:900}#mk-onote .q li.ok:after{content:"  ← 정답"}#mk-onote .q li.me{text-decoration:line-through}#mk-onote .q li.me:after{content:"  ← 내 답";text-decoration:none;display:inline-block;margin-left:4px}'
+    + '#mk-onote .q.cx ol{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;margin:4px 0}#mk-onote .q.cx{padding:8px 12px}#mk-onote .q.cx .mk-lec{padding:6px 10px!important;margin:5px 0!important}#mk-onote .q.cx .mk-lec p{margin:1px 0!important}#mk-onote .q.cx .ex{line-height:1.5}#mk-onote .q.cx .vp div{display:inline;margin:0 12px 0 0!important}#mk-onote .q.cx .vp b.lb2{margin-right:8px}'
     + '#mk-onote .ex{border-top:1px dashed #000;margin-top:6px;padding-top:6px;font-size:13px}#mk-onote .ex p{margin:2px 0}'
     + '#mk-onote .ps{border:1px solid #000;padding:10px 12px;margin:0 0 8px;white-space:pre-wrap;font-size:12.5px;line-height:1.55;break-inside:auto}#mk-onote .ps hr{border:0;border-top:1px dashed #000}'
     + '#mk-onote .tr{font-size:12.5px;margin:0 0 10px;padding:8px 12px;border-left:3px solid #000;background:#f2f2f2;white-space:pre-wrap}'
@@ -168,7 +169,7 @@
           + (q.options || []).map(function (op, k) { return '<li class="' + (k === q.answer ? "ok" : k === x.mine ? "me" : "") + '">(' + L[k] + ") " + esc(op) + "</li>"; }).join("") + "</ol>"
           + (x.br ? '<p class="gz"><b>구조</b> ' + bk(x.br) + "</p>" : "") + rsHtml(x.rs)
           + why(q, x.mine)
-          + '<div class="ex">' + (q.translation && !/(^|\n)\s*해석\s*[:：]/.test(q.explain || "") ? "<p><b>해석</b> " + esc(q.translation) + "</p>" : "") + fmt(q.explain) + "</div></div>";
+          + '<div class="ex">' + (q.translation && !/(^|\n)\s*해석\s*[:：]/.test(q.explain || "") ? "<p><b>해석</b> " + esc(q.translation) + "</p>" : "") + (q.lec && window.MKLEC ? MKLEC(q) : "") + fmt(window.MKEX && /^gx5-/.test(x.key || "") ? MKEX(q) : q.explain) + "</div></div>";
       });
     });
     if (!any) out += '<div class="none">틀린 문제가 없어요. 전부 맞혔어요!</div>';
@@ -253,9 +254,9 @@
       p.list.forEach(function (x) {
         var q = x.q, set = x.set;
         if (set && (!lastSet || set.passage !== lastSet.passage)) { if (set.tr || set.translation) out += '<div class="tr"><b>지문 해석 (' + x._n + "번~)</b>\n" + esc(set.tr || set.translation) + "</div>"; lastSet = set; }
-        out += '<div class="q">' + (x.type ? '<span class="ty">' + esc(x.type) + "</span>" : "") + '<span class="no">' + x._n + ".</span>" + (q.q ? blankTxt(q.q) : "") + "<ol>"
+        out += '<div class="q' + (/^gx5-/.test(x.key || "") ? " cx" : "") + '">' + (x.type ? '<span class="ty">' + esc(x.type) + "</span>" : "") + '<span class="no">' + x._n + ".</span>" + (q.q ? blankTxt(q.q) : "") + "<ol>"
           + (q.options || []).map(function (op, k) { return '<li class="' + (k === q.answer ? "ok" : "") + '">(' + L[k] + ") " + esc(op) + "</li>"; }).join("") + "</ol>"
-          + '<div class="ex">' + (q.translation && !/(^|\n)\s*해석\s*[:：]/.test(q.explain || "") ? "<p><b>해석</b> " + esc(q.translation) + "</p>" : "") + fmt(q.explain) + "</div></div>";
+          + '<div class="ex">' + (q.translation && !/(^|\n)\s*해석\s*[:：]/.test(q.explain || "") ? "<p><b>해석</b> " + esc(q.translation) + "</p>" : "") + (q.lec && window.MKLEC ? MKLEC(q) : "") + fmt(window.MKEX && /^gx5-/.test(x.key || "") ? MKEX(q) : q.explain) + "</div></div>";
       });
     });
     return out;
