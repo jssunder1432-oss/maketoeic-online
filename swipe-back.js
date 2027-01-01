@@ -3,6 +3,7 @@
    - 아이폰 사파리 '브라우저'는 원래 이 기능이 있어서 겹치지 않게 끔 → 홈 화면 앱(설치한 앱)·안드로이드·그 외에서 동작
    - 전자책 쪽 넘김 스와이프와 겹치지 않게, 왼쪽 끝에서 시작한 밀기만 뒤로가기로 씀 */
 (function () {
+  if (document.currentScript && document.currentScript.hasAttribute("data-bounce-only")) return;
   if (window.__mkSwipeBack) return; window.__mkSwipeBack = 1;
   var ua = navigator.userAgent || "";
   var ios = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
@@ -59,4 +60,60 @@
   window.addEventListener("touchcancel", function () { on = false; hide(); }, { capture: true, passive: true });
   // 뒤로가기로 넘어간 손동작이 아래 화면의 클릭으로 이어지지 않게
   window.addEventListener("click", function (e) { if (done) { done = false; e.stopPropagation(); e.preventDefault(); } }, true);
+})();
+
+/* Shared press feedback, independent of edge swipe support. */
+(function mkButtonBounce(){
+  'use strict';
+  if (window.__mkButtonBounce || !window.Element || !Element.prototype.animate) return;
+  window.__mkButtonBounce = true;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const runs = new WeakMap();
+  const selector = 'button,summary,a[href],input[type="button"],input[type="submit"],input[type="reset"],[role="button"],[role="tab"],[role="menuitem"],[role="radio"],[data-go],.btn,.mt-btn,.mkp-b,#mk-fab,.eb-fold-hd,.wl .wr,.pick';
+  function control(event) {
+    const path = event.composedPath ? event.composedPath() : [event.target.closest(selector)];
+    for (const item of path) {
+      if (!item || !item.matches) continue;
+      if (item.matches(':disabled,[aria-disabled="true"],[inert],input[type="range"],textarea,[contenteditable="true"]')) return null;
+      if (item.matches(selector)) return item;
+    }
+    return null;
+  }
+  function press(e) {
+    if (reduce.matches || e.button > 0 || e.isPrimary === false || e.repeat) return;
+    if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
+    if (e.type === 'click' && (e.detail || !e.isTrusted)) return;
+    const el = control(e);
+    if (!el || !el.animate) return;
+    const prev = runs.get(el);
+    if (e.type === 'click' && prev && performance.now()-prev.time < 750) return;
+    const style = getComputedStyle(el);
+    if (style.display === 'contents') return;
+    let inline = prev && prev.inline;
+    if (style.display === 'inline' && !el.matches('input,button')) {
+      if (el.getClientRects().length !== 1 || !el.matches('[role="button"],.btn,.mt-btn,.pick,[data-go]')) return;
+      inline = {value:el.style.display};
+      el.style.display = 'inline-block';
+    }
+    if (prev) prev.animation.cancel();
+    const large = el.offsetWidth > 185 || el.offsetHeight > 86;
+    const depth = large ? .95 : .87, peak = large ? 1.016 : 1.04;
+    const useScale = 'scale' in el.style;
+    const base = style.transform === 'none' ? '' : style.transform;
+    const frame = (factor, offset) => useScale ?
+      {scale:String(factor),offset} : {transform:base+' scale('+factor+')',offset};
+    const frames = [frame(1,0),frame(depth,.30),frame(peak,.65),frame(large ? .993 : .98,.85),frame(1,1)];
+    const animation = el.animate(frames,{duration:620,easing:'ease-out'});
+    runs.set(el,{animation,time:performance.now(),inline});
+    animation.onfinish = animation.oncancel = function(){
+      if (inline && runs.get(el).animation === animation && el.style.display === 'inline-block') {
+        el.style.display = inline.value;
+        runs.get(el).inline = null;
+      }
+    };
+  }
+  const options = {capture:true,passive:true};
+  window.addEventListener('pointerdown',press,options);
+  window.addEventListener('keydown',press,options);
+  window.addEventListener('click',press,options);
 })();

@@ -234,6 +234,7 @@
       if(!motion.matches&&b.animate)b.animate([{backgroundColor:'rgba(240,86,42,.26)'},{backgroundColor:'rgba(240,86,42,.09)'}],{duration:200});
       return;
     }
+    if(window.__mkButtonBounce)return;
     var prev=touches.get(b); if(prev)prev.cancel();
     if(!b.animate)return;
     var a=b.animate([{scale:'1',filter:'brightness(1)'},{scale:motion.matches?'1':b.offsetWidth>180?'.983':'.93',filter:'brightness(.86)',boxShadow:'inset 0 0 0 2px rgba(240,86,42,.6)',offset:.28},{scale:'1',filter:'brightness(1)'}],{duration:245,easing:'ease-out'});
