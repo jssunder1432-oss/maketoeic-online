@@ -55,7 +55,7 @@ function card(im, rows) {
   x.drawImage(im, Math.round((W - iw) / 2), hh, iw, ih);
   return new Promise(function (res, rej) { c.toBlob(function (b) { b ? res(b) : rej(); }, "image/jpeg", 0.88); });
 }
-function capBtn() { return document.querySelector(".mkst .eb-camf") || document.querySelector(".mkst #eb-cap"); }
+function capBtn() { return (window.MK_currentCapture ? window.MK_currentCapture() : document.querySelector(".mkst .eb-camf")) || document.querySelector(".mkst #eb-cap"); }
 function open_(name, auto) {
   var old = document.getElementById("mk-qask"); if (old) old.remove();
   var d = document.createElement("div"); d.id = "mk-qask";

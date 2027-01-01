@@ -27,6 +27,25 @@
   var fab = null, dim = null, open = false, items = [], busy = false;
   function vis(b) { return b.isConnected && !(b.classList.contains("mk-landbtn") && document.documentElement.classList.contains("mk-land")); }
   function label(b) { var s = b.querySelector("small"); return (s ? s.textContent : b.getAttribute("aria-label") || b.textContent || "").replace(/\s+/g, " ").trim().slice(0, 12); }
+  // Keep all source controls hidden, but offer a single action per tool.
+  function kind(b) {
+    if (b.classList.contains("eb-camf")) return "capture";
+    if (b.classList.contains("eb-inkf")) return "ink";
+    return b;
+  }
+  function tools(buttons) {
+    var byKind = new Map(), study = document.querySelector(".mkst .st-ink");
+    buttons.forEach(function (b) {
+      if (!vis(b) || b.disabled || b.closest("[hidden],[inert]")) return;
+      var k = kind(b), prev = byKind.get(k);
+      // The most recent study handler owns the current question canvas.
+      if (study && prev && prev.classList.contains("st-f") && !b.classList.contains("st-f")) return;
+      byKind.set(k, b);
+    });
+    return byKind;
+  }
+  function current(k) { return tools(document.querySelectorAll(SEL)).get(k); }
+  window.MK_currentCapture = function () { return current("capture"); };
   // 실제 버튼은 숨겨 두고, 펼칠 때는 body에 '대리 버튼'을 만들어 누르면 실제 버튼을 눌러 줌
   // (앱 화면 안의 fixed 버튼은 부모 transform 때문에 화면 밖으로 나갈 수 있어서)
   function clearProx() { document.querySelectorAll(".mk-fab-px,.mk-fab-lb").forEach(function (x) { x.remove(); }); }
@@ -65,11 +84,21 @@
     items.forEach(function (b) { b.classList.add("mk-fab-hide"); });
     if (open) {
       var base = fab.getBoundingClientRect(), gap = 10, y = window.innerHeight - base.top + gap;
-      var list = items.map(function (b) { return { html: icon(b), lb: label(b), act: function () { b.classList.remove("mk-fab-hide"); b.click(); b.classList.add("mk-fab-hide"); } }; });
+      var list = [];
+      tools(items).forEach(function (b, k) {
+        list.push({ html: icon(b), lb: label(b), act: function () {
+          var target = current(k);
+          if (!target) return;
+          var hidden = target.classList.contains("mk-fab-hide");
+          target.classList.remove("mk-fab-hide");
+          try { target.click(); } finally { if (hidden && target.isConnected) target.classList.add("mk-fab-hide"); }
+        } });
+      });
       if (window.MK_ASK && window.MK_QNAME && window.MK_QNAME()) list.unshift({ html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4a8.5 7.5 0 1 1-4.6 13.8L3.5 19l1.2-3.6A7.5 7.5 0 0 1 12 4z"/><path d="M9.8 9.6a2.2 2.2 0 1 1 3.2 2c-.7.4-1 .8-1 1.5M12 15.6v.1"/></svg>', lb: "질문", act: window.MK_ASK });
       if (lecEl()) list.unshift({ html: glyph("M2 4h20v16H2zM10 8l6 4-6 4z"), lb: "해설강의", act: openLec });
       list.forEach(function (it) {
         var px = document.createElement("button"); px.type = "button"; px.className = "mk-fab-px";
+        px.setAttribute("aria-label", it.lb);
         px.innerHTML = '<span class="ic">' + it.html + "</span>";
         px.style.bottom = y + "px";
         px.onclick = function (e) { e.preventDefault(); e.stopPropagation(); hap(); setOpen(false); setTimeout(it.act, 30); };
@@ -83,6 +112,7 @@
   function setOpen(v) {
     open = v; if (!fab) return;
     fab.classList.toggle("open", open);
+    fab.setAttribute("aria-expanded", String(open)); fab.setAttribute("aria-label", open ? "도구 닫기" : "도구 열기");
     fab.innerHTML = open ? glyph("M6 6l12 12M18 6L6 18")+"<small>닫기</small>" : glyph("M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z")+"<small>도구</small>";
     if (open && !dim) { dim = document.createElement("div"); dim.className = "mk-fab-dim"; dim.onclick = function () { hap(); setOpen(false); }; document.body.appendChild(dim); }
     if (!open && dim) { dim.remove(); dim = null; }
@@ -93,7 +123,7 @@
     ["position", "left", "right", "top", "bottom", "z-index"].forEach(function (p) { b.style.removeProperty(p); });
   }
   function scan() {
-    if (busy) return;
+    if (busy) { requestAnimationFrame(scan); return; }
     var now = [].slice.call(document.querySelectorAll(SEL)).filter(vis);
     items.filter(function (b) { return now.indexOf(b) < 0; }).forEach(release);
     if (now.length + (lecEl() ? 1 : 0) < 2) {
