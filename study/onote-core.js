@@ -6,8 +6,9 @@
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   var LB = /^(유형|틀렸다면|구조|정답 근거|정답|오답 분석|오답|암기|해석|어휘|의식의 흐름|보기 정리|지문 개요|발음|함정|Paraphrase|패러프레이즈|POINT|핵심)/;
   function fmt(t) {
+    var V = window.MKVP; if (V) t = V.clean(t);
     return String(t || "").split(/\n+/).map(function (ln) {
-      ln = ln.trim(); if (!ln || /^유형\s*:/.test(ln)) return ""; if (/^오답은 왜 오답인가/.test(ln)) return "<p><b>오답은 왜 오답인가</b></p>"; if (/^구조\s*[:：]?\s*\[/.test(ln)) return '<p class="gz"><b>구조</b> ' + bkRaw(ln.replace(/^구조\s*[:：]?\s*/, "")) + "</p>";
+      ln = ln.trim(); if (!ln || /^(유형|출처)\s*:/.test(ln)) return ""; if (V && /^어휘\s/.test(ln)) { var vh = V.html(ln); if (vh) return vh; } if (/^오답은 왜 오답인가/.test(ln)) return "<p><b>오답은 왜 오답인가</b></p>"; if (/^구조\s*[:：]?\s*\[/.test(ln)) return '<p class="gz"><b>구조</b> ' + bkRaw(ln.replace(/^구조\s*[:：]?\s*/, "")) + "</p>";
       var m = ln.match(LB), body = esc(m ? ln.slice(m[0].length).replace(/^\s*:?\s*/, "") : ln);
       if (m && /^오답 분석/.test(m[0])) body = body.split(/\s+\/\s+(?=\([A-D]\))/).join("<br>");
       return "<p>" + (m ? "<b>" + esc(m[0]) + "</b> " : "") + body + "</p>";
