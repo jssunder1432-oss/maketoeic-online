@@ -1,6 +1,6 @@
 /* 초급 · 중급 나누기 (2027-01-01)
    - OT PART 5 결과로 나눈다: stBasic()(basic.js)이 참이면 초급(OT를 안 본 학생 포함), 아니면 중급. 학생 화면에는 기준 점수를 적지 않는다
-   - 초급: 문제를 제출하고 받는 PART 5 '유형별 강화 추가문제'를 기초 RC 입문 수준으로 새로 쓴 문제(gb5-1~25, 유형마다 10문제)에서 내고,
+   - 초급: 문제를 제출하고 받는 PART 5 '유형별 강화 추가문제'를 기초 RC 입문 수준으로 새로 쓴 문제(gb5-1~25, 유형마다 50문제)에서 내고,
            섞지 않고 유형별로 묶어서 낸다
    - 중급: 지금까지와 똑같이 정기토익 기출(gx5)에서 낸다. PART 6·7은 둘 다 기존 기초 변형(gb6·gb7)
    - 나의 맞춤 문제(#/my)와 A급 과제 추가문제도 같은 기준. OT 결과 화면에는 추가문제를 두지 않는다
@@ -118,6 +118,13 @@ window.MKST_PATCHES = (window.MKST_PATCHES || []).concat([
  ["  if (out.length >= n) return Promise.resolve(out);\n  return mpIdx()", "  if (out.length >= n || stBasic()) return Promise.resolve(out);\n  return mpIdx()"],
  ["return shuffle(r[0]).concat(", "return (stBasic() ? lvGroup(r[0], t5.slice().sort(function (a, b) { return (w[b] || 1) - (w[a] || 1); })) : shuffle(r[0])).concat("],
  ["\"PART 5는 정기토익 기출, PART 6·7은 기출 유형을 쉽게 바꾼 기초 문제예요. 안 푼 문제가 먼저 나와요.\"", "(stBasic() ? \"PART 5는 기초 RC 입문 수준 문제를 유형별로 묶어서 내고\" : \"PART 5는 정기토익 기출\") + \", PART 6·7은 기출 유형을 쉽게 바꾼 기초 문제예요. 안 푼 문제가 먼저 나와요.\""],
+ ["var labels = /^(정답|오답 분석", "var labels = /^(정답 근거|정답|오답 분석"],
+ // 문제 수: 10 · 20 · 30 · 40 · 50 (추가문제 · 맞춤문제)
+ ["var WP_NS = [10, 20, 30, 50]", "var WP_NS = [10, 20, 30, 40, 50]"],
+ ["ns = WP_NS.filter(function (n) { return n < m; }); if (m > 0 && ns.length < 4) ns.push(m); ns = ns.slice(0, 4);", "ns = WP_NS.filter(function (n) { return n < m; }); if (m > 0 && ns.length < 5) ns.push(m); ns = ns.slice(0, 5);"],
+ ["ns = [10, 20, 30, 50].filter(function (n) { return n < m; });\n    if (m && ns.length < 4) ns.push(m);", "ns = [10, 20, 30, 40, 50].filter(function (n) { return n < m; });\n    if (m && ns.length < 5) ns.push(m);"],
+ ["aria-label=\"맞춤 문제 수\" style=\"display:grid;grid-template-columns:repeat(4,1fr);gap:8px\"></div></div>` +\n    `<button class=\"btn\" id=\"wp-go\"", "aria-label=\"맞춤 문제 수\" style=\"display:grid;grid-template-columns:repeat(3,1fr);gap:8px\"></div></div>` +\n    `<button class=\"btn\" id=\"wp-go\""],
+ ["<div id=\"mp-n\" role=\"group\" aria-label=\"맞춤 문제 수\" style=\"display:grid;grid-template-columns:repeat(4,1fr)", "<div id=\"mp-n\" role=\"group\" aria-label=\"맞춤 문제 수\" style=\"display:grid;grid-template-columns:repeat(3,1fr)"],
  // A급 과제: 과정 표시 + 추가문제 버튼
  ["🎯 PART ' + p + ' 유형별 강화 추가문제<br>", "🎯 PART ' + p + ' 유형별 강화 추가문제' + (+p === 5 && stBasic() ? ' · 입문 수준' : '') + '<br>"],
  ["<b style=\"font-size:16px\">📄 오답노트 · 🎯 유형별 강화 추가문제</b><p", "<b style=\"font-size:16px\">📄 오답노트 · 🎯 유형별 강화 추가문제</b>' + lvPill() + '<p"],
