@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko">
 <meta charset="utf-8">
-<script defer data-bounce-only src="/swipe-back.js?v=5"></script>
+<script defer data-bounce-only src="/swipe-back.js?v=20270101-allui1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>메이크토익 VOCA 전자책</title>
@@ -424,7 +424,7 @@ try{
       .replace('const au=new Audio();',()=>"const CL={};window.addEventListener('message',e=>{if(e.source===parent&&e.data&&e.data.voc)CL[e.data.voc]=URL.createObjectURL(e.data.blob)});const au=new Audio();")
       .replace('au.onended=()=>{','au.onended=()=>{if(voiceWave.looping())return;')
       .replace('setTimeout(()=>play(e.dataset.a,e),350)','nextTimer=setTimeout(()=>play(e.dataset.a,e),350)');
-    frame.srcdoc=enhanced.replace(/(<button class="playall"[^>]*>)▶/g,'$1<svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4Q6 2 8 3L21 11Q23 12 21 13L8 21Q6 22 6 20Z"/></svg>').replace(/<\/head>/i,()=>'<base href="'+src+'">'+document.querySelector('#layout').innerHTML+'<script defer data-bounce-only src="/swipe-back.js?v=5"><\/script></head>');
+    frame.srcdoc=enhanced.replace(/(<button class="playall"[^>]*>)▶/g,'$1<svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4Q6 2 8 3L21 11Q23 12 21 13L8 21Q6 22 6 20Z"/></svg>').replace(/<\/head>/i,()=>'<base href="'+src+'">'+document.querySelector('#layout').innerHTML+'<script defer data-bounce-only src="'+new URL('/swipe-back.js?v=20270101-allui1',location.href).href+'"><\/script></head>');
   }catch(e){
     frame.removeAttribute('sandbox');
     frame.src=src;

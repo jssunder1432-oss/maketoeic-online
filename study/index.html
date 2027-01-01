@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" class="mk-theme">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -27,7 +27,7 @@ html,body{margin:0;background:#F5F7FB}
 </style>
 <link rel="stylesheet" href="theme.css?v=202612181920">
 <link rel="stylesheet" href="mint.css?v=202612182205">
-<script src="mint.js?v=202612291758-ui2"></script>
+<script src="mint.js?v=20270101-allui1"></script>
 <link rel="stylesheet" href="study-ui.css?v=202612230130">
 <style>
 /* Study-wide navigation and page introductions */
@@ -59,7 +59,7 @@ html body .mkst .wrap .card.hero .dday{display:inline-block;color:#9c390e!import
 html body .mkst .wrap .card.hero .btn.ghost{background:#eff3fa!important;color:#132743!important;border-color:#dae1ee!important}
 @media(max-width:360px){html body .mk-top.mk-global{padding-left:12px;padding-right:10px}.mk-global .mk-brand b{font-size:16px}html body .mk-top.mk-global .mk-btns a.q{font-size:14px!important;padding:0 5px!important}html body .mkst .wrap>.top button.back{min-width:49px;padding:7px!important}}
 </style>
-<link rel="stylesheet" href="silver.css?v=20270101-icons">
+<link rel="stylesheet" href="silver.css?v=20270101-allui1">
 <script>
 // 단어창 바깥의 첫 탭은 닫기만 한다. 기존 닫기 동작이 음원과 강조 표시를 함께 정리한다.
 (function () {
@@ -76,6 +76,7 @@ html body .mkst .wrap .card.hero .btn.ghost{background:#eff3fa!important;color:#
   window.addEventListener("click", outside, true);
 })();
 </script>
+<link id="mk-control-theme" rel="stylesheet" href="/study/control-theme.css?v=20270101-allui1">
 </head>
 <body>
 <header class="mk-top mk-global"><div><a class="mk-brand" href="/" aria-label="메이크토익 학습실"><b>MAKE <em>TOEIC</em></b>학습실</a><span class="mk-btns"><a class="q mk-main" href="/">메인</a><a class="q" href="https://open.kakao.com/o/su9VbJTi" target="_blank" rel="noopener">문의</a></span></div></header>
@@ -85,7 +86,7 @@ html body .mkst .wrap .card.hero .btn.ghost{background:#eff3fa!important;color:#
 window.MKST_PATCH_READY=Promise.all(F.map(function(f){return fetch(f+"?t="+t,{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).catch(function(){return ""})})).then(function(ts){ts.forEach(function(x){try{(0,eval)(x)}catch(e){}})});
 window.addEventListener("pageshow",function(e){if(e.persisted)location.reload();});
 /* 새 버전이 올라가면(ver.txt) 열려 있던 화면도 자동으로 새로 받기 */
-var BUILD="202701012228";window.MKST_BUILD=BUILD;function chk(){fetch("ver.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(!v||v===BUILD)return;try{if(sessionStorage.getItem("mkst:rl")===v)return;sessionStorage.setItem("mkst:rl",v)}catch(e){}location.replace(location.pathname+"?v="+v+location.hash)}).catch(function(){})}
+var BUILD="20270101-allui1";window.MKST_BUILD=BUILD;function chk(){fetch("ver.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(!v||v===BUILD)return;try{if(sessionStorage.getItem("mkst:rl")===v)return;sessionStorage.setItem("mkst:rl",v)}catch(e){}location.replace(location.pathname+"?v="+v+location.hash)}).catch(function(){})}
 chk();document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});window.addEventListener("hashchange",chk);})();
 </script>
 <div id="mk-host"><p id="mk-load">학습실을 불러오는 중…</p></div>
@@ -104,7 +105,7 @@ chk();document.addEventListener("visibilitychange",function(){if(!document.hidde
 </script>
 <script src="iospdf.js?v=202612221132"></script>
 <script src="/app-install.js?v=202612181920" defer></script>
-<script src="/swipe-back.js?v=3" defer></script>
+<script src="/swipe-back.js?v=20270101-allui1" defer></script>
 </body>
 </html>
 

@@ -62,57 +62,81 @@
   window.addEventListener("click", function (e) { if (done) { done = false; e.stopPropagation(); e.preventDefault(); } }, true);
 })();
 
-/* Shared press feedback, independent of edge swipe support. */
-(function mkButtonBounce(){
+/* Shared theme and press feedback, including dynamically rendered controls. */
+(function mkButtonBounce() {
   'use strict';
-  if (window.__mkButtonBounce || !window.Element || !Element.prototype.animate) return;
+  var script = document.currentScript;
+  var theme = /^\/(study|class|pay|lc|online|app|appguide|guide|pin|admin)(\/|$)/.test(location.pathname) || !!(script && script.hasAttribute('data-bounce-only'));
+  if (theme) {
+    document.documentElement.classList.add('mk-theme');
+    if (!document.getElementById('mk-control-theme')) {
+      var skin = document.createElement('link'); skin.id = 'mk-control-theme'; skin.rel = 'stylesheet';
+      skin.href = new URL('/study/control-theme.css?v=20270101-allui1', script && script.src || location.href).href; document.head.appendChild(skin);
+    }
+  }
+  if (window.__mkButtonBounce) return;
   window.__mkButtonBounce = true;
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const runs = new WeakMap();
-  const selector = 'button,summary,a[href],input[type="button"],input[type="submit"],input[type="reset"],[role="button"],[role="tab"],[role="menuitem"],[role="radio"],[data-go],.btn,.mt-btn,.mkp-b,#mk-fab,.eb-fold-hd,.wl .wr,.pick';
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var runs = new WeakMap();
+  var selector = 'button,summary,a[href],select,input[type="button"],input[type="submit"],input[type="reset"],[role="button"],[role="tab"],[role="menuitem"],[role="radio"],[role="checkbox"],[data-go],.btn,.mt-btn,.mkp-b,.eb-fold-hd,.splay,.eb-ft,.script .ln[data-au],.eb-w,.gw,.dc-pl,.dc-ctx .l,.fxr [data-ti]';
+  var words = '.eb-w,.gw,.script .ln[data-au],.dc-pl,.dc-ctx .l,.fxr [data-ti]';
   function control(event) {
-    const path = event.composedPath ? event.composedPath() : [event.target.closest(selector)];
-    for (const item of path) {
-      if (!item || !item.matches) continue;
-      if (item.matches(':disabled,[aria-disabled="true"],[inert],input[type="range"],textarea,[contenteditable="true"]')) return null;
+    var path = event.composedPath ? event.composedPath() : [event.target.closest && event.target.closest(selector)];
+    for (var i = 0; i < path.length; i++) {
+      var item = path[i]; if (!item || !item.matches) continue;
+      if (item.matches(':disabled,[aria-disabled="true"],[inert]') || item.closest('[inert],[aria-disabled="true"]')) return null;
       if (item.matches(selector)) return item;
     }
     return null;
   }
-  function press(e) {
-    if (reduce.matches || e.button > 0 || e.isPrimary === false || e.repeat) return;
-    if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
-    if (e.type === 'click' && (e.detail || !e.isTrusted)) return;
-    const el = control(e);
-    if (!el || !el.animate) return;
-    const prev = runs.get(el);
-    if (e.type === 'click' && prev && performance.now()-prev.time < 750) return;
-    const style = getComputedStyle(el);
+  function animate(el, release) {
+    if (!el || !el.animate || !el.isConnected) return;
+    var style = getComputedStyle(el), old = runs.get(el);
+    if (old) { old.animation.cancel(); }
     if (style.display === 'contents') return;
-    let inline = prev && prev.inline;
-    if (style.display === 'inline' && !el.matches('input,button')) {
-      if (el.getClientRects().length !== 1 || !el.matches('[role="button"],.btn,.mt-btn,.pick,[data-go]')) return;
-      inline = {value:el.style.display};
-      el.style.display = 'inline-block';
+    var frames, large = el.offsetWidth > 185 || el.offsetHeight > 86;
+    if (el.matches(words) || reduce.matches || style.display === 'inline' && !el.matches('input,button,select')) {
+      // Inline words retain their exact position over the question paper.
+      frames = [{backgroundColor:'rgba(38,119,241,.24)'},{backgroundColor:style.backgroundColor}];
+    } else {
+      var base = style.transform === 'none' ? '' : style.transform;
+      var scale = 'scale' in el.style;
+      var frame = function (factor, offset) { return scale ? {scale:String(factor),offset:offset} : {transform:base + ' scale(' + factor + ')',offset:offset}; };
+      frames = release ? [frame(large ? .95 : .87,0),frame(large ? 1.016 : 1.04,.45),frame(large ? .993 : .98,.75),frame(1,1)] :
+        [frame(1,0),frame(large ? .95 : .87,.30),frame(large ? 1.016 : 1.04,.65),frame(large ? .993 : .98,.85),frame(1,1)];
     }
-    if (prev) prev.animation.cancel();
-    const large = el.offsetWidth > 185 || el.offsetHeight > 86;
-    const depth = large ? .95 : .87, peak = large ? 1.016 : 1.04;
-    const useScale = 'scale' in el.style;
-    const base = style.transform === 'none' ? '' : style.transform;
-    const frame = (factor, offset) => useScale ?
-      {scale:String(factor),offset} : {transform:base+' scale('+factor+')',offset};
-    const frames = [frame(1,0),frame(depth,.30),frame(peak,.65),frame(large ? .993 : .98,.85),frame(1,1)];
-    const animation = el.animate(frames,{duration:620,easing:'ease-out'});
-    runs.set(el,{animation,time:performance.now(),inline});
-    animation.onfinish = animation.oncancel = function(){
-      if (inline && runs.get(el).animation === animation && el.style.display === 'inline-block') {
-        el.style.display = inline.value;
-        runs.get(el).inline = null;
-      }
+    var animation = el.animate(frames,{duration:reduce.matches ? 140 : release ? 430 : 620,easing:'ease-out'});
+    var record = {animation:animation,time:performance.now()}; runs.set(el,record);
+    animation.onfinish = animation.oncancel = function () { if (runs.get(el) === record) runs.delete(el); };
+  }
+  function identity(el) {
+    var attrs = [];
+    // IDs and data attributes survive the app replacing an entire question view.
+    if (el.id) attrs.push(['id',el.id]);
+    else Array.prototype.forEach.call(el.attributes,function (a) { if (/^data-/.test(a.name) && !/^data-(mint|mk-|ui-)/.test(a.name)) attrs.push([a.name,a.value]); });
+    if (!attrs.length && el.getAttribute('aria-label')) attrs.push(['aria-label',el.getAttribute('aria-label')]);
+    var root = el.getRootNode(), tag = el.tagName;
+    return function () {
+      if (!attrs.length || !root.querySelectorAll) return null;
+      var candidates = Array.prototype.filter.call(root.querySelectorAll(tag),function (n) {
+        return attrs.every(function (a) { return n.getAttribute(a[0]) === a[1]; }) && n.getClientRects().length;
+      });
+      return candidates.length === 1 ? candidates[0] : null;
     };
   }
-  const options = {capture:true,passive:true};
+  function press(e) {
+    if (e.button > 0 || e.isPrimary === false || e.repeat || e.type === 'click' && !e.isTrusted) return;
+    if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
+    var el = control(e); if (!el) return;
+    if (e.type !== 'click') { animate(el,false); return; }
+    var prior = runs.get(el), replacement = identity(el), time = performance.now();
+    if (!prior && !e.detail && e.isTrusted) animate(el,false);
+    requestAnimationFrame(function () {
+      if (el.isConnected || performance.now() - time > 750) return;
+      var next = replacement(); if (next) animate(next,true);
+    });
+  }
+  var options = {capture:true,passive:true};
   window.addEventListener('pointerdown',press,options);
   window.addEventListener('keydown',press,options);
   window.addEventListener('click',press,options);
