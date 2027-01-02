@@ -150,7 +150,7 @@ body:has(#roster) .modal .in{border-radius:12px;border:1px solid #cedef3}
 <script src="insight.js?v=3"></script>
 <script>
 /* 새 버전(ver.txt)이 올라가면 앱·브라우저에 열려 있던 관리자 화면도 자동으로 새로 받기 */
-(function () { var B = "a0102e"; function chk() { fetch("ver.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) { v = (v || "").trim(); if (!v || v === B) return; try { if (sessionStorage.getItem("mkad:rl") === v) return; sessionStorage.setItem("mkad:rl", v); } catch (e) { } location.replace(location.pathname + "?v=" + v + location.hash); }).catch(function () { }); }
+(function () { var B = "a0102f"; function chk() { fetch("ver.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) { v = (v || "").trim(); if (!v || v === B) return; try { if (sessionStorage.getItem("mkad:rl") === v) return; sessionStorage.setItem("mkad:rl", v); } catch (e) { } location.replace(location.pathname + "?v=" + v + location.hash); }).catch(function () { }); }
   chk(); document.addEventListener("visibilitychange", function () { if (!document.hidden) chk(); }); window.addEventListener("pageshow", function (e) { if (e.persisted) location.reload(); }); })();
 (function () {
 "use strict";
@@ -254,7 +254,7 @@ function pwForm() {
 
 /* ---------- 상단 ---------- */
 function head() {
-  return `<div class="card hero"><span class="kicker">MAKE TOEIC · 학습실 관리자</span><h1>${view === "live" ? "실시간 수업" : view === "use" ? "이용 통계" : view === "ins" ? "심리 · 이용 분석" : view === "dct" ? "딕테이션 · 따라 읽기 시간" : view === "att" ? "당일 출석 현황" : view === "notice" ? "수업 공지 게시판" : view === "blog" ? "블로그 이미지" : view === "rec" ? "당일 수업 녹화" : view === "price" ? "상품 가격" : view === "log" ? "등록 · 결제 기록" : view === "hw" ? "A급 과제 제출 현황" : view === "vrec" ? "VOCA 따라 읽기 녹음 숙제" : view === "vtyp" ? "VOCA 단어 타자 숙제" : view === "ot" ? "OT 기초 진단 · 매일 공부 가이드" : "수강생 관리"}</h1></div>
+  return `<div class="card hero"><span class="kicker">MAKE TOEIC · 학습실 관리자</span><h1>${view === "live" ? "실시간 수업" : view === "use" ? "이용 통계" : view === "ins" ? "심리 · 이용 분석" : view === "dct" ? "딕테이션 · 따라 읽기 시간" : view === "att" ? "당일 출석 현황" : view === "notice" ? "수업 공지 게시판" : view === "blog" ? "블로그 이미지" : view === "rec" ? "당일 수업 녹화" : view === "price" ? "상품 가격" : view === "log" ? "등록 · 결제 기록" : view === "hw" ? "A급 과제 제출 현황" : view === "vrec" ? "따라 읽기 녹음 숙제" : view === "vtyp" ? "VOCA 단어 타자 숙제" : view === "ot" ? "OT 기초 진단 · 매일 공부 가이드" : "수강생 관리"}</h1></div>
   <div class="tabs"><button class="t ${view === "live" ? "on" : ""}" data-v="live" style="grid-column:1/-1;font-weight:900;color:${view === "live" ? "" : "#C81E1E"}">📡 줌 실시간 수업 (LIVE)</button><button class="t ${view === "list" ? "on" : ""}" data-v="list">👥 수강생 · 진도</button><button class="t ${view === "att" ? "on" : ""}" data-v="att">📅 오늘 출석</button><button class="t ${view === "notice" ? "on" : ""}" data-v="notice">📢 수업 공지</button><button class="t ${view === "hw" ? "on" : ""}" data-v="hw">📮 과제 제출</button><button class="t ${view === "ot" ? "on" : ""}" data-v="ot">📝 OT 진단</button><button class="t ${view === "vtyp" ? "on" : ""}" data-v="vtyp">⌨️ VOCA 숙제</button><button class="t ${view === "vrec" ? "on" : ""}" data-v="vrec">🎤 녹음 숙제</button><button class="t ${view === "blog" ? "on" : ""}" data-v="blog">📰 블로그 이미지</button><button class="t ${view === "rec" ? "on" : ""}" data-v="rec">🎥 수업 녹화</button><button class="t ${view === "log" ? "on" : ""}" data-v="log">🧾 결제 기록</button><button class="t ${view === "price" ? "on" : ""}" data-v="price">💳 상품 가격</button><button class="t ${view === "dct" ? "on" : ""}" data-v="dct">🎧 딕테이션 시간</button><button class="t ${view === "use" ? "on" : ""}" data-v="use">📊 이용 통계</button><button class="t ${view === "ins" ? "on" : ""}" data-v="ins" style="grid-column:1/-1">🧠 수강생 심리 · 이용 분석</button></div>
   <div class="tabs2"><button class="btn ghost sm" onclick="location.replace(location.pathname+'?v='+Date.now())">🔄 최신으로</button><button class="btn ghost sm" id="ad-push">🔔 결제 알림</button><button class="btn ghost sm" id="ad-chpw">비밀번호</button><button class="btn ghost sm" id="ad-out">로그아웃</button><a class="btn navy sm" href="/" style="text-decoration:none">🏠 나가기</a></div>`;
 }
@@ -1174,8 +1174,8 @@ function viewVtyp(mon) {
 /* ---------- 🎤 VOCA 따라 읽기 녹음 숙제 (2027-01-02): 학생이 단어마다 3번 따라 읽은 음파(voca_rec) — 음파가 있으면 숙제 한 것 ---------- */
 var VR = {};
 function vrWords() {
-  if (window.MKST_VTYP) return Promise.resolve(window.MKST_VTYP);
-  return new Promise(function (res, rej) { var x = document.createElement("script"); x.src = "/study/vocatype-data.js?t=" + Date.now(); x.onload = function () { res(window.MKST_VTYP || {}); }; x.onerror = function () { rej(new Error("단어 목록을 불러오지 못했어요.")); }; document.head.appendChild(x); });
+  if (window.MKST_VTYP && window.MKST_P2R) return Promise.resolve(window.MKST_VTYP);
+  return Promise.all(["vocatype-data.js", "vocarec-data.js"].map(function (f) { return new Promise(function (res, rej) { var x = document.createElement("script"); x.src = "/study/" + f + "?t=" + Date.now(); x.onload = res; x.onerror = function () { rej(new Error("단어 목록을 불러오지 못했어요.")); }; document.head.appendChild(x); }); })).then(function () { return window.MKST_VTYP || {}; });
 }
 function vrWave(w) {
   var s = ""; for (var i = 0; i < 32; i++) { var h = Math.max(1.6, (parseInt(w[i], 36) || 0) / 35 * 26); s += '<rect x="' + (i * 3 + .5) + '" y="' + ((28 - h) / 2).toFixed(1) + '" width="2" height="' + h.toFixed(1) + '" rx="1"/>'; }
@@ -1187,38 +1187,45 @@ function viewVrec(mon) {
   var m0 = mon + "-01", m1 = monthEnd(m0);
   Promise.all([students.length ? students : rpc("admin_list_students").then(function (x) { students = x || []; return students; }), rpc("admin_voca_rec"), vrWords()]).then(function (A) {
     if (view !== "vrec") return;
-    var by = {}, W = A[2], N = []; for (var i = 1; i <= 30; i++) N.push(i);
-    (A[1] || []).forEach(function (x) { var o = by[x.id] = by[x.id] || { d: {}, today: 0 }; o.d[x.day] = x; o.today += x.today; });
-    function tot(n) { return (W[n] || []).length; }
+    var P2 = VR.p2, by = {}, W = A[2], R2 = window.MKST_P2R || {}, N = []; for (var i = 1; i <= 30; i++) N.push(i); if (P2) N = Object.keys(R2).map(Number);
+    (A[1] || []).filter(function (x) { return P2 ? x.day > 100 : x.day <= 30; }).forEach(function (x) { var o = by[x.id] = by[x.id] || { d: {}, today: 0 }; o.d[x.day] = x; o.today += x.today; });
+    function tot(n) { return P2 ? R2[n].n : (W[n] || []).length; }
+    function nm(n) { return P2 ? R2[n].t.replace(/ (의문사|의문문)$/, "").replace(" · 부가의문문", "·부가") : n + "회"; }
     function full(o) { return N.filter(function (n) { return o.d[n] && o.d[n].n >= tot(n); }).length; }
     var rows = A[0].filter(function (s) { return (!s.start_date || String(s.start_date) <= m1) && (!s.end_date || String(s.end_date) >= m0); }).map(function (s) { return [s, by[s.id] || { d: {}, today: 0 }]; });
     rows.sort(function (a, b) { return full(b[1]) - full(a[1]) || Object.keys(b[1].d).length - Object.keys(a[1].d).length || String(a[0].name).localeCompare(String(b[0].name), "ko"); });
     var td = rows.filter(function (r) { return r[1].today; });
-    render(head() + `<div class="card"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input class="in" type="month" id="vr-m" value="${esc(mon)}" style="max-width:180px"><button class="btn ghost sm" id="vr-r">🔄 새로고침</button></div>
-      <p class="note" style="margin:6px 0 0">학생이 학습실 VOCA → 🎤 따라 읽기에서 단어마다 3번 읽으면 음파가 저장돼요. ✔ = 그 회차 단어 전부 녹음 · 숫자 = 녹음한 단어 수 · 빈칸 = 안 함. <b>칸을 누르면 단어별 음파가 보여요.</b></p></div>
-    <div class="card"><p class="sec">오늘 녹음한 학생 · ${td.length}명</p>${td.length ? "<p>" + td.map(function (r) { return "<b>" + esc(r[0].name) + "</b> " + r[1].today + "단어"; }).join(" · ") + "</p>" : '<p class="note">오늘은 아직 없어요.</p>'}</div>
-    <div class="card"><div style="overflow-x:auto"><table style="min-width:${150 + N.length * 44}px"><tr><th style="position:sticky;left:0;background:var(--bg);min-width:80px">이름</th><th>완료</th>${N.map(function (n) { return '<th style="text-align:center;padding:6px 2px">' + n + "회</th>"; }).join("")}</tr>
-      ${rows.map(function (r) { return '<tr><td style="position:sticky;left:0;background:#fff;font-weight:800">' + esc(r[0].name) + "</td><td><b>" + full(r[1]) + "</b>/30</td>" + N.map(function (n) { var e = r[1].d[n], ok = e && e.n >= tot(n); return '<td style="text-align:center;padding:3px 2px">' + (e ? '<button data-vrs="' + esc(r[0].id) + '" data-vrd="' + n + '" style="border:0;border-radius:8px;min-width:40px;min-height:40px;padding:4px 2px;font-family:inherit;cursor:pointer;background:' + (ok ? "#E3F4EA;color:#1E6B45" : "#FFF1E6;color:#A34A12") + '"><b>' + (ok ? "✔" : e.n + "/" + tot(n)) + '</b><br><small style="font-size:10px">' + (+String(e.last).slice(5, 7)) + "/" + (+String(e.last).slice(8, 10)) + "</small></button>" : "") + "</td>"; }).join("") + "</tr>"; }).join("")}</table></div>
+    render(head() + `<div class="card"><div style="display:flex;gap:8px;margin-bottom:10px"><button class="btn ${P2 ? "ghost " : ""}sm" data-vrk="0" style="flex:1">VOCA 단어</button><button class="btn ${P2 ? "" : "ghost "}sm" data-vrk="1" style="flex:1">PART 2 질문·정답</button></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input class="in" type="month" id="vr-m" value="${esc(mon)}" style="max-width:180px"><button class="btn ghost sm" id="vr-r">🔄 새로고침</button></div>
+      <p class="note" style="margin:6px 0 0">${P2 ? "학생이 PART 2 연습문제의 질문과 정답을 3번씩 따라 읽으면 음파가 저장돼요. ✔ = 그 유형 전부 녹음 · 숫자 = 녹음한 문장 수(문제마다 질문 1 + 정답 1)" : "학생이 학습실 VOCA → 🎤 따라 읽기에서 단어마다 3번 읽으면 음파가 저장돼요. ✔ = 그 회차 단어 전부 녹음 · 숫자 = 녹음한 단어 수"} · 빈칸 = 안 함. <b>칸을 누르면 하나씩 음파가 보여요.</b></p></div>
+    <div class="card"><p class="sec">오늘 녹음한 학생 · ${td.length}명</p>${td.length ? "<p>" + td.map(function (r) { return "<b>" + esc(r[0].name) + "</b> " + r[1].today + (P2 ? "문장" : "단어"); }).join(" · ") + "</p>" : '<p class="note">오늘은 아직 없어요.</p>'}</div>
+    <div class="card"><div style="overflow-x:auto"><table style="min-width:${150 + N.length * (P2 ? 70 : 44)}px"><tr><th style="position:sticky;left:0;background:var(--bg);min-width:80px">이름</th><th>완료</th>${N.map(function (n) { return '<th style="text-align:center;padding:6px 2px">' + esc(nm(n)) + "</th>"; }).join("")}</tr>
+      ${rows.map(function (r) { return '<tr><td style="position:sticky;left:0;background:#fff;font-weight:800">' + esc(r[0].name) + "</td><td><b>" + full(r[1]) + "</b>/" + N.length + "</td>" + N.map(function (n) { var e = r[1].d[n], ok = e && e.n >= tot(n); return '<td style="text-align:center;padding:3px 2px">' + (e ? '<button data-vrs="' + esc(r[0].id) + '" data-vrd="' + n + '" style="border:0;border-radius:8px;min-width:40px;min-height:40px;padding:4px 2px;font-family:inherit;cursor:pointer;background:' + (ok ? "#E3F4EA;color:#1E6B45" : "#FFF1E6;color:#A34A12") + '"><b>' + (ok ? "✔" : e.n + "/" + tot(n)) + '</b><br><small style="font-size:10px">' + (+String(e.last).slice(5, 7)) + "/" + (+String(e.last).slice(8, 10)) + "</small></button>" : "") + "</td>"; }).join("") + "</tr>"; }).join("")}</table></div>
       <button class="btn ghost sm" id="vr-csv" style="margin-top:10px">⬇️ 숙제표 엑셀(CSV) 내려받기</button></div>`);
     bindHead();
+    app.querySelectorAll("[data-vrk]").forEach(function (b) { b.onclick = function () { VR.p2 = b.dataset.vrk === "1"; viewVrec(mon); }; });
     document.getElementById("vr-m").onchange = function () { if (this.value) viewVrec(this.value); };
     document.getElementById("vr-r").onclick = function () { viewVrec(mon); };
-    app.querySelectorAll("[data-vrs]").forEach(function (b) { b.onclick = function () { vrDetail(A[0].filter(function (s) { return String(s.id) === b.dataset.vrs; })[0], +b.dataset.vrd, W[b.dataset.vrd] || []); }; });
+    app.querySelectorAll("[data-vrs]").forEach(function (b) { b.onclick = function () { vrDetail(A[0].filter(function (s) { return String(s.id) === b.dataset.vrs; })[0], +b.dataset.vrd, W[b.dataset.vrd]); }; });
     document.getElementById("vr-csv").onclick = function () {
-      var lines = [["이름", "전화번호", "완료"].concat(N.map(function (n) { return n + "회"; }))].concat(rows.map(function (r) { return [r[0].name, r[0].phone, full(r[1]) + "회"].concat(N.map(function (n) { var e = r[1].d[n]; return e ? e.n + " / " + tot(n) + "단어" : ""; })); }));
+      var lines = [["이름", "전화번호", "완료"].concat(N.map(nm))].concat(rows.map(function (r) { return [r[0].name, r[0].phone, full(r[1]) + " / " + N.length + "개"].concat(N.map(function (n) { var e = r[1].d[n]; return e ? e.n + " / " + tot(n) + (P2 ? "문장" : "단어") : ""; })); }));
       var csv = "\ufeff" + lines.map(function (l) { return l.map(function (c) { return '"' + String(c == null ? "" : c).replace(/"/g, '""') + '"'; }).join(","); }).join("\r\n");
-      var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" })); a.download = "메이크토익_VOCA녹음숙제_" + mon + ".csv"; document.body.appendChild(a); a.click(); a.remove();
+      var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" })); a.download = "메이크토익_" + (P2 ? "PART2" : "VOCA") + "녹음숙제_" + mon + ".csv"; document.body.appendChild(a); a.click(); a.remove();
     };
   }).catch(function (e) { render(head() + '<div class="msg err">' + esc(e.message || e) + "</div>"); bindHead(); });
 }
 function vrDetail(s, n, W) {
-  var m = modal('<h2>🎤 ' + esc(s.name) + " · VOCA " + n + '회</h2><div id="vr-b">불러오는 중…</div><div style="margin-top:14px"><button class="btn ghost" id="vr-x">닫기</button></div>');
+  var m = modal('<h2>🎤 ' + esc(s.name) + " · " + esc(n > 100 ? "PART 2 " + window.MKST_P2R[n].t : "VOCA " + n + "회") + '</h2><div id="vr-b">불러오는 중…</div><div style="margin-top:14px"><button class="btn ghost" id="vr-x">닫기</button></div>');
   m.querySelector("#vr-x").onclick = function () { m.remove(); };
-  rpc("admin_voca_rec", { p_id: s.id, p_day: n }).then(function (R) {
-    R = R || {}; var c = W.filter(function (w, i) { return R[i]; }).length;
-    m.querySelector("#vr-b").innerHTML = '<p class="note"><b>' + c + " / " + W.length + "</b>단어 녹음" + (c < W.length ? " · 음파 없는 단어 " + (W.length - c) + "개" : " · 모두 완료") + "</p>" + W.map(function (w, i) {
-      var r = R[i];
-      return '<div style="border-bottom:1px solid var(--line);padding:9px 0"><div style="display:flex;gap:8px;align-items:baseline"><b style="font-size:16px">' + esc(w[0]) + '</b><span style="flex:1;font-size:13px">' + esc(w[1]) + "</span><small>" + (r ? esc(r.at) : "") + "</small></div>" +
+  var U = n > 100 ? "문장" : "단어";
+  Promise.all([rpc("admin_voca_rec", { p_id: s.id, p_day: n }), n > 100 ? rpc("admin_get_content", { p_key: "sec:" + window.MKST_P2R[n].id }) : null]).then(function (B) {
+    var R = B[0] || {}, N = [];
+    if (n > 100) { W = []; ((B[1] || {}).items || []).forEach(function (q, i) { var no = q.no != null ? q.no : i + 1; W.push([q.q, no + "번 질문"], [(q.options || [])[q.answer] || "", no + "번 정답"]); }); }
+    // 음원이 없어 숙제에서 빠진 문제는 목록에서도 뺌
+    W.forEach(function (w, i) { N.push(i); }); var gap = n > 100 ? N.length - window.MKST_P2R[n].n : 0; if (gap > 0) N = N.filter(function (i) { return R[i] || W[i - i % 2][0] !== window.MKST_P2R[n].skip; });
+    var c = N.filter(function (i) { return R[i]; }).length;
+    m.querySelector("#vr-b").innerHTML = '<p class="note"><b>' + c + " / " + N.length + "</b>" + U + " 녹음" + (c < N.length ? " · 음파 없는 " + U + " " + (N.length - c) + "개" : " · 모두 완료") + "</p>" + N.map(function (i) {
+      var w = W[i], r = R[i];
+      return '<div style="border-bottom:1px solid var(--line);padding:9px 0"><div style="display:flex;gap:8px;align-items:baseline">' + (n > 100 ? '<b style="flex:1;font-size:13px;color:#1D4E89">' + esc(w[1]) + "</b>" : '<b style="font-size:16px">' + esc(w[0]) + '</b><span style="flex:1;font-size:13px">' + esc(w[1]) + "</span>") + '<small style="white-space:nowrap">' + (r ? esc(r.at) : "") + "</small></div>" + (n > 100 ? '<b style="display:block;font-size:16px;line-height:1.4">' + esc(w[0]) + "</b>" : "") +
         (r ? '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:4px">' + r.waves.map(vrWave).join("") + "</div>" : '<div style="color:#C81E1E;font-weight:800;font-size:13px;margin-top:4px">✕ 음파 없음</div>') + "</div>";
     }).join("");
   }).catch(function (e) { m.querySelector("#vr-b").innerHTML = '<div class="msg err">' + esc(e.message || e) + "</div>"; });

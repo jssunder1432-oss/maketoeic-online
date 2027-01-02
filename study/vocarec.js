@@ -7,8 +7,30 @@
 (function () {
 function T(f) { var s = f.toString(); return s.slice(s.indexOf("/*") + 2, s.lastIndexOf("*/")); }
 var FN = T(function () {/*// VOCA 따라 읽기 녹음 숙제 — study/vocarec.js
-function vrecAu(n, i) { return vocBase() + "a/" + n + "/c" + String(((window.MKST_VREC || {})[n] || [])[i]).padStart(3, "0") + ".mp3"; }
-function vrecPr(n, i) { return ((window.MKST_VPR || {})[n] || [])[i] || ""; }
+// 묶음 n: 1~30 = VOCA 회차 / 101~111 = PART 2 연습문제 유형(질문·정답 문장, 번호 = 문제 순서×2 + 정답이면 1)
+function vrecP2(n) { return (window.MKST_P2R || {})[n]; }
+function vrecW(n) { return n > 100 ? (S.vrP2 || {})[n] || [] : vtypW(n); }
+function vrecIdx(n) { var o = []; vrecW(n).forEach(function (w, i) { if (w) o.push(i); }); return o; }
+function vrecTot(n) { return n > 100 ? (vrecP2(n) || {}).n || 0 : vtypW(n).length; }
+function vrecNm(n) { return n > 100 ? "PART 2 " + vrecP2(n).t : "VOCA " + n + "회"; }
+function vrecCut(t, a) { // "질문 / (A) … (B) … (C) …"에서 질문과 정답만
+  var p = String(t || "").split(/\(([ABC])\)/), r = ""; for (var i = 1; i < p.length; i += 2) if (p[i] === a) r = p[i + 1] || "";
+  return [p[0], r].map(function (x) { return x.replace(/^[\s\/]+|[\s\/]+$/g, ""); });
+}
+function vrecDeck(n) {
+  if (n <= 100 || vrecW(n).length) return Promise.resolve();
+  return load("sec:" + vrecP2(n).id).then(function (sec) {
+    var W = [];
+    ((sec || {}).items || []).forEach(function (q, i) {
+      var a = L[q.answer], q0 = sAu(q, -1), a0 = sAu(q, q.answer); if (!q.q || !a0 || !q0) { W.push(null, null); return; }
+      var p = vrecCut(q.pron, a), k = vrecCut(q.translation, a), no = q.no != null ? q.no : i + 1;
+      W.push([q.q, k[0], p[0], no + "번 질문", audioUrl(q0)], [q.options[q.answer], k[1], p[1], no + "번 정답 (" + a + ")", audioUrl(a0), q.q]);
+    });
+    if (!W.length) throw new Error("empty"); S.vrP2 = S.vrP2 || {}; S.vrP2[n] = W;
+  });
+}
+function vrecAu(n, i) { if (n > 100) return vrecW(n)[i][4]; return vocBase() + "a/" + n + "/c" + String(((window.MKST_VREC || {})[n] || [])[i]).padStart(3, "0") + ".mp3"; }
+function vrecPr(n, i) { if (n > 100) return vrecW(n)[i][2]; return ((window.MKST_VPR || {})[n] || [])[i] || ""; }
 function vrecWho() { return "vrq:" + ((S.profile || {}).name || ""); }
 function vrecQ(v) { if (v) { ls(vrecWho(), v.length ? JSON.stringify(v) : null); return v; } try { return JSON.parse(ls(vrecWho()) || "[]"); } catch (e) { return []; } }
 // 저장 못 한 녹음은 기기에 두었다가 다시 보냄
@@ -38,7 +60,7 @@ function vrecCounts() {
   if (!S.token) return;
   vrecFlush().then(function () { return api("voca_rec_get", { p_token: S.token }); }).then(function (r) {
     app.querySelectorAll("[data-vrn]").forEach(function (e) {
-      var n = e.dataset.vrn, c = +(r || {})[n] || 0, t = vtypW(n).length; if (!c) return;
+      var n = e.dataset.vrn, c = +(r || {})[n] || 0, t = vrecTot(n); if (!c) return;
       e.innerHTML = c >= t ? ' · <b style="color:#1F7A4D">✔ 녹음 완료</b>' : ' · <b style="color:#C2410C">녹음 ' + c + "/" + t + "</b>";
     });
   }).catch(function () { });
@@ -71,6 +93,9 @@ function vrecCss() {
     ".mkst .vr-en{font-size:clamp(30px,10vw,46px);font-weight:900;color:#172844;line-height:1.15;overflow-wrap:anywhere}",
     ".mkst .vr-pr{font-size:clamp(23px,7.4vw,32px);font-weight:850;color:#C2410C;line-height:1.25;margin-top:8px;word-break:keep-all}",
     ".mkst .vr-it .h{flex-wrap:wrap}.mkst .vr-p0{font-style:normal;font-weight:800;font-size:15px;color:#C2410C}",
+    ".mkst .vr-tag{display:inline-block;background:#DEEBFF;color:#1157B5;font-weight:850;font-size:13px;border-radius:8px;padding:3px 9px}",
+    ".mkst .vr-it.p2 .h{display:block;margin-top:6px}.mkst .vr-it.p2 .h b{display:block;line-height:1.4}.mkst .vr-it.p2 .h em{display:block;margin:3px 0;line-height:1.45;word-break:keep-all}.mkst .vr-it.p2 .h span{display:block;text-align:left}",
+    ".mkst .vr-card.p2{padding:18px 14px 16px}.mkst .vr-card.p2 .vr-en{font-size:clamp(21px,6.2vw,28px);font-weight:850;line-height:1.35;margin-top:10px;overflow-wrap:normal}.mkst .vr-card.p2 .vr-pr{font-size:clamp(18px,5.3vw,23px);line-height:1.45}.mkst .vr-card.p2 .vr-ko{font-size:16px;line-height:1.45}.mkst .vr-q{font-size:14.5px;font-weight:700;color:#33404F;margin-top:8px;line-height:1.4}",
     ".mkst .vr-ko{font-size:19px;font-weight:700;color:#33404F;margin-top:8px;word-break:keep-all}",
     ".mkst .vr-st{min-height:58px;margin:16px 0 12px;display:flex;align-items:center;justify-content:center;border-radius:14px;padding:8px 12px;font-weight:850;font-size:20px;background:#EEF3FB;color:#1D4E89;word-break:keep-all}",
     ".mkst .vr-st.rec{background:#E95721;color:#fff}.mkst .vr-st.ok{background:#E3F4EA;color:#1E6B45}.mkst .vr-st.er{background:#FFF1EC;color:#A33A12;font-size:16px;line-height:1.45}",
@@ -86,7 +111,7 @@ var VRB = {};   // 이 화면에서 녹음한 내 목소리 (주소만, 서버�
 var VRA = null;
 function vrecHear(src) { if (VRA) VRA.pause(); VRA = VRA || new Audio(); VRA.src = src; VRA.play().catch(function () { }); }
 function vrecItem(n, w, i, v) {
-  return '<div class="vr-it"><div class="h"><b>' + esc(w[0]) + '</b><em class="vr-p0">' + esc(vrecPr(n, i)) + "</em><span>" + esc(w[1]) + "</span></div>" +
+  return '<div class="vr-it' + (n > 100 ? " p2" : "") + '">' + (w[3] ? '<span class="vr-tag">' + esc(w[3]) + "</span>" : "") + '<div class="h"><b>' + esc(w[0]) + '</b><em class="vr-p0">' + esc(vrecPr(n, i)) + "</em><span>" + esc(w[1]) + "</span></div>" +
     (v ? '<div class="ws">' + v.map(function (x) { return vrecSvg(x); }).join("") + "</div>" : '<div class="no">아직 녹음 안 함</div>') +
     '<div class="bs"><button class="btn ghost sm" data-vrh="' + i + '">▶ 원음</button>' + (VRB[n + ":" + i] ? '<button class="btn ghost sm" data-vrm="' + i + '">▶ 내 녹음</button>' : "") + '<button class="btn ghost sm" data-vrg="' + i + '">🎤 ' + (v ? "다시" : "녹음") + "</button></div></div>";
 }
@@ -99,26 +124,36 @@ function vrecList() {
     vocL().map(function (x) { return '<button class="row" data-vocgo="r/' + x.n + '"><span class="pill" style="background:#1D4E89;color:#fff">' + x.n + '회</span><span class="t"><b>' + esc(x.t) + "</b><small>단어 " + vtypW(x.n).length + '개<span data-vrn="' + x.n + '"></span></small></span>›</button>'; }).join(""));
   vtypBind(); vrecCounts(); window.scrollTo(0, 0);
 }
-function vrecTop(t) { return vocTop(t, S.vrL ? "r" : "__list"); }
+function vrecTop(t, n) { return n > 100 ? '<div class="top"><button class="back" data-vr2="">‹ 뒤로</button><div class="tt">' + esc(t) + "</div></div>" : vocTop(t, S.vrL ? "r" : "__list"); }
+// PART 2 연습문제 따라 읽기
+function vrec2Of(id) { var R = window.MKST_P2R || {}; return +Object.keys(R).filter(function (k) { return R[k].id === id; })[0] || 0; }
+function vrec2Btn(s) { var n = vrec2Of(s.id); return n ? '<button class="btn navy p2a-open" data-vr2="' + n + '" style="margin:-4px 0 14px;padding:13px 8px;font-size:16px">🎤 질문 · 정답 따라 읽기 녹음</button>' : ""; }
+function vrec2Row() { return '<button class="row" data-vr2=""><span class="pill" style="background:#1D4E89;color:#fff">녹음</span><span class="t"><b>🎤 PART 2 따라 읽기 녹음 숙제</b><small>질문 · 정답 문장을 한글 발음 보며 3번씩 따라 읽기</small></span>›</button>'; }
+function vrec2List() {
+  var R = window.MKST_P2R || {};
+  render(topbar("🎤 PART 2 따라 읽기") +
+    '<div class="card hero"><span class="kicker">PART 2 연습문제 · 숙제</span><h1>질문 · 정답 따라 읽기</h1><p>유형을 고르면 <b>질문</b>을 한 번 듣고 3번, 이어서 <b>정답</b>을 한 번 듣고 3번 따라 읽어요. 문장마다 내 목소리 음파가 저장돼요. 문제를 먼저 풀고 하세요. 정답이 보여요.</p></div>' +
+    Object.keys(R).map(function (n) { return '<button class="row" data-vr2="' + n + '"><span class="pill" style="background:#1D4E89;color:#fff">P2</span><span class="t"><b>' + esc(R[n].t) + "</b><small>" + R[n].n / 2 + "문제 · 문장 " + R[n].n + '개<span data-vrn="' + n + '"></span></small></span>›</button>'; }).join(""));
+  bindCommon(); vrecCounts(); window.scrollTo(0, 0);
+}
 function vrecView(n) {
   vrecCss(); if (VRA) VRA.pause();
-  var x = vocL().filter(function (y) { return y.n === n; })[0], W = vtypW(n), h0 = location.hash;
-  if (!x || !W.length) { render(vrecTop("따라 읽기") + '<div class="empty">단어를 찾지 못했어요.</div>'); return vtypBind(); }
-  render(vrecTop("🎤 VOCA " + n + "회 따라 읽기") + '<div id="vr-home"><div class="empty">불러오는 중…</div></div>'); vtypBind();
-  vrecLoad(n).then(function (R) { draw(R); }).catch(function () { draw(null); });
+  var p2 = n > 100, x = p2 ? vrecP2(n) : vocL().filter(function (y) { return y.n === n; })[0], h0 = location.hash, U = p2 ? "문장" : "단어";
+  if (!x || (!p2 && !vtypW(n).length)) { render(vrecTop("따라 읽기") + '<div class="empty">단어를 찾지 못했어요.</div>'); return vtypBind(); }
+  render(vrecTop("🎤 " + vrecNm(n) + " 따라 읽기", n) + '<div id="vr-home"><div class="empty">불러오는 중…</div></div>'); vtypBind();
+  vrecDeck(n).then(function () { return vrecLoad(n); }).then(function (R) { draw(R); }).catch(function () { draw(null); });
   function draw(R) {
     var el = document.getElementById("vr-home"); if (!el || location.hash !== h0) return;
     if (!R) { el.innerHTML = '<div class="empty">녹음 기록을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.</div><button class="btn" id="vr-re" style="width:100%">다시 불러오기</button>'; document.getElementById("vr-re").onclick = function () { vrecView(n); }; return; }
-    var c = W.filter(function (w, i) { return R[i]; }).length, all = c >= W.length, left = vrecQ().length;
-    el.innerHTML = '<div class="card hero"><span class="kicker">VOCA ' + n + "회 · " + esc(x.t) + ' · 숙제</span><h1>' + (all ? "✔ 녹음 숙제 완료" : "한 번 듣고 3번 따라 읽기") + '</h1><p>성우 발음이 한 번 나오면 카드의 <b>한글 발음</b>을 보면서 <b>3번 따라 읽으세요.</b> 말이 끝나면 저절로 다음으로 넘어가요. 단어마다 내 목소리 음파가 저장되고, 선생님이 숙제로 확인해요.</p></div>' +
-      '<div class="card"><div class="vr-prog"><span>녹음한 단어</span><span>' + c + " / " + W.length + '</span></div><div class="bar"><i style="width:' + (c / W.length * 100) + '%"></i></div>' +
+    var W = vrecW(n), I = vrecIdx(n), N = I.length, c = I.filter(function (i) { return R[i]; }).length, all = c >= N, left = vrecQ().length;
+    el.innerHTML = '<div class="card hero"><span class="kicker">' + (p2 ? "PART 2 연습문제 · " : "VOCA " + n + "회 · ") + esc(x.t) + ' · 숙제</span><h1>' + (all ? "✔ 녹음 숙제 완료" : "한 번 듣고 3번 따라 읽기") + '</h1><p>' + (p2 ? "질문과 정답이 번갈아 나와요. " : "") + '성우 발음이 한 번 나오면 카드의 <b>한글 발음</b>을 보면서 <b>3번 따라 읽으세요.</b> 말이 끝나면 저절로 다음으로 넘어가요. ' + U + '마다 내 목소리 음파가 저장되고, 선생님이 숙제로 확인해요.</p></div>' +
+      '<div class="card"><div class="vr-prog"><span>녹음한 ' + U + '</span><span>' + c + " / " + N + '</span></div><div class="bar"><i style="width:' + (c / N * 100) + '%"></i></div>' +
       (left ? '<p style="font-weight:700;color:#A33A12;margin:10px 0 0">아직 전송되지 않은 녹음이 ' + left + '개 있어요. 인터넷이 연결되면 이 화면을 다시 열어 주세요.</p>' : "") +
-      '<button class="btn" id="vr-go" style="display:block;width:100%;margin-top:12px;font-size:18px;padding:14px">🎤 ' + (all ? "처음부터 다시 읽기" : c ? "이어서 읽기 · " + (W.length - c) + "개 남음" : "시작하기") + '</button>' +
+      '<button class="btn" id="vr-go" style="display:block;width:100%;margin-top:12px;font-size:18px;padding:14px">🎤 ' + (all ? "처음부터 다시 읽기" : c ? "이어서 읽기 · " + (N - c) + "개 남음" : "시작하기") + '</button>' +
       '<p style="font-size:13.5px;color:#33404F;margin:10px 0 0;line-height:1.55">처음 시작할 때 마이크를 허용해 주세요. 선생님께는 음파 모양만 저장되고 목소리 파일은 저장되지 않아요.</p></div>' +
-      '<div class="vr-list">' + W.map(function (w, i) { return vrecItem(n, w, i, R[i]); }).join("") + "</div>";
+      '<div class="vr-list">' + I.map(function (i) { return vrecItem(n, W[i], i, R[i]); }).join("") + "</div>";
     document.getElementById("vr-go").onclick = function () {
-      var L = W.map(function (w, i) { return i; }); if (!all) L = L.filter(function (i) { return !R[i]; });
-      vrecPlay(n, L, R);
+      vrecPlay(n, all ? I : I.filter(function (i) { return !R[i]; }), R);
     };
     el.querySelectorAll("[data-vrh]").forEach(function (b) { b.onclick = function () { vrecHear(vrecAu(n, +b.dataset.vrh)); }; });
     el.querySelectorAll("[data-vrm]").forEach(function (b) { b.onclick = function () { vrecHear(VRB[n + ":" + b.dataset.vrm]); }; });
@@ -128,9 +163,9 @@ function vrecView(n) {
 function vrecPlay(n, L, R) {
   if (typeof mkSub === "function") mkSub(function () { vrecView(n); });
   if (VRA) VRA.pause(); stopPlay();
-  var W = vtypW(n), k = 0, run = 0, on = false, st = null, ac = null, an = null, buf = null, lv = 0, floor = 0.01, tk = null, take = null, mr = null, lock = null, over = false;
+  var W = vrecW(n), N = vrecIdx(n).length, p2 = n > 100, quiet = p2 ? 1000 : 450, k = 0, run = 0, on = false, st = null, ac = null, an = null, buf = null, lv = 0, floor = 0.01, tk = null, take = null, mr = null, lock = null, over = false;
   var au = new Audio(); au.preload = "auto"; au.src = vrecAu(n, L[0]);
-  render('<div class="top"><button class="back" id="vr-x">‹ 그만하기</button><div class="tt">🎤 VOCA ' + n + '회 따라 읽기</div></div><div id="vr-run"><div class="vr-prog"><span id="vr-n"></span><span id="vr-t"></span></div><div class="bar"><i id="vr-b" style="width:0"></i></div><div id="vr-c"></div>' +
+  render('<div class="top"><button class="back" id="vr-x">‹ 그만하기</button><div class="tt">🎤 ' + esc(vrecNm(n)) + ' 따라 읽기</div></div><div id="vr-run"><div class="vr-prog"><span id="vr-n"></span><span id="vr-t"></span></div><div class="bar"><i id="vr-b" style="width:0"></i></div><div id="vr-c"></div>' +
     '<div class="vr-ct"><button class="btn ghost" id="vr-p">‹ 이전</button><button class="btn navy" id="vr-pp">❚❚ 멈춤</button><button class="btn ghost" id="vr-f">다음 ›</button></div></div>');
   window.scrollTo(0, 0);
   var root = document.getElementById("vr-run"), $ = function (q) { return root.querySelector(q); };
@@ -139,13 +174,13 @@ function vrecPlay(n, L, R) {
   function btn() { $("#vr-pp").textContent = on ? "❚❚ 멈춤" : "▶ 이어서"; }
   function card() {
     var i = L[k], w = W[i];
-    $("#vr-n").textContent = (k + 1) + " / " + L.length; $("#vr-t").textContent = "녹음 " + W.filter(function (z, j) { return R[j]; }).length + " / " + W.length;
+    $("#vr-n").textContent = (k + 1) + " / " + L.length; $("#vr-t").textContent = "녹음 " + W.filter(function (z, j) { return z && R[j]; }).length + " / " + N;
     $("#vr-b").style.width = (k / L.length * 100) + "%"; $("#vr-p").disabled = k === 0; $("#vr-f").textContent = k === L.length - 1 ? "마치기" : "다음 ›";
-    $("#vr-c").innerHTML = '<div class="vr-card in"><div class="vr-en">' + esc(w[0]) + '</div><div class="vr-pr">' + esc(vrecPr(n, i)) + '</div><div class="vr-ko">' + esc(w[1]) + '</div><div class="vr-st" aria-live="polite">준비…</div><div class="vr-sl">' + [1, 2, 3].map(function (t) { return '<div class="vr-s" data-s="' + t + '">' + vrecSvg("") + "<span>" + t + "번</span></div>"; }).join("") + "</div></div>";
+    $("#vr-c").innerHTML = '<div class="vr-card in' + (p2 ? " p2" : "") + '">' + (w[3] ? '<span class="vr-tag">' + esc(w[3]) + "</span>" : "") + (w[5] ? '<div class="vr-q">' + esc(w[5]) + "</div>" : "") + '<div class="vr-en">' + esc(w[0]) + '</div><div class="vr-pr">' + esc(vrecPr(n, i)) + '</div><div class="vr-ko">' + esc(w[1]) + '</div><div class="vr-st" aria-live="polite">준비…</div><div class="vr-sl">' + [1, 2, 3].map(function (t) { return '<div class="vr-s" data-s="' + t + '">' + vrecSvg("") + "<span>" + t + "번</span></div>"; }).join("") + "</div></div>";
   }
   function slot(t, c, w, o) { var e = $('[data-s="' + t + '"]'); if (!e) return; e.className = "vr-s" + (c ? " " + c : ""); e.querySelector("svg").outerHTML = vrecSvg(w, o); }
   function stopRec(keep) { var m = mr; mr = null; if (!m) return; m._keep = keep; try { if (m.state !== "inactive") m.stop(); } catch (e) { } }
-  function pause(msg) { if (over) return; run++; on = false; take = null; au.pause(); stopRec(false); btn(); say(msg || "멈췄어요. ‘이어서’를 누르면 이 단어부터 다시 해요.", "er"); }
+  function pause(msg) { if (over) return; run++; on = false; take = null; au.pause(); stopRec(false); btn(); say(msg || "멈췄어요. ‘이어서’를 누르면 이 " + (p2 ? "문장" : "단어") + "부터 다시 해요.", "er"); }
   function kill() {
     if (over) return; over = true; run++; take = null; clearInterval(tk); au.pause(); stopRec(false);
     if (st) st.getTracks().forEach(function (t) { t.onended = null; t.stop(); }); if (ac) ac.close().catch(function () { });
@@ -154,7 +189,7 @@ function vrecPlay(n, L, R) {
   }
   function vis() { if (document.hidden && on) pause(); }
   document.addEventListener("visibilitychange", vis);
-  // 소리 크기 재기 (0.025초마다): 말이 시작되고 0.45초 조용해지면 한 번 끝
+  // 소리 크기 재기 (0.025초마다): 말이 시작되고 잠깐(단어 0.45초 · 문장 1초) 조용해지면 한 번 끝
   function tick() {
     if (!root.isConnected) return kill();
     if (!an) return;
@@ -166,10 +201,10 @@ function vrecPlay(n, L, R) {
     if (lv > thr) { if (take.v0 < 0) take.v0 = take.a.length - 1; take.v1 = take.a.length; take.ms += now - take.p; take.q = now; }
     take.p = now;
     if (take.a.length % 3 === 0) slot(take.t, "on", vrecPack(take.a), 1);
-    var said = take.ms >= 140;
-    if ((said && now - take.q > 450) || now - take.t0 > take.max) { var T0 = take; take = null; T0.res(said ? vrecPack(T0.a.slice(Math.max(0, T0.v0 - 3), T0.v1 + 3)) : ""); }
+    var said = take.ms >= take.min;
+    if ((said && now - take.q > quiet) || now - take.t0 > take.max) { var T0 = take; take = null; T0.res(said ? vrecPack(T0.a.slice(Math.max(0, T0.v0 - 3), T0.v1 + 3)) : ""); }
   }
-  function listen(t, max) { return new Promise(function (res) { var p = performance.now(); take = { t: t, a: [], v0: -1, v1: 0, ms: 0, q: p, p: p, t0: p, max: max, res: res }; }); }
+  function listen(t, max, min) { return new Promise(function (res) { var p = performance.now(); take = { t: t, a: [], v0: -1, v1: 0, ms: 0, q: p, p: p, t0: p, max: max, min: min, res: res }; }); }
   function play(src) {
     return new Promise(function (res, rej) {
       au.onended = function () { res(au.duration || 1); }; au.onerror = function () { rej(new Error("audio")); };
@@ -194,15 +229,15 @@ function vrecPlay(n, L, R) {
     if (L[k + 1] != null) { var nx = new Audio(); nx.preload = "auto"; nx.src = vrecAu(n, L[k + 1]); }
     play(vrecAu(n, i)).then(function (d) {
       if (!live()) return;
-      var max = Math.min(6000, Math.max(2600, d * 1600 + 1500)), miss = 0;
+      var max = p2 ? Math.min(20000, d * 2500 + 3500) : Math.min(6000, Math.max(2600, d * 1600 + 1500)), min = p2 ? Math.max(300, d * 300) : 140, miss = 0;
       return wait(160).then(function () {
         if (!live()) return; record(i);
         function one(t) {
           if (!live()) return;
           slot(t, "on", "", 1); say("🎤 따라 읽기 " + t + " / 3", "rec");
-          return listen(t, max).then(function (v) {
+          return listen(t, max, min).then(function (v) {
             if (!live()) return;
-            if (!v) { slot(t, "", ""); if (++miss >= 2) { pause("목소리가 안 들려요. 휴대폰에 조금 더 가까이, 크게 읽어 주세요.<br>‘이어서’를 누르면 이 단어부터 다시 해요."); return; } say("목소리가 안 들렸어요. 한 번 더!", "er"); return wait(700).then(function () { return one(t); }); }
+            if (!v) { slot(t, "", ""); if (++miss >= 2) { pause((p2 ? "문장이 끝까지 안 들려요." : "목소리가 안 들려요.") + " 휴대폰에 조금 더 가까이, 크게 읽어 주세요.<br>‘이어서’를 누르면 다시 해요."); return; } say(p2 ? "끝까지 안 들렸어요. 한 번 더!" : "목소리가 안 들렸어요. 한 번 더!", "er"); return wait(700).then(function () { return one(t); }); }
             got.push(v); slot(t, "ok", v);
             return t < 3 ? wait(120).then(function () { return one(t + 1); }) : true;
           });
@@ -242,6 +277,8 @@ function vrecPlay(n, L, R) {
 }
 function viewLectures(id) {
 */});
-window.MKST_PATCHES = (window.MKST_PATCHES || []).concat([["function viewLectures(id) {\n", FN + "\n"]]);
+window.MKST_PATCHES = (window.MKST_PATCHES || []).concat([["function viewLectures(id) {\n", FN + "\n"],
+['  if (h[0] === "voca") return vocView(', '  if (h[0] === "p2r") return h[1] && vrecP2(+h[1]) ? vrecView(+h[1]) : vrec2List();\n  if (h[0] === "voca") return vocView(']]);
+document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest(".mkst [data-vr2]"); if (!b) return; e.preventDefault(); var h = "#/p2r" + (b.dataset.vr2 ? "/" + b.dataset.vr2 : ""); if (typeof go === "function") go(h); else location.hash = h; }, true);
 document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest(".mkst [data-vrgo]"); if (!b) return; e.preventDefault(); if (typeof go === "function") go("#/voca/r"); else location.hash = "#/voca/r"; }, true);
 })();

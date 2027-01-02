@@ -28,7 +28,7 @@ function viewFree() {
     '<section class="mf-intro"><div><span>MAKE TOEIC</span><h1>메이크토익 무료강의</h1></div><div class="mf-pass" role="group" aria-label="수강 혜택"><svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M2 8h20v4H2zM4 12v9h16v-9M12 8v13M12 8C3 9 4 1 8 3q3 1 4 5C21 9 20 1 16 3q-3 1-4 5"/></svg><strong>평생 무료</strong></div><p>가입한 학생은 수강 기간이 끝나도 계속 이용할 수 있어요.</p></section><div class="mf-list">' +
     freeCat("rc", "RC 기초", "기초 RC 입문 전자책 · 해설강의", "#0E7A5F", rcbEbBox()) +
     freeCat("voca", "VOCA 단어", "해설강의 · VOCA 교재 · 따라 읽기 녹음 · 단어 게임", "#1D4E89", vocaBox() + (typeof vocEbRow === "function" ? vocEbRow() : "") + (typeof vrecRow === "function" ? vrecRow() : "") + freeGameRows()) +
-    freeCat("lc", "LC 듣기", "LC 5회 실전문제 + 해설강의 · PART 2 연습문제", "#5B2A86", lc5Box() + freeP2Row()) + '</div>');
+    freeCat("lc", "LC 듣기", "LC 5회 실전문제 + 해설강의 · PART 2 연습문제 · 따라 읽기 녹음", "#5B2A86", lc5Box() + freeP2Row() + (typeof vrec2Row === "function" ? vrec2Row() : "")) + '</div>');
   bindCommon();
   app.querySelectorAll("[data-fcat]").forEach(function (h) { var g = h.parentNode, b = g.querySelector(".fcat-b"), k = "mkst:fcat:" + h.dataset.fcat, o = true; try { o = localStorage.getItem(k) !== "0"; } catch (_) {} function set(v) { o = v; b.style.display = o ? "" : "none"; h.setAttribute("aria-expanded",String(o)); } h.onclick = function () { set(!o); try { localStorage.setItem(k, o ? "1" : "0"); } catch (_) {} }; set(o); });
   app.querySelectorAll("[data-freep2]").forEach(function (b) { b.onclick = function () { S.area = "LC"; ls("area", "LC"); S.roomPicked = true; go("#/learn"); }; });

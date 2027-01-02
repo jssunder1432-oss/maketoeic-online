@@ -134,10 +134,10 @@ window.MKST_PATCHES = (window.MKST_PATCHES || []).concat([
 ["function isLc2(sec) {", FN + "function isLc2(sec) {"],
 ['  if (h[0] === "s" && h[1]) return viewSection(', '  if (h[0] === "s" && h[1] && h[2] === "all") return viewP2All(decodeURIComponent(h[1]));\n  if (h[0] === "s" && h[1]) return viewSection('],
 // 유형 목록(BASIC) 각 줄 아래
-['</button>`;\n      }).join("") + `</div>` : "");\n    }\n    var gs = Object.keys(groups)', '</button>` + p2allRow(s);\n      }).join("") + `</div>` : "");\n    }\n    var gs = Object.keys(groups)'],
+['</button>`;\n      }).join("") + `</div>` : "");\n    }\n    var gs = Object.keys(groups)', '</button>` + p2allRow(s) + vrec2Btn(s);\n      }).join("") + `</div>` : "");\n    }\n    var gs = Object.keys(groups)'],
 // 단원 화면
-['            <button class="btn" id="mkst-lc">', '            ${p2allRow(sec).replace("margin:-4px 0 14px", "margin:0")}<button class="btn navy" id="mkst-lc">'],
+['            <button class="btn" id="mkst-lc">', '            ${p2allRow(sec).replace("margin:-4px 0 14px", "margin:0")}${vrec2Btn(sec).replace("margin:-4px 0 14px", "margin:0")}<button class="btn navy" id="mkst-lc">'],
 // 채점 결과 화면
-['<button class="btn ghost" id="ex-retry">처음부터 다시 풀기</button></div>', '${p2allRow(sec).replace("margin:-4px 0 14px", "margin:0")}<button class="btn ghost" id="ex-retry">처음부터 다시 풀기</button></div>']
+['<button class="btn ghost" id="ex-retry">처음부터 다시 풀기</button></div>', '${p2allRow(sec).replace("margin:-4px 0 14px", "margin:0")}${vrec2Btn(sec).replace("margin:-4px 0 14px", "margin:0")}<button class="btn ghost" id="ex-retry">처음부터 다시 풀기</button></div>']
 ]);
 })();
