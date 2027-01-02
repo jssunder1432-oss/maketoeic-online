@@ -14,6 +14,55 @@ function xbDict() {
   if (XB_D) return Promise.resolve(XB_D);
   return fetch("/study/xdict.json?v=" + (window.MKST_BUILD || "")).then(function (r) { if (!r.ok) throw new Error("xdict"); return r.json(); }).then(function (d) { XB_D = d; return d; }).catch(function () { return {}; });
 }
+// 문법 묶음 · 용법 (2027-01-02): /study/xp/<단원>.json = { 문장 해시: [묶음[[단어 순번…], 이름 번호(L), (뜻)], 용법 {순번: 코드}, 관계사 생략 {순번: [종류, 앞 명사 순번, 되살린 말]}], L: [묶음 이름] } — 빈칸이 낀 묶음은 넣지 않음(정답 노출 방지)
+var XBP = {}, XBPL = {};
+function xbPh(list) {
+  var ids = {}; list.forEach(function (x) { ids[String(x.key).replace(/^sec:/, "").split(":")[0]] = 1; });
+  var all = Promise.all(Object.keys(ids).map(function (id) {
+    if (!XBPL[id]) XBPL[id] = fetch("/study/xp/" + encodeURIComponent(id) + ".json?v=" + (window.MKST_BUILD || "")).then(function (r) { return r.ok ? r.json() : {}; }).then(function (j) { Object.keys(j).forEach(function (h) { if (h !== "L") { XBP[h] = j[h]; XBP[h].L = j.L; } }); }).catch(function () { delete XBPL[id]; });
+    return XBPL[id];
+  }));
+  return Promise.race([all, new Promise(function (r) { setTimeout(r, 6000); })]);
+}
+// 화면에 그린 낱말이 원래 문장의 몇 번째 낱말인지 (빈칸 정답을 채웠거나 번호를 바꾼 지문도 맞춘다)
+function xbCx(org) { var t = String(org || ""); return { o: t.split(/\s+/).filter(Boolean), p: 0, r: null, m: {}, f: {}, P: XBP[fxH(t)], X: fxOf(t) }; }
+function xbAt(cx, tk) {
+  var O = cx.o, i0 = -1;
+  if (/[\u2063\u2064]/.test(tk)) { // 이번에 안 나오는 빈칸에 채워 둔 정답 낱말
+    i0 = cx.p; cx.f[i0] = (cx.f[i0] ? cx.f[i0] + " " : "") + tk.replace(/[\u2063\u2064]/g, ""); if (/\u2064/.test(tk)) { cx.p++; cx.r = null; } return i0;
+  }
+  while (tk && cx.p < O.length) {
+    var r = cx.r == null ? O[cx.p] : cx.r;
+    if (r.indexOf(tk) === 0 && !(/\w$/.test(tk) && /^\w/.test(r.slice(tk.length)))) { if (i0 < 0) i0 = cx.p; r = r.slice(tk.length); tk = ""; if (r) cx.r = r; else { cx.r = null; cx.p++; } }
+    else if (tk.indexOf(r) === 0 && !(/\w$/.test(r) && /^\w/.test(tk.slice(r.length)))) { if (i0 < 0) i0 = cx.p; tk = tk.slice(r.length); cx.r = null; cx.p++; }
+    else { if (i0 < 0) i0 = cx.p; cx.r = null; cx.p++; tk = ""; }
+  }
+  return i0;
+}
+function xbTr(t) { return String(t).replace(/^[^A-Za-z0-9$]+|[^A-Za-z0-9%]+$/g, ""); }
+// 묶음 표시 글자: 떨어져 있으면 ~ 로 잇는다
+function xbTx(M, w, L) {
+  var t = L.map(function (i, k) { return (k && i > L[k - 1] + 1 ? "~ " : "") + M[i].map(function (j) { return w[j][6]; }).join(" ").replace(/["“”()]/g, ""); }).join(" ").replace(/[,;:] ~/g, " ~");
+  return /[ap]\.m\.[,;:?!]*$/i.test(t) ? t.replace(/[,;:?!]+$/, "") : t.replace(/[,.;:?!]+$/, "");
+}
+function xbPut(d, cx) {
+  // 채워 둔 정답이 문장이면 그 문장의 묶음도 (선택지 문장 자료)
+  Object.keys(cx.f).forEach(function (i) {
+    var t = cx.f[i], s = null; cx.o[i] = t; if (!/ /.test(t)) return;
+    [t, t.replace(/\.\.$/, "."), t.replace(/[.,;:]$/, "")].forEach(function (z) { if (!s && XBP[fxH(z)]) s = xbCx(z); });
+    if (s && s.o.length === (cx.m[i] || []).length) { cx.m[i].forEach(function (w, k) { s.m[k] = [w]; }); xbPut(d, s); }
+  });
+  function W(L) { var o = []; for (var i = 0; i < L.length; i++) { if (!cx.m[L[i]]) return null; o = o.concat(cx.m[L[i]]); } return o; }
+  var P = cx.P, X = cx.X;
+  if (P) {
+    P[0].forEach(function (c) { var ix = W(c[0]); if (ix) d.c.push([ix, P.L[c[1]], c[2] || "", xbTx(cx.m, d.w, c[0])]); });
+    Object.keys(P[1]).forEach(function (i) { var u = P[1][i].split("|"), a = cx.m[i], b = u[1] === undefined ? null : cx.m[u[1]]; if (a) d.u[a[0]] = u[0] + (b ? "|" + b[0] : ""); });
+    Object.keys(P[2] || {}).forEach(function (i) { 
+      var z = P[2][i], n = xbTr(cx.o[z[1]] || ""), v = xbTr(cx.o[i] || ""); if (cx.m[i]) d.x[cx.m[i][0]] = [z[0], esc(n) + " <b>" + esc(z[2]) + "</b>" + (z[0] === "rp" ? " " + esc(v) : ""), esc(n)];
+    });
+  }
+  if (X && X.pn) X.pn.forEach(function (z) { var L = []; for (var i = z[0]; i <= z[1]; i++) L.push(i); var ix = W(L), n = (X.F.N || [])[z[2]]; if (ix && n) d.pf.push([ix, n[0], n[1], L.map(function (i) { return cx.o[i]; }).join(" ").replace(/^[^A-Za-z0-9]+|[,;:?!)]+$/g, "")]); });
+}
 // 추가문제 시작: 교재 쪽을 만들어 전자책 화면으로. 못 만들면 전처럼 목록 화면(false)
 function xbStart(title, area, list, back) {
   if (area !== "RC" || !/추가문제|나의 맞춤/.test(title) || !list || !list.length || ls("xboff") === "1") return false;
@@ -84,23 +133,26 @@ function xbNames(d) {
   }
 }
 function xbMake(o, list) {
-  return xbDict().then(function (D) { return (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () { return D; }); }).then(function (D) {
+  return Promise.all([xbDict(), xbPh(list)]).then(function (z) { return z[0]; }).then(function (D) { return (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () { return D; }); }).then(function (D) {
     var B = xbBlocks(list), id = o.id, W = XB_W, H = XB_H, KF = "'Pretendard Variable',Pretendard,'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif", EF = "Arial,Helvetica,sans-serif";
     var TOP = 118, BOT = H - 66, MX = 62, pages = [], P = null, cv, c, lv1 = B.one.some(function (x) { return x.q.lv; }), RO = realOn(), bid = 0;
     function font(b, s, f) { c.font = (b ? "700 " : "400 ") + s + "px " + (f || EF); }
     function newPage(part) {
       cv = document.createElement("canvas"); cv.width = W; cv.height = H; c = cv.getContext("2d");
       c.fillStyle = "#fff"; c.fillRect(0, 0, W, H); c.fillStyle = "#000"; c.fillRect(0, 0, W, 84); c.textBaseline = "alphabetic";
-      P = { cv: cv, part: part, d: { w: [], g: [], a: [], t: [], q: [], qp: [], c: [], pn: [] }, s: [] }; pages.push(P); return P;
+      P = { cv: cv, part: part, d: { w: [], g: [], a: [], t: [], q: [], qp: [], c: [], pn: [], pf: [], u: {}, x: {}, xp: 1 }, s: [] }; pages.push(P); return P;
     }
     // 글 한 덩이를 낱말 단위로 줄바꿈 (빈칸은 밑줄). draw=false면 높이만 잰다
-    function put(t, x0, y, w, s, g, opt, draw, lh, bk) {
+    function put(t, x0, y, w, s, g, opt, draw, lh, bk, cx) {
+      var own = !cx; if (draw && own) cx = xbCx(t);
       font(0, s); lh = lh || Math.round(s * 1.4); var sp = c.measureText(" ").width, x = x0, by = y + s, B0 = [], bw = s * 4.4, me = ++bid;
       String(t).split("\n").forEach(function (ln, li) {
         if (li) { x = x0; by += ln.trim() ? lh : Math.round(lh * .5); }
         ln.replace(/([^ -])—(?=\S)/g, "$1 — ").replace(/(-{3,}\s*\d*\s*-*|_{3,})/g, " $1 ").replace(/(-{3,}|_{3,})\s+([,.;:?!)])/g, "$1$2").split(/\s+/).filter(Boolean).forEach(function (tk) {
+          var tk0 = tk; tk = tk.replace(/[\u2063\u2064]/g, "");
           var bl = /^([^-_]*)(-{3,}|_{3,})\s*(\d*)-*(.*)$/.exec(tk), no = bl && bl[3] && bk ? bk[bl[3]] : "", ww = bl ? bw + c.measureText(bl[1] + bl[4]).width : c.measureText(tk).width;
           if (x > x0 && x + ww > x0 + w) { x = x0; by += lh; }
+          var ti = draw ? xbAt(cx, tk0) : -1;
           if (draw) {
             c.fillStyle = "#000";
             if (bl) {
@@ -109,8 +161,9 @@ function xbMake(o, list) {
               if (bl[4]) c.fillText(bl[4], x + p0 + bw, by);
             } else {
               c.fillText(tk, x, by);
-              var e = xbGl(tk, g, D, opt), b = [x / W, (by - s * .96) / H, ww / W, s * 1.26 / H, -1, -1, tk]; b.b = me;
+              var fk = cx.X && ti >= 0 && (!opt || cx.o.length > 1) && cx.X.t[ti] >= 0 ? cx.X.F.G[cx.X.t[ti]] : null, e = fk && fk[0] && fk[1] ? fk : xbGl(tk, g, D, opt), b = [x / W, (by - s * .96) / H, ww / W, s * 1.26 / H, -1, -1, tk]; b.b = me;
               if (e) { b[4] = P.d.g.length; P.d.g.push([e[0], e[1], e[2] || "", "", 0]); }
+              if (ti >= 0) (cx.m[ti] = cx.m[ti] || []).push(P.d.w.length);
               P.d.w.push(b);
             }
             var l = B0[B0.length - 1]; if (l && l.by === by) l[2] = (x + ww) / W; else { l = [x / W, (by - s) / H, (x + ww) / W, (by + s * .3) / H]; l.by = by; B0.push(l); }
@@ -118,6 +171,7 @@ function xbMake(o, list) {
           x += ww + sp;
         });
       });
+      if (draw && own) xbPut(P.d, cx);
       return { h: by + Math.round(s * .42) - y, b: B0.map(function (l) { return l.slice(0, 4); }) };
     }
     function kwrap(t, w, s) { font(0, s, KF); var out = [], cur = ""; String(t).split(/(\s+)/).forEach(function (k) { if (cur && c.measureText(cur + k).width > w) { out.push(cur); cur = k.trim(); } else cur += k; }); if (cur.trim()) out.push(cur); return out; }
@@ -173,11 +227,11 @@ function xbMake(o, list) {
       s.l.forEach(function (x) { bk[x.q.no] = x.n; x._g = g; x.p = s.p; });
       // 이번에 안 나오는 빈칸은 정답을 채워 둔다
       pv = pv.replace(/^Questions? [^\n]*refer[^\n]*\n+/, function (h) { return h.replace(/\d+\s*[-–]\s*\d+|\d+/, f === e ? f : f + "-" + e).replace(/^Questions?/, f === e ? "Question" : "Questions").replace(/refer(s?) to/, f === e ? "refers to" : "refer to"); })
-        .replace(/-{2,}(\d{3})-{2,}/g, function (a, no) { if (bk[no]) return a; var q = ((s.set || {}).questions || []).filter(function (z) { return +z.no === +no; })[0]; return q ? q.options[q.answer] : a; });
+        .replace(/-{2,}(\d{3})-{2,}/g, function (a, no) { if (bk[no]) return a; var q = ((s.set || {}).questions || []).filter(function (z) { return +z.no === +no; })[0]; return q ? String(q.options[q.answer]).split(/\s+/).map(function (w) { return "\u2063" + w; }).join(" ") + "\u2064" : a; });
       var hd = /^Questions? [^\n]{0,}/.exec(pv); hd = hd ? hd[0] : ""; pv = pv.slice(hd.length).replace(/^\n+/, "");
       function lay(draw) {
-        var y = hy; if (hd) y += put(hd, x0, y, HW, sz * .95, g, 0, draw).h + 14;
-        var yb = y; y += 24; var r = put(pv, x0 + 28, y, HW - 56, sz, g, 0, draw, Math.round(sz * 1.5), bk); y += r.h + 20;
+        var cx = xbCx((s.set || {}).passage), y = hy; if (hd) y += put(hd, x0, y, HW, sz * .95, g, 0, draw, 0, null, cx).h + 14;
+        var yb = y; y += 24; var r = put(pv, x0 + 28, y, HW - 56, sz, g, 0, draw, Math.round(sz * 1.5), bk, cx); y += r.h + 20; if (draw) xbPut(P.d, cx);
         if (draw) { c.strokeStyle = "#000"; c.lineWidth = 2; c.strokeRect(x0, yb, HW, y - yb); }
         y += 30; s.l.forEach(function (x) { y += quest(x, x0, y, HW, sz, draw) + 16; }); return y;
       }
@@ -194,7 +248,7 @@ function xbMake(o, list) {
       c = p.cv.getContext("2d"); c.textAlign = "left"; c.fillStyle = "#fff"; font(1, 27); c.fillText("MAKETOEIC", MX, 53); font(0, 23, KF); c.fillStyle = "#DADDE3"; c.fillText("PART " + p.part + "  " + (/맞춤/.test(o.t) ? "나의 맞춤 문제" : "유형별 강화 추가문제"), MX + 200, 52);
       c.textAlign = "right"; font(1, 23, KF); c.fillStyle = "#fff"; c.fillText(p.part === 5 ? lab : "기초 변형", W - MX, 52);
       c.textAlign = "center"; c.fillStyle = "#000"; c.fillRect(W / 2 - 46, H - 44, 92, 32); c.fillStyle = "#fff"; font(1, 21); c.fillText((i + 1) + " / " + N, W / 2, H - 20); c.textAlign = "left";
-      xbNames(p.d); p.d.w.forEach(function (w) { delete w.b; });
+      xbNames(p.d); p.d.pf.forEach(function (f) { p.d.pn = p.d.pn.filter(function (z) { return !z[0].some(function (i) { return f[0].indexOf(i) >= 0; }); }); p.d.pn.push(f); }); p.d.w.forEach(function (w) { delete w.b; });
     });
     return Promise.all(pages.map(function (p) { return new Promise(function (res, rej) { p.cv.toBlob(function (b) { if (!b) return rej(new Error("blob")); p.cv.width = p.cv.height = 0; res(URL.createObjectURL(b)); }, "image/png"); }); })).then(function (U) {
       var toc = [], pt = 0; pages.forEach(function (p, i) { if (p.part !== pt) { toc.push({ area: "RC", t: "PART " + p.part + (/맞춤/.test(o.t) ? " 맞춤 문제" : " 추가문제"), p: i + 1, e: i + 1 }); pt = p.part; } else toc[toc.length - 1].e = i + 1; });

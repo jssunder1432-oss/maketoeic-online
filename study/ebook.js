@@ -1478,7 +1478,7 @@ function ebDraw(m, d) {
     else if (svOn !== "all" && svOn >= 0) { svOn = -1; ebSvDraw(); }
     ebHide();
     el.classList.add("on");
-    var group = nounSpans[+el.dataset.i];
+    var group = d.xp ? null : nounSpans[+el.dataset.i]; // 추가문제는 문장을 분석해 넣은 묶음(d.c)만 쓴다
     function samePart(j) {
       var i=+el.dataset.i;
       for (var k=Math.min(i,j);k<Math.max(i,j);k++) if (quant.cuts[k]) return false;
@@ -1494,7 +1494,7 @@ function ebDraw(m, d) {
     if (a) { var gi = (d.aq && d.aq[w[5]]) || [w[5]]; ov.querySelectorAll(".eb-w").forEach(function (x) { if (gi.indexOf(W[+x.dataset.i][5]) >= 0 && !x.classList.contains("on")) x.classList.add("play"); }); }
     var word = w[6] || (g && g[3]) || "";
     var CK = null; try { CK = ebPhrase(d, +el.dataset.i); if (!CK && !(g && g[4])) CK = ebChunk(W, G, +el.dataset.i); } catch (_) { CK = null; }
-    if (CK && !CK.ix.every(samePart)) CK=null;
+    if (CK && !d.xp && !CK.ix.every(samePart)) CK=null;
     // Drop a dictionary match that straddles unrelated answer columns.
     if (CK && /^복합명사/.test(CK.lab) && CK.ix.some(function(j,k) {
       if (!k) return false;
