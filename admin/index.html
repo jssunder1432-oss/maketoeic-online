@@ -148,7 +148,7 @@ body:has(#roster) .modal .in{border-radius:12px;border:1px solid #cedef3}
 <script src="insight.js?v=3"></script>
 <script>
 /* 새 버전(ver.txt)이 올라가면 앱·브라우저에 열려 있던 관리자 화면도 자동으로 새로 받기 */
-(function () { var B = "a1225b"; function chk() { fetch("ver.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) { v = (v || "").trim(); if (!v || v === B) return; try { if (sessionStorage.getItem("mkad:rl") === v) return; sessionStorage.setItem("mkad:rl", v); } catch (e) { } location.replace(location.pathname + "?v=" + v + location.hash); }).catch(function () { }); }
+(function () { var B = "a0102a"; function chk() { fetch("ver.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) { v = (v || "").trim(); if (!v || v === B) return; try { if (sessionStorage.getItem("mkad:rl") === v) return; sessionStorage.setItem("mkad:rl", v); } catch (e) { } location.replace(location.pathname + "?v=" + v + location.hash); }).catch(function () { }); }
   chk(); document.addEventListener("visibilitychange", function () { if (!document.hidden) chk(); }); window.addEventListener("pageshow", function (e) { if (e.persisted) location.reload(); }); })();
 (function () {
 "use strict";
@@ -262,8 +262,19 @@ function bindHead() {
   document.getElementById("ad-chpw").onclick = pwForm;
 }
 
+/* ---------- .com 결제 확인 필요 알림 (2027-01-02) : 확인을 눌러야 학습실이 열림 ---------- */
+function comPend(O) {
+  function show(L) {
+    var n = (L || []).filter(function (o) { return o.kind === "com" && o.status === "check"; }).length, x = document.getElementById("com-pend");
+    if (!n) { if (x) x.remove(); return; }
+    if (!x) { x = document.createElement("button"); x.id = "com-pend"; x.style.cssText = "position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:900;max-width:720px;margin:0 auto;background:#C81E1E;color:#fff;border:0;border-radius:12px;padding:14px;font:inherit;font-weight:800;font-size:16px;box-shadow:0 6px 20px rgba(0,0,0,.25)"; document.body.appendChild(x); }
+    x.textContent = "💳 .com 결제 확인 필요 " + n + "건 — 눌러서 확인"; x.onclick = function () { view = "log"; logTab = "orders"; viewLog(); };
+  }
+  if (O) return show(O);
+  rpc("admin_pay_log").then(function (d) { show(d && d.orders); }).catch(function () { });
+}
 /* ---------- 수강생 목록 ---------- */
-function refresh() { return rpc("admin_list_students").then(function (d) { students = d || []; SUBM = null; draw(); setTimeout(function () { try { blogAuto(); } catch (e) { } }, 4000); }).catch(function (e) { render('<div class="msg err">' + esc(e.message) + "</div>"); }); }
+function refresh() { return rpc("admin_list_students").then(function (d) { students = d || []; SUBM = null; draw(); comPend(); setTimeout(function () { try { blogAuto(); } catch (e) { } }, 4000); }).catch(function (e) { render('<div class="msg err">' + esc(e.message) + "</div>"); }); }
 function stTag(s) { return s.days_left < 0 ? '<span class="tag end">만료</span>' : s.days_left <= 7 ? `<span class="tag soon">D-${s.days_left}</span>` : `<span class="tag ok">D-${s.days_left}</span>`; }
 var CATS = [["lcmock", "LC 실전 모의고사 · 해설강의"], ["lcp2", "LC Part 2 유형별"], ["rcbook", "RC 교재 문제 · 실전 테스트"], ["agrade", "A급 과제 · 해설강의"], ["voca", "VOCA · 단어 게임"], ["rcmock", "＋ 실전 모의고사 풀패키지 (LC·RC 모의고사 50일 · 다른 메뉴는 그대로)"], ["rcmockonly", "RC 모의고사만 (RC 모의고사 50일 · 나머지 잠금)"]];
 var PLAN_CATS = { lc: ["lcmock"], rc: ["rcbook"], lcrc: ["lcmock", "rcbook"] };
@@ -1289,7 +1300,7 @@ function viewLog() {
           ${x.paid_at ? "" : `<div class="acts"><a class="btn ghost sm" href="sms:${esc(x.phone)}?body=${encodeURIComponent(x.name + "님, 메이크토익입니다. 학습실 30일 수강권 결제가 아직 완료되지 않았어요. 이어서 결제하려면: https://maketoeic.kr/pay/?p=" + (x.kind || "lc"))}" style="text-decoration:none">문자 보내기</a></div>`}</div>`;
         }).join("") : '<p class="note">아직 등록한 비회원이 없어요.</p>')
       : (O.length ? `<div style="overflow-x:auto"><table><tr><th>일시</th><th>이름</th><th>상품</th><th>금액</th><th>상태</th></tr>${O.map(function (o) {
-          return `<tr><td style="white-space:nowrap">${dt(o.approved_at || o.created_at)}</td><td>${esc(o.name)}<div style="font-size:12.5px">${esc(phoneFmt(o.phone))}</div></td><td>${esc(o.product || "")}</td><td style="white-space:nowrap">${(o.amount || 0).toLocaleString()}원</td><td>${o.kind === "com" ? (o.status === "done" ? '<span class="tag ok">.com 결제 · 학습실 자동 등록</span>' : o.status === "sched" ? '<span class="tag ok">.com 결제 완료</span><div style="font-size:12.5px">' + esc(o.open_on || "") + ' 수업 시작일에 학습실 열림</div>' : '<span class="tag soon">.com 입금 대기</span><div><button class="btn sm" style="margin-top:6px" data-comok="${esc(o.order_id)}">입금 확인 → 학습실 등록</button></div>') : (ST[o.status] || esc(o.status))}${o.method ? '<div style="font-size:12.5px">' + esc(o.method) + '</div>' : ''}${o.status === "done" && (o.kind === "pass" || /정규반|이용권/.test(o.product || "")) ? `<button class="btn sm" style="margin-top:6px" data-onl="${esc(o.name)}|${esc(o.phone)}">온라인 수강생 등록</button>` : ""}${o.status === "done" && (+o.amount === 100000 || /녹화 연장|다시보기/.test(o.product || "")) ? `<button class="btn sm" style="margin-top:6px" data-rec10="${esc(o.name)}|${esc(o.phone)}">학습실 열기 (시즌 전체)</button>` : ""}</td></tr>`;
+          return `<tr><td style="white-space:nowrap">${dt(o.approved_at || o.created_at)}</td><td>${esc(o.name)}<div style="font-size:12.5px">${esc(phoneFmt(o.phone))}</div></td><td>${esc(o.product || "")}</td><td style="white-space:nowrap">${(o.amount || 0).toLocaleString()}원</td><td>${o.kind === "com" ? (o.status === "done" ? '<span class="tag ok">.com 결제 · 학습실 등록됨</span>' : o.status === "sched" ? '<span class="tag ok">.com 결제 완료</span><div style="font-size:12.5px">' + esc(o.open_on || "") + ' 수업 시작일에 학습실 열림</div>' : o.status === "reject" ? '<span class="tag end">.com 등록 안 함</span>' : (o.status === "check" ? '<span class="tag end">.com 결제 확인 필요</span><div style="font-size:12.5px">주문번호 ' + esc(String(o.order_id).slice(4)) + '</div>' : '<span class="tag soon">.com 입금 대기</span>') + `<div><button class="btn sm" style="margin-top:6px" data-comok="${esc(o.order_id)}">결제 확인 → 학습실 등록</button> <button class="btn ghost sm" style="margin-top:6px" data-comno="${esc(o.order_id)}">등록 안 함</button></div>`) : (ST[o.status] || esc(o.status))}${o.method ? '<div style="font-size:12.5px">' + esc(o.method) + '</div>' : ''}${o.status === "done" && (o.kind === "pass" || /정규반|이용권/.test(o.product || "")) ? `<button class="btn sm" style="margin-top:6px" data-onl="${esc(o.name)}|${esc(o.phone)}">온라인 수강생 등록</button>` : ""}${o.status === "done" && (+o.amount === 100000 || /녹화 연장|다시보기/.test(o.product || "")) ? `<button class="btn sm" style="margin-top:6px" data-rec10="${esc(o.name)}|${esc(o.phone)}">학습실 열기 (시즌 전체)</button>` : ""}</td></tr>`;
         }).join("")}</table></div>` : '<p class="note">아직 결제 기록이 없어요.</p>');
     render(head() + `<div class="card"><div class="stat"><div><b>${L.length}</b>등록한 비회원</div><div><b>${paid}</b>결제한 사람</div><div><b>${L.length - paid}</b>미결제</div><div><b>${sum.toLocaleString()}</b>결제 금액(원)</div></div></div>
       <div class="card"><div class="chips"><button data-lt="leads" class="${logTab === "leads" ? "on" : ""}">비회원 등록 (${L.length})</button><button data-lt="orders" class="${logTab === "orders" ? "on" : ""}">결제 내역 (${O.length})</button></div>
@@ -1303,15 +1314,21 @@ function viewLog() {
     }; });
     /* 10만 원 결제(녹화 연장) → 수업 다시보기 · A급 과제 · 그 달 Season 학습실 전체를 1개월 열기 (2026-12-03) */
     app.querySelectorAll("[data-comok]").forEach(function (b) { b.onclick = function () {
-      if (!confirm(".com에서 입금 확인된 주문인가요?\n확인을 누르면 학습실에 바로 등록(연장)돼요.")) return;
+      if (!confirm("maketoeic.com 관리자 주문내역에서 이 주문의 이름 · 금액 · 결제 완료를 확인하셨나요?\n\n확인을 누르면 학습실에 등록(연장)돼요. 수업 시작 전이면 시작일에 열려요.")) return;
       b.disabled = true; b.textContent = "등록 중…";
-      rpc("admin_com_confirm", { p_order_id: b.dataset.comok }).then(function (r) { if (!r || (r.status !== "ok" && r.status !== "sched")) throw new Error("등록하지 못했어요 (" + ((r && r.status) || "오류") + ")"); alert(r.status === "sched" ? r.name + " 님 입금 확인 완료 — " + r.open_on + " 수업 시작일에 학습실이 열려요" : r.name + " 님 학습실 등록 완료 (~" + r.end_date + ")"); viewLog(); }).catch(function (e) { b.disabled = false; b.textContent = "입금 확인 → 학습실 등록"; alert(e.message); });
+      rpc("admin_com_confirm", { p_order_id: b.dataset.comok }).then(function (r) { if (!r || (r.status !== "ok" && r.status !== "sched")) throw new Error(r && r.status === "noitem" ? "수강신청 상품이 아니라서 학습실에 등록할 것이 없어요. '등록 안 함'을 눌러 주세요." : "등록하지 못했어요 (" + ((r && r.status) || "오류") + ")"); alert(r.status === "sched" ? r.name + " 님 입금 확인 완료 — " + r.open_on + " 수업 시작일에 학습실이 열려요" : r.name + " 님 학습실 등록 완료 (~" + r.end_date + ")"); viewLog(); }).catch(function (e) { b.disabled = false; b.textContent = "결제 확인 → 학습실 등록"; alert(e.message); });
     }; });
+    app.querySelectorAll("[data-comno]").forEach(function (b) { b.onclick = function () {
+      if (!confirm("이 주문을 학습실에 등록하지 않을까요?\n(실제 주문이 아니거나 취소된 주문일 때 눌러 주세요)")) return;
+      b.disabled = true;
+      rpc("admin_com_reject", { p_order_id: b.dataset.comno }).then(function () { viewLog(); }).catch(function (e) { b.disabled = false; alert(e.message); });
+    }; });
+    comPend(O);
     (function classStart() {
       var box = document.createElement("div"); box.className = "card"; box.id = "cs-box";
       var tb = app.querySelector(".tabs"); if (tb && tb.parentNode) tb.parentNode.insertBefore(box, tb.nextSibling); else app.appendChild(box);
       function show(L) {
-        box.innerHTML = '<p class="sec" style="margin-top:0">📅 .com 결제 학생 학습실 열리는 날 (그 달 수업 시작일)</p><p class="note" style="margin:0 0 10px">.com에서 다음 달 수업을 미리 결제하면 이 날짜에 학습실이 자동으로 열려요. 따로 정하지 않으면 그 달 첫 평일이에요.</p>' +
+        box.innerHTML = '<p class="sec" style="margin-top:0">📅 .com 결제 학생 학습실 열리는 날 (그 달 수업 시작일)</p><p class="note" style="margin:0 0 10px">.com에서 다음 달 수업을 미리 결제한 학생은 결제 확인을 눌러 두면 이 날짜에 학습실이 자동으로 열려요. 따로 정하지 않으면 그 달 첫 평일이에요.</p>' +
           L.map(function (x) { return '<div style="display:flex;align-items:center;gap:8px;margin:6px 0;flex-wrap:wrap"><b style="min-width:70px">' + esc(x.month.replace("-", "년 ")) + '월</b><input type="date" data-csm="' + esc(x.month) + '" value="' + esc(x.start) + '" style="padding:6px 8px;border:1px solid #D0D5DD;border-radius:8px;font:inherit"> <span class="note" style="margin:0">' + (x.set ? "직접 정함" : "기본(첫 평일)") + '</span></div>'; }).join("") +
           '<button class="btn sm" id="cs-save" style="margin-top:6px">수업 시작일 저장</button>';
         box.querySelector("#cs-save").onclick = function () {

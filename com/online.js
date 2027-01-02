@@ -33,7 +33,7 @@
   })();
   /* .com 결제 → maketoeic.kr 학습실 자동 등록 (2026-12-17)
      - 영카트 주문 확인 화면(shop/orderinquiryview.php?od_id=...)이 열리면 주문자 이름·핸드폰·상품·결제 여부를 읽어 .kr로 보냄
-     - 카드결제 완료(미결제액 0)면 바로 학습실 등록·연장, 무통장 미입금이면 .kr 관리자 '결제 기록'에 '입금 대기'로 남김
+     - 카드결제 완료(미결제액 0)면 .kr 관리자에 '결제 확인 필요'로 올리고, 관리자가 확인해야 학습실 등록·연장(2027-01-02). 무통장 미입금이면 .kr 관리자 '결제 기록'에 '입금 대기'로 남김
      - 같은 주문은 한 번만 처리(주문번호 기준), 처음 들어온 이름·번호로만 등록 */
   (function comOrderSync() {
     if (!/orderinquiryview\.php/.test(location.pathname)) return;
@@ -68,8 +68,15 @@
         method: "POST", headers: { apikey: "sb_publishable_YT1A99HvH7VoMz76xq7Tvg__Imr0_qy", "Content-Type": "application/json" },
         body: JSON.stringify({ p: { od_id: od, name: name, hp: hp, items: items, paid: paid, amount: totM ? totM[1] : "", method: meth } })
       }).then(function (r) { return r.json(); }).then(function (r) {
-        if (!r || (r.status !== "ok" && r.status !== "wait")) return;
+        if (!r || !/^(ok|wait|sched|check)$/.test(r.status)) return;
         try { localStorage.setItem(key, "1"); } catch (e) { }
+        if (r.status === "check") {
+          var cb = document.createElement("div");
+          cb.style.cssText = "max-width:760px;margin:12px auto;background:#E9F8EE;border:2px solid #03C75A;border-radius:14px;padding:14px 16px;font-family:inherit;text-align:left";
+          cb.innerHTML = '<b style="font-size:16px;color:#0B6B33">✅ 주문이 접수됐어요</b><p style="margin:6px 0 0;font-size:14px;line-height:1.6;color:#1F2937">선생님이 결제를 확인하면 학습 앱(maketoeic.kr)이 열려요. 다음 달 수업은 확인 뒤 수업 시작일에 열려요. 이름 + 휴대폰 뒤 4자리로 로그인하세요.</p>';
+          var ca = document.querySelector("#sod_fin, #sod_v, #container") || document.body;
+          ca.insertBefore(cb, ca.firstChild); return;
+        }
         if ((r.status !== "ok" && r.status !== "sched") || !r.name) return;
         var sch = r.status === "sched" && r.open_on ? r.open_on.split("-") : null;
         var box = document.createElement("div");
