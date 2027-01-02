@@ -8,6 +8,7 @@
 function T(f) { var s = f.toString(); return s.slice(s.indexOf("/*") + 2, s.lastIndexOf("*/")); }
 var FN = T(function () {/*// VOCA 따라 읽기 녹음 숙제 — study/vocarec.js
 function vrecAu(n, i) { return vocBase() + "a/" + n + "/c" + String(((window.MKST_VREC || {})[n] || [])[i]).padStart(3, "0") + ".mp3"; }
+function vrecPr(n, i) { return ((window.MKST_VPR || {})[n] || [])[i] || ""; }
 function vrecWho() { return "vrq:" + ((S.profile || {}).name || ""); }
 function vrecQ(v) { if (v) { ls(vrecWho(), v.length ? JSON.stringify(v) : null); return v; } try { return JSON.parse(ls(vrecWho()) || "[]"); } catch (e) { return []; } }
 // 저장 못 한 녹음은 기기에 두었다가 다시 보냄
@@ -68,6 +69,8 @@ function vrecCss() {
     ".mkst .vr-card.in{animation:vrin .22s ease-out}@keyframes vrin{from{transform:translateX(28px);opacity:0}}",
     "@media (prefers-reduced-motion:reduce){.mkst .vr-card.in{animation:none}}",
     ".mkst .vr-en{font-size:clamp(30px,10vw,46px);font-weight:900;color:#172844;line-height:1.15;overflow-wrap:anywhere}",
+    ".mkst .vr-pr{font-size:clamp(23px,7.4vw,32px);font-weight:850;color:#C2410C;line-height:1.25;margin-top:8px;word-break:keep-all}",
+    ".mkst .vr-it .h{flex-wrap:wrap}.mkst .vr-p0{font-style:normal;font-weight:800;font-size:15px;color:#C2410C}",
     ".mkst .vr-ko{font-size:19px;font-weight:700;color:#33404F;margin-top:8px;word-break:keep-all}",
     ".mkst .vr-st{min-height:58px;margin:16px 0 12px;display:flex;align-items:center;justify-content:center;border-radius:14px;padding:8px 12px;font-weight:850;font-size:20px;background:#EEF3FB;color:#1D4E89;word-break:keep-all}",
     ".mkst .vr-st.rec{background:#E95721;color:#fff}.mkst .vr-st.ok{background:#E3F4EA;color:#1E6B45}.mkst .vr-st.er{background:#FFF1EC;color:#A33A12;font-size:16px;line-height:1.45}",
@@ -83,7 +86,7 @@ var VRB = {};   // 이 화면에서 녹음한 내 목소리 (주소만, 서버�
 var VRA = null;
 function vrecHear(src) { if (VRA) VRA.pause(); VRA = VRA || new Audio(); VRA.src = src; VRA.play().catch(function () { }); }
 function vrecItem(n, w, i, v) {
-  return '<div class="vr-it"><div class="h"><b>' + esc(w[0]) + "</b><span>" + esc(w[1]) + "</span></div>" +
+  return '<div class="vr-it"><div class="h"><b>' + esc(w[0]) + '</b><em class="vr-p0">' + esc(vrecPr(n, i)) + "</em><span>" + esc(w[1]) + "</span></div>" +
     (v ? '<div class="ws">' + v.map(function (x) { return vrecSvg(x); }).join("") + "</div>" : '<div class="no">아직 녹음 안 함</div>') +
     '<div class="bs"><button class="btn ghost sm" data-vrh="' + i + '">▶ 원음</button>' + (VRB[n + ":" + i] ? '<button class="btn ghost sm" data-vrm="' + i + '">▶ 내 녹음</button>' : "") + '<button class="btn ghost sm" data-vrg="' + i + '">🎤 ' + (v ? "다시" : "녹음") + "</button></div></div>";
 }
@@ -97,7 +100,7 @@ function vrecView(n) {
     var el = document.getElementById("vr-home"); if (!el || location.hash !== h0) return;
     if (!R) { el.innerHTML = '<div class="empty">녹음 기록을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.</div><button class="btn" id="vr-re" style="width:100%">다시 불러오기</button>'; document.getElementById("vr-re").onclick = function () { vrecView(n); }; return; }
     var c = W.filter(function (w, i) { return R[i]; }).length, all = c >= W.length, left = vrecQ().length;
-    el.innerHTML = '<div class="card hero"><span class="kicker">VOCA ' + n + "회 · " + esc(x.t) + ' · 숙제</span><h1>' + (all ? "✔ 녹음 숙제 완료" : "한 번 듣고 3번 따라 읽기") + '</h1><p>성우 발음이 한 번 나오면 바로 이어서 <b>3번 따라 읽으세요.</b> 말이 끝나면 저절로 다음으로 넘어가요. 단어마다 내 목소리 음파가 저장되고, 선생님이 숙제로 확인해요.</p></div>' +
+    el.innerHTML = '<div class="card hero"><span class="kicker">VOCA ' + n + "회 · " + esc(x.t) + ' · 숙제</span><h1>' + (all ? "✔ 녹음 숙제 완료" : "한 번 듣고 3번 따라 읽기") + '</h1><p>성우 발음이 한 번 나오면 카드의 <b>한글 발음</b>을 보면서 <b>3번 따라 읽으세요.</b> 말이 끝나면 저절로 다음으로 넘어가요. 단어마다 내 목소리 음파가 저장되고, 선생님이 숙제로 확인해요.</p></div>' +
       '<div class="card"><div class="vr-prog"><span>녹음한 단어</span><span>' + c + " / " + W.length + '</span></div><div class="bar"><i style="width:' + (c / W.length * 100) + '%"></i></div>' +
       (left ? '<p style="font-weight:700;color:#A33A12;margin:10px 0 0">아직 전송되지 않은 녹음이 ' + left + '개 있어요. 인터넷이 연결되면 이 화면을 다시 열어 주세요.</p>' : "") +
       '<button class="btn" id="vr-go" style="display:block;width:100%;margin-top:12px;font-size:18px;padding:14px">🎤 ' + (all ? "처음부터 다시 읽기" : c ? "이어서 읽기 · " + (W.length - c) + "개 남음" : "시작하기") + '</button>' +
@@ -128,7 +131,7 @@ function vrecPlay(n, L, R) {
     var i = L[k], w = W[i];
     $("#vr-n").textContent = (k + 1) + " / " + L.length; $("#vr-t").textContent = "녹음 " + W.filter(function (z, j) { return R[j]; }).length + " / " + W.length;
     $("#vr-b").style.width = (k / L.length * 100) + "%"; $("#vr-p").disabled = k === 0; $("#vr-f").textContent = k === L.length - 1 ? "마치기" : "다음 ›";
-    $("#vr-c").innerHTML = '<div class="vr-card in"><div class="vr-en">' + esc(w[0]) + '</div><div class="vr-ko">' + esc(w[1]) + '</div><div class="vr-st" aria-live="polite">준비…</div><div class="vr-sl">' + [1, 2, 3].map(function (t) { return '<div class="vr-s" data-s="' + t + '">' + vrecSvg("") + "<span>" + t + "번</span></div>"; }).join("") + "</div></div>";
+    $("#vr-c").innerHTML = '<div class="vr-card in"><div class="vr-en">' + esc(w[0]) + '</div><div class="vr-pr">' + esc(vrecPr(n, i)) + '</div><div class="vr-ko">' + esc(w[1]) + '</div><div class="vr-st" aria-live="polite">준비…</div><div class="vr-sl">' + [1, 2, 3].map(function (t) { return '<div class="vr-s" data-s="' + t + '">' + vrecSvg("") + "<span>" + t + "번</span></div>"; }).join("") + "</div></div>";
   }
   function slot(t, c, w, o) { var e = $('[data-s="' + t + '"]'); if (!e) return; e.className = "vr-s" + (c ? " " + c : ""); e.querySelector("svg").outerHTML = vrecSvg(w, o); }
   function stopRec(keep) { var m = mr; mr = null; if (!m) return; m._keep = keep; try { if (m.state !== "inactive") m.stop(); } catch (e) { } }
