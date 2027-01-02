@@ -37,7 +37,8 @@ function vocView(p) {
   stopPlay && stopPlay();
   var L = vocL(), a = String(p || "").split("/").filter(Boolean);
   if (a[0] === "t" && a[1]) { vtypView(+a[1]); return; }
-  if (a[0] === "r" && a[1]) { vrecView(+a[1]); return; }
+  if (a[0] === "r") { if (a[1]) vrecView(+a[1]); else vrecList(); return; }
+  S.vrL = 0;
   if (a[0] === "eb") {
     render(vocTop("📖 VOCA 교재 전자책", "__ex") +
       '<div class="card hero"><span class="kicker">MAKE TOEIC · VOCA 교재</span><h1>📖 VOCA 교재 전자책</h1><p>해설강의에서 설명한 내용을 회차별로 정리한 교재예요. PDF에서 밑줄 친 영어를 누르면 바로 발음을 들을 수 있어요. 성우 음성 · 단어에서 영어 버튼이나 노란 표시를 누르면 <b>토익 성우 목소리</b>로 들을 수 있어요. <b>가입한 학생은 평생 무료</b>예요.</p></div>' +

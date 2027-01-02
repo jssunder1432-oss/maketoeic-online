@@ -90,11 +90,21 @@ function vrecItem(n, w, i, v) {
     (v ? '<div class="ws">' + v.map(function (x) { return vrecSvg(x); }).join("") + "</div>" : '<div class="no">아직 녹음 안 함</div>') +
     '<div class="bs"><button class="btn ghost sm" data-vrh="' + i + '">▶ 원음</button>' + (VRB[n + ":" + i] ? '<button class="btn ghost sm" data-vrm="' + i + '">▶ 내 녹음</button>' : "") + '<button class="btn ghost sm" data-vrg="' + i + '">🎤 ' + (v ? "다시" : "녹음") + "</button></div></div>";
 }
+// 무료강의 폴더 · VOCA 단어 안의 버튼
+function vrecRow() { return vocL().length ? '<button class="row" data-vrgo="1"><span class="pill" style="background:#1D4E89;color:#fff">녹음</span><span class="t"><b>🎤 VOCA 따라 읽기 녹음 숙제</b><small>한 번 듣고 한글 발음 보며 3번 따라 읽기 · 1~30회</small></span>›</button>' : ""; }
+function vrecList() {
+  S.vrL = 1;
+  render(vocTop("🎤 VOCA 따라 읽기", "__ex") +
+    '<div class="card hero"><span class="kicker">MAKE TOEIC · VOCA · 숙제</span><h1>따라 읽기 녹음 숙제</h1><p>회차를 고르면 성우 발음을 한 번 듣고 <b>한글 발음</b>을 보며 <b>3번 따라 읽어요.</b> 단어마다 내 목소리 음파가 저장돼요.</p></div>' +
+    vocL().map(function (x) { return '<button class="row" data-vocgo="r/' + x.n + '"><span class="pill" style="background:#1D4E89;color:#fff">' + x.n + '회</span><span class="t"><b>' + esc(x.t) + "</b><small>단어 " + vtypW(x.n).length + '개<span data-vrn="' + x.n + '"></span></small></span>›</button>'; }).join(""));
+  vtypBind(); vrecCounts(); window.scrollTo(0, 0);
+}
+function vrecTop(t) { return vocTop(t, S.vrL ? "r" : "__list"); }
 function vrecView(n) {
   vrecCss(); if (VRA) VRA.pause();
   var x = vocL().filter(function (y) { return y.n === n; })[0], W = vtypW(n), h0 = location.hash;
-  if (!x || !W.length) { render(vocTop("따라 읽기", "__list") + '<div class="empty">단어를 찾지 못했어요.</div>'); return vtypBind(); }
-  render(vocTop("🎤 VOCA " + n + "회 따라 읽기", "__list") + '<div id="vr-home"><div class="empty">불러오는 중…</div></div>'); vtypBind();
+  if (!x || !W.length) { render(vrecTop("따라 읽기") + '<div class="empty">단어를 찾지 못했어요.</div>'); return vtypBind(); }
+  render(vrecTop("🎤 VOCA " + n + "회 따라 읽기") + '<div id="vr-home"><div class="empty">불러오는 중…</div></div>'); vtypBind();
   vrecLoad(n).then(function (R) { draw(R); }).catch(function () { draw(null); });
   function draw(R) {
     var el = document.getElementById("vr-home"); if (!el || location.hash !== h0) return;
@@ -233,4 +243,5 @@ function vrecPlay(n, L, R) {
 function viewLectures(id) {
 */});
 window.MKST_PATCHES = (window.MKST_PATCHES || []).concat([["function viewLectures(id) {\n", FN + "\n"]]);
+document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest(".mkst [data-vrgo]"); if (!b) return; e.preventDefault(); if (typeof go === "function") go("#/voca/r"); else location.hash = "#/voca/r"; }, true);
 })();
