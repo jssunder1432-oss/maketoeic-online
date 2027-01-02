@@ -37,6 +37,7 @@ function vocView(p) {
   stopPlay && stopPlay();
   var L = vocL(), a = String(p || "").split("/").filter(Boolean);
   if (a[0] === "t" && a[1]) { vtypView(+a[1]); return; }
+  if (a[0] === "r" && a[1]) { vrecView(+a[1]); return; }
   if (a[0] === "eb") {
     render(vocTop("📖 VOCA 교재 전자책", "__ex") +
       '<div class="card hero"><span class="kicker">MAKE TOEIC · VOCA 교재</span><h1>📖 VOCA 교재 전자책</h1><p>해설강의에서 설명한 내용을 회차별로 정리한 교재예요. PDF에서 밑줄 친 영어를 누르면 바로 발음을 들을 수 있어요. 성우 음성 · 단어에서 영어 버튼이나 노란 표시를 누르면 <b>토익 성우 목소리</b>로 들을 수 있어요. <b>가입한 학생은 평생 무료</b>예요.</p></div>' +
@@ -50,9 +51,10 @@ function vocView(p) {
   if (!a.length) {
     var MON = !!window.MKST_VOCA30_ON;
     render(vocTop("🔤 VOCA 단어 해설강의", "__ex") +
-      '<div class="card hero"><span class="kicker">MAKE TOEIC · VOCA</span><h1>🔤 VOCA 단어 해설강의</h1><p>토익 기출 단어를 주제별 ' + L.length + '회로 정리했어요. ' + (MON ? '회차를 눌러 해설강의를 보고, <b>전자책</b>에서 단어·예문을 누르면 토익 성우 목소리로 다시 들을 수 있어요. ' : '') + '<b>⌨️ 단어 타자 숙제</b>는 떨어지는 단어를 바닥에 닿기 전에 쳐서 없애는 게임이에요. 회차 단어를 다 없애면 숙제 완료! <b>가입한 학생은 평생 무료</b>예요.</p></div>' +
+      '<div class="card hero"><span class="kicker">MAKE TOEIC · VOCA</span><h1>🔤 VOCA 단어 해설강의</h1><p>토익 기출 단어를 주제별 ' + L.length + '회로 정리했어요. ' + (MON ? '회차를 눌러 해설강의를 보고, <b>전자책</b>에서 단어·예문을 누르면 토익 성우 목소리로 다시 들을 수 있어요. ' : '') + '<b>⌨️ 단어 타자 숙제</b>는 떨어지는 단어를 바닥에 닿기 전에 쳐서 없애는 게임이에요. 회차 단어를 다 없애면 숙제 완료! <b>🎤 따라 읽기</b>는 성우 발음을 한 번 듣고 3번 따라 읽는 녹음 숙제예요. <b>가입한 학생은 평생 무료</b>예요.</p></div>' +
       (MON ? '<button class="row" data-vocgo="eb" style="background:#EEF4FB;border:2px solid #1D4E89"><span class="pill" style="background:#1D4E89;color:#fff">교재</span><span class="t"><b>📖 VOCA 교재 전자책 · PDF</b><small>강의 설명 그대로 정리 · 영어 누르면 성우 음성</small></span>›</button>' : '<div class="card" style="border:2px dashed #1D4E89;font-weight:700;color:#1D4E89">🎬 해설강의 영상 · 전자책은 곧 열려요. 지금은 단어 타자 숙제를 먼저 할 수 있어요.</div>') +
-      L.map(function (x) { var d = vtypDone(x.n); return '<div class="row" style="cursor:default;gap:8px"><span class="pill" style="background:#1D4E89;color:#fff">' + x.n + '회</span><span class="t"><b>' + esc(x.t) + '</b><small>단어 ' + x.w + '개' + (MON ? ' · 해설강의 ' + vocMin(x.d) : '') + (d ? ' · <b style="color:#1F7A4D">✔ 숙제 완료' + (d > 1 ? ' ★실력' : '') + '</b>' : '') + '</small></span>' + (MON ? '<button class="btn sm ghost" data-vocgo="' + x.n + '" style="flex:none;padding:6px 8px;font-size:13px">▶ 강의</button><button class="btn sm ghost" data-voceb="' + x.n + '" style="flex:none;padding:6px 8px;font-size:13px">📖 책</button>' : '') + '<button class="btn sm" data-vocgo="t/' + x.n + '" style="flex:none;padding:6px 8px;font-size:13px;background:' + (d ? '#1F7A4D' : '#F26B1D') + '">⌨️ 타자</button></div>'; }).join(""));
+      L.map(function (x) { var d = vtypDone(x.n); return '<div class="row voc-row" style="cursor:default;gap:8px;flex-wrap:wrap"><span class="pill" style="background:#1D4E89;color:#fff">' + x.n + '회</span><span class="t"><b>' + esc(x.t) + '</b><small>단어 ' + x.w + '개' + (MON ? ' · 해설강의 ' + vocMin(x.d) : '') + (d ? ' · <b style="color:#1F7A4D">✔ 숙제 완료' + (d > 1 ? ' ★실력' : '') + '</b>' : '') + '<span data-vrn="' + x.n + '"></span></small></span><span style="display:flex;gap:6px;flex:1 0 100%">' + (MON ? '<button class="btn sm ghost" data-vocgo="' + x.n + '" style="flex:1;margin:0;padding:8px 2px;font-size:13px;white-space:nowrap">▶ 강의</button><button class="btn sm ghost" data-voceb="' + x.n + '" style="flex:1;margin:0;padding:8px 2px;font-size:13px;white-space:nowrap">📖 책</button>' : '') + '<button class="btn sm" data-vocgo="t/' + x.n + '" style="flex:1;margin:0;padding:8px 2px;font-size:13px;white-space:nowrap;background:' + (d ? '#1F7A4D' : '#F26B1D') + '">⌨️ 타자</button><button class="btn sm" data-vocgo="r/' + x.n + '" style="flex:1.35;margin:0;padding:8px 2px;font-size:13px;white-space:nowrap;background:#1D4E89">🎤 따라 읽기</button></span></div>'; }).join(""));
+    vrecCounts();
   } else {
     var i = -1; L.forEach(function (x, j) { if (x.n === +a[0]) i = j; });
     var x = L[i];
@@ -63,6 +65,7 @@ function vocView(p) {
         '<div class="card" style="margin-bottom:8px"><b style="font-size:17px;color:#172844">VOCA ' + x.n + '회 · ' + esc(x.t) + '</b><small style="display:block;color:#33404F;font-weight:600;margin-top:2px">단어 ' + x.w + '개 · 해설강의 ' + vocMin(x.d) + '</small>' +
         '<button class="btn" data-voceb="' + x.n + '" style="display:block;width:100%;margin-top:10px;background:#1D4E89">📖 ' + x.n + '회 전자책 열기 · 단어 누르면 성우 음성</button>' +
         '<button class="btn" data-vocgo="t/' + x.n + '" style="display:block;width:100%;margin-top:8px;background:#F26B1D">⌨️ ' + x.n + '회 단어 타자 숙제' + (vtypDone(x.n) ? ' · ✔ 완료' : '') + '</button>' +
+        '<button class="btn" data-vocgo="r/' + x.n + '" style="display:block;width:100%;margin-top:8px;background:#172844">🎤 ' + x.n + '회 따라 읽기 녹음 숙제</button>' +
         '<div style="display:flex;gap:8px;margin-top:8px">' + (i > 0 ? '<button class="btn ghost sm" data-vocgo="' + L[i - 1].n + '" style="flex:1">◀ ' + L[i - 1].n + '회</button>' : "") + (i < L.length - 1 ? '<button class="btn sm" data-vocgo="' + L[i + 1].n + '" style="flex:1">' + L[i + 1].n + '회 ▶</button>' : "") + "</div></div>" +
         L.map(function (y) { return '<button class="row" data-vocgo="' + y.n + '"' + (y.n === x.n ? ' style="border-color:#1D4E89;background:#EEF4FB"' : "") + '><span class="pill" style="background:' + (y.n === x.n ? "#F26B1D" : "#1D4E89") + ';color:#fff">' + y.n + '회</span><span class="t"><b>' + esc(y.t) + "</b></span>" + (y.n === x.n ? "♪" : "▶") + "</button>"; }).join(""));
     }
