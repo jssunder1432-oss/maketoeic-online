@@ -6,6 +6,8 @@
 <meta name="robots" content="noindex,nofollow">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <title>학습실 관리자 · MAKE TOEIC</title>
+<link rel="manifest" href="/admin/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/app/icon-192.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 :root{--navy:#172844;--orange:#FF581F;--bg:#F5F7FA;--line:#E3E7EF;--text:#1F2937;--ok:#1E8E5A;--bad:#D2453B}
@@ -148,7 +150,7 @@ body:has(#roster) .modal .in{border-radius:12px;border:1px solid #cedef3}
 <script src="insight.js?v=3"></script>
 <script>
 /* 새 버전(ver.txt)이 올라가면 앱·브라우저에 열려 있던 관리자 화면도 자동으로 새로 받기 */
-(function () { var B = "a0102a"; function chk() { fetch("ver.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) { v = (v || "").trim(); if (!v || v === B) return; try { if (sessionStorage.getItem("mkad:rl") === v) return; sessionStorage.setItem("mkad:rl", v); } catch (e) { } location.replace(location.pathname + "?v=" + v + location.hash); }).catch(function () { }); }
+(function () { var B = "a0102b"; function chk() { fetch("ver.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) { v = (v || "").trim(); if (!v || v === B) return; try { if (sessionStorage.getItem("mkad:rl") === v) return; sessionStorage.setItem("mkad:rl", v); } catch (e) { } location.replace(location.pathname + "?v=" + v + location.hash); }).catch(function () { }); }
   chk(); document.addEventListener("visibilitychange", function () { if (!document.hidden) chk(); }); window.addEventListener("pageshow", function (e) { if (e.persisted) location.reload(); }); })();
 (function () {
 "use strict";
@@ -254,14 +256,43 @@ function pwForm() {
 function head() {
   return `<div class="card hero"><span class="kicker">MAKE TOEIC · 학습실 관리자</span><h1>${view === "live" ? "실시간 수업" : view === "use" ? "이용 통계" : view === "ins" ? "심리 · 이용 분석" : view === "dct" ? "딕테이션 · 따라 읽기 시간" : view === "att" ? "당일 출석 현황" : view === "notice" ? "수업 공지 게시판" : view === "blog" ? "블로그 이미지" : view === "rec" ? "당일 수업 녹화" : view === "price" ? "상품 가격" : view === "log" ? "등록 · 결제 기록" : view === "hw" ? "A급 과제 제출 현황" : view === "vtyp" ? "VOCA 단어 타자 숙제" : view === "ot" ? "OT 기초 진단 · 매일 공부 가이드" : "수강생 관리"}</h1></div>
   <div class="tabs"><button class="t ${view === "live" ? "on" : ""}" data-v="live" style="grid-column:1/-1;font-weight:900;color:${view === "live" ? "" : "#C81E1E"}">📡 줌 실시간 수업 (LIVE)</button><button class="t ${view === "list" ? "on" : ""}" data-v="list">👥 수강생 · 진도</button><button class="t ${view === "att" ? "on" : ""}" data-v="att">📅 오늘 출석</button><button class="t ${view === "notice" ? "on" : ""}" data-v="notice">📢 수업 공지</button><button class="t ${view === "hw" ? "on" : ""}" data-v="hw">📮 과제 제출</button><button class="t ${view === "ot" ? "on" : ""}" data-v="ot">📝 OT 진단</button><button class="t ${view === "vtyp" ? "on" : ""}" data-v="vtyp">⌨️ VOCA 숙제</button><button class="t ${view === "blog" ? "on" : ""}" data-v="blog">📰 블로그 이미지</button><button class="t ${view === "rec" ? "on" : ""}" data-v="rec">🎥 수업 녹화</button><button class="t ${view === "log" ? "on" : ""}" data-v="log">🧾 결제 기록</button><button class="t ${view === "price" ? "on" : ""}" data-v="price">💳 상품 가격</button><button class="t ${view === "dct" ? "on" : ""}" data-v="dct">🎧 딕테이션 시간</button><button class="t ${view === "use" ? "on" : ""}" data-v="use">📊 이용 통계</button><button class="t ${view === "ins" ? "on" : ""}" data-v="ins" style="grid-column:1/-1">🧠 수강생 심리 · 이용 분석</button></div>
-  <div class="tabs2"><button class="btn ghost sm" onclick="location.replace(location.pathname+'?v='+Date.now())">🔄 최신으로</button><button class="btn ghost sm" id="ad-chpw">비밀번호</button><button class="btn ghost sm" id="ad-out">로그아웃</button><a class="btn navy sm" href="/" style="text-decoration:none">🏠 나가기</a></div>`;
+  <div class="tabs2"><button class="btn ghost sm" onclick="location.replace(location.pathname+'?v='+Date.now())">🔄 최신으로</button><button class="btn ghost sm" id="ad-push">🔔 결제 알림</button><button class="btn ghost sm" id="ad-chpw">비밀번호</button><button class="btn ghost sm" id="ad-out">로그아웃</button><a class="btn navy sm" href="/" style="text-decoration:none">🏠 나가기</a></div>`;
 }
 function bindHead() {
   app.querySelectorAll("[data-v]").forEach(function (b) { b.onclick = function () { view = b.dataset.v; view === "live" ? viewLiveAdm() : view === "att" ? viewAtt(today()) : view === "notice" ? viewNotice() : view === "hw" ? viewHw() : view === "vtyp" ? viewVtyp() : view === "ot" ? viewOt() : view === "blog" ? viewBlog() : view === "rec" ? viewRecs() : view === "price" ? viewPrice() : view === "use" ? viewUse() : view === "ins" ? viewIns() : view === "dct" ? viewDct() : view === "log" ? viewLog() : draw(); }; });
   document.getElementById("ad-out").onclick = function () { sb.auth.signOut().then(function () { viewLogin(); }); };
   document.getElementById("ad-chpw").onclick = pwForm;
+  document.getElementById("ad-push").onclick = pushForm;
 }
 
+/* ---------- 휴대폰 결제 알림 켜기 · 끄기 (2027-01-02) ---------- */
+function pushForm() {
+  var ua = navigator.userAgent, ios = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1), sa = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
+  var can = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window, reg = null, cur = null;
+  var m = modal('<h2>🔔 결제 알림</h2><p class="note">maketoeic.com에서 결제가 들어오면 이 휴대폰으로 알림이 와요.</p><div id="pu-b">확인하는 중…</div><div style="margin-top:14px"><button class="btn ghost" id="pu-x">닫기</button></div>');
+  var b = m.querySelector("#pu-b"); m.querySelector("#pu-x").onclick = function () { m.remove(); };
+  function err(e) { b.innerHTML = '<div class="msg err">' + esc((e && e.message) || e) + "</div>"; }
+  if (!can) { b.innerHTML = '<div class="msg err">' + (ios && !sa ? "아이폰은 사파리에서 이 화면을 연 뒤 공유 버튼 → ‘홈 화면에 추가’를 하고, 홈 화면 아이콘으로 들어와 다시 눌러 주세요." : "이 브라우저에서는 알림을 켤 수 없어요. 크롬(아이폰은 사파리)에서 maketoeic.kr/admin 을 열어 주세요.") + "</div>"; return; }
+  function draw(msg) {
+    b.innerHTML = (msg ? '<div class="msg ok">' + msg + "</div>" : "") + (cur ? '<p><b>이 휴대폰은 알림이 켜져 있어요.</b></p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="pu-t">시험 알림 보내기</button><button class="btn ghost" id="pu-off">알림 끄기</button></div>' : '<button class="btn" id="pu-on">이 휴대폰에서 알림 켜기</button>');
+    var on = b.querySelector("#pu-on"), off = b.querySelector("#pu-off"), t = b.querySelector("#pu-t");
+    if (t) t.onclick = function () { rpc("admin_push", { p_act: "test" }).then(function () { draw("시험 알림을 보냈어요. 잠시 뒤 휴대폰 알림을 확인하세요."); }).catch(err); };
+    if (off) off.onclick = function () { rpc("admin_push", { p_act: "del", p: { endpoint: cur.endpoint } }).then(function () { return cur.unsubscribe(); }).then(function () { cur = null; draw("알림을 껐어요."); }).catch(err); };
+    if (on) on.onclick = function () {
+      on.disabled = true;
+      Notification.requestPermission().then(function (p) {
+        if (p !== "granted") throw new Error("알림이 막혀 있어요. 휴대폰 설정 → 앱(크롬) 또는 사이트 설정에서 maketoeic.kr 알림을 허용해 주세요.");
+        return rpc("admin_push", { p_act: "key" });
+      }).then(function (k) {
+        if (!k || !k.key) throw new Error("알림 키를 받지 못했어요. 잠시 후 다시 눌러 주세요.");
+        var raw = atob((k.key + "===".slice((k.key.length + 3) % 4)).replace(/-/g, "+").replace(/_/g, "/")), a = new Uint8Array(raw.length); for (var i = 0; i < raw.length; i++) a[i] = raw.charCodeAt(i);
+        return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: a });
+      }).then(function (s) { cur = s; var j = s.toJSON(); j.ua = ua; return rpc("admin_push", { p_act: "save", p: j }); })
+        .then(function () { draw("알림을 켰어요. 시험 알림을 한 번 보내 보세요."); }).catch(err);
+    };
+  }
+  navigator.serviceWorker.register("/sw.js", { scope: "/" }).then(function () { return navigator.serviceWorker.ready; }).then(function (r) { reg = r; return r.pushManager.getSubscription(); }).then(function (s) { cur = s; draw(); }).catch(err);
+}
 /* ---------- .com 결제 확인 필요 알림 (2027-01-02) : 확인을 눌러야 학습실이 열림 ---------- */
 function comPend(O) {
   function show(L) {
@@ -274,7 +305,7 @@ function comPend(O) {
   rpc("admin_pay_log").then(function (d) { show(d && d.orders); }).catch(function () { });
 }
 /* ---------- 수강생 목록 ---------- */
-function refresh() { return rpc("admin_list_students").then(function (d) { students = d || []; SUBM = null; draw(); comPend(); setTimeout(function () { try { blogAuto(); } catch (e) { } }, 4000); }).catch(function (e) { render('<div class="msg err">' + esc(e.message) + "</div>"); }); }
+function refresh() { return rpc("admin_list_students").then(function (d) { students = d || []; SUBM = null; draw(); comPend(); if (/[?&]pay=1/.test(location.search)) { history.replaceState(null, "", location.pathname); view = "log"; logTab = "orders"; viewLog(); } setTimeout(function () { try { blogAuto(); } catch (e) { } }, 4000); }).catch(function (e) { render('<div class="msg err">' + esc(e.message) + "</div>"); }); }
 function stTag(s) { return s.days_left < 0 ? '<span class="tag end">만료</span>' : s.days_left <= 7 ? `<span class="tag soon">D-${s.days_left}</span>` : `<span class="tag ok">D-${s.days_left}</span>`; }
 var CATS = [["lcmock", "LC 실전 모의고사 · 해설강의"], ["lcp2", "LC Part 2 유형별"], ["rcbook", "RC 교재 문제 · 실전 테스트"], ["agrade", "A급 과제 · 해설강의"], ["voca", "VOCA · 단어 게임"], ["rcmock", "＋ 실전 모의고사 풀패키지 (LC·RC 모의고사 50일 · 다른 메뉴는 그대로)"], ["rcmockonly", "RC 모의고사만 (RC 모의고사 50일 · 나머지 잠금)"]];
 var PLAN_CATS = { lc: ["lcmock"], rc: ["rcbook"], lcrc: ["lcmock", "rcbook"] };
