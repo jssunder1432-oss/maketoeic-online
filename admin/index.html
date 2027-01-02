@@ -150,7 +150,7 @@ body:has(#roster) .modal .in{border-radius:12px;border:1px solid #cedef3}
 <script src="insight.js?v=3"></script>
 <script>
 /* 새 버전(ver.txt)이 올라가면 앱·브라우저에 열려 있던 관리자 화면도 자동으로 새로 받기 */
-(function () { var B = "a0102c"; function chk() { fetch("ver.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) { v = (v || "").trim(); if (!v || v === B) return; try { if (sessionStorage.getItem("mkad:rl") === v) return; sessionStorage.setItem("mkad:rl", v); } catch (e) { } location.replace(location.pathname + "?v=" + v + location.hash); }).catch(function () { }); }
+(function () { var B = "a0102d"; function chk() { fetch("ver.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) { v = (v || "").trim(); if (!v || v === B) return; try { if (sessionStorage.getItem("mkad:rl") === v) return; sessionStorage.setItem("mkad:rl", v); } catch (e) { } location.replace(location.pathname + "?v=" + v + location.hash); }).catch(function () { }); }
   chk(); document.addEventListener("visibilitychange", function () { if (!document.hidden) chk(); }); window.addEventListener("pageshow", function (e) { if (e.persisted) location.reload(); }); })();
 (function () {
 "use strict";
@@ -299,7 +299,7 @@ function pushHint() {
   var ios = /iPhone|iPad|iPod/i.test(navigator.userAgent), ok = ("Notification" in window && "PushManager" in window) || ios;
   if (d || g || !ok || ("Notification" in window && Notification.permission !== "default")) return;
   d = document.createElement("div"); d.id = "push-hint";
-  d.style.cssText = "position:fixed;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:899;max-width:720px;margin:0 auto;background:#172844;color:#fff;border-radius:12px;display:flex;align-items:center;box-shadow:0 6px 20px rgba(0,0,0,.25)";
+  d.style.cssText = "position:fixed;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:89;max-width:720px;margin:0 auto;background:#172844;color:#fff;border-radius:12px;display:flex;align-items:center;box-shadow:0 6px 20px rgba(0,0,0,.25)";
   d.innerHTML = '<button style="flex:1;background:none;border:0;color:#fff;font:inherit;font-weight:800;padding:14px;text-align:left">🔔 결제 알림을 이 휴대폰으로 받기</button><button aria-label="닫기" style="background:none;border:0;color:#fff;font:inherit;padding:14px 16px">✕</button>';
   var b = d.querySelectorAll("button"); b[0].onclick = function () { d.remove(); pushForm(); }; b[1].onclick = function () { try { localStorage.setItem("mkad:ph", "1"); } catch (e) { } d.remove(); };
   document.body.appendChild(d);
@@ -309,7 +309,7 @@ function comPend(O) {
   function show(L) {
     var n = (L || []).filter(function (o) { return o.kind === "com" && o.status === "check"; }).length, x = document.getElementById("com-pend");
     if (!n) { if (x) x.remove(); return; }
-    if (!x) { x = document.createElement("button"); x.id = "com-pend"; x.style.cssText = "position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:900;max-width:720px;margin:0 auto;background:#C81E1E;color:#fff;border:0;border-radius:12px;padding:14px;font:inherit;font-weight:800;font-size:16px;box-shadow:0 6px 20px rgba(0,0,0,.25)"; document.body.appendChild(x); }
+    if (!x) { x = document.createElement("button"); x.id = "com-pend"; x.style.cssText = "position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:90;max-width:720px;margin:0 auto;background:#C81E1E;color:#fff;border:0;border-radius:12px;padding:14px;font:inherit;font-weight:800;font-size:16px;box-shadow:0 6px 20px rgba(0,0,0,.25)"; document.body.appendChild(x); }
     x.textContent = "💳 .com 결제 확인 필요 " + n + "건 — 눌러서 확인"; x.onclick = function () { view = "log"; logTab = "orders"; viewLog(); };
   }
   if (O) return show(O);
